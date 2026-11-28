@@ -311,6 +311,7 @@ dialog::backdrop{background:#071c17c9;backdrop-filter:blur(3px)}
 
 /* Tengingar */
 .tg-leystir{display:grid;gap:8px;margin:10px 0 8px}
+.hros-auka{margin-top:6px;opacity:.85}
 .kg-adgerdir{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .tg-hopur{border-radius:10px;padding:10px 8px;text-align:center;border:2px solid var(--blek);animation:tgInn .4s cubic-bezier(.3,1.5,.5,1) both}
 .tg-hopur strong{display:block;font:800 .95rem/1.3 var(--body);text-transform:uppercase;letter-spacing:.04em}
@@ -364,7 +365,7 @@ dialog::backdrop{background:#071c17c9;backdrop-filter:blur(3px)}
 .snake-board.hj-bord{aspect-ratio:3/4;width:min(100%,56dvh,400px);cursor:grab}
 /* Púsl */
 .pusl{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;width:min(100%,360px);margin:12px auto 8px;padding:4px;background:var(--blek);border-radius:12px;transition:gap .4s,padding .4s}
-.pusl-bitur{aspect-ratio:1;border:0;padding:0;border-radius:6px;background-size:300% 300%;cursor:pointer;transition:transform .15s,box-shadow .15s,border-radius .4s;touch-action:manipulation}
+.pusl-bitur{aspect-ratio:var(--hlutfall,1);border:0;padding:0;border-radius:6px;background-size:300% 300%;cursor:pointer;transition:transform .15s,box-shadow .15s,border-radius .4s;touch-action:manipulation}
 .pusl-bitur.valinn{transform:scale(.9);box-shadow:0 0 0 4px var(--gull)}
 .pusl-bitur:focus-visible{outline:3px solid var(--gull);outline-offset:-3px}
 .pusl.buid{gap:0;padding:0;box-shadow:0 0 0 4px var(--gull),0 10px 30px rgba(0,0,0,.25)}
@@ -428,6 +429,33 @@ dialog::backdrop{background:#071c17c9;backdrop-filter:blur(3px)}
 .rd-listi.buid .rd-orvar{display:none}
 .rd-stada{text-align:center;margin:12px 0 0;font-weight:700}
 @media(prefers-reduced-motion:reduce){.rd-atr,.rd-atr .rd-gildi{transition:none}}
+/* ---------- Skreyttu jólatréð (skreyta) ---------- */
+.tre-svid{display:block;width:min(320px,100%);margin:6px auto 0;touch-action:manipulation;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.tre-svid .skraut{animation:treInn .35s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes treInn{from{transform:scale(0)}}
+.tre-svid.kveikt .ljos{animation:treBlik 1.2s ease-in-out infinite alternate}
+.tre-svid.kveikt .ljos:nth-of-type(3n){animation-delay:.4s}.tre-svid.kveikt .ljos:nth-of-type(3n+1){animation-delay:.8s}
+@keyframes treBlik{from{opacity:.35}to{opacity:1}}
+.tre-svid.kveikt .stjarna-skraut{filter:drop-shadow(0 0 6px #ffd56b)}
+.tre-bakki{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.tre-bakki button{width:52px;height:52px;border-radius:12px;border:2px solid var(--blek);background:#fff;box-shadow:0 3px 0 var(--blek);display:grid;place-items:center;cursor:pointer;padding:0}
+.tre-bakki button svg{width:32px;height:32px}
+.tre-bakki button[aria-pressed="true"]{background:var(--gull);transform:translateY(2px);box-shadow:0 1px 0 var(--blek)}
+.tre-adgerdir{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+@media(prefers-reduced-motion:reduce){.tre-svid .skraut,.tre-svid.kveikt .ljos{animation:none}}
+/* ---------- Heilar myndir, ekkert skorið af ---------- */
+.polaroid img{aspect-ratio:auto!important;height:auto!important;max-height:62vh;object-fit:contain!important}
+.mspjald img{object-fit:contain!important;background:#fff}
+/* ---------- Hærra eða lægra (haerra) ---------- */
+.hl-spurning{font:600 1.35rem/1.2 var(--display);margin:6px 0 12px}
+.hl-form{display:flex;gap:8px}
+.hl-form input{flex:1;min-width:0;font:700 1.4rem/1 var(--body);padding:10px 12px;border:2px solid var(--blek);border-radius:10px;background:#fff;text-align:center}
+.hl-listi{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.hl-listi li{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:2px solid var(--blek);border-radius:10px;background:#fff;font-weight:700}
+.hl-listi li.haerra span:last-child{color:#2f6fb0}.hl-listi li.laegra span:last-child{color:var(--tronuber)}
+.hl-listi li.rett{background:#d9efd9;border-color:#2c7a4b}
+.hl-rett{text-align:center;margin:14px 0 4px}
+.hl-rett .stig{margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -439,7 +467,7 @@ dialog::backdrop{background:#071c17c9;backdrop-filter:blur(3px)}
     <p id="undirtitill"></p>
     <div id="teljari" role="status"></div>
   </header>
-  <div class="calendar-meta"><span>24 litlar gleðistundir</span><span id="opnad-fjoldi"></span></div>
+  <div class="calendar-meta"><span></span><span id="opnad-fjoldi"></span></div>
   <ol id="kassar" aria-label="Jóladagatal, 1. til 24. desember"></ol>
   <button id="veski" type="button" hidden><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15h38v6a3 3 0 0 0 0 6v6H5v-6a3 3 0 0 0 0-6z"/><path d="M31 16v16" stroke-dasharray="2.5 3"/></svg><span>Miðarnir mínir</span><span class="veski-tala"></span></button>
   <footer>Nýr gluggi á hverjum morgni kl. <span id="opnun-kl"></span><span class="footer-heart" aria-hidden="true">♡</span></footer>
@@ -476,7 +504,7 @@ window.raesaDagatal = (CONFIG) => {
     gjof: '<rect x="8" y="21" width="32" height="19" rx="1"/><rect x="5" y="14" width="38" height="7" rx="1"/><path d="M24 14v26M24 14c-6-10-14-4 0 0c14-4 6-10 0 0"/>',
     stjarna: '<path d="M24 5l5.6 12 13 1.6-9.6 9 2.5 13L24 34.200l-11.500 6.400 2.500-13-9.600-9 13-1.600z"/>'
   };
-  const TAKN_FYRIR = { inngangur: "bref", skilabod: "bref", listi: "bref", lag: "bref", midi: "midi", quiz: "leikur", tengingar: "leikur", hjortu: "leikur", pusl: "leikur", krossgata: "leikur", hvort: "leikur", liklegri: "leikur", minni: "leikur", ordarugl: "leikur", wordle: "leikur", snake: "leikur", rada: "leikur", hjol: "hjol", gjof: "gjof", recap: "stjarna", lok: "stjarna" };
+  const TAKN_FYRIR = { inngangur: "bref", skilabod: "bref", listi: "bref", lag: "bref", midi: "midi", quiz: "leikur", tengingar: "leikur", hjortu: "leikur", pusl: "leikur", krossgata: "leikur", hvort: "leikur", liklegri: "leikur", minni: "leikur", ordarugl: "leikur", wordle: "leikur", snake: "leikur", rada: "leikur", skreyta: "leikur", haerra: "leikur", hjol: "hjol", gjof: "gjof", recap: "stjarna", lok: "stjarna" };
   const takn = (nafn) => { const d = h("div", {}); d.innerHTML = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAKN[nafn] || TAKN.stjarna}</svg>`; return d.firstChild; };
 
   /* ---------- Vistun (hvaða kassar eru opnaðir, hvað vannst á hjólinu) ---------- */
@@ -495,7 +523,7 @@ window.raesaDagatal = (CONFIG) => {
   const kl = String(CONFIG.opnarKl).padStart(2, "0") + ":00";
 
   // Núllstilling (bara með leynilyklinum): ?lykill=...&reset=1 eða takkinn neðst á síðunni
-  const nullstilla = () => { try { localStorage.removeItem(LYKILL); for (const game of ["wordle", "snake"]) localStorage.removeItem("dagatal-leikur-" + CONFIG.ar + "-" + game); Object.keys(localStorage).filter((k) => k.startsWith("dagatal-krossgata-")).forEach((k) => localStorage.removeItem(k)); } catch (e) {} sp.delete("reset"); location.replace(location.pathname + "?" + sp.toString()); };
+  const nullstilla = () => { try { localStorage.removeItem(LYKILL); for (const game of ["wordle", "snake"]) localStorage.removeItem("dagatal-leikur-" + CONFIG.ar + "-" + game); Object.keys(localStorage).filter((k) => k.startsWith("dagatal-krossgata-") || k.startsWith("dagatal-tre-")).forEach((k) => localStorage.removeItem(k)); } catch (e) {} sp.delete("reset"); location.replace(location.pathname + "?" + sp.toString()); };
   if (profun && sp.has("reset")) return nullstilla();
   if (profun) document.querySelector("main").append(h("p", { style: "text-align:center; margin-top:28px" },
     h("button", { class: "takki ljos", type: "button", style: "color:#cfe0d5; border-color:#cfe0d5", onclick: nullstilla }, "Núllstilla dagatalið (sést bara í prófun)")));
@@ -726,7 +754,7 @@ window.raesaDagatal = (CONFIG) => {
               kort[rett].append(h("span", { class: "hv-stimpill" }, CONFIG.hansNafn));
             }
             eftir.append(
-              h("p", { class: "hv-svar" + (sama ? " ja" : "") }, giska ? [velja(sama ? JA : NEI), s.komment ? " " + s.komment : ""].join("") : (sama ? velja(JA) : (s.komment || velja(NEI)))),
+              h("p", { class: "hv-svar" + (sama ? " ja" : "") }, giska ? [sama ? hrosa() : velja(NEI), s.komment ? " " + s.komment : ""].join("") : (sama ? velja(JA) : (s.komment || velja(NEI)))),
               h("div", { class: "rod", style: "justify-content:center" }, h("button", { class: "takki", type: "button", onclick: () => { nr++; nr < n ? syna() : lok(); } }, nr + 1 < n ? "Næsta" : "Sjá niðurstöðu")));
             topp.replaceWith(topp = hjortu());
             eftir.querySelector(".takki").focus({ preventScroll: true });
@@ -735,7 +763,6 @@ window.raesaDagatal = (CONFIG) => {
         let topp = hjortu();
         el.replaceChildren(
           nr === 0 && dg.inngangur ? h("p", {}, dg.inngangur) : "",
-          nr === 0 && lagmark && dg.verdlaun ? h("p", { class: "dauft" }, `${lagmark} rétt eða fleiri gefa verðlaun.`) : "",
           topp,
           spurning ? h("p", { class: "hv-spurning" }, spurning(s)) : "",
           h("div", { class: "hv-bord" + (spurning ? " hv-folk" : "") }, kort[0], h("div", { class: "hv-eda", "aria-hidden": "true" }, "eða"), kort[1]),
@@ -821,6 +848,14 @@ window.raesaDagatal = (CONFIG) => {
 
   /* ---------- Ástarbréf í lok leikja ---------- */
   const HROS = ["Vel gert, snillingur. ♡", "Ég vissi að þú myndir rúlla þessu upp.", "Þú ert best. Bara svo það sé á hreinu."];
+  // Hrós úr "hrosListi" í efninu: aldrei sama hrósið tvisvar í röð.
+  let sidastaHros = -1;
+  function hrosa() {
+    const listi = Array.isArray(CONFIG.hrosListi) && CONFIG.hrosListi.length ? CONFIG.hrosListi : HROS;
+    let i = Math.floor(Math.random() * listi.length);
+    if (listi.length > 1 && i === sidastaHros) i = (i + 1) % listi.length;
+    sidastaHros = i; return listi[i];
+  }
   function hjartaRegn(stadur) {
     if (!hreyfingLeyfd) return;
     stadur.classList.add("regnstadur");
@@ -833,7 +868,10 @@ window.raesaDagatal = (CONFIG) => {
   }
   // Ein lína í lok leiks. Ef verðlaunin eru mynd birtist hún líka.
   function astarbref(dg, d, texti) {
-    const t = texti || dg.hros || dg.verdlaun?.texti || HROS[(d || 0) % HROS.length];
+    // Eitt hrós í lok leiks: texti sem leikurinn sendir (t.d. skilaboð sem Óli skrifaði) eða annars
+    // hrós úr hrosListi – hver dagur fær sitt eigið, alltaf það sama.
+    const listi = Array.isArray(CONFIG.hrosListi) && CONFIG.hrosListi.length ? CONFIG.hrosListi : HROS;
+    const t = texti || dg.lokahros || listi[(d || 0) % listi.length];
     const mynd = dg.verdlaun?.mynd ? ljosmynd(dg.verdlaun.mynd, "") : "";
     return h("div", { class: "lokaord" }, mynd, h("p", { class: "hros" }, t));
   }
@@ -929,7 +967,7 @@ window.raesaDagatal = (CONFIG) => {
         } }, sv));
         el.replaceChildren(
           nr === 0 && dg.inngangur ? h("p", {}, dg.inngangur) : "",
-          nr === 0 && lagmark ? h("p", { class: "dauft" }, `${lagmark} rétt svör eða fleiri gefa verðlaun.`) : "",
+          nr === 0 && lagmark && dg.verdlaun?.mynd ? h("p", { class: "dauft" }, `${lagmark} rétt svör eða fleiri gefa verðlaun.`) : "",
           h("div", { class: "framvinda" }, `Spurning ${nr + 1} af ${n}`),
           h("p", { class: "spurning" + (baraTakn ? " takn" : "") }, s.sp),
           h("div", { class: "valkostir" + (s.svor.length === 2 ? " tveir" : "") }, takkar), eftir);
@@ -940,7 +978,7 @@ window.raesaDagatal = (CONFIG) => {
           h("div", { class: "stig" }, `${stig} af ${n}`),
           h("p", {}, "rétt svör"),
           nadi ? verdlaun(dg.verdlaun) : "",
-          dg.verdlaun && !nadi ? h("p", { class: "eftir" }, `Þú þarft ${lagmark} rétt til að fá verðlaunin.`) : ""),
+          dg.verdlaun?.mynd && !nadi ? h("p", { class: "eftir" }, `Þú þarft ${lagmark} rétt til að fá verðlaunin.`) : ""),
           h("div", { class: "rod", style: "justify-content:center" }, h("button", { class: "takki ljos", type: "button", onclick: () => { nr = 0; stig = 0; syna(); } }, nadi ? "Spila aftur" : "Reyna aftur")));
       };
       syna();
@@ -972,14 +1010,14 @@ window.raesaDagatal = (CONFIG) => {
         if (n === 1) baeta("circle", { r: 98, fill: litur });
         else { const [x0, y0] = pkt(i * bil, 98), [x1, y1] = pkt((i + 1) * bil, 98);
           baeta("path", { d: `M0 0L${x0} ${y0}A98 98 0 ${bil > 180 ? 1 : 0} 1 ${x1} ${y1}Z`, fill: litur, stroke: "#f6efdd", "stroke-width": 1.5 }); }
-        const t = baeta("text", { transform: `rotate(${(i + .5) * bil - 90})`, "font-size": 7.4, "font-weight": 700, "font-family": "Nunito, sans-serif", fill: litur === "#e3b65c" ? "#23201b" : "#fbf5e6" });
+        const t = baeta("text", { transform: `rotate(${(i + .5) * bil - 90})`, "font-size": 10.5, "font-weight": 800, "font-family": "Nunito, sans-serif", fill: litur === "#e3b65c" ? "#23201b" : "#fbf5e6" });
         let linur = [txt];
-        if (txt.length > 17) {
+        if (txt.length > 11) {
           const bilin = [...txt].map((c, j) => c === " " ? j : -1).filter((j) => j > 0);
           const b = bilin.sort((p, q) => Math.abs(p - txt.length / 2) - Math.abs(q - txt.length / 2))[0];
           if (b) linur = [txt.slice(0, b), txt.slice(b + 1)];
         }
-        linur.forEach((l, j) => { const ts = document.createElementNS(NS, "tspan"); ts.setAttribute("x", 22); ts.setAttribute("y", linur.length === 1 ? 2.4 : (j ? 7 : -1.8)); ts.textContent = l; t.append(ts); });
+        linur.forEach((l, j) => { const ts = document.createElementNS(NS, "tspan"); ts.setAttribute("x", 20); ts.setAttribute("y", linur.length === 1 ? 3.6 : (j ? 10 : -2.6)); ts.textContent = l; t.append(ts); });
       });
       baeta("circle", { r: 14, fill: "#f6efdd", stroke: "#23201b", "stroke-width": 3 });
       const nidurstada = h("div", { "aria-live": "polite" });
@@ -1084,6 +1122,8 @@ window.raesaDagatal = (CONFIG) => {
       el.append(h("p", {}, dg.inngangur || "Veldu á tvo reiti til að skipta þeim. Raðaðu myndinni saman."));
       const mynd = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = dg.mynd; });
       if (!mynd) { el.append(bref(dg.texti)); return; }
+      // Ferningur úr myndinni: "fokus"/"fokusX" velja staðinn, "adradur" þysjar inn.
+      const hlutfall = 1;
       const hlid = Math.min(mynd.naturalWidth, mynd.naturalHeight) * Math.min(1, dg.adradur ?? 1);
       const cv = document.createElement("canvas"); cv.width = cv.height = 900;
       cv.getContext("2d").drawImage(mynd, (mynd.naturalWidth - hlid) * (dg.fokusX ?? .5), (mynd.naturalHeight - hlid) * (dg.fokus ?? .3), hlid, hlid, 0, 0, 900, 900);
@@ -1091,7 +1131,7 @@ window.raesaDagatal = (CONFIG) => {
       let rod = stokka([...Array(N * N).keys()]);
       while (rod.every((v, i) => v === i)) rod = stokka(rod);
       let valinn = null, faersur = 0, buid = false;
-      const bord = h("div", { class: "pusl", style: `--n:${N}` });
+      const bord = h("div", { class: "pusl", style: `--n:${N};--hlutfall:${hlutfall}` });
       const stadaEl = h("p", { class: "dauft midja", role: "status" }, "Færslur: 0");
       const lok = h("div", {});
       function teikna() {
@@ -1107,7 +1147,7 @@ window.raesaDagatal = (CONFIG) => {
         valinn = null; teikna();
         if (rod.every((v, k) => v === k)) {
           buid = true; bord.classList.add("buid"); stadaEl.textContent = `Komið! ${faersur} færslur.`;
-          setTimeout(() => { hjartaRegn(bord); lok.append(bref(dg.texti)); lok.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, hreyfingLeyfd ? 500 : 0);
+          setTimeout(() => { hjartaRegn(bord); lok.append(astarbref(dg, dg.dagur, [].concat(dg.texti || []).join(" ") || undefined)); lok.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, hreyfingLeyfd ? 500 : 0);
         }
       }
       teikna();
@@ -1337,7 +1377,7 @@ window.raesaDagatal = (CONFIG) => {
           const valdirTakkar = [...bord.children].filter((b) => valin.has(b.textContent));
           valdirTakkar.forEach((b, i) => { b.style.animationDelay = i * 70 + "ms"; b.classList.add("hoppa"); });
           setTimeout(() => {
-            valin.clear(); leysa(g); segja(["Já!", "Einmitt!", "Vel gert!", "Frábært!"][leyst.length - 1] || "Já!");
+            valin.clear(); leysa(g); segja(hrosa());
             if (!eftir.length) lok(true); else teikna();
           }, hreyfingLeyfd ? 520 : 0);
           return;
@@ -1400,7 +1440,17 @@ window.raesaDagatal = (CONFIG) => {
     recap(el, dg) {
       let nr = 0;
       const n = dg.spjold.length;
+      // "bref": ef til staðar kemur bréfið (með konfettí) á eftir síðustu glærunni.
+      const medBref = !!dg.bref;
       const syna = () => {
+        if (medBref && nr === n) {
+          el.replaceChildren();
+          TEGUNDIR.lok(el, { texti: dg.bref });
+          el.append(h("div", { class: "rod", style: "justify-content:space-between" },
+            h("button", { class: "takki ljos", type: "button", onclick: () => { nr--; syna(); } }, "Fyrri"),
+            h("button", { class: "takki ljos", type: "button", onclick: () => { nr = 0; syna(); } }, "Aftur frá byrjun")));
+          return;
+        }
         const s = dg.spjold[nr];
         // "mynd" má vera ein slóð eða listi af slóðum (þá birtast þær saman, smá skakkar).
         const myndir = [].concat(s.mynd || []);
@@ -1414,7 +1464,7 @@ window.raesaDagatal = (CONFIG) => {
           h("div", { class: "rod", style: "justify-content:space-between" },
             h("span", { class: "framvinda", style: "margin:0" }, `${nr + 1} af ${n}`),
             nr > 0 ? h("button", { class: "takki ljos", type: "button", onclick: () => { nr--; syna(); } }, "Fyrri") : "",
-            nr + 1 < n ? h("button", { class: "takki", type: "button", onclick: () => { nr++; syna(); } }, "Næsta")
+            nr + 1 < n || medBref ? h("button", { class: "takki", type: "button", onclick: () => { nr++; syna(); } }, "Næsta")
                        : h("button", { class: "takki ljos", type: "button", onclick: () => { nr = 0; syna(); } }, "Aftur frá byrjun")),
           nr + 1 === n ? verdlaun(dg.verdlaun && { mynd: dg.verdlaun.mynd, texti: dg.verdlaun.texti }) : "");
       };
@@ -1490,7 +1540,7 @@ window.raesaDagatal = (CONFIG) => {
         const n = merki.filter(Boolean).length;
         if (n === rod.length) {
           buid = true; merki = null; teikna(); athuga.remove();
-          stadaEl.textContent = tilraunir === 1 ? "Allt rétt í fyrstu tilraun!" : `Allt rétt! Þú náðir þessu í ${tilraunir} tilraunum.`;
+          stadaEl.textContent = tilraunir === 1 ? "Allt rétt í fyrstu tilraun!" : `Allt rétt í ${tilraunir} tilraunum!`;
           setTimeout(() => { hjartaRegn(listi); lok.append(astarbref(dg, dg.dagur)); lok.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, hreyfingLeyfd ? 500 : 0);
           return;
         }
@@ -1507,6 +1557,101 @@ window.raesaDagatal = (CONFIG) => {
         stadaEl,
         h("div", { class: "rod", style: "justify-content:center" }, athuga),
         lok);
+    },
+
+    skreyta(el, dg, d) {
+      // Hún velur skraut og pikkar á tréð. Skreytingin vistast; "Kveikja á trénu" lætur ljósin blikka og sýnir hrós.
+      const NS = "http://www.w3.org/2000/svg", LYK = "dagatal-tre-" + CONFIG.ar;
+      const TRE = [[150, 22, 62, 140, 238, 140], [150, 78, 42, 232, 258, 232], [150, 150, 26, 322, 274, 322]];
+      const inni = (x, y) => TRE.some(([ax, ay, bx, by, cx, cy]) => {
+        const d1 = (x - bx) * (ay - by) - (ax - bx) * (y - by), d2 = (x - cx) * (by - cy) - (bx - cx) * (y - cy), d3 = (x - ax) * (cy - ay) - (cx - ax) * (y - ay);
+        return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+      });
+      const LITIR = ["#c8102e", "#e3b65c", "#f6efdd", "#2f6fb0", "#8e3fb0"];
+      const stjornuPunktar = (cx, cy, R, r) => Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r : R; return `${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`; }).join(" ");
+      const e = (n, a, ...born) => { const x = document.createElementNS(NS, n); for (const k in a) x.setAttribute(k, a[k]); born.forEach((b) => x.append(b)); return x; };
+      function teiknaSkraut(o) {
+        if (o.t === "kula") return e("g", { class: "skraut" }, e("circle", { cx: o.x, cy: o.y, r: 11, fill: o.c, stroke: "#23201b", "stroke-width": 1.5 }), e("circle", { cx: o.x - 4, cy: o.y - 4, r: 3, fill: "rgba(255,255,255,.65)" }), e("rect", { x: o.x - 3, y: o.y - 14, width: 6, height: 4, fill: "#b9a27a" }));
+        if (o.t === "ljos") return e("g", { class: "skraut ljos" }, e("circle", { cx: o.x, cy: o.y, r: 9, fill: "rgba(255,213,107,.35)" }), e("circle", { cx: o.x, cy: o.y, r: 4.5, fill: "#ffe48a", stroke: "#c9a23a", "stroke-width": 1 }));
+        if (o.t === "stafur") return e("g", { class: "skraut" }, e("path", { d: `M${o.x + 4} ${o.y + 12} L${o.x + 4} ${o.y - 4} a5 5 0 0 0 -10 0`, fill: "none", stroke: "#fff", "stroke-width": 5, "stroke-linecap": "round" }), e("path", { d: `M${o.x + 4} ${o.y + 12} L${o.x + 4} ${o.y - 4} a5 5 0 0 0 -10 0`, fill: "none", stroke: "#c8102e", "stroke-width": 5, "stroke-linecap": "round", "stroke-dasharray": "3 3" }));
+        if (o.t === "stjarna") return e("polygon", { class: "skraut stjarna-skraut", points: stjornuPunktar(150, 20, 20, 8.5), fill: "#ffd56b", stroke: "#23201b", "stroke-width": 1.5 });
+      }
+      let skraut = []; try { skraut = JSON.parse(localStorage.getItem(LYK) || "[]") || []; } catch (_) {}
+      const vistaT = () => { try { localStorage.setItem(LYK, JSON.stringify(skraut)); } catch (_) {} };
+      let valid = "kula", litur = 0;
+      const svg = e("svg", { viewBox: "0 0 300 360", class: "tre-svid", role: "img", "aria-label": "Jólatré til að skreyta" });
+      svg.append(
+        e("rect", { x: 135, y: 318, width: 30, height: 34, rx: 3, fill: "#7a4a24" }),
+        ...TRE.slice().reverse().map(([ax, ay, bx, by, cx, cy], i) => e("polygon", { points: `${ax},${ay} ${bx},${by} ${cx},${cy}`, fill: ["#1f6b45", "#22774c", "#268253"][i], stroke: "#154a30", "stroke-width": 2, "stroke-linejoin": "round" })));
+      const lag = e("g", {}); svg.append(lag);
+      const teikna = () => { lag.replaceChildren(...skraut.map(teiknaSkraut)); afturkalla.disabled = !skraut.length; klara.disabled = skraut.filter((o) => o.t !== "stjarna").length < 5; };
+      svg.addEventListener("click", (ev) => {
+        if (svg.classList.contains("kveikt")) return;
+        const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+        const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+        if (valid === "stjarna") { skraut = skraut.filter((o) => o.t !== "stjarna"); skraut.push({ t: "stjarna" }); vistaT(); teikna(); return; }
+        if (!inni(p.x, p.y)) return;
+        const o = { t: valid, x: Math.round(p.x), y: Math.round(p.y) };
+        if (valid === "kula") { o.c = LITIR[litur % LITIR.length]; litur++; }
+        skraut.push(o); vistaT(); teikna();
+      });
+      const takn = { kula: '<circle cx="16" cy="18" r="10" fill="#c8102e" stroke="#23201b" stroke-width="1.5"/><circle cx="12" cy="14" r="2.5" fill="#fff" opacity=".7"/>', ljos: '<circle cx="16" cy="16" r="10" fill="rgba(255,213,107,.4)"/><circle cx="16" cy="16" r="5" fill="#ffe48a" stroke="#c9a23a"/>', stafur: '<path d="M19 28V12a5 5 0 0 0-10 0" fill="none" stroke="#c8102e" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 3"/>', stjarna: `<polygon points="${stjornuPunktar(16, 17, 13, 5.5)}" fill="#ffd56b" stroke="#23201b" stroke-width="1.5"/>` };
+      const heiti = { kula: "Kúla", ljos: "Ljós", stafur: "Jólastafur", stjarna: "Stjarna efst" };
+      const bakki = h("div", { class: "tre-bakki", role: "toolbar", "aria-label": "Skraut" }, Object.keys(takn).map((t) => {
+        const b = h("button", { type: "button", "aria-label": heiti[t], "aria-pressed": t === valid ? "true" : "false", onclick: () => { valid = t; bakki.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false")); } });
+        b.innerHTML = `<svg viewBox="0 0 32 32">${takn[t]}</svg>`; return b;
+      }));
+      const afturkalla = h("button", { class: "midi-afturkalla", type: "button", onclick: () => { skraut.pop(); vistaT(); teikna(); } }, "Afturkalla");
+      const hreinsa = h("button", { class: "midi-afturkalla", type: "button", onclick: () => { skraut = []; vistaT(); svg.classList.remove("kveikt"); lok.replaceChildren(); klara.hidden = false; teikna(); } }, "Byrja upp á nýtt");
+      const lok = h("div", {});
+      const klara = h("button", { class: "takki", type: "button", onclick: () => {
+        svg.classList.add("kveikt"); klara.hidden = true;
+        if (!skraut.some((o) => o.t === "stjarna")) { skraut.push({ t: "stjarna" }); vistaT(); teikna(); }
+        hjartaRegn(svg); lok.replaceChildren(astarbref(dg, d, [].concat(dg.texti || []).join(" ") || undefined));
+        setTimeout(() => lok.scrollIntoView({ block: "nearest", behavior: "smooth" }), 300);
+      } }, "Kveikja á trénu");
+      el.append(h("p", {}, dg.inngangur || "Veldu skraut og pikkaðu á tréð. Stjarnan fer alltaf efst."), bakki, svg,
+        h("div", { class: "tre-adgerdir" }, afturkalla, hreinsa), h("div", { class: "rod", style: "justify-content:center" }, klara), lok);
+      teikna();
+    },
+
+    haerra(el, dg, d) {
+      // Hún giskar á fjölda daga síðan dagsetning; fær "Hærra"/"Lægra" þar til rétt.
+      const MAN = ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"];
+      const idag = nuna(); const dagNr = (dt) => Math.floor(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) / 864e5);
+      const spurningar = dg.spurningar.map((s) => { const [y, m, dd] = s.dags.split("-").map(Number); const dt = new Date(y, m - 1, dd); return { ...s, svar: dagNr(idag) - dagNr(dt), texti: `${dd}. ${MAN[m - 1]} ${y}` }; });
+      let nr = 0, alls = 0;
+      const syna = () => {
+        const s = spurningar[nr]; let tilraunir = 0;
+        const listi = h("ul", { class: "hl-listi", "aria-live": "polite" });
+        const inntak = h("input", { type: "number", inputmode: "numeric", min: "0", placeholder: "Fjöldi daga", "aria-label": "Ágiskun" });
+        const takki = h("button", { class: "takki", type: "submit" }, "Giska");
+        const lokS = h("div", {});
+        const form = h("form", { class: "hl-form", onsubmit: (e) => {
+          e.preventDefault();
+          const g = parseInt(inntak.value, 10); if (!Number.isFinite(g)) return;
+          tilraunir++; alls++;
+          const nalaegt = Math.abs(g - s.svar) <= Math.max(3, Math.round(s.svar * .02));
+          if (g === s.svar) {
+            listi.prepend(h("li", { class: "rett" }, h("span", {}, String(g)), h("span", {}, "Rétt!")));
+            form.remove();
+            lokS.append(h("div", { class: "hl-rett" }, h("div", { class: "stig" }, `${s.svar} dagar`), h("p", { class: "dauft" }, `Síðan ${s.texti} · ${tilraunir} ${tilraunir === 1 ? "tilraun" : "tilraunir"}`)),
+              h("div", { class: "rod", style: "justify-content:center" }, h("button", { class: "takki", type: "button", onclick: () => { nr++; nr < spurningar.length ? syna() : lok(); } }, nr + 1 < spurningar.length ? "Næsta" : "Klára")));
+            lokS.querySelector(".takki").focus();
+            return;
+          }
+          const upp = g < s.svar;
+          listi.prepend(h("li", { class: upp ? "haerra" : "laegra" }, h("span", {}, String(g)), h("span", {}, (upp ? "↑ Hærra" : "↓ Lægra") + (nalaegt ? ", en nálægt!" : ""))));
+          inntak.value = ""; inntak.focus();
+        } }, inntak, takki);
+        el.replaceChildren(
+          nr === 0 && dg.inngangur ? h("p", {}, dg.inngangur) : "",
+          h("div", { class: "framvinda" }, `${nr + 1} af ${spurningar.length}`),
+          h("p", { class: "hl-spurning" }, s.sp), form, lokS, listi);
+        setTimeout(() => inntak.focus({ preventScroll: true }), 50);
+      };
+      const lok = () => el.replaceChildren(h("div", { class: "midja" }, h("div", { class: "stig" }, `${alls} tilraunir`), h("p", {}, "samtals"), astarbref(dg, d, [].concat(dg.texti || []).join(" ") || undefined)));
+      syna();
     },
 
     lok(el, dg) {
