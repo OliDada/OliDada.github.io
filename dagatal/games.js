@@ -56,7 +56,7 @@
       keys.forEach((key,c)=>{key.className='word-key '+(best[c]||'')+(c==='Enter'||c==='Backspace'?' word-action':'');key.disabled=finished();});
       hint.disabled=finished();retry.hidden=!finished();
       if(guesses.includes(answer)){message.textContent=config.vann?'':config.skilabod;config.vann?.();}
-      else if(finished())message.textContent='Orðið var '+answer+'. Þú mátt alltaf prófa aftur.';
+      else if(finished())message.textContent='Ekki í þetta skiptið. Prófaðu aftur!';
     }
     // QWERTY positions, Icelandic letters and a separate accent row.
     [['Q','W','E','R','T','Y','U','I','O','P','Ð'],['A','S','D','F','G','H','J','K','L','Æ','Ö'],['Enter','Z','X','C','V','B','N','M','Þ','Backspace'],['Á','É','Í','Ó','Ú','Ý']].forEach(row=>{

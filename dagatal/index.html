@@ -456,6 +456,8 @@ dialog::backdrop{background:#071c17c9;backdrop-filter:blur(3px)}
 .hl-listi li.rett{background:#d9efd9;border-color:#2c7a4b}
 .hl-rett{text-align:center;margin:14px 0 4px}
 .hl-rett .stig{margin-bottom:2px}
+/* ---------- Ekkert zoom við tvísmell á iPhone ---------- */
+html,body,button,a,input,.kassi,.hurd{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -475,7 +477,7 @@ dialog::backdrop{background:#071c17c9;backdrop-filter:blur(3px)}
 <div id="tilkynning" role="status" aria-live="polite"></div>
 <dialog id="gluggi" aria-labelledby="gluggi-titill"><div class="spjald" id="spjald"></div></dialog>
 
-<script src="games.js?v=2"></script>
+<script src="games.js?v=3"></script>
 <script>
 window.raesaDagatal = (CONFIG) => {
   "use strict";
@@ -646,9 +648,10 @@ window.raesaDagatal = (CONFIG) => {
     if (lina) ut.push(lina);
     return ut;
   }
-  async function vistaMida(dg, d, takki) {
-    const fyrri = takki.textContent; takki.disabled = true; takki.textContent = "Augnablik…";
-    try {
+  // Teiknar miðann sem PNG. notadIso: dagsetning fyrir "NOTAÐUR"-stimpilinn (sjálfgefið: vistuð notkun).
+  async function midaMynd(dg, d, notadIso) {
+    const notadDags = notadIso !== undefined ? notadIso : stada.notad[d];
+    {
       try { await Promise.all(["800 64px 'Baloo 2'", "800 30px Nunito, system-ui, sans-serif", "600 30px Nunito, system-ui, sans-serif"].map((f) => document.fonts.load(f))); } catch (_) {}
       const W = 1200, H = 640, c = document.createElement("canvas"); c.width = W; c.height = H;
       const x = c.getContext("2d"), nr = String(d).padStart(2, "0"), stubbur = 950;
@@ -676,15 +679,22 @@ window.raesaDagatal = (CONFIG) => {
       x.save(); x.translate(stubbur + 62, H / 2); x.rotate(Math.PI / 2); x.textAlign = "center"; x.fillStyle = "#663c35"; x.font = "800 30px Nunito, system-ui, sans-serif";
       x.fillText((dg.stubbur || "Miði nr. " + nr).toUpperCase(), 0, 0); x.font = "600 22px Nunito, system-ui, sans-serif"; x.fillText(CONFIG.titill + " " + CONFIG.ar, 0, 40); x.restore();
       x.fillStyle = "#8d7352"; x.font = "700 24px Nunito, system-ui, sans-serif"; x.fillText(`Gildir hjá ${CONFIG.hansNafnThgf} · hvenær sem er`, L, H - 100);
-      if (stada.notad[d]) {
+      if (notadDags) {
         x.save(); x.translate(stubbur - 190, H - 190); x.rotate(-.18); x.strokeStyle = x.fillStyle = "rgba(168,31,45,.85)"; x.lineWidth = 6;
         x.beginPath(); x.roundRect(-150, -62, 300, 124, 14); x.stroke(); x.textAlign = "center";
-        x.font = "800 52px Nunito, system-ui, sans-serif"; x.fillText("NOTAÐUR", 0, 8); x.font = "700 26px Nunito, system-ui, sans-serif"; x.fillText(dagsetning(stada.notad[d]), 0, 44); x.restore();
+        x.font = "800 52px Nunito, system-ui, sans-serif"; x.fillText("NOTAÐUR", 0, 8); x.font = "700 26px Nunito, system-ui, sans-serif"; x.fillText(dagsetning(notadDags), 0, 44); x.restore();
       }
       const m = 56, ut = document.createElement("canvas"); ut.width = W - 2 * m; ut.height = H - 2 * m;
       ut.getContext("2d").drawImage(c, -m, -m);
       const blob = await new Promise((r) => ut.toBlob(r, "image/png"));
       const skra = new File([blob], `midi-${nr}.png`, { type: "image/png" });
+      return skra;
+    }
+  }
+  async function vistaMida(dg, d, takki) {
+    const fyrri = takki.textContent; takki.disabled = true; takki.textContent = "Augnablik…";
+    try {
+      const skra = await midaMynd(dg, d), blob = skra;
       if (navigator.canShare?.({ files: [skra] })) {
         try { await navigator.share({ files: [skra], title: dg.titill }); } catch (_) {}
       } else {
@@ -805,7 +815,13 @@ window.raesaDagatal = (CONFIG) => {
         stimpill());
       const adgerdir = h("div", { class: "midi-adgerdir" });
       const texti = `Ég ætla að nota miðann minn: ${dg.titill}! (${dg.stubbur}) ♡`;
+      // Mynd af miðanum er búin til fyrirfram, svo deilingin geti farið af stað strax við smellinn (iPhone krefst þess).
+      let mynd = null;
+      const undirbua = (iso) => { mynd = null; midaMynd(dg, d, iso).then((f) => { mynd = f; }).catch(() => {}); };
       const senda = async () => {
+        if (mynd && navigator.canShare?.({ files: [mynd] })) {
+          try { await navigator.share({ files: [mynd], text: texti }); return; } catch (e) { if (e.name === "AbortError") return; }
+        }
         // Með símanúmeri: SMS beint til hans. Annars deilingargluggi símans, svo SMS án viðtakanda.
         const simi = String(CONFIG.hansSimi || "").replace(/[^\d+]/g, "");
         if (simi) { location.href = `sms:${simi}?&body=` + encodeURIComponent(texti); return; }
@@ -815,6 +831,7 @@ window.raesaDagatal = (CONFIG) => {
       const vistaTakki = h("button", { class: "takki ljos", type: "button", onclick: () => vistaMida(dg, d, vistaTakki) }, "Vista miða");
       function teikna() {
         if (notadur()) {
+          if (!mynd) undirbua(notadur());
           adgerdir.replaceChildren(
             h("p", { class: "midi-stada" }, `Þú notaðir miðann ${dagsetning(notadur())}.`),
             h("div", { class: "rod" },
@@ -828,6 +845,7 @@ window.raesaDagatal = (CONFIG) => {
         }
       }
       function stadfesta() {
+        undirbua(new Date().toISOString());
         adgerdir.replaceChildren(
           h("p", { class: "midi-stada" }, "Nota miðann núna?"),
           h("div", { class: "rod" },
