@@ -458,6 +458,23 @@ dialog::backdrop{background:#071c17c9;backdrop-filter:blur(3px)}
 .hl-rett .stig{margin-bottom:2px}
 /* ---------- Ekkert zoom við tvísmell á iPhone ---------- */
 html,body,button,a,input,.kassi,.hurd{touch-action:manipulation}
+/* ---------- Margar myndir í skilaboðum ---------- */
+.myndastafli{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px;align-items:center;margin-top:10px}
+.myndastafli .polaroid{width:100%;margin:14px 0 6px;padding:5px 5px 4px}
+.myndastafli .polaroid::before{width:44px;height:14px;top:-8px}
+.myndastafli .polaroid figcaption{font-size:.9rem;min-height:0}
+.myndastafli .polaroid:nth-child(odd){transform:rotate(-3deg)}
+.myndastafli .polaroid:nth-child(even){transform:rotate(2.5deg) translateY(6px)}
+.myndastafli-texti{text-align:center;font-family:var(--hond);font-size:1.5rem;margin:4px 0 0}
+/* ---------- Verðlaun ofan á leiknum ---------- */
+.verdlaun-yfirlag{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(10,30,24,.72);animation:vlInn .25s ease-out both}
+.verdlaun-kort{position:relative;width:min(420px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--pappir);border:2px solid var(--blek);border-radius:18px;box-shadow:0 8px 0 var(--blek);padding:18px 18px 20px;text-align:center;animation:vlUpp .45s cubic-bezier(.3,1.5,.5,1) both}
+.verdlaun-titill{font:700 2rem/1 var(--display);color:var(--tronuber);margin:4px 0 0}
+.verdlaun-kort .polaroid img{max-height:48vh}
+.verdlaun-aftur{margin-top:14px}
+@keyframes vlInn{from{opacity:0}}
+@keyframes vlUpp{from{transform:translateY(30px) scale(.9);opacity:0}}
+@media(prefers-reduced-motion:reduce){.verdlaun-yfirlag,.verdlaun-kort{animation:none}}
 </style>
 </head>
 <body>
@@ -618,7 +635,7 @@ window.raesaDagatal = (CONFIG) => {
   gluggi.addEventListener("click", (e) => { if (e.target === gluggi) gluggi.close(); });
 
   let hreinsaLeik = () => {};
-  gluggi.addEventListener("close", () => { hreinsaLeik(); hreinsaLeik = () => {}; });
+  gluggi.addEventListener("close", () => { hreinsaLeik(); hreinsaLeik = () => {}; gluggi.querySelectorAll(".verdlaun-yfirlag").forEach((x) => x.remove()); });
 
   function opnaGlugga(d) {
     hreinsaLeik(); hreinsaLeik = () => {};
@@ -886,12 +903,25 @@ window.raesaDagatal = (CONFIG) => {
   }
   // Ein lína í lok leiks. Ef verðlaunin eru mynd birtist hún líka.
   function astarbref(dg, d, texti) {
-    // Eitt hrós í lok leiks: texti sem leikurinn sendir (t.d. skilaboð sem Óli skrifaði) eða annars
-    // hrós úr hrosListi – hver dagur fær sitt eigið, alltaf það sama.
+    // Verðlaun í lok leiks: birtast ofan á leiknum (mynd, texti og hrós). Í leiknum sjálfum
+    // verður eftir takki til að opna þau aftur.
     const listi = Array.isArray(CONFIG.hrosListi) && CONFIG.hrosListi.length ? CONFIG.hrosListi : HROS;
     const t = texti || dg.lokahros || listi[(d || 0) % listi.length];
-    const mynd = dg.verdlaun?.mynd ? ljosmynd(dg.verdlaun.mynd, "") : "";
-    return h("div", { class: "lokaord" }, mynd, h("p", { class: "hros" }, t));
+    const smida = () => h("div", { class: "lokaord" },
+      dg.verdlaun?.mynd ? ljosmynd(dg.verdlaun.mynd, dg.verdlaun.myndatexti || "") : "",
+      h("p", { class: "hros" }, t));
+    const opna = () => {
+      gluggi.querySelector(".verdlaun-yfirlag")?.remove();
+      const kort = h("div", { class: "verdlaun-kort", role: "dialog", "aria-label": "Verðlaun" },
+        h("p", { class: "verdlaun-titill" }, "Vel gert!"), smida(),
+        h("div", { class: "rod", style: "justify-content:center" }, h("button", { class: "takki", type: "button", onclick: () => yfirlag.remove() }, "Áfram")));
+      const yfirlag = h("div", { class: "verdlaun-yfirlag", onclick: (e) => { if (e.target === yfirlag) yfirlag.remove(); } }, kort);
+      gluggi.append(yfirlag);
+      if (hreyfingLeyfd) hjartaRegn(kort);
+      setTimeout(() => kort.querySelector(".takki")?.focus({ preventScroll: true }), 50);
+    };
+    setTimeout(opna, hreyfingLeyfd ? 350 : 0);
+    return h("div", { class: "midja verdlaun-aftur" }, h("button", { class: "takki ljos", type: "button", onclick: opna }, "Sjá verðlaunin aftur"));
   }
 
 
@@ -929,7 +959,15 @@ window.raesaDagatal = (CONFIG) => {
     snake(el, dg, d) { raesaLeik("snake", el, dg, d); },
     skilabod(el, dg) {
       el.append(bref(dg.texti));
-      if (dg.mynd) el.append(ljosmynd(dg.mynd, dg.myndatexti));
+      // "mynd" má vera ein slóð eða listi; "myndatexti" sömuleiðis (texti undir hverri mynd).
+      const myndir = [].concat(dg.mynd || []), textar = [].concat(dg.myndatexti || []);
+      if (myndir.length === 1) el.append(ljosmynd(myndir[0], textar[0]));
+      else if (myndir.length > 1) {
+        // Hlið við hlið. Einn texti = undir allri röðinni; annars einn undir hverri mynd.
+        const einn = textar.length === 1;
+        el.append(h("div", { class: "myndastafli", style: `--n:${myndir.length}` }, myndir.map((m, i) => ljosmynd(m, einn ? "" : (textar[i] || "")))));
+        if (einn) el.append(h("p", { class: "myndastafli-texti" }, textar[0]));
+      }
     },
 
     inngangur(el, dg) {
