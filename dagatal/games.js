@@ -54,7 +54,7 @@
         }grid.append(line);
       }
       keys.forEach((key,c)=>{key.className='word-key '+(best[c]||'')+(c==='Enter'||c==='Backspace'?' word-action':'');key.disabled=finished();});
-      hint.disabled=finished();retry.hidden=!finished();
+      hint.disabled=finished();hint.hidden=!config.visbending;retry.hidden=!finished();
       if(guesses.includes(answer)){message.textContent=config.vann?'':config.skilabod;config.vann?.();}
       else if(finished())message.textContent='Ekki í þetta skiptið. Prófaðu aftur!';
     }

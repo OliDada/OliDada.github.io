@@ -494,7 +494,7 @@ html,body,button,a,input,.kassi,.hurd{touch-action:manipulation}
 <div id="tilkynning" role="status" aria-live="polite"></div>
 <dialog id="gluggi" aria-labelledby="gluggi-titill"><div class="spjald" id="spjald"></div></dialog>
 
-<script src="games.js?v=3"></script>
+<script src="games.js?v=4"></script>
 <script>
 window.raesaDagatal = (CONFIG) => {
   "use strict";
@@ -1087,7 +1087,7 @@ window.raesaDagatal = (CONFIG) => {
         svg.style.transform = `rotate(${360 * 6 - (k + .5) * bil}deg)`;
         setTimeout(() => { takki.remove(); nidurstada.append(vinningur(eftir[k])); uppfaeraVeski(); }, hreyfingLeyfd ? 4400 : 50);
       } }, "Snúa hjólinu");
-      el.append(h("p", {}, "Einn snúningur, eitthvað gott í boði mínu."),
+      el.append(h("p", {}, "Ég splæsi."),
         h("div", { class: "hjolsvid" }, h("div", { class: "bendill" }), svg),
         h("div", { class: "midja" }, takki), nidurstada);
     },
