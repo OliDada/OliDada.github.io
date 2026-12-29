@@ -23,7 +23,7 @@ one new piece of gear on the road (`GIFT`).
 | `heroes.js` | Who you can be (`HEROES`): fixed starting gear, life, speed, trait, way of walking, voice and lines |
 | `models.js` | What heroes, enemies and bosses look like, split into moving parts |
 | `gear.js` | All gear (`IT`), when it acts (`WHEN`), how rare it is (`RAR`, `pull`), the hero's outfit |
-| `families.js` | What makes a build: the five families and their bonuses (`FAM`), and pairs that become something new (`PAIRS`) |
+| `families.js` | What makes a build: the five families and their bonuses (`FAM`), and pairs that become something new (`PAIRS`, each needs a shape in `FAB`) |
 | `scenery.js` | How trees, houses, hedges, rocks, crates, bridges and the rest are built. Builders only; `world.js` bakes them |
 | `world.js` | The regions (`THEMES`), clearing sizes and shapes (`SIZES`, `shapeOf`), how they join (`WAY`, `plan`), building one |
 | `edges.js` | The curved outline of the land: moves the outermost corners (`bendEdges`), and builds banks and hedges from them (`bank`, `face_up`). Never uses `Math.random` |
@@ -46,6 +46,8 @@ one new piece of gear on the road (`GIFT`).
 | `body.js` | How each hero is built (`BOD`), how gear changes the body under it (`CHG`, drawn by `PART`), and what six of one family turns you into (`CREA`) |
 | `finds.js` | Spells (`SPELL`), which take the right button away from the weapon, and what the second batch of gear does |
 | `skillpics.js` | The drawings on the skill buttons (`SKD`, and `RDD` for rides), and the gold |
+| `fabled.js` | The shape of every fabled piece (`FAB`), and what those and the newer pieces add to your body (`PART`, `CHG`) |
+| `trove.js` | Four weapons, bracing (`set_`, `heavyNow`), what the third batch of pieces does, the list of fabled pieces you could make (`ready_`) |
 | `smithui.js` | Comparing gear with what you wear (`cmp_`), the smith's screen, the icons on the map (`MAPI`) |
 | `grips.js` | What the right button does with each weapon (`RM`), throwing enemies over edges, which region each piece belongs to (`HOME`), pictures and hints for pairs |
 | `icons.js` | A drawing for each level-up choice (`DRAW`) |
