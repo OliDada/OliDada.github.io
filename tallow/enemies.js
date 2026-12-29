@@ -24,7 +24,7 @@ const KS={ // hp, damage, speed, radius, reach, windup, cooldown
  owl:{m:'owl',s:1.95,hp:540,d:17,sp:3,r:1.05,boss:1,n:'The Owl Bishop',tag:'You are being too loud',c:'#e0e8dc',st:'#9ca6b4'},
  stove:{m:'stove',s:1.7,hp:470,d:20,sp:2.2,r:1.35,boss:1,n:'The Baker\'s Oven',tag:'Too tough to hit. Make him hit something',c:'#575369',st:'#343044',armour:1}};
 // gear is where your damage comes from, and it does not keep up with this by itself
-const easeK=()=>1/(1+.085*(P.floor-1)),hpK=()=>1.1+(P.floor-1)*1.4+Math.max(0,P.floor-3)*1.1,dK=()=>1.2+(P.floor-1)*.26+Math.max(0,P.floor-3)*.27;
+const easeK=()=>1/(1+.085*(P.floor-1)),hpK=()=>1.1+(P.floor-1)*1.4+Math.max(0,P.floor-3)*1.45,dK=()=>1.2+(P.floor-1)*.26+Math.max(0,P.floor-3)*.4;
 function spawn(k,x,z,champ=0,sc=1){const b=KS[k],e={k,b,x,z,y:0,vx:0,vz:0,vy:0,f:rnd(TAU),mx:b.hp*(b.boss?1.9+(P.floor-1)*1.9+Math.max(0,P.floor-3)*.35:hpK())*easeK()*(1+.08*(P.un||0))*(champ?3:1),s:b.s*(champ?1.3:1)*sc,r:b.r*(champ?1.2:1)*sc,d:b.d*dK()*(champ?1.25:1),cd:rnd(1.2,.4),wind:0,flash:0,act:1,champ,ph:rnd(9),lean:0,arm:0,sp:b.sp*rnd(1.1,.92)*(champ?1.12:1),orb:pick([-1,1]),hit:0,stun:0,age:0,armour:b.armour};e.hp=e.mx;foeTweak(e);E.push(e);return e}
 const shot=(x,z,f,v,d,o={})=>shots.length<230&&shots.push({x,z,vx:Math.sin(f)*v,vz:Math.cos(f)*v,d,t:4,r:.24,c:'#ffb03c',...o});
 const nova=(e,n,v=5.5,off=rnd(TAU),o)=>{SND.fire();for(let i=0;i<n;i++)shot(e.x+Math.sin(off+i/n*TAU)*e.r*.8,e.z+Math.cos(off+i/n*TAU)*e.r*.8,off+i/n*TAU,v,e.d*.8,o)};

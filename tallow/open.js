@@ -63,7 +63,7 @@ function mixPlan(f,io){const E_=io.out.includes('E'),N_=io.out.includes('N'),x0=
   for(let i=C.length;i--;)if(C[i].type=='mark')C.splice(i,1);const X0=Math.min(...L.map(r=>r.x)),Z0=Math.min(...L.map(r=>r.z)),X1=Math.max(...L.map(r=>r.x+r.w)),Z1=Math.max(...L.map(r=>r.z+r.d));for(const r of C)r.lv=0;L.splice(1,0,...C);L.fld={type:'field',x:X0,z:Z0,w:X1-X0,d:Z1-Z0,cx:st.cx,cz:st.cz,H,W:W_};return L}
  return null}
 {const p0=plan;plan=function(f,io){return isOpen()&&mixPlan(f,io)||p0(f,io)};
- const s0=shapeOf;shapeOf=function(r){if(r.mask){r.m=r.mask.slice();return}s0(r)};
+ const s0=shapeOf;shapeOf=function(r){if(r.mask){r.m=r.mask.slice();return}s0(r);if(TH.k=='count')r.m.fill(1)};
  const c0=pieces;let wild_=null;pieces=function(r){const F=rooms.fld;if(F&&wild_!=F){wild_=F;wild(F)}if(!r.open)c0(r)};
  const b0=buildFloor;buildFloor=function(f,key,dir){const hv=HVo;HV=HVo=null;b0(f,key,dir);const F=rooms.fld;if(F){HV=F.H;lift_(F);for(const[k,x,z,s,ry,c]of F.trees)fix(SCEN[k]||PROP[k],x,0,z,ry??hs(x,z)*TAU,s,0,0,c||(k==TH.tree&&DRESS[TH.k].tree?new T.Color(DRESS[TH.k].tree):norm1));fixAt=-9}level.traverse(o=>unlit_(o.material));HVo=hv}}
 // a square's corners, turned so that it folds beside a corner that stands alone, not through it
@@ -114,8 +114,7 @@ function prowl(dt){if(!P.late||P.late.f!=P.floor)P.late={f:P.floor,t:0,n:0,sp:0}
  let b=Math.min(11,2+lv*1.4);const v=Math.hypot(me.vx,me.vz)>2?Math.atan2(me.vx,me.vz):rnd(TAU);for(let g=0;g<50;g++){const f=v+rnd(1.3,-1.3)*(1+g*.08),d=rnd(21,17),x=me.x+Math.sin(f)*d,z=me.z+Math.cos(f)*d;if(!roomy(x,z,.8)||!(flow[ix(Math.floor(x),Math.floor(z))]>0)||rooms.some(r=>(!r.clear||r.type=='smith')&&inRoom(r,x,z,-2)))continue;
   let first=1;for(let q=0;q<12&&b>0;q++){const k=pick(TH.foes);if(KS[k].root||KS[k].$>b+.6&&!first)continue;b-=KS[k].$;first=0;const[X,Z]=near1(x+rnd(1.8,-1.8),z+rnd(1.8,-1.8)),e=spawn(k,X,Z,lv>3.5&&Math.random()<.1?1:0);e.prowl=1;e.sp*=1.12;Q.sp+=KS[k].$;if(Q.sp>70&&Math.random()<Math.min(.85,(Q.sp-70)/80))e.poor=1}break}}
 // the light goes with the hour, and comes back when the boss is down
-const DUSK=new T.Color('#ff8a50'),NIGHT=new T.Color('#6a6ac8');
-function dusk(dt){const F=rooms.fld;if(seam)return;const w=F&&!bossR.clear?clamp((late()-90)/220,0,1):0;if(!w&&!lookK)return;const k0=lookK;lookK+=(w-lookK)*Math.min(1,dt*(w?1.5:.7));if(lookK<.004&&!w)lookK=0;const k=lookK;mixC(sun.color,TH.sun[0],TH.sun[0],0);sun.color.lerp(DUSK,Math.min(1,k*1.3)*.75);sun.intensity=TH.sun[1]*1.15*(1-.5*k);mixC(hemi.color,TH.hemi[0],TH.hemi[0],0);hemi.color.lerp(NIGHT,k*.7);hemi.intensity=TH.hemi[2]*1.12*(1-.32*k);TH.ground.forEach((c,i)=>landM.uniforms.c.value[i].set(c).multiply(LK.b.setRGB(1-.52*k,1-.55*k,1-.36*k)))}
+function dusk(dt){const F=rooms.fld,w=F&&!seam&&!bossR.clear?clamp((late()-90)/220,0,1):0;if(!w&&!lookK)return;lookK+=(w-lookK)*Math.min(1,dt*(w?1.5:.7));if(lookK<.004&&!w)lookK=0;const k=lookK;post.uniforms.dk.value.set(1-.34*k,1-.4*k,1-.16*k)}
 {const l0=lock;lock=function(r){l0(r);if(rooms.fld&&r!=bossR){for(const e of E)if(e.camp&&!e.idle){e.idle=1;e.x=e.hx_;e.z=e.hz_;e.hp=e.mx;e.wind=0}for(const e of E)if(e.prowl&&!inRoom(r,e.x,e.z))e.lost_=1;E=E.filter(e=>!e.lost_)}if(r==bossR&&rooms.fld){for(const e of E)if(!e.b.boss)spray(e.x,.6,e.z,'#9c948c',8,3,.14);E=E.filter(e=>e.b.boss)}};
  const r0=roomStep;roomStep=function(dt){dusk(dt);const F=rooms.fld;if(!F||seam&&!start.seen||cur==bossR&&cur.lock&&!cur.clear||cur==null)return r0(dt);const r=rooms.find(q=>inRoom(q,me.x,me.z));
   // gates are shut round you, or you are in one of the small clearings: as anywhere else
@@ -127,4 +126,4 @@ function dusk(dt){const F=rooms.fld;if(seam)return;const w=F&&!bossR.clear?clamp
    else if(!campOf(q).length){over_(q);if(q.type=='treasure')say('Nobody is guarding it now')}
    else if(d<26&&!panel&&Math.random()<dt*5&&q.type!='treasure'){const s=stuff.find(s=>s.fire&&inRoom(q,s.x,s.z));if(s)spray(s.x+rnd(.2,-.2),1+rnd(1.5),s.z,pick(['#8a889a','#a9a8b2','#6e6b80']),1,.5,.34,6,emb)}}
   if(!bossR.clear)prowl(dt);{const n=E.some(e=>awake(e)&&Math.hypot(e.x-me.x,e.z-me.z)<12);fightM=n?2.5:fightM-dt;const on=fightM>0;if(on!=F.mus){F.mus=on;tallowMusic_('fight',on)}}};
- const e0=enter;enter=function(walk){lookK=0;e0(walk);if(rooms.fld){drawMap();later.push({t:6.5,fn:()=>{if(!META.roam){META.roam=1;saveMeta();say('Go where you like','It gets late, and they come looking')}}})}}}
+ const e0=enter;enter=function(walk){if(!walk){lookK=0;post.uniforms.dk.value.set(1,1,1)}e0(walk);if(rooms.fld){drawMap();later.push({t:6.5,fn:()=>{if(!META.roam){META.roam=1;saveMeta();say('Go where you like','It gets late, and they come looking')}}})}}}

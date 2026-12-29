@@ -54,6 +54,7 @@ one new piece of gear on the road (`GIFT`).
 | `smithui.js` | Comparing gear with what you wear (`cmp_`), the smith's screen, the icons on the map (`MAPI`) |
 | `open.js` | Open regions (`OPEN`, all but the Counting House): the ground plan (`mixPlan`), heights of the ground (`HV`, `hgt`, `heights`), banks and ramps, camps, wanderers, the hour getting late |
 | `places.js` | The big places of each region (`PLACES`, three or four are drawn per journey), the recipes that fill them (`COOK`), their props, and the smith's yard |
+- `kin.js`: the Frost and Flock families (geese, crows, snowballs), what their ten pieces do, how characters are earned, and drinking.
 | `grips.js` | What the right button does with each weapon (`RM`), throwing enemies over edges, which region each piece belongs to (`HOME`), pictures and hints for pairs |
 | `icons.js` | A drawing for each level-up choice (`DRAW`) |
 | `gearui.js` | The gear screen (figure, bag, comparison) and the mouse pointers |
@@ -71,7 +72,7 @@ file, raise its `?v=` number in `index.html`.
 - **New gear**: `IT`, `WHEN` and the rarity list in `gear.js`, then react to `has('id')` in `combat.js`. A weapon also
   needs a branch in `shape` and three moves in `SWING`.
 - **Combining**: same place only, two pieces at most, never undone (`full2`, `fuse`). A new pair goes in `PAIRS`, then
-  react to `has('+name')`. Every new piece of gear needs a family in `FAM`. Bonuses are read with `fam('fire') >= 2`.
+  react to `has('+name')`. Every new piece of gear needs a family in `FAM` (seven, which is as many as anyone can keep in their head). Bonuses are read with `fam('fire') >= 2`.
 - **New hero**: also needs a line in `SPEC` and an icon in `sIC` (`growth.js`).
 - **New choice**: a line in `BOON`; read it with `boon('name')`, or apply it in `growStats`.
 - **New twist**: a line in `TWIST`, then ask `twist=='name'` where it matters (`secrets.js`).
@@ -99,3 +100,5 @@ file, raise its `?v=` number in `index.html`.
 - **How a place is dressed**: `DRESS` in `world.js` says what stands in the way (`lump`), what lies along the edges (`edge`), and the
   colours of bushes and bridges. Everything beyond the clearings is sown with room around it (`RAD`), so nothing grows into a house.
 - **Growing things** are `foliage`: rough lumps covered in tufts. Never a bare ball or box. Edge greenery is drawn most often, so keep it light.
+- **Prices at the smith**: `joinC` in `combat.js`. A fabled piece costs more for each one you already have. How many potions you can carry: `potM`.
+- **Dusk** is a tint over the finished picture (`dk` in `render.js`). Never change the sun slowly: everything is matched to a palette, so whole paths would jump from one colour to another.

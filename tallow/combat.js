@@ -82,17 +82,18 @@ function cast(k){if(me.dead||me.leap||panel||cere||me.gone>0||me.ram)return;cons
  if(k=='leap')return special();if(k=='dash'&&me.ride){if(me.leap)return;const s=Math.hypot(me.vx,me.vz),f=s>2?Math.atan2(me.vx,me.vz):me.f,L=jumpTo(f,12,1)||(()=>{let q=Math.min(5.2,1.5+s*.3);while(q>.8&&!landAt(me.x+Math.sin(f)*q,me.z+Math.cos(f)*q))q-=.3;return q>.8?q:0})();return hop(f,L,1)}
  if(k=='dash'&&me.dcd<=0){const[mx,mz]=steer,l=Math.hypot(mx,mz);me.dx=l>.1?mx/l:dx/d;me.dz=l>.1?mz/l:dz/d;me.dash=has('league')?.34:.2;me.dcd=.75/(1+boon('dodge')/100);me.whirl=0;me.chg=0;me.owl=time+1.6;me.pd=0;me.dh=new Set();SND.swing();spray(me.x,.1,me.z,'#a9a8b2',6,3,.12,.4);if(has('bolt'))thunder();if(has('snare')){snares.push({x:me.x,z:me.z,t:9});if(snares.length>4)snares.shift()}
   if(has('decoy')){const g=still_(hg.clone());g.position.set(me.x,0,me.z);S.add(g);decoys.push({x:me.x,z:me.z,f:me.f,t:4,g});if(decoys.length>2)S.remove(decoys.shift().g)}}
- if(k=='potion'&&P.pot>0&&me.hp<A.hpm){P.pot--;P.drank=P.floor;me.heal=(.5+boon('flask')/100)*A.hpm*(omen('dry')?.5:1);if(has('core')&&Math.random()<.5){P.pot++;word(me.x,me.z,'Half left')}SND.pot();ring(me.x,me.z,.3,1.6,.4,'#c8323c')}}
+ if(k=='potion'&&P.pot>0&&me.hp<A.hpm){P.pot--;P.drank=P.floor;me.heal=(.5+boon('flask')/100)*A.hpm*(omen('dry')?.5:1);if(has('core')&&Math.random()<.5){P.pot++;word(me.x,me.z,'Half left')}SND.pot();me.dkT=.85}}
 // ---------- wearing and combining ----------
-const full2=i=>P.gear[i.t].length+i.ids.length>2,cost=i=>(12+12*P.floor+14*[...P.gear[i.t],...i.ids].reduce((s,k)=>s+IT[k].q,0)+(P.gear[i.t].length==1&&pairOf([...P.gear[i.t],...i.ids])?40+18*P.floor:0))*(omen('dear')?1.5:1)|0,worth=i=>i.ids.reduce((s,k)=>s+[12,20,32,50][IT[k].q],0);
+const full2=i=>P.gear[i.t].length+i.ids.length>2,cost=i=>joinC([...P.gear[i.t],...i.ids]),worth=i=>i.ids.reduce((s,k)=>s+[12,20,32,50][IT[k].q],0);
 // how many potions you can carry
 const potM=()=>Math.min(7,3+(P.flk||0)+(A.on?.has('teapot')?1:0)+(A.on?.has('satchel')?2:0));
-// what two pieces from the bag cost to join
-const joinC=ids=>(12+12*P.floor+14*ids.reduce((s,k)=>s+IT[k].q,0)+(pairOf(ids)?40+18*P.floor:0))*(omen('dear')?1.5:1)|0;
+// what the smith wants for making two into one. A fabled piece is dear, and dearer for each one you already have
+const fabN=()=>[...SL.map(t=>P.gear[t]),...P.bag.map(b=>b.ids)].filter(ids=>pairOf(ids)).length;
+const joinC=ids=>(24+22*P.floor+18*ids.reduce((s,k)=>s+IT[k].q,0)+(pairOf(ids)?50+25*P.floor+80*fabN():0))*(omen('dear')?1.5:1)|0;
 function wear(i){const old=P.gear[i.t];P.gear[i.t]=i.ids;P.bag=P.bag.filter(b=>b!=i);if(old.length)P.bag.push({t:i.t,ids:old});SND.item();redo()}
 function fuse(i){const c=cost(i);if(P.gold<c||!P.gear[i.t].length||full2(i))return false;P.gold-=c;P.gear[i.t]=[...P.gear[i.t],...i.ids];P.bag=P.bag.filter(b=>b!=i);SND.anvil();redo();return true}
 function sell(i){P.gold+=worth(i);P.bag=P.bag.filter(b=>b!=i);SND.coin();build()}
-function redo(){const h=A.hpm,b4=A.fam||{};stats();for(const f in FAM)for(const n of[4,2])if(fam(f)>=n&&(b4[f]||0)<n){later.push({t:.35,fn:()=>{say(FAM[f].n,FAM[f][n==4?'four':'two']);SND.solve();ring(me.x,me.z,.3,n==4?4:2.8,.5,FAM[f].c);spray(me.x,1,me.z,FAM[f].c,n*8,6,.13,1.6,emb)}});break}if(playing&&fam('fire')>=4)unlock('tinder');if(playing)later.push({t:.05,fn:saveRun});dress();me.hp=Math.min(me.hp,A.hpm);build()}
+function redo(){const h=A.hpm,b4=A.fam||{};stats();for(const f in FAM)for(const n of[4,2])if(fam(f)>=n&&(b4[f]||0)<n){later.push({t:.35,fn:()=>{say(FAM[f].n,FAM[f][n==4?'four':'two']);SND.solve();ring(me.x,me.z,.3,n==4?4:2.8,.5,FAM[f].c);spray(me.x,1,me.z,FAM[f].c,n*8,6,.13,1.6,emb)}});break}if(playing)later.push({t:.05,fn:saveRun});dress();me.hp=Math.min(me.hp,A.hpm);build()}
 
 // ---------- levels: kills leave embers, embers fill the bar, and the bar goes off with a bang ----------
 const need=l=>9+l*7;let xpN=0,xpT=0;
