@@ -27,11 +27,11 @@ function addPed(x,z,price=0,o={}){const s={t:'ped',x,z,r:.62,use:'item',price,..
 const edgeCells=r=>{const o=[];for(let z=0;z<r.d;z++)for(let x=0;x<r.w;x++){const X=r.x+x,Z=r.z+z,i=ix(X,Z);if(M[i]&&G[i]==1&&!KEEP[i]&&[1,-1,N,-N].some(q=>!M[i+q]&&G[i+q]!=1))o.push([X,Z])}return o};
 // the nearest open spot to a point
 const near1=(x,z)=>{for(let r=0;r<9;r+=.5)for(let a=0;a<12;a++){const X=x+Math.sin(a/12*TAU)*r,Z=z+Math.cos(a/12*TAU)*r;if(roomy(X,Z,.7))return[X,Z]}return[x,z]};
-function furnish(){for(const s of stuff)s.g&&S.remove(s.g);stuff.length=0;const kinds=Object.keys(PUZ).sort(()=>Math.random()-.5),shr=Object.keys(SHR).sort(()=>Math.random()-.5);let box_=0;
+function furnish(){for(const s of stuff)s.g&&S.remove(s.g);stuff.length=0;const kinds=Object.keys(PUZ).sort(()=>Math.random()-.5),shr=Object.keys(SHR).filter(k=>k!='idol').sort(()=>Math.random()-.5);if(P.v>=5&&Math.random()<.5)shr.push('idol');let box_=0;
  for(const r of rooms){const c=(x,z)=>inC(r,x,z);
   if(r.type=='treasure'){addPed(...c(0,-1));r.dum=[c(-3,2.2),c(3,2.2),c(0,3.6)]}
   if(r.type=='smith'){stuff.push({t:'forge',x:r.cx-3.5,z:r.z+1.1,r:1.1},{t:'smith',x:r.cx-1.2,z:r.z+1.7,r:.6,use:'smith'},{t:'anvil',x:r.cx-2.9,z:r.z+3.2,r:.6});const p=28+P.floor*7;addPed(r.cx+1.6,r.z+2.6,p,{ok:k=>IT[k].t=='weapon'});{const L=P.pool.filter(mate);addPed(r.cx+3.9,r.z+2.6,p,L.length&&Math.random()<.75?{ok:k=>L.includes(k)}:{})}addPed(r.cx+3.9,r.z+5.4,12,{pot:1})}
   if(r.type=='puzzle'){r.pk=kinds.pop();PUZ[r.pk].make(r)}
   if(r.type=='shrine'){r.sh=shr.pop();const[x,z]=c(0,-.6);stuff.push({t:r.sh,x,z,r:SHR[r.sh].r,use:'shrine',room:r})}
   if(r.type=='fight'||r.type=='elite'){const E_=edgeCells(r);for(let k=0;k<2+r.area/60+rnd(2)&&E_.length;k++){const[x,z]=E_.splice(Math.random()*E_.length|0,1)[0];if(!r.doors.some(d=>Math.hypot(d.c[1][0]-x,d.c[1][1]-z)<3.6))stuff.push({t:'barrel',x:x+.5,z:z+.5,r:.42,ry:rnd(6)});if(Math.random()<.35)stuff.push({t:'barrel',x:x+rnd(1.2,-.2),z:z+rnd(1.2,-.2),r:.42,ry:rnd(6)})}}
-  if(r.type=='fight'&&!box_&&Math.random()<.6){const c=edgeCells(r).filter(([x,z])=>G[ix(x,z-1)]!=1&&!r.doors.some(d=>Math.hypot(d.c[1][0]-x,d.c[1][1]-z)<4)&&!stuff.some(s=>Math.hypot(s.x-x-.5,s.z-z-.5)<1.6));if(c.length){box_=1;const[x,z]=pick(c);stuff.push({t:'chest',x:x+.5,z:z+.5,r:.6,ry:0,use:'chest',price:18+P.floor*6,far:1})}}}}
+  if(r.type=='fight'&&!box_&&Math.random()<.6){const c=edgeCells(r).filter(([x,z])=>G[ix(x,z-1)]!=1&&!r.doors.some(d=>Math.hypot(d.c[1][0]-x,d.c[1][1]-z)<4)&&!stuff.some(s=>Math.hypot(s.x-x-.5,s.z-z-.5)<1.6));if(c.length){box_=1;const[x,z]=pick(c);stuff.push({t:'chest',x:x+.5,z:z+.5,r:.6,ry:0,use:'chest',price:18+P.floor*6,far:1})}}}fillSecret()}

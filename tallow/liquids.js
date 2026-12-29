@@ -8,7 +8,7 @@ let spills=[],lqX=0,lqZ=0,lqDirty=true,lqAt=0;
 const spill=(x,z,k,r)=>{spills.push({x,z,k,r:Math.min(r,2.2),s:rnd(9),t:0,d:k=='crack'?null:Array.from({length:3+r*3|0},()=>{const a=rnd(TAU),l=r*rnd(1.75,1.05);return[Math.sin(a)*l,Math.cos(a)*l,rnd(.2,.07)*Math.min(1.4,r+.3)]})});if(spills.length>110)spills.shift();lqDirty=true};
 function cracks(x,z,r){for(let i=0;i<7;i++)spills.push({x,z,k:'crack',a:i/7*TAU+rnd(.6),l:r*rnd(1.1,.6),s:rnd(9),t:9});while(spills.length>110)spills.shift();lqDirty=true}
 const clearSpills=()=>{spills=[];lqDirty=true};
-const wetAt=(X,Z,v,soft)=>{const a=X-lqX,b=Z-lqZ;if(a<0||b<0||a>=LS||b>=LS)return;if(G[(Z/LQ|0)*N+(X/LQ|0)]!=1)return;const i=b*LS+a;if(soft&&lqD[i])return;lqD[i]=v};
+const wetAt=(X,Z,v,soft)=>{const a=X-lqX,b=Z-lqZ;if(a<0||b<0||a>=LS||b>=LS)return;if(G[(Z/LQ|0)*N+(X/LQ|0)]!=1&&!oldOpen(X/LQ|0,Z/LQ|0))return;const i=b*LS+a;if(soft&&lqD[i])return;lqD[i]=v};
 function blob(x,z,r,v,s){if(r<.03)return;const R=Math.ceil(r*1.3*LQ),cx=Math.round(x*LQ),cz=Math.round(z*LQ);if(cx+R<lqX||cz+R<lqZ||cx-R>lqX+LS||cz-R>lqZ+LS)return;for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const d=Math.hypot(i,j)/LQ;if(d>r*1.3)continue;if(d>r*.6){const a=Math.atan2(i,j);if(d>r*(.95+.16*Math.sin(a*3+s)+.1*Math.sin(a*5+s*2.3)+.05*Math.sin(a*9+s*4)))continue}wetAt(cx+i,cz+j,v)}}
 const lqU={lq:{value:lqT},lo:{value:new T.Vector2()},lt:{value:0}};
 const lqM=new T.MeshToonMaterial({color:'#fff',gradientMap:ramp});lqM.onBeforeCompile=s=>{Object.assign(s.uniforms,lqU);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 lw;').replace('#include <begin_vertex>','#include <begin_vertex>\nlw=(modelMatrix*vec4(position,1.)).xyz;');
