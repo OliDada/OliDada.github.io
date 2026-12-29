@@ -11,13 +11,12 @@ cam.position.copy(EYE);cam.lookAt(0,0,0);cam.updateMatrixWorld();
 const RT_=new T.Vector3(),UP_=new T.Vector3(),BK_=new T.Vector3();cam.matrixWorld.extractBasis(RT_,UP_,BK_);
 const opt={minFilter:T.NearestFilter,magFilter:T.NearestFilter,type:T.HalfFloatType};
 const colRT=new T.WebGLRenderTarget(4,4,opt),norRT=new T.WebGLRenderTarget(4,4,opt);norRT.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
-// the second drawing holds which way each surface faces, and who it belongs to: 2 you, 3 a creature, 4 something to use
-const normM=new T.ShaderMaterial({uniforms:{id:{value:0}},vertexShader:`varying vec3 v;void main(){vec4 p=vec4(position,1.);vec3 n=normal;
+// the second drawing holds which way each surface faces
+const normM=new T.ShaderMaterial({vertexShader:`varying vec3 v;void main(){vec4 p=vec4(position,1.);vec3 n=normal;
 #ifdef USE_INSTANCING
  mat3 m=mat3(instanceMatrix);n/=vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))+1e-6;n=m*n;p=instanceMatrix*p;
 #endif
- v=normalMatrix*n;gl_Position=projectionMatrix*modelViewMatrix*p;}`,fragmentShader:'uniform float id;varying vec3 v;void main(){gl_FragColor=vec4(normalize(v)*.5+.5,id/8.);}'});
-const whose=(o,id)=>{o.onBeforeRender=(r,s,c,g,m)=>{if(m==normM){m.uniforms.id.value=id;m.uniformsNeedUpdate=true}};o.onAfterRender=(r,s,c,g,m)=>{if(m==normM){m.uniforms.id.value=0;m.uniformsNeedUpdate=true}}};
+ v=normalMatrix*n;gl_Position=projectionMatrix*modelViewMatrix*p;}`,fragmentShader:'varying vec3 v;void main(){gl_FragColor=vec4(normalize(v)*.5+.5,1.);}'});
 const PAL=('0b0a14 14121f 1c1a2b 131a2b 1a2338 23304a 2e4059 3a4059 50566f 7b8398 9ca6b4 c0cacc e0e8dc '+ // night and cool stone
  '262334 343044 444056 575369 6e6b80 8a889a a9a8b2 c9c8c8 '+ // stone
  '4f434c 685860 84706c a08c80 b8a890 '+ // stone by torchlight
@@ -38,10 +37,9 @@ const post=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:colRT.textur
    vec2 q=(gl_FragCoord.xy/s-.5)*s/pp;vec3 w=cp+cr*q.x+cu*q.y;float zz=z>255.?(w.y-ly)/cb.y:z+1.;w-=cb*zz;
    float nn=mn(w.xz*.33)*.7+mn(w.xz*1.4+7.)*.3,g=clamp((dot(w.xz-sf.xy,sf.zw)-34.)/9.+.5+(nn-.5)*1.1,0.,1.);
    if(t.a>.8)k*=mix(la,lb,g);vec4 H=mix(ha,hb,g);hz=smoothstep(-1.1,ly,w.y)*H.a;k=mix(k,H.rgb*(.55+.45*dot(k,vec3(.4))/max(.05,dot(H.rgb,vec3(.4)))),hz);}
-  if(t.a>.8){float o=0.,h=0.,I=floor(texture2D(n,gl_FragCoord.xy/s).a*8.+.5),rm=0.;vec3 m=N(vec2(0));vec2 e[4];e[0]=vec2(1,0);e[1]=vec2(-1,0);e[2]=vec2(0,1);e[3]=vec2(0,-1);
-   for(int i=0;i<4;i++){float q=D(e[i])-z;if(q>.22+2.6/pp){o=1.;if(i==1||i==2)rm=1.;}else if(q>-.05&&dot(N(e[i]),m)<.45)h=1.;}
-   if(o>0.&&rm>0.&&I>1.5&&I<4.5)k=mix(k,I<2.5?vec3(1.,.90,.66):I<3.5?vec3(.42,.62,.95):vec3(1.,.62,.14),I<3.5?.8:.9);
-   else if(o>0.)k*=mix(.24,.72,hz);else if(h>0.)k=k*1.22+.006;}
+  if(t.a>.8){float o=0.,h=0.;vec3 m=N(vec2(0));vec2 e[4];e[0]=vec2(1,0);e[1]=vec2(-1,0);e[2]=vec2(0,1);e[3]=vec2(0,-1);
+   for(int i=0;i<4;i++){float q=D(e[i])-z;if(q>.22+2.6/pp)o=1.;else if(q>-.05&&dot(N(e[i]),m)<.45)h=1.;}
+   if(o>0.)k*=mix(.24,.72,hz);else if(h>0.)k=k*1.22+.006;}
   // a bank of mist that stands at the end of the road (mb: hero x, hero y in pixels, where it begins along the road, which way)
   if(mb.w!=0.){vec2 o=gl_FragCoord.xy-mb.xy,q=(gl_FragCoord.xy+mo);float a=mn(q*vec2(.016,.03)+vec2(mt*.1,0.))*.65+mn(q*vec2(.04,.075)-vec2(mt*.16,mt*.02))*.35,x=(o.x/.7071-ms*o.y/.35355)/(2.*pp),r=length(o*vec2(1.,1.35))/pp;
    float f=(x-mb.z)*mb.w*.24+a*1.5-.55;f=min(f,(r-2.3)*.55+a*.9-.2);k=mix(k,mc*(a>.56?1.1:a>.42?1.:.92),f>.62?1.:f>.4?.72:f>.2?.36:0.);}
