@@ -54,6 +54,9 @@ one new piece of gear on the road (`GIFT`).
 | `smithui.js` | Comparing gear with what you wear (`cmp_`), the smith's screen, the icons on the map (`MAPI`) |
 | `open.js` | Open regions (`OPEN`, all but the Counting House): the ground plan (`mixPlan`), heights of the ground (`HV`, `hgt`, `heights`), banks and ramps, camps, wanderers, the hour getting late |
 | `places.js` | The big places of each region (`PLACES`, three or four are drawn per journey), the recipes that fill them (`COOK`), their props, and the smith's yard |
+- `lands.js`: the third version of regions 1 to 5 (Shearing Day, the Hollow Wood, the Salt Flats, Tallow Below, the Glasshouse) and their rules: bells, bouncing mushrooms, the tide, wax, glass. `wilds.js`: who lives there. A crossroads shows two of the three.
+- `latecomers.js`: Isak (four Frost) and Marit (four Flock), everything about them in one file. Copy it for a new hero.
+- `steeds.js`: what you ride while six of a family have changed you. `c_<family>` in `RIDE`.
 - `kin.js`: the Frost and Flock families (geese, crows, snowballs), what their ten pieces do, how characters are earned, and drinking.
 | `grips.js` | What the right button does with each weapon (`RM`), throwing enemies over edges, which region each piece belongs to (`HOME`), pictures and hints for pairs |
 | `icons.js` | A drawing for each level-up choice (`DRAW`) |

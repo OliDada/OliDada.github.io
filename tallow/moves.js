@@ -31,7 +31,7 @@ const RIDE={
  motley:{n:'Keep rolling',d:'It is only a ball. It is only balance',v:2.0,grip:3.4,h:1.02,st:1.4,snd(){tone(rnd(240,200),180,.06,.06,'sine')}},
  forty:{n:'The old way',d:'Down on all fours, where he is fastest',v:2.15,grip:5.2,h:.12,st:.8,snd(){SND.step();noise(.05,600,.1,180)}}};
 const RIDEI='............|......##....|......##....|....####....|...######...|#.....###...|.##....##.#.|.....####...|###..##..##.|....##....##|############|............';
-const rideOf=()=>RIDE[H_().id];
+let rideOf=()=>RIDE[H_().id];// steeds.js: something else while you are changed
 function mount(){if(me.dead||cere||me.fall>0)return;const r=rideOf();me.ride={t:0,r:0,st:0,bo:0};me.whirl=0;me.chg=0;me.sq=.6;const m=Math.hypot(...steer)>.1?steer:[Math.sin(me.f),Math.cos(me.f)],l=Math.hypot(...m)||1;me.vx+=m[0]/l*7;me.vz+=m[1]/l*7;SND.jump(3);ring(me.x,me.z,.3,2.2,.28,spec().c);spray(me.x,.2,me.z,spec().c,16,4,.15,1.4,emb);spray(me.x,.1,me.z,'#c8b49a',10,3.5,.2,.8);if(!META.rode){META.rode=1;saveMeta();tip('')}if(!(me.rw>time)){me.rw=time+40;word(me.x,me.z,r.n)}}
 function dismount(){if(!me.ride)return;me.ride=null;me.sq=.5;me.mo=.8;spray(me.x,.1,me.z,'#c8b49a',8,3,.18,.8)}
 // true while something is carrying you
@@ -42,7 +42,7 @@ function rideStep(dt,mx,mz){const q=me.ride;if(!q)return false;if(!quiet_()||K.a
  for(const o of stuff)if(!o.gone&&o.r){const dx=me.x-o.x,dz=me.z-o.z,d=Math.hypot(dx,dz)||.01,m=o.r+.36-d;if(m>0){if(o.t=='barrel'){smash(o);continue}move(me,dx/d*m,dz/d*m,.36);const n=(me.vx*dx+me.vz*dz)/d;if(n<0){me.vx-=dx/d*n*1.25;me.vz-=dz/d*n*1.25}}}
  if(s>5){breakAt(me.x,me.z,.45);for(const e of foes(me.x,me.z,.5))if(!(e.rd>time)){e.rd=time+.6;smite(e,1.2,X/s,Z/s,12,1,{lift:6,big:1})}}
  if((q.st+=s*dt)>r.st*1.9){q.st=0;r.snd();spray(me.x-X/s*.5,.07,me.z-Z/s*.5,TH.soil?.[2]||'#8a889a',3,2,.17,.8);if(r.c)spray(me.x-X/s*.6,.15,me.z-Z/s*.6,r.c,3,2.4,.12,1,r.c=='#c8a050'||r.c=='#8a7a6a'?bits:emb)}
- if(is('tinder')&&s>2)for(let i=0;i<2;i++)spray(me.x-X/s*.75,.45,me.z-Z/s*.75,pick(['#ffe27a','#f9ad3a','#e87a24']),1,2.2,.2,.8,emb);if(is('hazel')&&Math.abs(me.bank)>.16)spray(me.x,.06,me.z,'#ffe27a',2,3,.09,1,emb);return true}
+ if(is('tinder')&&!A.crea&&s>2)for(let i=0;i<2;i++)spray(me.x-X/s*.75,.45,me.z-Z/s*.75,pick(['#ffe27a','#f9ad3a','#e87a24']),1,2.2,.2,.8,emb);if(is('hazel')&&!A.crea&&Math.abs(me.bank)>.16)spray(me.x,.06,me.z,'#ffe27a',2,3,.09,1,emb);return true}
 Object.assign(PROP,{
  r_shield:bake(grp(g=>{const o=mesh(cyl(.62,.58,.1,20),steelD,0,.1,0,g);mesh(cyl(.5,.5,.03,20),mat('#8c2030'),0,.16,0,g);mesh(ball(.16,10),gold,0,.16,0,g).scale.y=.5;for(let i=0;i<10;i++)mesh(ball(.035,5),gold,Math.sin(i*.628)*.56,.16,Math.cos(i*.628)*.56,g)}),2),
  r_bale:bake(grp(g=>{const s=mat('#c8a050'),d=mat('#a07c34');const b=mesh(lumpG(.6,.06,14,3),s,0,0,0,g);b.scale.set(1.05,1,1);for(let i=0;i<34;i++){const a=i*2.4,u=(i/34-.5)*1.9,q=Math.sqrt(Math.max(.1,1-u*u*.8)),c=mesh(cap(.02,.26),i%2?d:s,u*.55,Math.sin(a)*.6*q,Math.cos(a)*.6*q,g);c.rotation.set(a,i,a*.5)}for(const x of[-.28,.28]){const r=mesh(new T.TorusGeometry(.6,.03,5,20),woodD,x,0,0,g);r.rotation.y=1.57}const h=mat('#7a5638');mesh(cyl(.34,.36,.04,14),h,0,.64,0,g);mesh(cyl(.17,.21,.24,12),h,0,.76,0,g);for(const x of[-1,1]){const a=mesh(cyl(.035,.045,.6,6),woodD,x*.78,.05,.05,g);a.rotation.z=1.4;mesh(ball(.09,7),s,x*1.06,.1,.05,g)}bx(mat('#4a3a5a'),.2,-.35,.5,.24,.2,.06,g)}),2),
@@ -51,7 +51,7 @@ Object.assign(PROP,{
  r_ball:bake(grp(g=>{const a=mat('#c8323c'),b=mat('#f0e2c4'),n=8;for(let i=0;i<n;i++)mesh(new T.SphereGeometry(.52,3,10,i/n*TAU,TAU/n),i%2?a:b,0,0,0,g);for(const y of[-1,1])mesh(ball(.12,8),gold,0,y*.47,0,g).scale.y=.5}),2)});
 LIVE_.push('r_shield','r_bale','r_coffin','r_keg','r_ball');
 // drawn after the hero has been posed, and moves them onto whatever it is
-function ridePose(dt,t){const q=me.ride;if(!q)return;const r=rideOf(),id=H_().id,g=hg,s=Math.hypot(me.vx,me.vz),k=Math.min(1,s/9),p=q.r*2.2,air=me.leap?1:0,b=me.bank||0,on=Math.min(1,q.t*7),x=me.x,z=me.z,f=me.f;let y=me.y+r.h*on,rx=.12*k,ry=f,rz=-b;const legs=(a,c)=>{g.legs[0].rotation.x=a;g.legs[1].rotation.x=c};
+function ridePose(dt,t){const q=me.ride;if(!q)return;const r=rideOf(),id=A.crea?'':H_().id,g=hg,s=Math.hypot(me.vx,me.vz),k=Math.min(1,s/9),p=q.r*2.2,air=me.leap?1:0,b=me.bank||0,on=Math.min(1,q.t*7),x=me.x,z=me.z,f=me.f;let y=me.y+r.h*on,rx=.12*k,ry=f,rz=-b;const legs=(a,c)=>{g.legs[0].rotation.x=a;g.legs[1].rotation.x=c};
  if(id=='wick'){const h=Math.abs(Math.sin(p))*.2*k*(1-air),w=Math.sin(p*1.0);pose('sheep',x,me.y+h,z,f,1.28,1.28,1.28,air?-.25:-.1*w*k,-b*.7,ewC,{ll:[air?-1:w*1.1*k],lr:[air?-1:-w*1.1*k],al:[air?1:-w*k],ar:[air?1:w*k],h:[.1*w*k]});y+=h;legs(-1.15,-1.15)}
  else if(id=='corbin'){const h=Math.abs(Math.sin(p*.8))*.24*k*(1-air),w=Math.sin(p*.8);pose('stag',x,me.y+h,z,f,.92,.92,.92,air?-.28:-.08*w*k,-b*.6,norm,{ll:[air?-1:w*k],lr:[air?-1:-w*k],al:[air?.9:-w*k],ar:[air?.9:w*k],h:[.12*w*k-.1]});y+=h;legs(-1.0,-1.0)}
  else if(id=='hazel'){put(PROP.r_shield,x,me.y+.02+k*.03,z,f,1.1,air?-.35:-.1*k,-b*.8);ry=f+1.15;rx=.22;y+=-.02;legs(.32,-.32)}
@@ -62,7 +62,7 @@ function ridePose(dt,t){const q=me.ride;if(!q)return;const r=rideOf(),id=H_().id
  else if(r.pose){const o={x,y,z,f,k,p,q,t,b,air,g,legs,rx,ry,rz};r.pose(o);({y,rx,ry,rz}=o)}
  else{const w=Math.sin(p*1.1);y+=Math.abs(w)*.22*k;rx=air?.75:1.05+w*.14*k;legs(w*1.25,w*1.05-.3)}
  // whoever sits, sits: long legs or a big body from your gear must not lift you off the saddle
- if(SEATED.has(id))y+=(.86-(.86+(g.up||0))*(g.sz||1))*on;
+ if(A.crea?r.sit:SEATED.has(id))y+=(.86-(.86+(g.up||0))*(g.sz||1))*on;
  g.position.set(x,y,z);g.rotation.set(rx,ry,rz)}
 const SEATED=new Set(['wick','corbin','agnes','tinder','digby','bramble','pell']);
 // ---------- breaking things ----------

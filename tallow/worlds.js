@@ -60,7 +60,7 @@ const UNL={meadow:1,burnt:1,frozen:2,day:2,orchard:3},NEXT={1:['amber','burnt'],
 const exitsOf=f=>seeded(P.seed*11+f*53,()=>{if(f>=P.limit)return{E:'end'};const o=mix(NEXT[f].filter(k=>!UNL[k]||P.un>=UNL[k]));return o.length>1?{E:o[0],N:o[1]}:{[Math.random()<.5?'E':'N']:o[0]}});
 // after the first win a journey begins in either version of the first region. The coin is tossed once, so choosing a hero does not change it
 let coin=Math.random();try{coin=+localStorage.getItem('tallow-coin')||coin}catch(e){}
-const progress=()=>{const w=META.wins||0;return{un:Math.min(3,w),limit:w<1?6:(META.deep||0)<3?7:8,om:(META.om||[]).filter(k=>OMENS.findIndex(o=>o.k==k)<w),first:w&&coin<.5?'meadow':'hill'}};
+const progress=()=>{const w=META.wins||0;return{un:Math.min(3,w),limit:w<1?6:(META.deep||0)<3?7:8,om:(META.om||[]).filter(k=>OMENS.findIndex(o=>o.k==k)<w),first:firstOf()}};
 // a sign by each road, when there are two. Stand by it to read what is down there
 const gearOf=key=>IDS.filter(k=>P.pool.includes(k)&&homeOf(k)==key);
 function signs(){if(bossR.exits.length<2)return;for(const q of bossR.exits){const[a,b]=posF(q.F,-1.7,q.dir=='E'?-2.6:2.6),[x,z]=near1(a,b);stuff.push({t:'sign',x,z,r:.25,ry:q.dir=='E'?-.1:1.35,use:'sign',key:q.key})}say('The road splits','You can only take one')}
@@ -69,7 +69,7 @@ const signCard=s=>{const w=WORLD[s.key],L=gearOf(s.key);return`<div><b>${w.n}</b
 const RULE=()=>TH.rule||'';let ponds=[],fruitT=2;
 function makePonds(){ponds=[];const k={water:'water',ice:'ice',dry:'dry'}[RULE()];if(!k)return;for(const r of rooms){if(['smith','secret'].includes(r.type)||r.open)continue;let n=r.area/(k=='dry'?26:44)*(r.wild?.5:1)*(r.type=='start'?.6:1);for(let g=0;g<200&&n>0;g++){const x=r.x+1+Math.random()*(r.w-2),z=r.z+1+Math.random()*(r.d-2);if(!free(x,z))continue;const s=k=='dry'?rnd(1.5,.9):rnd(2.5,1.2);if(k!='dry'&&ponds.some(p=>Math.hypot(p.x-x,p.z-z)<(p.r+s)*.75))continue;ponds.push({x,z,r:s,k,s:rnd(9),fire:0,ash:0});n--}}}
 const pondAt=(x,z,k)=>{if(!ponds.length)return null;for(const p of ponds)if(p.k==k&&Math.abs(p.x-x)<p.r&&Math.hypot(p.x-x,p.z-z)<p.r*.92)return p;return null};
-const wade=o=>pondAt(o.x,o.z,'water')?.64:1,slick=o=>!!pondAt(o.x,o.z,'ice');
+const wade=o=>(o==me&&me.daze>time?.1:1)*(o==me&&me.waxS>0?.34:1)*(tideOn(o)?.55:pondAt(o.x,o.z,'water')?.64:1),slick=o=>!!pondAt(o.x,o.z,'ice');
 const catchFire=p=>{if(p.k!='dry'||p.fire>0||p.ash>0)return;p.fire=4;p.sp=.7;lqDirty=true;if(Math.hypot(p.x-me.x,p.z-me.z)<14)SND.fire()};
 function ruleStep(dt){const R_=RULE();
  if(R_=='dry')for(const p of ponds){if(p.ash>0){p.ash-=dt;continue}if(p.fire>0){p.fire-=dt;p.sp-=dt;if(p.sp<0&&p.sp>-1){p.sp=-9;for(const q of ponds)if(q!=p&&Math.hypot(q.x-p.x,q.z-p.z)<p.r+q.r+1.1)catchFire(q)}if(Math.random()<dt*9)spray(p.x+rnd(p.r,-p.r)*.7,.05,p.z+rnd(p.r,-p.r)*.7,pick(['#e87a24','#f9ad3a','#ffe27a']),1,.7,.16,3.4,emb);if(Math.hypot(me.x-p.x,me.z-p.z)<p.r*.85&&!me.leap&&!me.dead){if(is('tinder'))me.hp=Math.min(A.hpm,me.hp+dt*7);else if(!has('soot'))hurt(7*dK())}for(const e of foes(p.x,p.z,p.r*.8))if(e.k!='cinder'&&e.k!='spark')e.burn=Math.max(e.burn||0,1.2);if(p.fire<=0){p.ash=11;lqDirty=true}continue}

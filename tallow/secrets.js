@@ -4,7 +4,7 @@
 // ---------- the hidden clearing ----------
 // It is always behind a tall edge, up and away from you, and packed with growth. Three blows on the thin spot clear it.
 let sec=null;
-const COVER=()=>['house','plank','shelf','page'].includes(TH.wall)?'rubble':'thick';
+const COVER=()=>['house','plank','shelf','page','brick','pane'].includes(TH.wall)?'rubble':'thick';
 PROP.thick=bake(grp(g=>{foliage(g,[[0,.5,0,.68],[.5,.4,.3,.48],[-.5,.42,.2,.5],[.1,1.15,-.1,.55],[-.3,.95,-.38,.46]],G3,8,.95);for(let i=0;i<4;i++){const a=i*2.4,o=mesh(cyl(.035,.06,1.3,5),mat('#7a6a5a'),Math.sin(a)*.6,.85,Math.cos(a)*.55,g);o.rotation.set(Math.cos(a)*.7,0,-Math.sin(a)*.7)}}),110);
 PROP.rubble=bake(heapB(),110);
 LIVE_.push('thick','rubble');
@@ -18,7 +18,7 @@ function fillSecret(){if(!sec)return;const r=sec.b,c=(x,z)=>inC(r,x,z),n0=stuff.
  for(let z=0;z<r.d;z++)for(let x=0;x<r.w;x++)if(r.m[z*r.w+x]&&(x+z)%2==0)sec.cover.push([r.x+x+.5,r.z+z+.5,1.12]);for(const[x,z]of sec.cells)sec.cover.push([x+.5,z+.5,.92]);for(const q of sec.cover){q.push(rnd(TAU),Math.hypot(q[0]-sec.x,q[1]-sec.z)*.05,rnd(1.1,.9))}}
 function hitWeak(x,z,r){if(!sec||sec.open||sec.cd>time||Math.hypot(x-sec.x,z-sec.z)>r+1.25)return;sec.cd=time+.18;sec.sh=.3;sec.hits--;SND.wood();spray(sec.x,1,sec.z,pick(TH.leaf),14,5,.17,1.1);if(sec.hits<=0)openSecret()}
 function openSecret(quiet){const{a,b,l}=sec;if(sec.open)return;sec.open=1;sec.t=quiet?9:0;for(const s of stuff){if(s.t=='weak')s.gone=1;delete s.hid}for(const[x,z]of sec.cells)G[ix(x,z)]=1;links.push(l);a.ln.push(b);b.ln.push(a);a.doors.push(sec.doors[0]);b.doors.push(sec.doors[1]);if(a.lock&&!a.clear)gateCells(a,1);flow=null;cellK=-1;drawMap();if(quiet)return;SND.solve();SND.boom();shake(.45);slowT=Math.max(slowT,.2);META.sec=(META.sec||0)+1;saveMeta();later.push({t:.6,fn:saveRun})}
-function drawCover(t){if(!sec)return;const dt=sec.lt?Math.min(.05,t-sec.lt):0;sec.lt=t;if(sec.open)sec.t+=dt;if(sec.open&&sec.t>1.6||Math.abs(sec.x-me.x)>32||Math.abs(sec.z-me.z)>32)return;sec.sh=Math.max(0,(sec.sh||0)-dt);const c=sec.col||(sec.col=['house','plank','shelf','page'].includes(TH.wall)?[new T.Color(TH.stone[0]),new T.Color(TH.stone[2])]:[new T.Color(TH.cap),new T.Color(TH.leaf[2])]),P_=PROP[COVER()];
+function drawCover(t){if(!sec)return;const dt=sec.lt?Math.min(.05,t-sec.lt):0;sec.lt=t;if(sec.open)sec.t+=dt;if(sec.open&&sec.t>1.6||Math.abs(sec.x-me.x)>32||Math.abs(sec.z-me.z)>32)return;sec.sh=Math.max(0,(sec.sh||0)-dt);const c=sec.col||(sec.col=['house','plank','shelf','page','brick','pane'].includes(TH.wall)?[new T.Color(TH.stone[0]),new T.Color(TH.stone[2])]:[new T.Color(TH.cap),new T.Color(TH.leaf[2])]),P_=PROP[COVER()];
  sec.cover.forEach((q,i)=>{const k=sec.open?1-clamp((sec.t-q[4])/.3,0,1):1;if(k<=0){if(!q.done){q.done=1;spray(q[0],.8,q[1],pick(TH.leaf),5,4,.17,1.2)}return}const w=sec.sh*.25*Math.sin(t*60+i),lane=q[2]<1;put(P_,q[0]+(lane?w:0),-.2*(1-k),q[1],q[3],[q[2]*(1+(1-k)*.3),q[2]*q[5]*k,q[2]*(1+(1-k)*.3)],0,0,c[lane?1:0])});
  // a thin place gives itself away: now and then something drops from it
  if(!sec.open&&!panel&&Math.random()<dt*2.2&&Math.hypot(sec.x-me.x,sec.z-me.z)<13)spray(sec.x+rnd(1.2,-1.2)*(sec.l.dx?0:1),1.6,sec.z+rnd(1.2,-1.2)*(sec.l.dx?1:0),pick(TH.leaf),2,1,.15,.5)}

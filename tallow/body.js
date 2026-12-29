@@ -7,7 +7,7 @@ const CHG={giant:{hd:1.16,w:1.18,h:1.06},twin:{x:'head2'},echo:{x:'loose'},moth:
  storm:{x:'coils'},ember:{ar:1.25},frost:{ar:1.6,x:'ice'},pull:{x:'arms'},bowl:{ar:2},bile:{ar:1.4,x:'boils'},eel:{x:'tent'},shears:{ar:.7,l:.08},match:{ar:.6},cards:{x:'arms'},
  trail:{x:'coal'},bolt:{l:.12},decoy:{l:-.16},league:{l:.34},dance:{l:.14,w:.92},owlf:{x:'bird'},snare:{x:'peg'},skates:{x:'bone'},horns:{x:'goat'},
  coin:{x:'hump'},medal:{w:1.12},core:{x:'tail'},skull:{w:.92},bro:{x:'tiny'},light:{x:'halo'}};
-const newLegs=(g,fn)=>g.legs.forEach((l,i)=>{for(const c of l.children)c.visible=false;fn(l,i?1:-1)}),skin_=()=>mat({barley:'#b0925e',motley:'#e0d8c8',forty:'#d8ccb4',pell:'#d8b078',agnes:'#c8a890',tinder:'#a87a60',bramble:'#d8c0a0'}[H_().id]||'#c09078');
+const newLegs=(g,fn)=>g.legs.forEach((l,i)=>{for(const c of l.children)c.visible=false;fn(l,i?1:-1)}),skin_=()=>mat({barley:'#b0925e',motley:'#e0d8c8',forty:'#d8ccb4',pell:'#d8b078',agnes:'#c8a890',tinder:'#a87a60',bramble:'#d8c0a0',isak:'#c08a80',marit:'#c89a7c'}[H_().id]||'#c09078');
 const limb_=(g,x,y,z,m,l=.5,r=.055,hm=m)=>{const a=new T.Group();a.position.set(x,y,z);g.add(a);mesh(cap(r,l*.5),m,0,-l*.27,0,a);const b=new T.Group();b.position.y=-l*.56;a.add(b);mesh(cap(r*.85,l*.45),m,0,-l*.24,0,b);mesh(ball(r*1.55,8),hm,0,-l*.55,0,b);b.rotation.x=-.9;return a};
 // what each change looks like. g.an collects whatever has to move
 const PART={

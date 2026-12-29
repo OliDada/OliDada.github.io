@@ -25,7 +25,7 @@ Object.assign(RM,{
  const r0=rmStep;rmStep=function(dt,on){const m=me.mp,r=r0(dt,on),d=m-me.mp;if(has('falcon')&&d>.001&&(me.fal=(me.fal||0)+d)>=22){me.fal=0;const e=strongest(me.x,me.z,10);if(e)hawks.push({e,t:.45,x:e.x,z:e.z});if(e)tone(1900,1300,.3,.1,'sawtooth')}return r};
  const g0=growStats;growStats=function(){g0();if(A.crea=='frost'){A.hpm+=20;A.def_=.8}else A.def_=1}}
 {const u0=hurt;hurt=function(v){u0(A.def_&&A.def_<1&&!(me.dash>0)?Math.max(1,v*A.def_):v)}}
-const gooseN=()=>A.crea=='flock'?6:fam('flock')>=4?3:fam('flock')>=2?1:0;
+const gooseN=()=>(A.crea=='flock'?6:fam('flock')>=4?3:fam('flock')>=2?1:0)+(is('marit')?1:0);
 {const i0=itemStep;itemStep=function(dt){i0(dt);const v=Math.hypot(me.vx,me.vz),near=real_(me.x,me.z,9);
  if(has('icic')){if(near.length){if((me.icT=(me.icT??1.5)-dt)<0){me.icT=3;const e=strongest(me.x,me.z,9);icis.push({e,x:e.x,z:e.z,t:.38})}}}
  for(const q of icis){q.t-=dt;if(q.e.hp>0&&q.t>.12){q.x=q.e.x;q.z=q.e.z}if(q.t<=0){for(const e of real_(q.x,q.z,.9)){cold_(e,1.6,.5);smite(e,2,0,0,0,0)}spray(q.x,.2,q.z,'#e8f8fc',16,6,.17,1.3);ring(q.x,q.z,.2,1.5,.22,'#c0e8ff');tone(1700,500,.2,.13,'square');noise(.1,5200,.2,2400,'highpass')}}icis=icis.filter(q=>q.t>0);
@@ -68,7 +68,7 @@ Object.assign(CREA,{
  flock:{n:'The Goose',d:'Six geese walk with you, and when you are hurt you hiss, and everyone near you flies back',add:['third'],B:{w:1.25,hd:1.05,h:1.08,l:-.06},paint:['#f4f0e6','#e8902c'],make(g,h){const w=mat('#f4f0e6'),d=mat('#cfc8b8'),o=mat('#ec8a28');h.position.y+=.34;const N=[];for(let i=0;i<7;i++){const u=i/6,m=mesh(ball(.115-.02*Math.sin(u*Math.PI),9),w,0,1.42+u*.52,.06+Math.sin(u*Math.PI)*.1,g);N.push(m)}mesh(ball(.14,11),w,0,.02,.04,h).scale.set(.95,.95,1.2);const k=mesh(cone(.07,.26,6),o,0,-.02,.29,h);k.rotation.x=1.62;k.scale.x=1.15;mesh(ball(.05,7),o,0,.08,.17,h);for(const s of[-1,1]){mesh(ball(.036,7),ink,s*.105,.07,.12,h);mesh(ball(.012,5),w,s*.128,.085,.145,h)}for(let i=0;i<4;i++)bx(w,-.045+i*.03,-.055,.27,.014,.03,.014,h);
    for(let i=0;i<20;i++){const a=i*2.4,y=.86+(i/20)*.6,c=mesh(cone(.085,.24,4),i%3?w:d,Math.sin(a)*.22,y,Math.cos(a)*.19,g);c.rotation.set(Math.PI-Math.cos(a)*.5,0,Math.sin(a)*.5)}for(let i=0;i<5;i++){const c=mesh(cone(.07,.34,4),i%2?w:d,(i-2)*.07,.95,-.28,g);c.rotation.x=-2.2}newLegs(g,l=>{mesh(ball(.13,8),w,0,-.08,0,l);mesh(cyl(.035,.035,.62,6),o,0,-.45,0,l);const f=mesh(cone(.13,.32,3),o,0,-.8,.08,l);f.rotation.x=-1.57;f.scale.z=.28})}}});
 // ---------- new characters: finish a region's boss while wearing four of a family ----------
-{const b0=bossDown;bossDown=function(e){b0(e);for(const[f,h]of[['fire','tinder'],['storm','vane'],['grave','digby'],['wild','bramble'],['fool','pell']])if(fam(f)>=4)unlock(h)}}
+{const b0=bossDown;bossDown=function(e){b0(e);for(const[f,h]of[['fire','tinder'],['storm','vane'],['grave','digby'],['wild','bramble'],['fool','pell'],['frost','isak'],['flock','marit']])if(fam(f)>=4)unlock(h)}}
 // ---------- drinking ----------
 // it goes down, and then it comes up through you: two threads of light winding from your boots to your head
 {const i0=itemStep;itemStep=function(dt){i0(dt);if(!(me.dkT>0))return;const a0=1-me.dkT/.85;me.dkT-=dt;const a1=Math.min(1,1-me.dkT/.85);
