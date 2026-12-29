@@ -15,7 +15,9 @@ function saveRun(){if(!playing||!P||!snap0||me.dead||cere)return;const busy=cur&
   extra:stuff.slice(base0).filter(s=>s.ids&&s.use=='item').map(s=>[s.x,s.z,s.ids,s.price||0,s.life||0]),spells:stuff.filter(s=>s.use=='spell').map(s=>[s.x,s.z,s.sp,s.price||0]),dealer:(q=>q&&[q.x,q.z])(stuff.find(s=>s.t=='dealer'&&!s.ghost))||null}))}
 const savedRun=()=>{try{const d=JSON.parse(STO('tallow-run'));return d&&d.v==1&&d.P.v>=7&&HEROES.some(h=>h.id==d.hero)&&d.P.pool.concat(...Object.values(d.P.gear)).every(k=>IT[k])?d:null}catch(e){return null}};
 const dropRun=()=>STO('tallow-run',null);
-function loadRun(d){HERO=HEROES.findIndex(h=>h.id==d.hero);P={...d.P,...copy(d.snap)};begin(P);Object.assign(P,{pool:d.P.pool,gear:d.P.gear,bag:d.P.bag,straw:d.P.straw,sack:d.P.sack,boon:d.P.boon,risk:d.P.risk});
+function loadRun(d){HERO=HEROES.findIndex(h=>h.id==d.hero);P={...d.P,...copy(d.snap)};
+ // saved before the regions were opened up: the ground is new, so begin this region again with everything you have
+ if(d.P.v<10){P.v=10;P.late=null;d={...d,P:{...d.P,v:10},rooms:[],stuff:[],extra:[],spells:[],dealer:null,boss:false,at:-1}}begin(P);Object.assign(P,{pool:d.P.pool,gear:d.P.gear,bag:d.P.bag,straw:d.P.straw,sack:d.P.sack,boon:d.P.boon,risk:d.P.risk});
  rooms.forEach((r,i)=>{r.seen=!!(d.rooms[i]&1);if(d.rooms[i]&2)r.clear=true;if(r.seen)for(const p of r.dum||[])spawn('dummy',p[0],p[1])});
  d.stuff.forEach((q,i)=>{const s=stuff[i];if(!s||!q)return;if(q===1){if(s.t=='weak')openSecret(1);s.gone=1;return}if(s.g)S.remove(s.g);Object.assign(s,{use:null,ids:null,pot:null,price:0,g:null,t:q[0],out:q[1]})});
  for(const[x,z,ids,price,life]of d.extra){const s=addPed(x,z,price,{ids});if(life)s.life=life}for(const[x,z,k,price]of d.spells||[])if(SPELL[k])addSpell(x,z,k,price);if(d.dealer)stuff.push({t:'dealer',x:d.dealer[0],z:d.dealer[1],r:.5,ry:.785});if(d.boss){for(const q of bossR.exits)for(let o=-1;o<2;o++)G[ix(...cellF(q.F,0,o))]=1;bossR.shut=false;signs();ahead()}

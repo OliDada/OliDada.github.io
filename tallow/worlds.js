@@ -58,19 +58,14 @@ const UNL={meadow:1,burnt:1,frozen:2,day:2,orchard:3},NEXT={1:['amber','burnt'],
 const exitsOf=f=>seeded(P.seed*11+f*53,()=>{if(f>=P.limit)return{E:'end'};const o=mix(NEXT[f].filter(k=>!UNL[k]||P.un>=UNL[k]));return o.length>1?{E:o[0],N:o[1]}:{[Math.random()<.5?'E':'N']:o[0]}});
 // after the first win a journey begins in either version of the first region. The coin is tossed once, so choosing a hero does not change it
 let coin=Math.random();try{coin=+localStorage.getItem('tallow-coin')||coin}catch(e){}
-const progress=()=>{const w=META.wins||0;return{un:Math.min(3,w),limit:w<1?6:(META.deep||0)<3?7:8,om:(META.om||[]).filter(k=>OMENS.findIndex(o=>o.k==k)<w),first:'hill'/* while the open hill is being tried out. Before: w&&coin<.5?'meadow':'hill' */}};
+const progress=()=>{const w=META.wins||0;return{un:Math.min(3,w),limit:w<1?6:(META.deep||0)<3?7:8,om:(META.om||[]).filter(k=>OMENS.findIndex(o=>o.k==k)<w),first:w&&coin<.5?'meadow':'hill'}};
 // a sign by each road, when there are two. Stand by it to read what is down there
 const gearOf=key=>IDS.filter(k=>P.pool.includes(k)&&homeOf(k)==key);
 function signs(){if(bossR.exits.length<2)return;for(const q of bossR.exits){const[a,b]=posF(q.F,-1.7,q.dir=='E'?-2.6:2.6),[x,z]=near1(a,b);stuff.push({t:'sign',x,z,r:.25,ry:q.dir=='E'?-.1:1.35,use:'sign',key:q.key})}say('The road splits','You can only take one')}
-// the name hangs over each sign for as long as it is on the screen
-const plates=new Map();
-function drawPlates(){for(const[s,o]of plates)if(s.gone||!stuff.includes(s)||s.ghost){o.remove();plates.delete(s)}const rc=plates.size||stuff.some(s=>s.use=='sign')?el.getBoundingClientRect():0;if(!rc)return;const L=[];
- for(const s of stuff)if(s.use=='sign'&&!s.ghost){let o=plates.get(s);if(!o){const w=WORLD[s.key];o=document.createElement('div');o.className='plate';o.innerHTML=`<b>${w.n}</b>${w.rn?`<i>${w.rn}</i>`:w.tag}`;$('labels').append(o);plates.set(s,o)}const[x,y]=scr(s.x,2.5,s.z),d=Math.hypot(s.x-me.x,s.z-me.z);const on=!panel&&!cere&&d<24&&near_!=s&&x>-40&&y>-40&&x<RW+40&&y<RH+60;o.style.visibility=on?'':'hidden';if(on){const w=o.offsetWidth/2+6,h=o.offsetHeight;L.push([clamp(x*rc.width/RW,w,innerWidth-w),clamp(y*rc.height/RH,h+90,innerHeight-160),o,w,h])}}
- if(L.length>1&&Math.abs(L[0][0]-L[1][0])<L[0][3]+L[1][3]&&Math.abs(L[0][1]-L[1][1])<L[0][4]+4){const q=L[0][1]<L[1][1]?0:1;L[1-q][1]=L[q][1]+L[1-q][4]+6}for(const[x,y,o]of L)o.style.transform=`translate(${x|0}px,${y|0}px) translate(-50%,-100%)`}
 const signCard=s=>{const w=WORLD[s.key],L=gearOf(s.key);return`<div><b>${w.n}</b><p>${w.tag}.</p>${w.rn?`<p><span class="when">${w.rn}</span>${w.rd}.</p>`:''}<p class="mut">Found there</p><span class="pics sgn">${L.slice(0,8).map(pic).join('')||'Nothing you have not seen'}</span></div>`};
 // ---------- the rules ----------
 const RULE=()=>TH.rule||'';let ponds=[],fruitT=2;
-function makePonds(){ponds=[];const k={water:'water',ice:'ice',dry:'dry'}[RULE()];if(!k)return;for(const r of rooms){if(['smith','secret'].includes(r.type))continue;let n=r.area/(k=='dry'?26:44)*(r.type=='start'?.6:1);for(let g=0;g<200&&n>0;g++){const x=r.x+1+Math.random()*(r.w-2),z=r.z+1+Math.random()*(r.d-2);if(!free(x,z))continue;const s=k=='dry'?rnd(1.5,.9):rnd(2.5,1.2);if(k!='dry'&&ponds.some(p=>Math.hypot(p.x-x,p.z-z)<(p.r+s)*.75))continue;ponds.push({x,z,r:s,k,s:rnd(9),fire:0,ash:0});n--}}}
+function makePonds(){ponds=[];const k={water:'water',ice:'ice',dry:'dry'}[RULE()];if(!k)return;for(const r of rooms){if(['smith','secret'].includes(r.type)||r.open)continue;let n=r.area/(k=='dry'?26:44)*(r.wild?.5:1)*(r.type=='start'?.6:1);for(let g=0;g<200&&n>0;g++){const x=r.x+1+Math.random()*(r.w-2),z=r.z+1+Math.random()*(r.d-2);if(!free(x,z))continue;const s=k=='dry'?rnd(1.5,.9):rnd(2.5,1.2);if(k!='dry'&&ponds.some(p=>Math.hypot(p.x-x,p.z-z)<(p.r+s)*.75))continue;ponds.push({x,z,r:s,k,s:rnd(9),fire:0,ash:0});n--}}}
 const pondAt=(x,z,k)=>{if(!ponds.length)return null;for(const p of ponds)if(p.k==k&&Math.abs(p.x-x)<p.r&&Math.hypot(p.x-x,p.z-z)<p.r*.92)return p;return null};
 const wade=o=>pondAt(o.x,o.z,'water')?.64:1,slick=o=>!!pondAt(o.x,o.z,'ice');
 const catchFire=p=>{if(p.k!='dry'||p.fire>0||p.ash>0)return;p.fire=4;p.sp=.7;lqDirty=true;if(Math.hypot(p.x-me.x,p.z-me.z)<14)SND.fire()};
