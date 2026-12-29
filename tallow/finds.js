@@ -1,6 +1,6 @@
 // Tallow: spells, and what the pieces from the second batch do.
 // ---------- spells ----------
-// A spell takes the right button away from your weapon until you put it away or swap it. You carry one (P.spell).
+// A spell takes the right button away from your weapon until you put it down or swap it. You carry one (P.spell).
 // Same shape as RM in grips.js: one press (mp, cd, go) or held (hold is mana a second, ev seconds between go).
 // c: its colour, i: its drawing. Your level and the choice "Party Piece" make spells stronger too, through A.spc
 let holes=[],fence=[],stars=[],spellSkip=0;
@@ -22,10 +22,11 @@ function addSpell(x,z,k,price=0){const g=new T.Group(),s={t:'ped',x,z,r:.62,use:
 // it looks like a page rolled open, with the spell's own light in it
 function spellBook(g,k){g.clear();const c=SPELL[k].c,p=mat('#e8dcc0'),d=mat('#b8a47c');bx(p,0,.42,0,.62,.62,.04,g);for(const y of[.1,.74]){const r=mesh(cyl(.075,.075,.74,9),d,0,y,0,g);r.rotation.z=1.57;for(const s of[-1,1])mesh(ball(.09,8),gold,s*.39,y,0,g)}const q=.045,r=SPELL[k].i.split('|');r.forEach((w,j)=>[...w].forEach((h,i)=>{if(h=='#'&&(i+j)%1==0){const m=glo(g,new T.BoxGeometry(q,q,.07),c,(i-5.5)*q*.95,.42+(5.5-j)*q*.95,0)}}))}
 function takeSpell(s){if(s.price&&P.gold<s.price){SND.wrong();return}if(s.price){P.gold-=s.price;s.price=0;SND.coin()}const old=P.spell,q=SPELL[s.sp];P.spell=s.sp;me.chg=0;me.rcd=0;me.whirl=0;if(old){s.sp=old;spellBook(s.g,old)}else{s.use=null;S.remove(s.g);s.g=null}shownNear=null;SND.found(2);ring(me.x,me.z,.3,3.4,.45,q.c);ring(me.x,me.z,.2,2.2,.3,'#fff3d6');spray(me.x,1.1,me.z,q.c,34,7,.14,1.6,emb);flash_(me.x,me.z,14);say(q.n,q.d);build();saveRun()}
-function dropSpell(){P.spell=null;me.rcd=0;SND.wood();build();saveRun()}
+// put down, not thrown away: it lies next to you, and you can pick it up again
+function dropSpell(){if(!P.spell)return;const[x,z]=near1(me.x+1.5,me.z+.3);addSpell(x,z,P.spell);puff(x,z,SPELL[P.spell].c,8);me.chg=0;me.whirl=0;P.spell=null;me.rcd=0;SND.wood();build();saveRun()}
 const spellIcon=k=>`<span class="spi" style="color:${SPELL[k].c}">${svg(SPELL[k].i)}</span>`,wmove=()=>RM[P.gear.weapon[0]];
 const spellCard=(s,k)=>{const q=SPELL[s.sp],o=rmNow();return`${spellIcon(s.sp)}<div><p class="rk"><span class="chip q2">Spell</span></p><b>${q.n}</b><p><span class="when rm">${key('whirl')||'Skill'}</span>${q.d}.</p><div class="vs"><p class="vsh"><span>Instead of</span>${P.spell?spellIcon(P.spell):pic(P.gear.weapon[0])}<b>${o.n}</b></p><div class="vso"><p>${o.d}.</p></div></div><button>${k} ${s.price?`Buy for ${s.price} gold`:'Take it'}</button></div>`};
-const spellRow=()=>P.spell?`<div class="spl">${spellIcon(P.spell)}<div><b>${SPELL[P.spell].n}</b><p>${SPELL[P.spell].d}. It has taken the place of ${wmove().n}.</p></div><button id="spx">Put it away</button></div>`:'';
+const spellRow=()=>P.spell?`<div class="spl">${spellIcon(P.spell)}<div><b>${SPELL[P.spell].n}</b><p>${SPELL[P.spell].d}. It has taken the place of ${wmove().n}.</p></div><button id="spx">Put it down</button></div>`:'';
 // where they turn up: often after a hard fight, and one for sale wherever there is a smith
 {const c0=clearRoom;clearRoom=function(){const r=cur,was=r&&r.clear;c0();if(r&&!was&&r.clear&&r.type=='elite'&&Math.random()<(P.spell?.4:.8)){const[x,z]=near1(r.cx-2.5,r.cz+.5);addSpell(x,z,spellPick());puff(x,z,'#a070d8')}}}
 function spellStep(){if(cur&&cur.type=='smith'&&P.spS!=P.floor){P.spS=P.floor;const[x,z]=near1(cur.cx+2.5,cur.cz+3.2);addSpell(x,z,spellPick(),Math.round((45+18*P.floor)*(omen('dear')?1.5:1)))}}
