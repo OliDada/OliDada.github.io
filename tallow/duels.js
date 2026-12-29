@@ -1,0 +1,90 @@
+// Tallow: boss fights with a rhythm. A boss in DUEL does the same things in the same order, so you can learn it. Every round
+// ends with an opening: it is winded, and everything you do counts nearly double. At half its life it stops, something big
+// changes (TURN), and the second half is another fight. Some bosses also change the ground they stand on (GROUND).
+// To move an old boss over: a generator in DUEL (the first half), one in TURN (the change, and the second half), hp in KS.
+const DUEL={},TURN={},GROUND={};
+let quakes=[],lake=null;
+// ---------- openings, and the turn at half life ----------
+const opening=(e,t,w='Winded')=>{e.open_=time+t;e.openT=t;e.want=0;e.mv=null;e.bite=0;e.chase=0;e.aimL=null;e.sq=.4;word(e.x,e.z,w);tone(620,240,.4,.14,'triangle');spray(e.x,1.6*e.s,e.z,'#fff2a8',12,4,.13,1.5,emb)},winded=e=>e.open_>time;
+{const s0=smite;smite=function(e,mult,dx,dz,kb,direct=1,o={}){if(e&&e.b.boss&&winded(e)){mult*=1.8;if(direct&&Math.random()<.5)spray(e.x,1.1*e.s,e.z,'#ffe27a',3,5,.12,1.4,emb)}s0(e,mult,dx,dz,kb,direct,o)};
+ const b0=bossStep;bossStep=function(e,dt,dx,dz,d){if(!DUEL[e.k])return b0(e,dt,dx,dz,d);
+  if(e.inv>0)e.inv-=dt;if(e.half==1&&!e.arc){e.half=2;Object.assign(e,{mv:null,ram:0,bite:0,chase:0,want:0,aimL:null,crouch:0,open_:0,stun:0,hide:0,inv:9,roll:0});haz=haz.filter(h=>h.t<.1);shots=[];quakes=[];e.gen=TURN[e.k](e);e.wt=0}
+  if(winded(e)&&!me.dead){e.lean=.3+Math.sin(e.age*3)*.05;e.run=0;if(Math.random()<dt*9){const a=e.age*3+rnd(.6),r=.55*e.s;spray(e.x+Math.sin(a)*r,1.75*e.s+(e.jy||0),e.z+Math.cos(a)*r,'#fff2a8',1,.5,.13,2.6,emb)}}
+  const f=e.f;b0(e,dt,dx,dz,d);if(winded(e)||e.hold)e.f=f;
+  // it cannot stand in what stands in its way
+  if(!e.roll&&!e.arc&&!(e.jy>0)&&!e.mv)for(const s of stuff)if(s.t=='bstone'&&!s.gone){const X=e.x-s.x,Z=e.z-s.z,q=Math.hypot(X,Z)||.01,m=s.r+.8-q;if(m>0)move(e,X/q*m,Z/q*m,1)}}}
+// every BOSS entry is asked for by name, so a duel simply takes the place of the old one
+const duel=(k,first,turn)=>{DUEL[k]=first;TURN[k]=turn;BOSS[k]=function*(e){yield*(e.half==2?e.second||turn:first)(e)}};
+// the ground heaves outwards in a ring. Be in the air or in a dodge as it passes
+const quake=(e,x,z,R,d,v=8.5)=>{quakes.push({x,z,r:1,R,d,v});SND.heavy();shake(.45);cracks(x,z,2.4)};
+{const i0=itemStep;itemStep=function(dt){i0(dt);for(const q of quakes){q.r+=q.v*dt;const n=Math.ceil(q.r*1.5);for(let i=0;i<n;i++)if(Math.random()<dt*21){const a=rnd(TAU),x=q.x+Math.sin(a)*q.r,z=q.z+Math.cos(a)*q.r;if(free(x,z))spray(x,.05,z,TH.soil[i%3],2,2.6,.24,.8)}const d=Math.hypot(me.x-q.x,me.z-q.z);if(!q.hit&&Math.abs(d-q.r)<.42&&!me.leap){q.hit=1;hurt(q.d)}}quakes=quakes.filter(q=>q.r<q.R)};
+ const e0=enter;enter=function(w){quakes=[];return e0(w)}}
+// ---------- the ground a boss stands on ----------
+PROP.bstone=bake(grp(g=>{const s=mat('#8c8a80'),d=mat('#6c6a66'),m=mat('#7f9c3c'),w=mat('#e4dccc');const a=mesh(lumpG(.62,.09,9,5),s,0,.95,0,g);a.scale.set(1.05,1.75,.82);a.rotation.z=.07;mesh(lumpG(.36,.08,7,8),d,.5,.2,.28,g).scale.set(1.2,.7,1);mesh(lumpG(.3,.08,7,2),d,-.48,.16,.3,g);for(let i=0;i<6;i++)mesh(ball(.17,6),m,-.3+i*.12,1.92+.06*Math.sin(i*2),-.1+.07*(i%3),g).scale.y=.4;
+ for(let i=0;i<4;i++){const c=bx(mat('#4e4c4c'),-.24+i*.15,.95+.12*(i%2),.52,.045,.62,.05,g);c.rotation.z=.3-.1*i}for(let i=0;i<7;i++)mesh(ball(.075,6),w,.44+.05*Math.sin(i*3),.5+i*.07,.3-.05*(i%3),g);for(let i=0;i<7;i++){const a_=i*.9;mesh(cone(.05,.34,4),m,Math.sin(a_)*.66,.14,Math.cos(a_)*.55,g)}}),14);
+PROP.wball_=bake(grp(g=>{const w=mat('#e0d4ba'),d=mat('#a89a84'),h=mat('#b08a5c'),k=mat('#7a5c3e');mesh(ball(1,16),d,0,0,0,g);for(let i=0;i<70;i++){const a=i*2.4,y=1-(i+.5)/35,r=Math.sqrt(1-y*y);mesh(ball(.27+.04*(i%3),7),i%4?w:mat('#c8baa0'),Math.sin(a)*r*.88,y*.88,Math.cos(a)*r*.88,g)}for(const s of[-1,1])for(let i=0;i<13;i++){const a=i*.44,r=.52-.026*i;mesh(ball(.2-.011*i,8),i%2?h:k,s*(1.0+i*.022),Math.sin(a)*r,Math.cos(a)*r,g)}}),2);
+LIVE_.push('bstone','wball_');
+const awayFromWays=(r,x,z,m)=>!(r.doors||[]).some(d=>d.c&&Math.hypot(d.c[1][0]+.5-x,d.c[1][1]+.5-z)<m)&&!(r.exits||[]).some(q=>{const c=posF(q.F,0,0);return Math.hypot(c[0]-x,c[1]-z)<m});
+// a bare ring worn into the turf by somebody going round and round it
+const wornRing=r=>{const c=canvas(230,230,(g,w)=>{for(let y=0;y<w;y++)for(let x=0;x<w;x++){const X=x-w/2,Y=y-w/2,d=Math.hypot(X,Y),a=Math.atan2(Y,X),q=d+Math.sin(a*5)*4+Math.sin(a*11+2)*2.5+Math.sin(a*23)*1.2;if(q>74&&q<100||q<26){const e=q>74?Math.min(q-74,100-q):26-q;if(e<3&&(x*7+y*13)%5<3)continue;g.fillStyle=TH.path[(x*31+y*17)%23==0?1:0];g.fillRect(x,y,1,1)}else if((x*97+y*57)%251==0&&q<74){g.fillStyle=TH.path[1];g.fillRect(x,y,2,1)}}for(let i=0;i<64;i++){const a=i*.098,R=87+(i%2?5:-5);g.fillStyle='#00000048';g.fillRect(w/2+Math.cos(a)*R|0,w/2+Math.sin(a)*R|0,3,2)}}),o=new T.Mesh(new T.PlaneGeometry(16.5,16.5),mat('#fff',{map:c,transparent:true}));o.rotation.x=-Math.PI/2;o.position.set(r.cx+.5,.02+hgt(r.cx+.5,r.cz+.5),r.cz+.5);o.receiveShadow=true;level.add(o)};
+GROUND.ram=r=>{for(let i=stuff.length;i--;){const s=stuff[i];if(s.t=='barrel'&&inRoom(r,s.x,s.z)&&Math.hypot(s.x-r.cx,s.z-r.cz)<8)stuff.splice(i,1)}
+ const o=rnd(TAU);for(let i=0;i<6;i++)for(let g=0;g<14;g++){const a=o+i/6*TAU+rnd(.3,-.3),d=rnd(7.2,5.6)-g*.15,x=r.cx+.5+Math.sin(a)*d*1.06,z=r.cz+.5+Math.cos(a)*d*.94;if(!roomy(x,z,1.5)||!awayFromWays(r,x,z,4.2)||stuff.some(s=>Math.hypot(s.x-x,s.z-z)<2.6))continue;stuff.push({t:'bstone',x,z,r:.72,ry:rnd(6),hp:2});break}wornRing(r)};
+{const f0=furnish;furnish=function(){f0();const r=bossR;if(r&&!r.clear&&GROUND[r.kind])seeded(P.seed*13+P.floor*977,()=>GROUND[r.kind](r))}}
+const breakStone=(s,big)=>{s.hp-=big?2:1;SND.heavy();shake(.5);spray(s.x,.9,s.z,'#8c8a80',14,6,.22,1.2);spray(s.x,.9,s.z,'#6c6a66',8,5,.17,1.2);if(s.hp<=0){s.gone=1;SND.boom();spray(s.x,.8,s.z,'#a8a69c',30,8,.28,1.4);spray(s.x,.2,s.z,TH.leaf[2],14,5,.2,1.1);ring(s.x,s.z,.4,2.6,.28,'#e8e0cc');cracks(s.x,s.z,1.4)}};
+// ---------- Old Barnaby ----------
+// His stones are all over the hill. Stand behind one when he comes: he gets his horns in it, and that is when you hit him.
+// At half his life he puts his head down, rolls himself up and goes round the hill like a ball.
+const shove=(f,v)=>{me.vx+=Math.sin(f)*v;me.vz+=Math.cos(f)*v};
+// walking you down. Anyone who stays close in front gets the horns, anyone who hides behind him gets the hooves
+function*stalk(e,t){e.chase=1;let b=0;for(let q=0;q<t;q+=.05){yield .05;const d=Math.hypot(me.x-e.x,me.z-e.z),a=wrap(toMe(e)-e.f);if(d<e.r+1.7&&(b+=.05)>.4){b=0;e.chase=0;e.hold=1;
+   if(Math.abs(a)>1.7){e.want=.8;SND.step();yield .34;e.want=-1;SND.swing(1);spray(e.x-Math.sin(e.f)*1.4,.3,e.z-Math.cos(e.f)*1.4,TH.soil[1],16,7,.2,1.1);if(Math.hypot(me.x-e.x,me.z-e.z)<e.r+2&&Math.abs(wrap(toMe(e)-e.f))>1.4){hurt(e.d);shove(toMe(e),13)}}
+   else{e.want=1;yield .42;const f=e.f=toMe(e);e.want=-1;e.lean=.6;SND.swing(1);e.mv=[Math.sin(f)*8,Math.cos(f)*8];yield .14;e.mv=null;slashFx(e,f,2.9,'#fff3d6',{d:1,h:1.1});if(Math.hypot(me.x-e.x,me.z-e.z)<e.r+1.9&&Math.abs(wrap(toMe(e)-f))<1.1){hurt(e.d);shove(f,15)}}
+   yield .3;e.hold=0;e.want=0;e.chase=1;q+=.5}}e.chase=0}
+// three stamps, and he comes. He turns a little as he runs, so step aside late
+function*charge(e,first=1){e.want=1;for(let k=0;k<3;k++){e.aimL=e.f;for(let j=0;j<(first?6:4);j++){if(k<2)e.f=turn(e.f,toMe(e),.5);yield .05}SND.step();shake(.1);spray(e.x-Math.sin(e.f)*1.1,.1,e.z-Math.cos(e.f)*1.1,TH.soil[2],7,5,.22,1)}
+ let f=e.f;e.aimL=null;e.want=.7;e.hold=1;SND.roar();e.mv=[1,0];let far=0,hitS=null;while(e.mv&&far<30){const v=mad(e)?18.5:16.5,a=wrap(toMe(e)-f);if(Math.abs(a)<1.1)f+=clamp(a,-.022,.022);e.f=f;e.bite=1;e.mv=[Math.sin(f)*v,Math.cos(f)*v];if(Math.random()<.8)spray(e.x,.1,e.z,TH.soil[2],2,4,.2,.8);yield .02;far+=v*.02;
+  hitS=stuff.find(s=>s.t=='bstone'&&!s.gone&&Math.hypot(s.x-e.x-Math.sin(f)*.6,s.z-e.z-Math.cos(f)*.6)<s.r+.95);if(hitS)break}
+ e.bite=0;e.hold=0;const wall=!e.mv;e.mv=null;if(hitS){breakStone(hitS,1);stop=.12;ring(e.x,e.z,.6,3.6,.3,'#fff3d6');opening(e,3.4,'Stuck');yield 3.4;e.sq=.5;spray(e.x,1.2,e.z,'#8c8a80',10,5,.18)}
+ else if(wall){SND.heavy();shake(.6);stop=.07;ring(e.x,e.z,.6,3,.3,'#fff3d6');spray(e.x,.5,e.z,TH.leaf[2],24,7,.2);opening(e,1.5);yield 1.5}else yield .3}
+function*leaps(e,n){for(let i=0;i<n;i++){const last=i==n-1;e.want=1;e.crouch=1;for(let j=0;j<(last?11:7);j++){e.f=turn(e.f,toMe(e),.5);yield .05}e.crouch=0;e.want=-1;const[x,z]=inB(me.x+me.vx*.18,me.z+me.vz*.18),d=last?.8:.6;mark(x,z,last?2.7:2.2,d,e.d*(last?1.2:1),{big:1});e.arc={X:e.x,Z:e.z,x,z,t:0,d,h:last?4.6:2.9};spray(e.x,.1,e.z,TH.soil[2],12,5,.18,.8);SND.swing(1);while(e.arc)yield .02;if(last)quake(e,e.x,e.z,11,e.d*.8);yield last?.1:.22}opening(e,1.9);yield 1.9}
+function*lambs(e){e.want=1;tone(300,240,.5,.2,'sawtooth');yield .5;e.want=0;call(e,'sheep',2);yield .3}
+// the ball: off the edges, off the stones, and a little towards you every time
+function*rolling(e,n){e.want=1;e.crouch=1;yield .55;e.crouch=0;e.want=0;SND.roar();spray(e.x,1,e.z,'#e8dcc4',26,6,.22,1.2);e.hide=1;e.roll=1;e.ra=0;let f=toMe(e),v=9,b=0,cd=0,T_=0;const R=1.35;
+ while(b<n&&T_<9){const dt=.02;T_+=dt;v=Math.min(mad(e)?16:15,v+dt*7);cd-=dt;e.ra+=v*dt/R;e.rf=f;const X=Math.sin(f)*v*dt,Z=Math.cos(f)*v*dt,q=(x,z)=>free(x,z)&&inRoom(bossR,x,z,.2),hx=!q(e.x+X+Math.sign(X)*R*.75,e.z),hz=!q(e.x,e.z+Z+Math.sign(Z)*R*.75);let hit=0;
+  if(hx||hz){if(hx&&hz)f+=Math.PI;else f=hx?-f:Math.PI-f;hit=1}else{e.x+=X;e.z+=Z}
+  if(!hit&&cd<0){const s=stuff.find(s=>s.t=='bstone'&&!s.gone&&Math.hypot(s.x-e.x,s.z-e.z)<s.r+R);if(s){f=Math.atan2(e.x-s.x,e.z-s.z);breakStone(s);hit=1;cd=.15}}
+  if(hit){b++;f+=clamp(wrap(toMe(e)-f),-.55,.55);v*=.86;SND.wood();SND.land(4);shake(.32);ring(e.x,e.z,.8,2.6,.2,'#fff3d6');spray(e.x,.8,e.z,'#e8dcc4',9,6,.2,1.2)}
+  if(Math.random()<.5)spray(e.x-Math.sin(f)*.9,.1,e.z-Math.cos(f)*.9,TH.soil[2],2,3.5,.22,.8);if(Math.hypot(me.x-e.x,me.z-e.z)<R+.45){hurt(e.d*1.15);shove(Math.atan2(me.x-e.x,me.z-e.z),12)}yield .02}
+ const[x,z]=near1(e.x,e.z);if(!free(e.x,e.z))[e.x,e.z]=[x,z];e.hide=0;e.roll=0;e.f=f;e.sq=.9;spray(e.x,1,e.z,'#e8dcc4',20,5,.2,1.2);opening(e,3.6,'Dizzy');yield 3.6}
+duel('ram',function*(e){yield*stalk(e,.8);for(;;){yield*charge(e);yield*stalk(e,1.2);yield*leaps(e,3);yield*stalk(e,.9);yield*charge(e);yield*lambs(e);yield*stalk(e,1.6)}},
+ function*(e){e.second=function*(e){for(;;){yield*rolling(e,8);yield*stalk(e,1);yield*charge(e,0);yield*charge(e,0);yield*leaps(e,4);yield*lambs(e);yield*stalk(e,.8)}};
+  // he has had enough of being looked at
+  for(const o of E)if(o!=e&&o.hp>0){o.hp=0;slay(o,0,0,3)}e.want=1;yield .4;for(let i=0;i<3;i++){SND.step();shake(.2+i*.1);e.sq=.3+i*.12;spray(e.x,.2,e.z,TH.soil[1],12,5,.22,1);yield .3}e.want=-1;SND.roar();word(e.x,e.z,'Enough');shake(.7);slowT=Math.max(slowT,.3);spray(e.x,1.4,e.z,'#f4ecdc',60,9,.24,1.3);ring(e.x,e.z,.6,7,.5,'#fff3d6');const d=Math.hypot(me.x-e.x,me.z-e.z)||1;if(d<6)shove(toMe(e),15);yield .7;e.inv=0;yield*e.second(e)});
+// ---------- Long Margaret ----------
+// The whole room is under water, but for a few humps of turf. She bites at whoever stands on one and gets her teeth in it.
+// When she sings, the water is no place to be.
+const lakeAt=(x,z)=>{if(!lake||lake.lv<.05)return false;const X=(x-lake.x)*LQ|0,Z=(z-lake.z)*LQ|0;return X>=0&&Z>=0&&X<lake.w&&Z<lake.h&&lake.m[Z*lake.w+X]>255*(1-lake.lv)&&!isleAt(x,z)};
+const isleAt=(x,z,m=0)=>stuff.find(s=>s.t=='isle'&&s.up>.5&&Math.hypot(s.x-x,s.z-z)<s.R*.93+m);
+const blitLake=()=>{if(!lake)return;const L=lake,cut=255*(1-L.lv),X0=Math.round(L.x*LQ),Z0=Math.round(L.z*LQ),I=stuff.filter(s=>s.t=='isle'&&s.up>.5);for(let j=0;j<L.h;j++)for(let i=0;i<L.w;i++)if(L.m[j*L.w+i]>cut){const x=L.x+i/LQ,z=L.z+j/LQ;let dry=0;for(const s of I){const a=Math.atan2(x-s.x,z-s.z);if(Math.hypot(x-s.x,z-s.z)<s.R*(.97+.06*Math.sin(a*4+s.x)+.04*Math.sin(a*9+s.z))){dry=1;break}}if(!dry)wetAt(X0+i,Z0+j,9)}};
+PROP.islep_=bake(grp(g=>{const e=mat(WORLD.meadow.soil[0]),t=mat(WORLD.meadow.gr[0]),u=mat(WORLD.meadow.gr[3]),r=mat('#a8a05c');const a=mesh(cyl(1.62,1.95,.24,18),e,0,-.02,0,g),b=mesh(cyl(1.6,1.66,.1,18),t,0,.13,0,g);for(let i=0;i<22;i++){const q=i*2.4,d=1.72*Math.sqrt((i+3)/25);if(d<1.2)continue;const c=mesh(cone(.05,.3+.1*(i%3),4),i%3?u:t,Math.sin(q)*d,.24,Math.cos(q)*d,g);c.rotation.z=Math.sin(i)*.3}for(let i=0;i<5;i++){const x=1.2+.09*i,z=-1+.1*(i%3);mesh(cyl(.02,.025,1.1+.1*i,4),r,x,.6,z,g).rotation.z=-.06*i;mesh(cap(.05,.18),mat('#5e4030'),x+.03*i,1.15+.09*i,z,g)}}),12);LIVE_.push('islep_');
+GROUND.eel=r=>{for(let i=fixed.length;i--;){const f=fixed[i];if(SMALL.has(f[0])&&inRoom(r,f[1],f[3],1.2))fixed.splice(i,1)}fixAt=-9;ponds=ponds.filter(p=>!inRoom(r,p.x,p.z,-p.r));for(let i=stuff.length;i--;)if(inRoom(r,stuff[i].x,stuff[i].z)&&!stuff[i].use)stuff.splice(i,1);const w=r.w*LQ,h=r.d*LQ,m=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=r.x+i/LQ,z=r.z+j/LQ;let q=0;for(const k of[.25,.5,.8,1.1,1.5]){if(free(x-k,z)&&free(x+k,z)&&free(x,z-k)&&free(x,z+k)&&inRoom(r,x,z,k))q=k;else break}m[j*w+i]=q?Math.min(255,60+q*110+20*Math.sin(x*3+z*2)|0):0}lake={x:r.x,z:r.z,w,h,m,lv:.72,want:.72,of:P,r};
+ const o=rnd(TAU);for(let i=0;i<6;i++)for(let g=0;g<12;g++){const a=o+i/6*TAU+rnd(.2,-.2),d=rnd(6.9,5.6)-g*.12,x=r.cx+.5+Math.sin(a)*d*1.08,z=r.cz+.5+Math.cos(a)*d*.95;if(!roomy(x,z,1.7)||stuff.some(s=>s.t=='isle'&&Math.hypot(s.x-x,s.z-z)<4.4))continue;stuff.push({t:'isle',x,z,r:0,R:1.85,up:1,to:1,n:i,ry:rnd(6)});break}lqDirty=true};
+{const p0=makePonds;makePonds=function(){if(lake&&!(lake.drain&&lake.of==P))lake=null;p0()};
+ const i0=itemStep;itemStep=function(dt){i0(dt);if(!lake)return;const L=lake;if(L.drain)L.want=0;const v=L.lv;L.lv+=clamp(L.want-L.lv,-dt*.22,dt*.3);if(L.lv!=v&&(Math.floor(L.lv*50)!=Math.floor(v*50)))lqDirty=true;if(L.drain&&L.lv<=.02){lake=null;lqDirty=true}for(const s of stuff)if(s.t=='isle'){const u=s.up;s.up+=clamp(s.to-s.up,-dt*1.1,dt*1.1);if((u>.5)!=(s.up>.5))lqDirty=true;if(s.up!=s.to&&Math.random()<dt*30)spray(s.x+rnd(1.6,-1.6),.1,s.z+rnd(1.6,-1.6),'#9cd8e8',2,2.5,.15,1.4)}};
+ const b0=bossDown;bossDown=function(e){if(lake)lake.drain=1;b0(e)};
+ const d0=drawItems;drawItems=function(dt,t){d0(dt,t);if(cere)return;for(const e of E)if(e.roll&&e.hp>0)put(PROP.wball_,e.x,1.3+Math.abs(Math.sin(e.ra*.5))*.16,e.z,e.rf,1.32,e.ra,0);for(const s of stuff)if(s.t=='isle'&&s.up>.02&&Math.abs(s.x-me.x)<26&&Math.abs(s.z-me.z)<26){const w=s.sh>time?Math.sin(t*44)*.05:0;put(PROP.islep_,s.x+w,(s.up-1)*.55-(s.up<.5?.3:0),s.z,s.ry,s.R/1.85)}
+  // light under the water before it goes off
+  if(lake&&lake.lit>time)for(let i=0;i<3;i++){const x=lake.x+rnd(lake.r.w),z=lake.z+rnd(lake.r.d);if(lakeAt(x,z)){spray(x,.1,z,'#dff6ff',2,1.5,.13,2.4,emb);if(i==0)zap({x,z,s:.3},{x:x+rnd(2,-2),z:z+rnd(2,-2),s:.2})}}}}
+const splash=(x,z,n=20)=>{spray(x,.2,z,'#9cd8e8',n,7,.2,1.3);spray(x,.2,z,'#dff6ff',n>>1,6,.15,1.5);ring(x,z,.4,2.4,.3,'#c8f0ff')};
+function*dive_(e,n){for(let k=0;k<n;k++){e.hide=1;splash(e.x,e.z);SND.pot();yield .4;const[x,z]=inB(me.x+me.vx*.25+rnd(.8,-.8),me.z+me.vz*.25+rnd(.8,-.8));mark(x,z,2,.75,e.d,{cue:'mound',big:1,c:'#9cd8e8'});for(let i=0;i<7;i++){spray(x+rnd(1.2,-1.2),.1,z+rnd(1.2,-1.2),'#dff6ff',2,2,.13,1.8);yield .1}yield .05;e.x=x;e.z=z;e.hide=0;e.sq=-.35;splash(x,z,30);SND.slam();if(k==n-1)nova(e,mad(e)?12:9,4.8,rnd(TAU),{c:'#7cc8d8',r:.28});yield .45}}
+// she goes for your feet. If you were on a hump of turf, she gets a mouthful of it
+function*bites(e,n){for(let i=0;i<n;i++){e.want=1;for(let j=0;j<9;j++){e.f=turn(e.f,toMe(e),.6);yield .05}const f=toMe(e),D=Math.min(6,Math.hypot(me.x-e.x,me.z-e.z)+.5);e.f=f;e.hold=1;e.want=-1;SND.swing(1);e.bite=1;e.mv=[Math.sin(f)*21,Math.cos(f)*21];let q=0;while(e.mv&&q<D-e.r*.6){yield .02;q+=.42;if(Math.random()<.6)spray(e.x,.1,e.z,'#9cd8e8',2,3,.16,1)}e.mv=null;e.bite=0;const s=isleAt(e.x+Math.sin(f)*.7,e.z+Math.cos(f)*.7,.35);e.hold=0;if(s){SND.heavy();shake(.45);stop=.08;spray(e.x+Math.sin(f),.3,e.z+Math.cos(f),TH.soil[0],22,6,.24,1.2);s.sh=time+.5;opening(e,3.1,'A mouthful');yield 3.1;return}yield .32}}
+function*spits(e){e.want=1;const s=pick([-1,1]);for(let i=0;i<14;i++){fan(e,mad(e)?3:2,.5,rnd(7.5,5.5),{c:'#7cc8d8',r:.3},toMe(e)+Math.sin(i*.7)*.7*s);yield .11}e.want=0;yield .3}
+// two notes, and then everything that is wet
+function*song(e,n){e.want=1;for(let k=0;k<n;k++){if(k){const s=isleAt(me.x,me.z,.6);if(s){s.sh=time+.5;s.to=0;later.push({t:5,fn:()=>{s.to=1}});SND.wood()}}const T_=k?1.45:1.9;tone(520,700,T_*.9,.2,'sine');tone(660,880,T_*.9,.1,'sine');if(lake)lake.lit=time+T_;yield T_;e.want=-1;SND.crit();SND.boom();shake(.5);flash_(e.x,e.z,26);for(let i=0;i<14;i++){const a=rnd(TAU),r=rnd(7,2);zap({x:e.x+Math.sin(a)*r*.4,z:e.z+Math.cos(a)*r*.4,s:.4},{x:e.x+Math.sin(a)*r,z:e.z+Math.cos(a)*r,s:.2})}ring(e.x,e.z,1,12,.4,'#dff6ff');if(!me.leap&&lakeAt(me.x,me.z)){me.inv=Math.min(me.inv,0);if(me.dash>0)me.dash=0;hurt(e.d*1.5)}for(const o of E)if(o!=e&&o.hp>0&&lakeAt(o.x,o.z))smite(o,2,0,0,0,0);yield .15;e.want=1}e.want=0;opening(e,2.6,'Out of breath');yield 2.6}
+duel('eel',function*(e){yield .4;for(;;){yield*dive_(e,2);yield*bites(e,3);yield*song(e,1);yield*dive_(e,1);yield*spits(e);yield*bites(e,3)}},
+ function*(e){e.second=function*(e){for(;;){yield*dive_(e,3);yield*song(e,2);yield*bites(e,4);yield*spits(e);yield*dive_(e,2);yield*bites(e,4)}};
+  // the water comes up, and half of what was dry is not
+  for(const o of E)if(o!=e&&o.hp>0){o.hp=0;slay(o,0,0,3)}e.want=1;SND.roar();word(e.x,e.z,'Higher');yield .6;splash(e.x,e.z,40);e.hide=1;shake(.6);if(lake)lake.want=1;const L=stuff.filter(s=>s.t=='isle');mix(L).slice(0,Math.max(0,L.length-4)).forEach(s=>{s.to=0;s.sh=time+.6});for(let i=0;i<14;i++){const a=i*.45,x=bossR.cx+Math.sin(a)*6,z=bossR.cz+Math.cos(a)*5;splash(x,z,10);if(i%2==0)tone(120+i*9,90,.2,.12,'sine');yield .1}
+  const[x,z]=near1(bossR.cx,bossR.cz);e.x=x+.5;e.z=z+.5;e.hide=0;splash(e.x,e.z,40);SND.slam();shake(.6);e.inv=0;yield .5;yield*e.second(e)});
+Object.assign(KS.ram,{hp:1080});Object.assign(KS.eel,{hp:920});

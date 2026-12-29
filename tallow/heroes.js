@@ -31,7 +31,7 @@ const HEROES=[
   trait:'A new trick',say:'In every new region his weapon turns into another one, never a worse one',
   walk:{f:13.5,bob:.13,roll:.11,lean:.03,loll:.14},
   lines:{start:['Knock knock.','Stop me if you have heard this one.'],fight:['Tough crowd.','Pick a card. Any card. Too late.','And for my next trick.'],boss:['Your Majesty. You have something on your face. It is me.','Heckler.'],low:['It only hurts when I laugh.','That was not in the script.'],streak:['Encore! Encore!'],item:['Ta-da.','It was behind your ear.'],dodge:['Behind you!'],won:['You have been wonderful.','Nobody claps any more.'],r2:['Why did the birds stop? No, I am asking.'],r3:['This place has gone downhill.'],r4:['I used to be funny here.'],r5:['Everyone is a critic.'],r6:['I do not get this one.']}},
- {id:'forty',n:'Forty-One',d:'The one that was missing',goal:'Bring them all home',gear:['fists','wolf'],hp:115,sp:6.1,voice:62,
+ {id:'forty',n:'Forty-One',d:'The one that was missing',goal:'Bring them all home',gear:['fists','bear'],hp:115,sp:6.1,voice:62,
   trait:'Head down',say:'Dodging is a charge that hurts everyone in the way and throws them aside',
   walk:{f:12,bob:.12,roll:.09,lean:.14,loll:.05},
   lines:{start:['...','I was counted. Then I was not.'],fight:['Baa.','I have hands now.','Move.'],boss:['You are not the shepherd.','I remember you.'],low:['...counting...','Not back in the pen.'],streak:['One. Two. Three. Asleep.'],item:['Mine.','Hands are useful.'],dodge:['Too woolly.'],won:['Quiet.','Now you jump the fence.'],r2:['I came this way.'],r3:['I drank here. It was a mistake.'],r4:['They made candles. Do not ask from what.'],r5:['I ate one of these. It is still looking.'],r6:['Home. Who is that in my place?']}}];

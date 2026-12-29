@@ -43,8 +43,11 @@ function heroStep(dt){me.cd-=dt;me.inv-=dt;me.dcd-=dt;me.lcd-=dt;me.focus-=dt;me
  for(const s of stuff)if(!s.gone&&s.r){const dx=me.x-s.x,dz=me.z-s.z,d=Math.hypot(dx,dz)||.01,m=s.r+.33-d;if(m>0){if(s.t=='barrel'&&moving){smash(s);continue}move(me,dx/d*m,dz/d*m,.36);if(moving&&mx*dx+mz*dz<0){const k=(mz*dx-mx*dz>=0?1:-1)*3.4*dt;move(me,-dz/d*k,dx/d*k,.36)}}}
  if(me.sw<=0&&!me.whirl&&!busy){if(moving)me.f=turn(me.f,Math.atan2(mx,mz),dt*17);else if(mode=='mouse'&&Math.hypot(aim.x-me.x,aim.z-me.z)>1)me.f=turn(me.f,Math.atan2(aim.x-me.x,aim.z-me.z),dt*9)}}
 // ---------- rooms ----------
-const BUD={fight:f=>6.5+f*1.8,elite:f=>9+f*1.9};
-function wave(r,n){let b=n;const L=[];const kinds=TH.foes;let g=0;while(b>0&&L.length<18&&g++<80){const k=pick(kinds);if(KS[k].$<=b+.6||L.length<2){for(let i=0;i<(KS[k].pack||1);i++)L.push(k);b-=KS[k].$*(KS[k].pack||1)}}return L}
+// fewer of them, and each one worth fighting: FEWER is how much more life, experience and gold each is good for
+const FEWER=1.6,BUD={fight:f=>(6.5+f*1.8)/FEWER,elite:f=>(9+f*1.9)/FEWER};
+// what an enemy is for. A group is made of different jobs, so you have to choose who goes first
+const JOB=k=>{const a=KS[k].ai;return KS[k].root||a=='shoot'||a=='arch'||a=='turret'||a=='bomb'||KS[k].re>6?'far':KS[k].heavy||a=='guard'||a=='slam'?'big':'near'};
+function wave(r,n){let b=n;const L=[];const kinds=TH.foes;let g=0;while(b>0&&L.length<18&&g++<80){const have=new Set(L.map(JOB)),want=kinds.filter(k=>!have.has(JOB(k))&&KS[k].$<=b+.6),k=want.length&&Math.random()<.7?pick(want):pick(kinds);if(KS[k].$<=b+.6||L.length<2){for(let i=0;i<(KS[k].pack||1);i++)L.push(k);b-=KS[k].$*(KS[k].pack||1)}}return L}
 const roomy=(x,z,q)=>free(x-q,z-q)&&free(x+q,z+q)&&free(x-q,z+q)&&free(x+q,z-q);
 const place=r=>{for(let i=0;i<60;i++){const x=r.x+1.3+Math.random()*(r.w-2.6),z=r.z+1.3+Math.random()*(r.d-2.6);const d=Math.hypot(x-me.x,z-me.z);if(roomy(x,z,.7)&&d>4.2&&d<12-i*-.12)return[x,z]}return[r.cx+.5,r.cz+.5]};
 const tallowMusic_=(f,...a)=>window.tallowMusic?.[f](...a);
