@@ -50,6 +50,8 @@ const WORLD={hill:HI,amber:AM,marsh:MA,tallow:TA,garden:GA,home:HO,
   stone:['#e4dcc8','#d8d0bc','#ece6d6','#ccc4b0'],floor:'paper',gr:['#efe9da','#e9e2d1','#f4efe3','#c8d0dc','#b8b0a0'],path:['#2a2830','#1a1820'],moss:0,wall:'page',leaf:['#efe9da','#1a1820','#d8d0bc','#8c2030'],bud:['#1a1820','#8c2030'],top:'torn',cap:'#e8e2d2',soil:['#e4dcc8','#c8c0ac','#f0eadc'],fr:'#f4f0e4',win:0,
   sky:'#e8e2d2',ground:['#d8d0bc','#e4dcca','#f0eadc','#a8a090'],flow:0,scale:.1,dep:4,hemi:['#ffffff','#b8b0a4',1.75],sun:['#fffaf0',1.5],torch:[1,1,1],scen:[['inktree',4],['pages',3]],decor:['blots','stool','blots','bones'],post:'gatep',lights:0,amb:'wrong',tree:'inktree',shade:.4}};
 for(const k in WORLD){WORLD[k].k=k}
+// how much lighter the path is than its own colour, all the way along. Torches do not touch it, or it would be light only in patches
+WORLD.marsh.pl=1.42;WORLD.burnt.pl=1.65;WORLD.garden.pl=1.05;
 // what the country below fades into, and how much
 for(const[k,c,a]of[['hill','#b4cc84',.36],['meadow','#84b4c8',.42],['amber','#e0a058',.34],['burnt','#8a4a3c',.36],['marsh','#7ca894',.42],['frozen','#d4e6f2',.4],['tallow','#34365c',.5],['day','#ecd090',.34],['garden','#b8687c',.36],['orchard','#dcb458',.34],['home','#8c2a2c',.4],['count','#5a3a24',.45],['last','#f4f0e4',.4]])WORLD[k].haze=c,WORLD[k].hz=a;
 // ---------- what leads where ----------

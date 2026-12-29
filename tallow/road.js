@@ -71,7 +71,7 @@ const mistC=[new T.Color(),new T.Color()];let mistAt=0,mistW=0,mistS=1;
 function road(){mistW=0;if(PK.on&&!seam)peekLook();
  if(seam){const[u]=uoF(seam.F,me.x,me.z),k=clamp((u-2)/(ROADL-2),0,1);look(seam.old.TH,TH,k*k*(3-2*k));if(k>.5&&!start.said){start.said=1;$('ttl').textContent=TH.n;build(1);say(TH.n,TH.tag);if(twist)later.push({t:3.3,fn:sayTwist})}if(u>ROADL+30)dropSeam()}
  for(const q of bossR.exits){const[u,o]=uoF(q.F,me.x,me.z);if(q.key=='end'){const D=ENDW-u;if(D<34&&Math.abs(o)<30){mistC[0].set(TH.mist);mistS=1;mistW=1;mistAt=D>9?D-5:4-(9-D)*4;if(D<1.6&&!bossR.shut)return won()}}
-  else if(u>1.9&&u<9&&Math.abs(o)<6&&!bossR.shut&&!me.leap&&!me.ram&&!(me.gone>0)&&!(me.fall>0)&&!cere)return onward(q)}
+  else if(u>1.9&&u<WAYOUT+MELD&&Math.abs(o)<16&&!bossR.shut&&!me.leap&&!me.ram&&!(me.gone>0)&&!(me.fall>0)&&!cere)return onward(q)}
  // carrying on from a saved journey there is nothing behind you but mist
  if(P.floor>1&&!seam&&!mistW){const[u,o]=uoF(frameIn(start,start.in),me.x,me.z),B=u-WAYOUT;if(B<34&&Math.abs(o)<30){mistC[0].set(TH.mist);mistS=start.in=='E'?1:-1;mistW=-1;mistAt=B>9?5-B:-4+(9-B)*4}}}
 function drawSeam(dt){if(!seam)return;seam.t+=dt;const k=Math.min(1,seam.t/.45),s=1.15*(1-Math.pow(1-k,3));const[a,b]=posF(seam.F,.4,0);put(PROP.snag,a,0,b,seam.F.dir=='E'?Math.PI/2:0,[1.1,s,1.1])}

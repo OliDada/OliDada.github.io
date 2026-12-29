@@ -19,7 +19,7 @@ arena=()=>rooms.fld&&!(cur&&cur.lock&&!cur.clear)?rooms.fld:cur;
 // leap but not walk up, and a ramp wherever a way crosses it. rooms.fld is not a room, only the box round everything
 // (and the heights).
 const UP_H=1.4,wildAt=(x,z)=>rooms.find(r=>r.wild&&inRoom(r,x,z)),
-cutAt=(r,x)=>r.z+r.cut+1.4*Math.sin((x-r.x)*.24+r.ph[0])+.7*Math.sin((x-r.x)*.55+r.ph[1]),
+cutAt=(r,x)=>built()?r.z+r.cut+.5:r.z+r.cut+1.4*Math.sin((x-r.x)*.24+r.ph[0])+.7*Math.sin((x-r.x)*.55+r.ph[1]),
 lvAt=(r,x,z)=>r.lv+(r.cut&&z<cutAt(r,x)?1:0),
 // where the ways through a place meet. Below the foot of the ramp, so no path ever runs along the side of one
 mid_=r=>{r.cx=r.x+(r.w>>1);r.cz=r.cut?r.z+r.cut+11:r.z+(r.d>>1)};
@@ -65,18 +65,21 @@ function mixPlan(f,io){const E_=io.out.includes('E'),N_=io.out.includes('N'),x0=
 {const p0=plan;plan=function(f,io){return isOpen()&&mixPlan(f,io)||p0(f,io)};
  const s0=shapeOf;shapeOf=function(r){if(r.mask){r.m=r.mask.slice();return}s0(r)};
  const c0=pieces;let wild_=null;pieces=function(r){const F=rooms.fld;if(F&&wild_!=F){wild_=F;wild(F)}if(!r.open)c0(r)};
- const b0=buildFloor;buildFloor=function(f,key,dir){const hv=HVo;HV=HVo=null;b0(f,key,dir);const F=rooms.fld;if(F){HV=F.H;lift_(F);for(const[k,x,z,s,ry,c]of F.trees)fix(SCEN[k]||PROP[k],x,0,z,ry??hs(x,z)*TAU,s,0,0,c||(k==TH.tree&&DRESS[TH.k].tree?new T.Color(DRESS[TH.k].tree):norm1));fixAt=-9}HVo=hv}}
+ const b0=buildFloor;buildFloor=function(f,key,dir){const hv=HVo;HV=HVo=null;b0(f,key,dir);const F=rooms.fld;if(F){HV=F.H;lift_(F);for(const[k,x,z,s,ry,c]of F.trees)fix(SCEN[k]||PROP[k],x,0,z,ry??hs(x,z)*TAU,s,0,0,c||(k==TH.tree&&DRESS[TH.k].tree?new T.Color(DRESS[TH.k].tree):norm1));fixAt=-9}level.traverse(o=>unlit_(o.material));HVo=hv}}
 // a square's corners, turned so that it folds beside a corner that stands alone, not through it
 const split_=(x,z,H)=>{const C=[[x,z],[x,z+1],[x+1,z+1],[x+1,z]];if(H){const[a,b,c,d]=C.map(([p,q])=>H[q*N+p]);if(Math.abs(b-d)<Math.abs(a-c))C.push(C.shift())}return C};
 const steep=(H,x,z)=>{const i=z*N+x,a=H[i],b=H[i+1],c=H[i+N],d=H[i+N+1];return Math.max(a,b,c,d)-Math.min(a,b,c,d)>.55};
+// in a town the higher ground stands on a wall of cut stone, straight, darker than the paving, with a kerb along the top
+const copeC=new T.Color();PROP.cope=bake(grp(g=>{const m=mat('#fff');bx(m,-.25,.06,0,.49,.16,.36,g);bx(mat('#e8e4dc'),.25,.055,0,.49,.15,.36,g)}),260);
+function wallCut(g,w){const c=(k,j)=>'#'+new T.Color(TH.stone[j%4]).multiplyScalar(k).getHexString(),h=Q*.5|0,l=Q*.9|0;copeC.set(TH.stone[2]).multiplyScalar(.84);g.fillStyle=c(.38,1);g.fillRect(0,0,w,w);const n=Math.round(w/l),m=Math.round(w/h);for(let r=0;r<m;r++)for(let i=-1;i<n+1;i++){const x=Math.round((i+(r%2?.5:0))*w/n),y=Math.round(r*w/m),X=Math.round((i+1+(r%2?.5:0))*w/n),Y=Math.round((r+1)*w/m),j=((i+n)%n*7+r*5)%11;g.fillStyle=c([.6,.66,.56][j%3],j);g.fillRect(x+1,y+1,X-x-1,Y-y-1);g.fillStyle=c(.76,j);g.fillRect(x+1,y+1,X-x-1,1);if(j<2){g.fillStyle=c(.46,j);g.fillRect(x+4,y+4,3,1);g.fillRect(x+6,y+5,2,1)}}}
 // the ground was built flat. Raise it, give every place its own colour, and face the steep squares with earth
 function lift_(F){const H=F.H;for(const o of level.children){const p=o.geometry?.attributes.position;if(!p)continue;const n=o.geometry.attributes.normal,c=o.geometry.attributes.color;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),h=hgt(x,z);if(c&&n.getY(i)>.9&&Math.abs(y)<.003){const w=wildAt(x,z);if(w){const t=w.spec.c;c.setXYZ(i,c.getX(i)*t[0],c.getY(i)*t[1],c.getZ(i)*t[2])}}if(h)p.setY(i,y+h*(y>=0?1:clamp((y-LAND)/-LAND,0,1)))}p.needsUpdate=true}
- const Q_=quads(),t=canvas(8*Q,8*Q,cliffArt),bc=new T.Color(DRESS[TH.k].bush);t.wrapS=t.wrapT=T.RepeatWrapping;
+ const Q_=quads(),bt=built(),t=canvas(8*Q,8*Q,bt?wallCut:cliffArt),bc=new T.Color(DRESS[TH.k].bush);t.wrapS=t.wrapT=T.RepeatWrapping;
  // which way the ground falls at a corner. Shared by the squares around it, so they meet without a gap
  const fall=(a,b)=>{const i=b*N+a,x=H[i-1]-H[i+1],z=H[i-N]-H[i+N],l=Math.hypot(x,z)||1;return[x/l,.12,z/l]};
- for(const[x,z]of F.banks){const C=split_(x,z,H),h=C.map(([a,b])=>H[b*N+a]),n=C.map(([a,b])=>fall(a,b)),i=z*N+x,gx=(H[i+1]+H[i+N+1]-H[i]-H[i+N])/2,gz=(H[i+N]+H[i+N+1]-H[i]-H[i+1])/2,l=Math.hypot(gx,gz)||1,nx=-gx/l,nz=-gz/l,top=Math.max(...h),V=C.map(([a,b],j)=>[a+n[j][0]*.05,h[j]+.03,b+n[j][2]*.05]),U=C.map(([a,b],j)=>[(Math.abs(nz)>Math.abs(nx)?a:-b)/8,1+(h[j]-top)/8]);G[i]=5;
+ for(const[x,z]of F.banks){const C=split_(x,z,H),h=C.map(([a,b])=>H[b*N+a]),n=C.map(([a,b])=>fall(a,b)),i=z*N+x,gx=(H[i+1]+H[i+N+1]-H[i]-H[i+N])/2,gz=(H[i+N]+H[i+N+1]-H[i]-H[i+1])/2,l=Math.hypot(gx,gz)||1,nx=-gx/l,nz=-gz/l,top=Math.max(...h),V=C.map(([a,b],j)=>[a+n[j][0]*.05,h[j]+.03,b+n[j][2]*.05]),U=C.map(([a,b],j)=>[(Math.abs(nz)>Math.abs(nx)?a:-b)/8,bt?h[j]/8:1+(h[j]-top)/8]);G[i]=5;if(bt){if(Math.min(Math.abs(gx),Math.abs(gz))<.02&&Math.max(Math.abs(gx),Math.abs(gz))>.6)fix(PROP.cope,x+.5-nx*.6,.1,z+.5-nz*.6,Math.abs(nx)>.5?Math.PI/2:0,1,0,0,copeC)}
    for(const T_ of[[0,1,2],[0,2,3]]){const q=T_.map(j=>h[j]);if(Math.max(...q)-Math.min(...q)<.3)continue;const k=[...T_,T_[2]];Q_.add(...k.map(j=>V[j]),k.map(j=>n[j]),k.map(j=>U[j]))}
-   const q=hs(x,z,21);if(q<.16)fix(PROP.mossrock,x+.5+nx*.75,0,z+.5+nz*.75,q*40,.45+q*2);else if(q>.8)fix(PROP.bush,x+.5-nx*.6,0,z+.5-nz*.6,q*40,.55+(q-.8)*1.4,0,0,bc)}
+   const q=bt?.5:hs(x,z,21);if(q<.16)fix(PROP.mossrock,x+.5+nx*.75,0,z+.5+nz*.75,q*40,.45+q*2);else if(q>.8)fix(PROP.bush,x+.5-nx*.6,0,z+.5-nz*.6,q*40,.55+(q-.8)*1.4,0,0,bc)}
  const m=Q_.glow([]).mesh(mat('#fff',{map:t,vertexColors:true}));m.castShadow=false;level.add(m)}
 // ---------- what stands in the camps ----------
 // a pond stops short of a path

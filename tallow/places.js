@@ -157,7 +157,9 @@ function wild(F){const H=F.H;F.banks=[];F.trees=[];const T_=F.trees,cells=(r,f)=
 function smithYard(r){const X=r.cx+.5,Z=r.z,at=(k,x,z,ry=0,s=1)=>fix(PROP[k],X+x,0,Z+z,ry,s),wall=(x0,x1,z)=>{for(let x=x0;x<=x1;x++){const i=ix(Math.floor(X+x),Math.floor(Z+z));if(G[i]==1)G[i]=4}};
  at('cobble',-4.6,5);at('lean',-5,3);at('awn',4.1,2.7,0,.92);wall(0,8,2.2);for(const[x,z]of[[-8.4,10.2],[8.2,12.4]])at('lamp_',x,z);
  stuff.push({t:'forge',x:X-5,z:Z+2.8,r:1.15},{t:'smith',x:X-2.5,z:Z+3.9,r:.6,use:'smith'},{t:'anvil',x:X-3.9,z:Z+5.5,r:.6},{t:'trough',x:X-7.2,z:Z+6.2,r:.7,ry:1.57},{t:'rack',x:X-7.7,z:Z+4.0,r:.6,ry:.9},{t:'grind',x:X-6.0,z:Z+7.9,r:.5,ry:.5},{t:'hcart',x:X-5.2,z:Z+11.6,r:1.0,ry:.35,use:'restock'});
- r.wares=[[X+.9,Z+5.4,'weapon'],[X+4.3,Z+5.4,'mate']];r.sp_=[X+4.2,Z+11.4];for(const w of r.wares)ware_(w);addPed(X+7.7,Z+5.4,12,{pot:1})}
+ r.wares=[[X+.5,Z+5.4,'weapon'],[X+3.3,Z+5.4,'mate']];for(const w of r.wares)ware_(w);addPed(X+8.7,Z+5.4,12,{pot:1})}
+// his spell stands in the same row, from the start. It comes last, so that journeys saved before it did still line up
+{const f0=furnish;furnish=function(){f0();const r=rooms.find(r=>r.wares);if(!r)return;P.spS=P.floor;if(P.spAt?.[0]!=P.floor)P.spAt=[P.floor,spellPick()];addSpell(r.cx+6.5,r.z+5.4,P.spAt[1],Math.round((45+18*P.floor)*(omen('dear')?1.5:1)))}}
 const wareP=()=>28+P.floor*7,ware_=w=>{const L=P.pool.filter(mate);return addPed(w[0],w[1],wareP(),w[2]=='weapon'?{ok:k=>IT[k].t=='weapon'}:L.length&&Math.random()<.75?{ok:k=>L.includes(k)}:{})},
 restockC=()=>Math.round((8+4*P.floor)*Math.pow(1.8,P.rs?.[0]==P.floor?P.rs[1]:0));
 function restock(){const c=restockC(),r=cur;if(!r?.wares)return;if(P.gold<c){SND.wrong();return}P.gold-=c;P.rs=[P.floor,(P.rs?.[0]==P.floor?P.rs[1]:0)+1];SND.coin();SND.wood();

@@ -192,3 +192,8 @@ img.pair{image-rendering:pixelated;transform:scale(1.18)}.pics img.pair{width:72
 @media(max-width:900px) and (min-height:481px){#near.sgc{top:calc(104px + env(safe-area-inset-top));left:12px;transform:none;max-width:calc(100vw - 104px)}#near.sgc .sgn{flex-wrap:wrap}}
 @media(max-height:480px){#near.sgc{top:6px;max-width:min(420px,calc(100vw - 300px))}#near.sgc .sgn{display:none}}
 .trt{padding:9px 12px 10px;background:#33260f;box-shadow:inset 0 0 0 2px #c8902e;font-size:15px;line-height:1.3;color:#e0cfae;margin-bottom:8px}.trt b{display:block;color:#ffd97a;font-size:19px;font-weight:500}
+
+/* a thing on the ground says only how rare it is. The rest is for when you hold it */
+#near .new{text-align:center;padding:0 6px}#near .new span{display:block;color:var(--q);font-size:22px}#near:has(.new){background:none;box-shadow:none;text-shadow:0 0 0 #000,2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink),-2px 2px var(--ink)}#near .new kbd{text-shadow:none}
+#card.rev{background:none!important;box-shadow:none!important;top:58%;bottom:auto;padding:0;animation:none;pointer-events:none}#card.rev>*{display:none}#card.rev>.rk,#card.rev>h2{display:block;animation:slam .42s cubic-bezier(.2,1.5,.4,1) both;text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),3px 3px var(--ink),-3px 3px var(--ink),3px -3px var(--ink),-3px -3px var(--ink)}#card.rev>.rk{animation-delay:.34s;font-size:22px}#card.rev>.rk>:not(:first-child){display:none}#card.rev>h2{font-size:clamp(40px,7vw,72px);animation-delay:.16s}
+@keyframes slam{from{transform:scale(2.4);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}

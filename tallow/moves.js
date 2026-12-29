@@ -3,9 +3,11 @@
 const quiet_=()=>!(cur&&cur.lock&&!cur.clear)&&!E.some(e=>e.hp>0&&e.k!='dummy'&&Math.hypot(e.x-me.x,e.z-me.z)<13);
 // ---------- leaping ----------
 // a place you may come down on: open ground in a clearing or on a way between two. In a fight, only the same clearing
-const landAt=(x,z)=>{const i=ix(Math.floor(x),Math.floor(z));if(!roomy(x,z,.42))return false;if(sec&&!sec.open&&inRoom(sec.b,x,z))return false;const r=M[i]&&rooms.find(q=>inRoom(q,x,z));if(cur&&cur.lock&&!cur.clear)return r==cur;return!!r||links.some(l=>x>l.c.x&&z>l.c.z&&x<l.c.x+l.c.w&&z<l.c.z+l.c.d)};
+// the road between two regions counts too, once it is open: the one you came by, and those that lead on
+const onRoad=(x,z)=>{const on=(F,a,b)=>{const[u,o]=uoF(F,x,z);return u>a&&u<b&&Math.abs(o)<8};return!!seam&&on(seam.F,-1,ROADL+1)||P.floor>1&&on(frameIn(start,start.in),WAYOUT,ROADL+1)||!bossR.shut&&bossR.exits.some(q=>on(q.F,-1,q.key=='end'?ENDW:WAYOUT+MELD-3))};
+const landAt=(x,z)=>{const i=ix(Math.floor(x),Math.floor(z));if(!roomy(x,z,.42))return false;if(sec&&!sec.open&&inRoom(sec.b,x,z))return false;const r=M[i]&&rooms.find(q=>inRoom(q,x,z));if(cur&&cur.lock&&!cur.clear)return r==cur;return!!r||onRoad(x,z)||links.some(l=>x>l.c.x&&z>l.c.z&&x<l.c.x+l.c.w&&z<l.c.z+l.c.d)};
 // how far it is to the other side of whatever is in the way, or 0 if there is no other side
-function jumpTo(f,max,high){if(!cur)return 0;const X=Math.sin(f),Z=Math.cos(f);let gap=0;for(let d=.4;d<max;d+=.25){const x=me.x+X*d,z=me.z+Z*d,i=ix(Math.floor(x),Math.floor(z));if(G[i]==2)return 0;if(G[i]!=1){if(TALL[i]&&!high)return 0;gap=1}else if(gap&&landAt(x+X*.35,z+Z*.35))return d+.35}return 0}
+function jumpTo(f,max,high){const X=Math.sin(f),Z=Math.cos(f);let gap=0;for(let d=.4;d<max;d+=.25){const x=me.x+X*d,z=me.z+Z*d,i=ix(Math.floor(x),Math.floor(z));if(G[i]==2)return 0;if(G[i]!=1){if(TALL[i]&&!high)return 0;gap=1}else if(gap&&landAt(x+X*.35,z+Z*.35))return d+.35}return 0}
 function hop(f,L,big){const X=Math.sin(f),Z=Math.cos(f),n=me.ride?1.1:1;me.dash=0;me.inv=Math.max(me.inv,.2);SND.jump(L);spray(me.x,.1,me.z,'#c8b49a',8,3,.2,.8);ring(me.x,me.z,.3,1.5,.2,'#fff3d6');
  me.leap={t:0,x:me.x,z:me.z,X:me.x+X*L,Z:me.z+Z*L,d:(.2+L*.044)*n,h:.7+L*.2,soft:1,land(){me.vx=X*(big?13:9);me.vz=Z*(big?13:9);me.sq=.8;me.mo=1;spray(me.x,.08,me.z,'#c8b49a',12,4.5,.22,.7);spray(me.x,.1,me.z,TH.soil[2],7,4,.16,1);ring(me.x,me.z,.3,1.6+L*.12,.22,'#fff3d6');SND.land(L);shake(.1+L*.022);smashAt(me.x,me.z,1.1);if(L>7.5){word(me.x,me.z,pick(['That was far','Over it','Weightless','No bridge']));SND.pop(Math.round(L))}}}}
 // never left standing inside a rock or past the edge: the nearest good ground takes you back

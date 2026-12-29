@@ -17,9 +17,10 @@ const savedRun=()=>{try{const d=JSON.parse(STO('tallow-run'));return d&&d.v==1&&
 const dropRun=()=>STO('tallow-run',null);
 function loadRun(d){HERO=HEROES.findIndex(h=>h.id==d.hero);P={...d.P,...copy(d.snap)};
  // saved before the regions were opened up: the ground is new, so begin this region again with everything you have
- if(d.P.v<10){P.v=10;P.late=null;d={...d,P:{...d.P,v:10},rooms:[],stuff:[],extra:[],spells:[],dealer:null,boss:false,at:-1}}begin(P);Object.assign(P,{pool:d.P.pool,gear:d.P.gear,bag:d.P.bag,straw:d.P.straw,sack:d.P.sack,boon:d.P.boon,risk:d.P.risk});
+ if(d.P.v<10){P.v=10;P.late=null;d={...d,P:{...d.P,v:10,spS:0},rooms:[],stuff:[],extra:[],spells:[],dealer:null,boss:false,at:-1}}begin(P);Object.assign(P,{pool:d.P.pool,gear:d.P.gear,bag:d.P.bag,straw:d.P.straw,sack:d.P.sack,boon:d.P.boon,risk:d.P.risk});
  rooms.forEach((r,i)=>{r.seen=!!(d.rooms[i]&1);if(d.rooms[i]&2)r.clear=true;if(r.seen)for(const p of r.dum||[])spawn('dummy',p[0],p[1])});
  d.stuff.forEach((q,i)=>{const s=stuff[i];if(!s||!q)return;if(q===1){if(s.t=='weak')openSecret(1);s.gone=1;return}if(s.g)S.remove(s.g);Object.assign(s,{use:null,ids:null,pot:null,price:0,g:null,t:q[0],out:q[1]})});
+ if(d.P.spS==d.P.floor)for(const s of stuff)if(s.use=='spell'){s.gone=1;s.use=null;S.remove(s.g);s.g=null}
  for(const[x,z,ids,price,life]of d.extra){const s=addPed(x,z,price,{ids});if(life)s.life=life}for(const[x,z,k,price]of d.spells||[])if(SPELL[k])addSpell(x,z,k,price);if(d.dealer)stuff.push({t:'dealer',x:d.dealer[0],z:d.dealer[1],r:.5,ry:.785});if(d.boss){for(const q of bossR.exits)for(let o=-1;o<2;o++)G[ix(...cellF(q.F,0,o))]=1;bossR.shut=false;signs();ahead()}
  const r=rooms[d.at];if(r&&r!=start&&r.seen&&r.clear){[me.x,me.z]=near1(r.cx+.5,r.cz+2.5);cur=r}redo();me.hp=Math.min(A.hpm,d.hp);me.mp=d.mp;time=d.t;later=later.filter(l=>!l.fn);talkT=3;herd();cam0();drawMap();build()}
 for(const ev of['pagehide','beforeunload'])addEventListener(ev,saveRun);document.addEventListener('visibilitychange',()=>document.hidden&&saveRun());

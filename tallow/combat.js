@@ -85,6 +85,10 @@ function cast(k){if(me.dead||me.leap||panel||cere||me.gone>0||me.ram)return;cons
  if(k=='potion'&&P.pot>0&&me.hp<A.hpm){P.pot--;P.drank=P.floor;me.heal=(.5+boon('flask')/100)*A.hpm*(omen('dry')?.5:1);if(has('core')&&Math.random()<.5){P.pot++;word(me.x,me.z,'Half left')}SND.pot();ring(me.x,me.z,.3,1.6,.4,'#c8323c')}}
 // ---------- wearing and combining ----------
 const full2=i=>P.gear[i.t].length+i.ids.length>2,cost=i=>(12+12*P.floor+14*[...P.gear[i.t],...i.ids].reduce((s,k)=>s+IT[k].q,0)+(P.gear[i.t].length==1&&pairOf([...P.gear[i.t],...i.ids])?40+18*P.floor:0))*(omen('dear')?1.5:1)|0,worth=i=>i.ids.reduce((s,k)=>s+[12,20,32,50][IT[k].q],0);
+// how many potions you can carry
+const potM=()=>Math.min(7,3+(P.flk||0)+(A.on?.has('teapot')?1:0)+(A.on?.has('satchel')?2:0));
+// what two pieces from the bag cost to join
+const joinC=ids=>(12+12*P.floor+14*ids.reduce((s,k)=>s+IT[k].q,0)+(pairOf(ids)?40+18*P.floor:0))*(omen('dear')?1.5:1)|0;
 function wear(i){const old=P.gear[i.t];P.gear[i.t]=i.ids;P.bag=P.bag.filter(b=>b!=i);if(old.length)P.bag.push({t:i.t,ids:old});SND.item();redo()}
 function fuse(i){const c=cost(i);if(P.gold<c||!P.gear[i.t].length||full2(i))return false;P.gold-=c;P.gear[i.t]=[...P.gear[i.t],...i.ids];P.bag=P.bag.filter(b=>b!=i);SND.anvil();redo();return true}
 function sell(i){P.gold+=worth(i);P.bag=P.bag.filter(b=>b!=i);SND.coin();build()}
