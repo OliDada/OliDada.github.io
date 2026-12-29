@@ -39,14 +39,15 @@ function overEdge(e,v){const b=e.b;if(v<6.6||b.boss||b.root||b.air||e.k=='dummy'
 // ---------- strength: every piece is as strong as the region it came from ----------
 // It used to be that you grew stronger just by walking on, so nothing you found later mattered. Now that growth is in the gear.
 const STR=.2,strOf=s=>P.gl?.[s]??1,strMean=()=>SL.reduce((n,s)=>n+(P.gear[s].length?strOf(s):1),0)/SL.length;
-const temperCost=s=>{let c=0;for(let l=strOf(s)+1;l<=P.floor;l++)c+=16+32*l;return c};
+const temperCost=s=>{let c=0;for(let l=strOf(s)+1;l<=P.floor;l++)c+=16+32*l;return Math.round(c*(omen('dear')?1.5:1))};
 function temper(s){const c=temperCost(s);if(!c||P.gold<c||!P.gear[s].length)return false;P.gold-=c;P.gl[s]=P.floor;SND.anvil();spray(me.x,1.2,me.z,'#f9ad3a',18,6,.12,1.5,emb);redo();return true}
 const strTag=(l,t)=>{if(!l)return'';const d=t&&P.gear[t].length?l-strOf(t):0;return`<span class="str ${d>0?'up':d<0?'dn':''}">Strength ${l}${d>0?`, yours is ${strOf(t)}`:d<0?`, yours is ${strOf(t)}`:''}</span>`};
 // ---------- where things are found ----------
 // home: the first region a piece turns up in. What belongs to a region is found there far more often than anywhere else
-const HOME={1:'straw crook knives sling maul moth shep snow thorn league bowl trail glass',2:'owlf bow hive echo decoy skull drum fists lance pull',3:'coin flail bile hymn storm frost corpse lid bro',4:'waxed staff crown ember oil bell apron light blunder',5:'iris jest twin blood splint dance dice',6:'shears scythe giant bolt'};
-for(const h in HOME)for(const k of HOME[h].split(' '))IT[k].home=+h;
-const homeW=k=>{const h=IT[k].home||1;return h==P.floor?7:h<P.floor?1.1:h==P.floor+1?.5:.06};
+const HOME={hill:'straw crook knives maul moth shep thorn bowl glass pen',meadow:'eel sling league bile snare',amber:'owlf bow hive echo decoy skull drum pull',burnt:'soot trail ember apron fists match',marsh:'coin flail hymn corpse lid bro veil',frozen:'skates frost storm lance medal',tallow:'waxed staff crown oil bell light',day:'bunting blunder dance cards',garden:'iris jest twin blood splint dice',orchard:'core snow sack',home:'shears scythe giant bolt horns',count:'abacus'};
+for(const h in HOME)for(const k of HOME[h].split(' '))IT[k].home=h;
+// a version of a region you have not opened yet lends its gear to the one you know
+const homeOf=k=>{const h=IT[k].home||'hill';return UNL[h]>P.un?twin_[h]:h},homeW=k=>{const h=homeOf(k),i=WORLD[h].i;return h==TH.k?7:i<TH.i?1.1:i==TH.i?.7:i==TH.i+1?.5:.06};
 // ---------- pairs ----------
 // a pair is one thing, so it gets one picture: both pieces joined, on a sunburst in the colours of their families
 const pairPics={};
@@ -63,4 +64,4 @@ const AT={weapon:.95,helm:2.05,body:1.1,hands:.95,boots:.15,charm:1.4};let pairF
 function drawPairs(dt){if(panel||me.dead||me.gone>0||(pairFx-=dt)>0)return;pairFx=.075;for(const s of SL){const p=pairOf(P.gear[s]);if(!p)continue;const c=FAM[IT[pick(PAIRS[p].slice(0,2))].f].c,l=s=='weapon'?rnd(1.6,.5):s=='hands'?.6:0,a=me.f+(s=='charm'?time*4:0),r=s=='charm'?.8:l;spray(me.x+Math.sin(a)*r+rnd(.25,-.25),AT[s]+me.y+rnd(.2,-.2),me.z+Math.cos(a)*r+rnd(.25,-.25),Math.random()<.3?'#fff0c0':c,1,.5,.13,2.6,emb)}}
 // ---------- whose gear is it ----------
 // what a hero brings along is not found on the road until that hero has joined you
-const lockedGear=()=>{const mine=H_().gear,o=new Set();HEROES.forEach((h,i)=>{if(!open_h(i))for(const k of h.gear)if(!mine.includes(k)&&!HEROES.some((q,j)=>open_h(j)&&q.gear.includes(k)))o.add(k)});return o};
+const lockedGear=()=>{const mine=H_().gear,o=new Set();HEROES.forEach((h,i)=>{if(!open_h(i))for(const k of h.gear)if(!mine.includes(k)&&!HEROES.some((q,j)=>open_h(j)&&q.gear.includes(k)))o.add(k)});for(const h in GIFT)if(!(META.hw||[]).includes(h))o.add(GIFT[h]);return o};

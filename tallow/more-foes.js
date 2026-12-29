@@ -30,7 +30,7 @@ Object.assign(KS,{
  shorn:{m:'shorn',s:1.05,hp:36,d:14,sp:3.2,r:.36,re:5.4,w:.46,cd:1.6,n:'Shorn',c:'#c8a8a0',ai:'cut',$:3},
  gander:{m:'gander',s:1.65,hp:370,d:9,sp:4,r:.95,boss:1,n:'The Gander',tag:'Nobody ever found out whose he was',c:'#e8e2d0'},
  stag:{m:'stag',s:1.6,hp:510,d:15,sp:3.6,r:1,boss:1,n:'The Hollow Stag',tag:'Something else is wearing it now',c:'#5e4634'},
- ferry:{m:'ferry',s:1.6,hp:430,d:14,sp:2.9,r:.8,boss:1,n:'The Ferryman',tag:'You have crossed his water and not paid',c:'#38463f'},
+ ferry:{fl:1,m:'ferry',s:1.6,hp:430,d:14,sp:2.9,r:.8,boss:1,n:'The Ferryman',tag:'You have crossed his water and not paid',c:'#38463f'},
  gard:{m:'gard',s:1.65,hp:450,d:13,sp:3.4,r:.85,boss:1,n:'The Gardener',tag:'He talks to them. They have started to answer',c:'#4a5a38'},
  you:{m:'you',s:1.2,hp:520,d:13,sp:4.3,r:.6,boss:1,n:'You, This Morning',tag:'You did shut the gate. He opened it',c:'#2a2036'}});
 // ---------- how they think. Each returns the way it wants to walk ----------
@@ -85,6 +85,6 @@ Object.assign(BOSS,{
    if(a=='count'){e.want=1;SND.fire();yield .5;e.want=-1;call(e,mad(e)?'shorn':'wsheep',2);yield .5}yield .25}}});
 // ---------- the last one wears your clothes ----------
 let youG=null;
-function poseYou(e,dt,t){if(!youG||youG.of!=e){if(youG)S.remove(youG);youG=hero();youG.of=e;const dk=[mat('#4a4060',{side:T.DoubleSide}),mat('#5e5478',{side:T.DoubleSide}),mat('#8c2030',{side:T.DoubleSide})];let i=0;const w=new T.Group();w.position.set(.3,0,0);IT[P.gear.weapon[0]].m(w);w.scale.setScalar(.8);youG.arm.add(w);youG.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial&&!o.material.isShaderMaterial)o.material=dk[i++%3]});for(const s of[-1,1])glo(youG.head,ball(.03,6),'#e85a4a',s*.055,.03,.17);S.add(youG)}
+function poseYou(e,dt,t){if(!youG||youG.of!=e){if(youG)S.remove(youG);youG=hero();youG.of=e;const dk=(e.k=='entry'?['#1a1820','#2e2c38','#1a1820']:['#4a4060','#5e5478','#8c2030']).map(c=>mat(c,{side:T.DoubleSide}));let i=0;const w=new T.Group();w.position.set(.3,0,0);IT[P.gear.weapon[0]].m(w);w.scale.setScalar(.8);youG.arm.add(w);youG.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial&&!o.material.isShaderMaterial)o.material=dk[i++%3]});for(const s of[-1,1])glo(youG.head,ball(.03,6),e.k=='entry'?'#fffaf0':'#e85a4a',s*.055,.03,.17);S.add(youG)}
  const g=youG,r=e.run||0,p=t*13,w=e.arm||0,de=e.hp<=0,sh=de?Math.min(1,e.dead*3):Math.min(1,e.age*4);g.visible=!e.hide;g.position.set(e.x,(e.y||0)+Math.abs(Math.sin(p))*.08*r,e.z);g.rotation.order='YXZ';g.rotation.set(de?-1.3:e.lean*.6+r*.15,e.spin_?t*20:e.f,0);g.scale.setScalar(1.32*sh);g.legs[0].rotation.x=Math.sin(p)*.8*r;g.legs[1].rotation.x=-Math.sin(p)*.8*r;g.arm.rotation.set(w>0?-2.3*w:.3*-w-.3,w>0?-.4:.6*-w-.4,0);g.cape.rotation.x=.15+r*.5+Math.sin(t*5)*.08;const f=e.flash>0;g.traverse(o=>{if(o.isMesh&&o.material.emissive)o.material.emissive.setRGB(f?.8:0,f?.8:0,f?.8:0)});reach(g)}
 const dropYou=()=>{if(youG&&!E.includes(youG.of)){S.remove(youG);youG=null}};

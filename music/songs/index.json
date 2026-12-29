@@ -17,6 +17,8 @@
     { "file": "tallow-4-nobody-is-at-home.json", "title": "Nobody Is at Home", "game": "tallow", "gameTitle": "Tallow" },
     { "file": "tallow-5-do-not-look.json", "title": "Do Not Look at the Flowers", "game": "tallow", "gameTitle": "Tallow" },
     { "file": "tallow-6-forty-two-sheep.json", "title": "Forty-Two Sheep", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-7-carried-over.json", "title": "Carried Over", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-8-the-last-name.json", "title": "The Last Name", "game": "tallow", "gameTitle": "Tallow" },
     { "file": "tallow-boss.json", "title": "Bigger Than You Remember", "game": "tallow", "gameTitle": "Tallow" },
     { "file": "tallow-the-last-one.json", "title": "He Has Found All of Them", "game": "tallow", "gameTitle": "Tallow" },
     { "file": "demo-harbor.json", "title": "Harbor Demo", "gameTitle": "Example" }

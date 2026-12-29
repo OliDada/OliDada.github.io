@@ -1,12 +1,21 @@
 # Tallow
 
-An isometric pixel-art roguelike for olid.is: Binding of Isaac's gear, worn, on a journey through six regions. Serve the
+An isometric pixel-art roguelike for olid.is: Binding of Isaac's gear, worn, on a journey through six regions, then seven, then eight. Serve the
 repository root (the music lives in `/music/`) and open `/tallow/`. No build step. three.js and the fonts are local copies.
 
 You walk from Buttercup Hill through the Amber Wood, the Low Marsh, Tallow and the Watching Garden, back to Buttercup
 Hill gone wrong. There is no checklist: the boss is on the map from the start. When it dies a road opens and leads
-straight into the next region, with no loading and nothing hidden: both stand there at once while you cross. Exploring is optional and pays in
-gear, gold and levels. The tone: worn, dark medieval, grown-up proportions. Nothing cute. It starts pleasant and ends badly.
+straight into the next region, with no loading and nothing hidden. Roads leave up-right (`'N'`) or down-right (`'E'`),
+never left. The tone: worn, dark medieval, grown-up proportions. Nothing cute. It starts pleasant and ends badly.
+
+**The story.** Things go missing along this road, and somebody is keeping count. Each hero has lost something of their
+own (`TALE`), gets it back, and finds one too many. The sheep are only Wick's.
+
+**What a win changes** (`progress`, `opened`). First: a seventh region, the Counting House, and forks, where the player
+picks a road; a sign shows the region, its rule and its gear. Regions 1 to 5 each have a second version. Second win: two more of
+those. Third: the last, and champions in ordinary fights. Three wins at the Counting House: an eighth region and the
+real ending. Every win teaches an omen (a rule the player may take on for more reward), and each hero's first win puts
+one new piece of gear on the road (`GIFT`).
 
 | File | What it is |
 | --- | --- |
@@ -23,6 +32,9 @@ gear, gold and levels. The tone: worn, dark medieval, grown-up proportions. Noth
 | `puzzles.js` | Shrines (`SHR`), what each clearing contains, and four puzzle rooms that are off (`PUZZLES` in `world.js`) |
 | `play.js` | Controls, the hero, room logic, one step of the world |
 | `view.js`, `ui.js` | Hero animation (`SWING`, `heroPose`), projectiles (`drawShots`), each frame; HUD, map, menus, hero picker |
+| `worlds.js` | Every place by name (`WORLD`), which road leads where (`NEXT`, `UNL`, `exitsOf`), signs, and the rule each newer place has (`ruleStep`) |
+| `beasts.js` | Who lives in the newer places: 14 enemies and seven bosses |
+| `story.js` | Openings and endings (`TALE`), omens (`OMENS`), what a win opens, and what the newest gear does |
 | `more-foes.js` | Nine more enemies with their thinking (`AI`), and the second boss of every region |
 | `growth.js` | The Shift special of each hero (`SPEC`), the choice of three every third level (`BOON`), and the man who sells gear for life after a boss (`dealer`) |
 | `secrets.js` | The clearing hidden behind thin growth in every region, the twist some regions have (`TWIST`), the stone that makes a region harder and richer (`risk`), price tags |
@@ -58,3 +70,7 @@ file, raise its `?v=` number in `index.html`.
 - **Warnings**: never coloured shapes on the ground. `mark(..., {cue})` shows the danger itself: a growing shadow, a
   thing falling, earth heaving, a lit fuse. Enemies flash (`glint`) before a blow.
 - **Difficulty**: `hpK` and `dK` in `enemies.js`, `BUD` in `play.js`, boss life in `spawn`, levels in `need`.
+- **New version of a region**: an entry in `WORLD` made with `rel(original, {...})`, its name in `NEXT` and `UNL`, a line for
+  each hero in `TALE`, some gear in `HOME`. A new `rule:` goes in `ruleStep`.
+- **New omen**: a line in `OMENS`, then ask `omen('name')` where it matters.
+- **Roads**: positions along one are `(u, o)`: `posF`, `uoF` and `cellF` turn them into the world and back, for either direction.

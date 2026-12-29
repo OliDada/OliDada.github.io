@@ -22,9 +22,9 @@ const PAL=('0b0a14 14121f 1c1a2b 131a2b 1a2338 23304a 2e4059 3a4059 50566f 7b839
  '1a2a24 284030 3c5a34 55752a 7f9c3c b2c45c '+ // moss
  '123c44 1f5a5e 1f7a78 3aa090 7cc8ac 2e2a5c 4a4c9c 7c80cc 4e1c44 7a2856 a83c70 6b4a12 a8741a').split(' ');
 const palV=PAL.map(h=>new T.Vector3(...[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)));
-const post=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:colRT.texture},n:{value:norRT.texture},d:{value:norRT.depthTexture},s:{value:new T.Vector2()},pp:{value:20},mt:{value:0},mb:{value:new T.Vector4()},lo:{value:new T.Vector2()},mo:{value:new T.Vector2()},mc:{value:new T.Color('#fff')},pal:{value:palV}},
+const post=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:colRT.texture},n:{value:norRT.texture},d:{value:norRT.depthTexture},s:{value:new T.Vector2()},pp:{value:20},mt:{value:0},ms:{value:1},mb:{value:new T.Vector4()},lo:{value:new T.Vector2()},mo:{value:new T.Vector2()},mc:{value:new T.Color('#fff')},pal:{value:palV}},
  vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`uniform sampler2D c,n,d;uniform vec2 s,mo;uniform vec4 mb;uniform vec2 lo;uniform float pp,mt;uniform vec3 mc;float mh(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}float mn(vec2 q){vec2 i=floor(q),g=fract(q);g=g*g*(3.-2.*g);return mix(mix(mh(i),mh(i+vec2(1,0)),g.x),mix(mh(i+vec2(0,1)),mh(i+vec2(1,1)),g.x),g.y);}uniform vec3 pal[${PAL.length}];
+ fragmentShader:`uniform sampler2D c,n,d;uniform vec2 s,mo;uniform vec4 mb;uniform vec2 lo;uniform float pp,mt,ms;uniform vec3 mc;float mh(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}float mn(vec2 q){vec2 i=floor(q),g=fract(q);g=g*g*(3.-2.*g);return mix(mix(mh(i),mh(i+vec2(1,0)),g.x),mix(mh(i+vec2(0,1)),mh(i+vec2(1,1)),g.x),g.y);}uniform vec3 pal[${PAL.length}];
  float D(vec2 o){return texture2D(d,(gl_FragCoord.xy+o)/s).r*259.;}vec3 N(vec2 o){return texture2D(n,(gl_FragCoord.xy+o)/s).xyz*2.-1.;}
  float B(vec2 p){p=mod(floor(p),4.);float a=mod(p.x,2.),b=mod(p.y,2.),e=floor(p.x/2.),f=floor(p.y/2.);return (4.*mod(3.*a+2.*b-4.*a*b+4.,4.)+mod(3.*e+2.*f-4.*e*f+4.,4.))/16.-.47;}
  void main(){vec4 t=texture2D(c,gl_FragCoord.xy/s);vec3 k=t.rgb*1.12;
@@ -32,7 +32,7 @@ const post=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:colRT.textur
    for(int i=0;i<4;i++){float q=D(e[i])-z;if(q>.22+2.6/pp)o=1.;else if(q>-.05&&dot(N(e[i]),m)<.45)h=1.;}
    if(o>0.)k*=.24;else if(h>0.)k=k*1.22+.006;}
   // a bank of mist that stands at the end of the road (mb: hero x, hero y in pixels, where it begins along the road, which way)
-  if(mb.w!=0.){vec2 o=gl_FragCoord.xy-mb.xy,q=(gl_FragCoord.xy+mo);float a=mn(q*vec2(.016,.03)+vec2(mt*.1,0.))*.65+mn(q*vec2(.04,.075)-vec2(mt*.16,mt*.02))*.35,x=(o.x/.7071-o.y/.35355)/(2.*pp),r=length(o*vec2(1.,1.35))/pp;
+  if(mb.w!=0.){vec2 o=gl_FragCoord.xy-mb.xy,q=(gl_FragCoord.xy+mo);float a=mn(q*vec2(.016,.03)+vec2(mt*.1,0.))*.65+mn(q*vec2(.04,.075)-vec2(mt*.16,mt*.02))*.35,x=(o.x/.7071-ms*o.y/.35355)/(2.*pp),r=length(o*vec2(1.,1.35))/pp;
    float f=(x-mb.z)*mb.w*.24+a*1.5-.55;f=min(f,(r-2.3)*.55+a*.9-.2);k=mix(k,mc*(a>.56?1.1:a>.42?1.:.92),f>.62?1.:f>.4?.72:f>.2?.36:0.);}
   // close to death (lo: how close, heartbeat): colour drains out of the world and the dark closes in with every beat
   if(lo.x>0.){vec2 q=(gl_FragCoord.xy/s-.5)*2.;float g=dot(k,vec3(.3,.59,.11));k=mix(k,vec3(g)*vec3(1.06,.96,.98),lo.x*.72);float e=max(abs(q.x),abs(q.y))*.55+length(q)*.45+B(gl_FragCoord.xy)*.16+lo.y*.1*lo.x;float w=1.12-.34*lo.x;if(e>w+.2)k=vec3(.006,.002,.006);else if(e>w+.1)k=mix(k,vec3(.05,.004,.01),.78);else if(e>w)k=mix(k,vec3(.13,.008,.018),.5);}

@@ -1,6 +1,6 @@
 // Tallow: everything wet on the floor. One layer covers the ground, and each spot holds exactly one liquid. Two spills
 // of the same thing run together, two different things meet at an edge.
-const WET={blood:1,wax:2,slime:3,sap:4,soot:5,bile:6,fire:7,crack:8},LQ=14,LS=640; // texels per metre, texels across
+const WET={blood:1,wax:2,slime:3,sap:4,soot:5,bile:6,fire:7,crack:8,water:9,ice:10,dry:11},LQ=14,LS=640; // texels per metre, texels across
 // what each creature is full of. Missing ones leave nothing behind
 const FULL={sheep:'blood',wsheep:'blood',hood:'blood',brute:'blood',guard:'blood',eye:'blood',maw:'blood',ram:'blood',herd:'blood',owl:'blood',crab:'blood',bloom:'sap',spit:'sap',shroom:'sap',slime:'slime',candle:'wax',king:'wax',bomb:'soot',stove:'soot'};
 const lqD=new Uint8Array(LS*LS),lqT=new T.DataTexture(lqD,LS,LS,T.RedFormat);lqT.magFilter=lqT.minFilter=T.NearestFilter;
@@ -24,10 +24,13 @@ const lqM=new T.MeshToonMaterial({color:'#fff',gradientMap:ramp});lqM.onBeforeCo
    vec2 q=vec2(c.x-c.y,c.x+c.y);float sh=Ln(vec2(q.x*.09,q.y*.2)+vec2(lt*.05,0.));if(deep>.5&&sh>.79)o=mix(o,vec3(1.,.96,.88),k<1.5?.3:.45);}
   if(k>5.5&&k<6.5){vec2 v=floor(c/7.),r=fract(c/7.)-.5;float h=Lh(v),a=fract(lt*.55+h*7.);if(h>.55){float R=.06+.3*a,d=length(r);if(d<R&&d>R-.15&&a<.92)o=vec3(.62,.78,.2);else if(d<R-.1&&a<.92)o*=.75;}}
   if(k>6.5&&k<7.5){float f=Ln(c*.16+vec2(lt*.7,lt*.45))*.6+Ln(c*.38-vec2(lt*.9,0.))*.4;if(far+nearE+side>.5)lglow=vec3(1.,.42,.05);else if(f>.6)lglow=vec3(1.,.72,.2);else if(f>.47)lglow=vec3(.8,.2,.015);else if(f>.39)lglow=vec3(.3,.035,.006);}
+  if(k>8.5&&k<9.5){float w=Ln(vec2(c.x-c.y,c.x+c.y)*vec2(.05,.13)+vec2(lt*.35,lt*.12)),d=Ln(c*.05+vec2(lt*.06));o=mix(vec3(.055,.20,.27),vec3(.028,.115,.20),deep);if(d>.56)o*=1.25;if(w>.74)o=mix(o,vec3(.42,.72,.78),.55);if(far+nearE+side>.5)o=nearE>.5?vec3(.40,.66,.70):vec3(.03,.10,.12);}
+  if(k>9.5&&k<10.5){float s=Ln(vec2(c.x+c.y*.4,c.y-c.x*.35)*vec2(.05,.3)),d=Ln(c*.07+31.);o=mix(vec3(.52,.72,.84),vec3(.36,.58,.76),deep);if(d>.6)o*=1.14;if(s>.8)o=vec3(.86,.94,.97);if(Ln(c*vec2(.4,.06)+9.)>.9)o*=.72;if(far+side>.5)o=vec3(.80,.90,.94);else if(nearE>.5)o=vec3(.22,.40,.56);}
+  if(k>10.5){float s=Lh(floor(c*vec2(1.,.34))),d=Ln(c*.13+5.);if(s>.93-deep*.2&&far+nearE+side>.5)discard;o=s>.72?vec3(.62,.45,.16):s>.4?vec3(.47,.32,.10):vec3(.30,.19,.06);o*=d>.55?1.15:.9;}
   diffuseColor.rgb=o;}`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=lglow;')};
 const lqP=new T.Mesh(new T.PlaneGeometry(LS/LQ,LS/LQ).rotateX(-Math.PI/2),lqM);lqP.receiveShadow=true;lqP.layers.set(1);lqP.frustumCulled=false;S.add(lqP);
-function drawWet(dt,t){lqU.lt.value=t;const mx=Math.round(cv.x)*LQ-LS/2,mz=Math.round(cv.z)*LQ-LS/2,live=pools.length||zones.length;for(const s of spills)if(s.t<.25){s.t+=dt;lqDirty=true}
- if(Math.hypot(mx-lqX,mz-lqZ)>5*LQ)lqDirty=true;if(live||lqLive){if((lqAt-=dt)<0){lqAt=.07;lqDirty=true}}lqLive=live;if(!lqDirty)return;lqDirty=false;lqX=mx;lqZ=mz;lqD.fill(0);
+function drawWet(dt,t){lqU.lt.value=t;const mx=Math.round(cv.x)*LQ-LS/2,mz=Math.round(cv.z)*LQ-LS/2,live=pools.length||zones.length||ponds.some(p=>p.fire>0);for(const s of spills)if(s.t<.25){s.t+=dt;lqDirty=true}
+ if(Math.hypot(mx-lqX,mz-lqZ)>5*LQ)lqDirty=true;if(live||lqLive){if((lqAt-=dt)<0){lqAt=.07;lqDirty=true}}lqLive=live;if(!lqDirty)return;lqDirty=false;lqX=mx;lqZ=mz;lqD.fill(0);for(const p of ponds)blob(p.x,p.z,p.r,p.fire>0?7:p.ash>0?5:WET[p.k],p.s);
  spills.forEach((s,i)=>{const old=spills.length>95?Math.min(1,(i+1)/15):1;if(s.k=='crack'){let x=s.x*LQ,z=s.z*LQ;const n=s.l*LQ*old;for(let q=0;q<n;q++){const a=s.a+Math.sin(q*.35+s.s)*.7;x+=Math.sin(a);z+=Math.cos(a);const w=q<n*.45?1:0;for(let j=0;j<=w;j++)wetAt(Math.round(x)+j,Math.round(z),8,1)}return}const g=old*(1-Math.pow(1-Math.min(1,s.t/.25),3)),v=WET[s.k];blob(s.x,s.z,s.r*g,v,s.s);for(const[a,b,r]of s.d)blob(s.x+a*g,s.z+b*g,r*g,v,s.s+a)});
  for(const z of zones)if(z.k=='bile')blob(z.x,z.z,z.r*Math.min(1,z.t*2),6,z.x*9);for(const z of zones)if(z.k=='fire')blob(z.x,z.z,z.r*Math.min(1,z.t*2)*.95,7,z.x*9);for(const p of pools)blob(p.x,p.z,p.r*Math.min(1,p.t*2),7,p.x*7);
  lqU.lo.value.set(lqX,lqZ);lqP.position.set((lqX+LS/2)/LQ,.02,(lqZ+LS/2)/LQ);lqT.needsUpdate=true}
