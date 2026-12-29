@@ -11,6 +11,14 @@
     { "file": "niceland-midnight-sun.json", "title": "Midnight Sun", "game": "niceland", "gameTitle": "Niceland", "thumbnail": "/data/thumbnails/niceland-thumbnail.png" },
     { "file": "gravity-dash-downhill.json", "title": "Downhill", "game": "gravity-dash", "gameTitle": "Gravity Dash", "thumbnail": "/data/thumbnails/gravity-dash-thumbnail.png" },
     { "file": "crucible-quicksilver.json", "title": "Quicksilver", "game": "crucible", "gameTitle": "Crucible", "thumbnail": "/data/thumbnails/crucible-thumbnail.png" },
+    { "file": "tallow-1-forty-one-sheep.json", "title": "Forty-One Sheep", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-2-the-birds-stopped.json", "title": "The Birds Stopped", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-3-a-church-under-there.json", "title": "There Is a Church Under There", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-4-nobody-is-at-home.json", "title": "Nobody Is at Home", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-5-do-not-look.json", "title": "Do Not Look at the Flowers", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-6-forty-two-sheep.json", "title": "Forty-Two Sheep", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-boss.json", "title": "Bigger Than You Remember", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-the-last-one.json", "title": "He Has Found All of Them", "game": "tallow", "gameTitle": "Tallow" },
     { "file": "demo-harbor.json", "title": "Harbor Demo", "gameTitle": "Example" }
   ],
   "slots": [
@@ -23,6 +31,7 @@
     { "id": "gravity-dash", "gameTitle": "Gravity Dash", "label": "Music", "default": "gravity-dash-downhill.json", "path": "/embeds/gravity_dash.html", "thumbnail": "/data/thumbnails/gravity-dash-thumbnail.png" },
     { "id": "crucible", "gameTitle": "Crucible", "label": "Music", "default": "crucible-quicksilver.json", "path": "/simulations/Falling_Sand/falling_sand.html", "thumbnail": "/data/thumbnails/crucible-thumbnail.png" },
     { "id": "valley", "gameTitle": "The Valley", "label": "Music", "default": "valley-the-valley.json", "path": "/valley/index.html" },
-    { "id": "valley-intro", "gameTitle": "The Valley", "label": "Opening", "default": "valley-ashford-night.json", "path": "/valley/index.html" }
+    { "id": "valley-intro", "gameTitle": "The Valley", "label": "Opening", "default": "valley-ashford-night.json", "path": "/valley/index.html" },
+    { "id": "tallow", "gameTitle": "Tallow", "label": "Music", "default": "tallow-1-forty-one-sheep.json", "path": "/tallow/index.html" }
   ]
 }

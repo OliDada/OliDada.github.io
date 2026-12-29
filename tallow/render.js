@@ -1,0 +1,81 @@
+// Tallow: drawing. Everything renders small, then every pixel is matched to one palette and outlined.
+// The scripts are plain (not modules) and share one scope; index.html loads them in order.
+const T=THREE,$=i=>document.getElementById(i),rnd=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const turn=(a,b,k)=>a+(((b-a+Math.PI*9)%TAU)-Math.PI)*Math.min(1,k);
+let seed=7;const sr=(a=1,b=0)=>{seed=(seed*16807)%2147483647;return b+seed/2147483647*(a-b)},sp=a=>a[sr()*a.length|0];
+// ---------- renderer: draw small, then colour every pixel from one palette ----------
+const R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;$('view').append(R.domElement);
+const S=new T.Scene();S.background=new T.Color('#0b0a14');
+const cam=new T.OrthographicCamera(-1,1,1,-1,1,260),EYE=new T.Vector3(1,.8165,1).normalize().multiplyScalar(60);
+cam.position.copy(EYE);cam.lookAt(0,0,0);cam.updateMatrixWorld();
+const RT_=new T.Vector3(),UP_=new T.Vector3(),BK_=new T.Vector3();cam.matrixWorld.extractBasis(RT_,UP_,BK_);
+const opt={minFilter:T.NearestFilter,magFilter:T.NearestFilter,type:T.HalfFloatType};
+const colRT=new T.WebGLRenderTarget(4,4,opt),norRT=new T.WebGLRenderTarget(4,4,opt);norRT.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
+const normM=new T.MeshNormalMaterial();
+const PAL=('0b0a14 14121f 1c1a2b 131a2b 1a2338 23304a 2e4059 3a4059 50566f 7b8398 9ca6b4 c0cacc e0e8dc '+ // night and cool stone
+ '262334 343044 444056 575369 6e6b80 8a889a a9a8b2 c9c8c8 '+ // stone
+ '4f434c 685860 84706c a08c80 b8a890 '+ // stone by torchlight
+ '2b1a22 42262a 5e3831 7d4e3a 9e6b48 bf8d5c dbb27c f0d9a8 fff3d6 '+ // wood, wax, warm stone
+ '3a2030 522c3e 6e3e4e 8c545e ac7472 cc9c92 '+ // flesh
+ '3a1020 5e1628 8c2030 c8323c e85a4a f58e6a '+ // reds
+ '7a2c14 c04a20 e87a24 f9ad3a ffd968 fff2a8 '+ // fire
+ '1a2a24 284030 3c5a34 55752a 7f9c3c b2c45c '+ // moss
+ '123c44 1f5a5e 1f7a78 3aa090 7cc8ac 2e2a5c 4a4c9c 7c80cc 4e1c44 7a2856 a83c70 6b4a12 a8741a').split(' ');
+const palV=PAL.map(h=>new T.Vector3(...[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)));
+const post=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:colRT.texture},n:{value:norRT.texture},d:{value:norRT.depthTexture},s:{value:new T.Vector2()},pp:{value:20},mt:{value:0},mb:{value:new T.Vector4()},lo:{value:new T.Vector2()},mo:{value:new T.Vector2()},mc:{value:new T.Color('#fff')},pal:{value:palV}},
+ vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`uniform sampler2D c,n,d;uniform vec2 s,mo;uniform vec4 mb;uniform vec2 lo;uniform float pp,mt;uniform vec3 mc;float mh(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}float mn(vec2 q){vec2 i=floor(q),g=fract(q);g=g*g*(3.-2.*g);return mix(mix(mh(i),mh(i+vec2(1,0)),g.x),mix(mh(i+vec2(0,1)),mh(i+vec2(1,1)),g.x),g.y);}uniform vec3 pal[${PAL.length}];
+ float D(vec2 o){return texture2D(d,(gl_FragCoord.xy+o)/s).r*259.;}vec3 N(vec2 o){return texture2D(n,(gl_FragCoord.xy+o)/s).xyz*2.-1.;}
+ float B(vec2 p){p=mod(floor(p),4.);float a=mod(p.x,2.),b=mod(p.y,2.),e=floor(p.x/2.),f=floor(p.y/2.);return (4.*mod(3.*a+2.*b-4.*a*b+4.,4.)+mod(3.*e+2.*f-4.*e*f+4.,4.))/16.-.47;}
+ void main(){vec4 t=texture2D(c,gl_FragCoord.xy/s);vec3 k=t.rgb*1.12;
+  if(t.a>.8){float z=D(vec2(0)),o=0.,h=0.;vec3 m=N(vec2(0));vec2 e[4];e[0]=vec2(1,0);e[1]=vec2(-1,0);e[2]=vec2(0,1);e[3]=vec2(0,-1);
+   for(int i=0;i<4;i++){float q=D(e[i])-z;if(q>.22+2.6/pp)o=1.;else if(q>-.05&&dot(N(e[i]),m)<.45)h=1.;}
+   if(o>0.)k*=.24;else if(h>0.)k=k*1.22+.006;}
+  // a bank of mist that stands at the end of the road (mb: hero x, hero y in pixels, where it begins along the road, which way)
+  if(mb.w!=0.){vec2 o=gl_FragCoord.xy-mb.xy,q=(gl_FragCoord.xy+mo);float a=mn(q*vec2(.016,.03)+vec2(mt*.1,0.))*.65+mn(q*vec2(.04,.075)-vec2(mt*.16,mt*.02))*.35,x=(o.x/.7071-o.y/.35355)/(2.*pp),r=length(o*vec2(1.,1.35))/pp;
+   float f=(x-mb.z)*mb.w*.24+a*1.5-.55;f=min(f,(r-2.3)*.55+a*.9-.2);k=mix(k,mc*(a>.56?1.1:a>.42?1.:.92),f>.62?1.:f>.4?.72:f>.2?.36:0.);}
+  // close to death (lo: how close, heartbeat): colour drains out of the world and the dark closes in with every beat
+  if(lo.x>0.){vec2 q=(gl_FragCoord.xy/s-.5)*2.;float g=dot(k,vec3(.3,.59,.11));k=mix(k,vec3(g)*vec3(1.06,.96,.98),lo.x*.72);float e=max(abs(q.x),abs(q.y))*.55+length(q)*.45+B(gl_FragCoord.xy)*.16+lo.y*.1*lo.x;float w=1.12-.34*lo.x;if(e>w+.2)k=vec3(.006,.002,.006);else if(e>w+.1)k=mix(k,vec3(.05,.004,.01),.78);else if(e>w)k=mix(k,vec3(.13,.008,.018),.5);}
+  k=pow(clamp(k,0.,1.),vec3(1./2.2));
+  float b=9.;vec3 r=k;for(int i=0;i<${PAL.length};i++){vec3 q=(k-pal[i])*vec3(1.,1.25,.85);float w=dot(q,q);if(w<b){b=w;r=pal[i];}}
+  gl_FragColor=vec4(r,1.);}`});
+const postS=new T.Scene(),postC=new T.Camera();{const m=new T.Mesh(new T.PlaneGeometry(2,2),post);m.frustumCulled=false;postS.add(m)}
+let ppu=22,lift=0;
+// ---------- helpers ----------
+const ramp=new T.DataTexture(new Uint8Array([70,130,195,255]),4,1,T.RedFormat);ramp.minFilter=ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;
+// every plain surface gets a coarse pixel texture, fixed to the object so it never swims
+const grain=(m,k=12)=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;float gH(vec3 q){return fract(sin(dot(q,vec3(12.9898,78.233,37.719)))*43758.5453);}').replace('#include <color_fragment>',`#include <color_fragment>\nfloat g1=gH(floor(vOP*${k.toFixed(1)}+.01)),g2=gH(floor(vOP*${(k*.36).toFixed(2)}+7.3));diffuseColor.rgb*=(g2>.66?1.13:g2<.3?.84:1.)*(g1>.9?1.24:g1<.13?.74:1.);`)};m.customProgramCacheKey=()=>'grain'+k;return m};
+const mat=(c,o={})=>{const m=new T.MeshToonMaterial({color:c,gradientMap:ramp,...o});return o.map?m:grain(m)},glow=c=>new T.MeshBasicMaterial({color:c});
+const mesh=(g,m,x=0,y=0,z=0,p=S)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const box=new T.BoxGeometry(1,1,1),D=new T.Object3D(),col=new T.Color();
+const bx=(m,x,y,z,w,h,d,p)=>{const o=mesh(box,m,x,y,z,p);o.scale.set(w,h,d);return o};
+const cyl=(a,b,h,n=16)=>new T.CylinderGeometry(a,b,h,n),ball=(r,n=14)=>new T.SphereGeometry(r,n,n*.7|0),lathe=(...p)=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),18);
+const canvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.NearestFilter;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8;return t};
+const Q=22; // texture pixels per metre, close to the screen's
+// ---------- stone, drawn pixel by pixel ----------
+const STONE=['#626075','#626075','#686679','#686679','#5c5a6e','#6f6d80'];
+function brick(g,x,y,w,h,c,mossy=0){const f=(k,a,b,p,q)=>{g.fillStyle=k;g.fillRect(a,b,p,q)};
+ f(c,x,y,w-1,h-1);f('#ffffff2e',x,y,w-2,1);f('#ffffff1c',x,y,1,h-2);f('#0000003a',x,y+h-2,w-1,1);f('#00000028',x+w-2,y+1,1,h-2);
+ for(let i=0;i<w*h/110;i++)f(sr()<.5?'#0000001c':'#ffffff16',x+1+(sr()*(w-3)|0),y+1+(sr()*(h-3)|0),1+sr(2)|0,1);
+ if(sr()<.05){let a=x+sr(w-3,2),b=y;while(b<y+h-1){f('#1c1a2bb0',a|0,b,1,1);a+=sr(1.5,-1.5);b++;if(sr()<.1)break}}
+ if(sr()<mossy)for(let i=0;i<w*.7;i++){const a=sr(w-2),b=h-2-Math.abs(sr(h*.7)*sr());f(sp(['#3c5a34','#284030','#55752a']),x+a|0,y+b|0,sr(3,1)|0,1)}}
+const wallTex=(L,Ht,extra)=>canvas(L*Q,Ht*Q,(g,w,h)=>{g.fillStyle='#262334';g.fillRect(0,0,w,h);const rh=11;for(let y=h-rh,r=0;y>-rh;y-=rh,r++){let x=r%2?-11:0;while(x<w){const b=22;brick(g,x|0,y,b,rh,sp(STONE),r<1?.4:.02);x+=b}}extra&&extra(g,w,h)});
+// ---------- lights: one sun that never moves. Torchlight is painted into the ground and walls when a region is built ----------
+const hemi=new T.HemisphereLight('#a39bb4','#2c2638',1);S.add(hemi);
+const sun=new T.DirectionalLight('#d6d0e0',.8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-21,right:21,top:21,bottom:-21,near:1,far:62});sun.shadow.bias=-.002;sun.shadow.normalBias=.03;S.add(sun,sun.target);
+// the shadow map follows the view in whole shadow pixels, so shadows stay put while you walk
+const SUN=new T.Vector3(8,22,14),sR=new T.Vector3(0,1,0).cross(SUN).normalize(),sU=SUN.clone().normalize().cross(sR),sC=new T.Vector3();
+function aimSun(x,z){const t=42/2048*4;sC.set(x,0,z);const a=sC.dot(sR),b=sC.dot(sU);sC.addScaledVector(sR,Math.round(a/t)*t-a).addScaledVector(sU,Math.round(b/t)*t-b);sun.target.position.copy(sC);sun.position.copy(sC).add(SUN)}
+const fl=new T.PointLight('#ff9a4a',0,12,1.2);S.add(fl);
+// ---------- small builders ----------
+const wood=mat('#7d4e3a'),woodD=mat('#5e3831'),iron=mat('#444056'),gold=mat('#c8902e'),wax=mat('#ead8ac'),bone=mat('#d8ccae'),moss=mat('#4a682e');
+const fire=(x,y,z,s,p)=>{const f=new T.Group();f.position.set(x,y,z);const a=new T.Mesh(lathe([0,0],[.16,.12],[.2,.28],[.13,.5],[0,.8]),glow('#e87a24')),b=new T.Mesh(lathe([0,.04],[.1,.14],[.12,.26],[0,.52]),glow('#ffe27a'));b.position.set(.1,0,.1);f.add(a,b);f.scale.setScalar(s);p.add(f);return f};
+const vm=grain(new T.MeshToonMaterial({vertexColors:true,gradientMap:ramp,side:T.DoubleSide})),vg=new T.MeshBasicMaterial({vertexColors:true});
+function bake(g,cap){g.updateMatrixWorld(true);const out=[[],[]];g.traverse(o=>{if(!o.isMesh||o==g.slash)return;const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(o.matrixWorld);out[o.material.isMeshBasicMaterial?1:0].push([q,o.material.color])});
+ return out.map((L,k)=>{if(!L.length)return null;const P=[],N=[],C=[];for(const[q,c]of L){const p=q.attributes.position,n=q.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(c.r,c.g,c.b)}}
+  const B=new T.BufferGeometry();for(const[n,a]of[['position',P],['normal',N],['color',C]])B.setAttribute(n,new T.Float32BufferAttribute(a,3));const m=new T.InstancedMesh(B,k?vg:vm,cap);m.count=0;m.frustumCulled=false;m.castShadow=!k;m.receiveShadow=!k;m.setColorAt(0,new T.Color(1,1,1));for(let i=0;i<cap;i++)m.setColorAt(i,col.set('#fff'));S.add(m);return m}).filter(Boolean)}
+const grp=f=>{const g=new T.Group();f(g);return g};
+const FXM=c=>new T.ShaderMaterial({uniforms:{c:{value:new T.Color(c)}},vertexShader:'void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*p;}',fragmentShader:'uniform vec3 c;void main(){gl_FragColor=vec4(c,.5);}',side:T.DoubleSide});
+const put=(m,x,y,z,ry=0,s=1,rx=0,rz=0,c=null)=>{D.position.set(x,y,z);D.rotation.set(rx,ry,rz,'YXZ');typeof s=='number'?D.scale.setScalar(s):D.scale.set(...s);D.updateMatrix();for(const q of m){const i=q.count;if(i>=q.instanceMatrix.count)return;q.setMatrixAt(i,D.matrix);if(c)q.setColorAt(i,c);q.count=i+1}};
+const flush=m=>{for(const q of m){q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true}};
+const quads=()=>{const P=[],n=[],U=[];return{P,glow(L){const c=[],w=TH.torch;for(let i=0;i<P.length;i+=3){let k=0;for(const q of L){const dx=P[i]-q[0],dy=P[i+1]-1.7,dz=P[i+2]-q[2],d=dx*dx+dy*dy*.6+dz*dz;if(d<30){const f=1-d/30,b=n[i]*dx+n[i+1]*dy+n[i+2]*dz;k+=f*f*(b<.6?.62:.12)}}k=Math.min(k,.95);c.push(1+k*w[0],1+k*.62*w[1],1+k*.26*w[2])}this.C=c;return this},add(a,b,c,d,nn,u){for(const[i,v]of[a,b,c,a,c,d].entries()){P.push(...v);n.push(...nn);U.push(...u[[0,1,2,0,2,3][i]])}},mesh(m){const B=new T.BufferGeometry();B.setAttribute('position',new T.Float32BufferAttribute(P,3));B.setAttribute('normal',new T.Float32BufferAttribute(n,3));B.setAttribute('uv',new T.Float32BufferAttribute(U,2));if(this.C)B.setAttribute('color',new T.Float32BufferAttribute(this.C,3));const o=new T.Mesh(B,m);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;return o}}};
