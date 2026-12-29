@@ -5,8 +5,8 @@
 // It is always behind a tall edge, up and away from you, and packed with growth. Three blows on the thin spot clear it.
 let sec=null;
 const COVER=()=>['house','plank','shelf','page'].includes(TH.wall)?'rubble':'thick';
-PROP.thick=bake(grp(g=>{const w=mat('#fff'),d=mat('#b8b8b8');for(const[x,y,z,r,k]of[[0,.55,0,.72,0],[.5,.4,.3,.5,1],[-.5,.45,.2,.52,0],[.1,1.25,-.1,.58,0],[-.3,1.05,-.4,.5,1],[.4,1,.1,.42,1]])mesh(ball(r,9),k?d:w,x,y,z,g);for(let i=0;i<5;i++){const a=i*2.4,o=mesh(cyl(.04,.06,1.5,5),mat('#7a6a5a'),Math.sin(a)*.55,.9,Math.cos(a)*.5,g);o.rotation.set(Math.cos(a)*.6,0,-Math.sin(a)*.6)}}),110);
-PROP.rubble=bake(grp(g=>{for(const[x,y,z,w,h,d,r,k]of[[0,.4,0,1.1,.8,.9,.3,0],[.45,.3,.4,.6,.6,.6,1,1],[-.5,.3,.3,.7,.6,.5,.2,1],[.1,1.05,-.1,.8,.6,.7,.9,0],[-.2,1.55,0,.55,.45,.5,.4,1]]){const q=mesh(box,mat(k?'#c4c0c4':'#fff'),x,y,z,g);q.scale.set(w,h,d);q.rotation.set(r*.2,r,-r*.15)}for(let i=0;i<4;i++){const a=i*1.9,o=mesh(box,mat('#8a705c'),Math.sin(a)*.4,1,Math.cos(a)*.4,g);o.scale.set(.14,2,.1);o.rotation.set(Math.cos(a)*.6,a,Math.sin(a)*.6)}}),110);
+PROP.thick=bake(grp(g=>{foliage(g,[[0,.5,0,.68],[.5,.4,.3,.48],[-.5,.42,.2,.5],[.1,1.15,-.1,.55],[-.3,.95,-.38,.46]],G3,8,.95);for(let i=0;i<4;i++){const a=i*2.4,o=mesh(cyl(.035,.06,1.3,5),mat('#7a6a5a'),Math.sin(a)*.6,.85,Math.cos(a)*.55,g);o.rotation.set(Math.cos(a)*.7,0,-Math.sin(a)*.7)}}),110);
+PROP.rubble=bake(heapB(),110);
 LIVE_.push('thick','rubble');
 // called while the region is planned: find a place for it beside a clearing
 function planSecret(L,corr,okB){sec=null;if(!(P.v>=5))return;const H=L.filter(r=>['fight','elite','shrine'].includes(r.type)),b=mk('secret');for(let g=0;g<260;g++){const a=pick(H),dx=Math.random()<.5?-1:0,dz=dx?0:-1,gap=2,h=1,sa=dx?a.d:a.w,m=(dx?a.z:a.x)+4+(Math.random()*(sa-8)|0);

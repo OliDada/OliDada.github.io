@@ -1,6 +1,6 @@
 // Tallow: the special each hero has on Shift (SPEC), what you choose from when you level up (BOON), and the man
 // who trades in life after a boss.
-const LIVE_=[]; // props drawn only where they are
+const LIVE_=['vigil','vflame']; // props drawn only where they are
 // ---------- specials ----------
 // mp: mana it takes, cd: seconds until it is ready again. go(f, d): f is where you aim, d how far away that is.
 // A.spc is how strong your specials are, and grows with levels and choices

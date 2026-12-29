@@ -7,13 +7,13 @@ Object.assign(SCEN,{
  charred:bake(grp(g=>{g.add(bareB('#1c1618'));for(const[x,y,z]of[[.05,.7,.16],[-.05,1.2,.12],[.3,1.6,.1],[-.3,1.55,.12]])glo(g,ball(.06,5),'#f07838',x,y,z)}),150),
  snowtree:bake(grp(g=>{g.add(bareB('#4c4a54'));for(const[x,y,z,r]of[[.55,2.05,0,.2],[-.6,1.95,.08,.22],[.05,2.3,.2,.2],[.95,2.4,0,.15],[0,.05,0,.5]]){const o=mesh(ball(r,8),mat('#e4eef0'),x,y,z,g);o.scale.y=.42}}),130),
  floe:bake(grp(g=>{for(const[x,z,r,a]of[[0,0,1.1,0],[1.3,.5,.6,1],[-.9,.9,.5,2]]){const o=mesh(cyl(r,r*.92,.3,6),mat('#c8e0e8'),x,.12,z,g);o.rotation.y=a}}),70),
- townday:bake(houseB('#d8c4a0','#a85a48',0),170),
- fruit:bake(grp(g=>{g.add(treeB('#7a6a2c','#a08c38','#5a4034'));for(let i=0;i<11;i++){const a=i*2.4,y=1.05+(i%4)*.32,r=.95-Math.abs(y-1.4)*.3,o=mesh(ball(.15,9),mat('#c8323c'),Math.sin(a)*r,y,Math.cos(a)*r,g);if(i%3==0){mesh(ball(.075,7),mat('#f0e8d8'),Math.sin(a)*(r+.1),y+.02,Math.cos(a)*(r+.1),g);mesh(ball(.035,5),ink,Math.sin(a)*(r+.165),y+.02,Math.cos(a)*(r+.165),g)}}}),150),
+ townday:bake(cottB({w:1.7,d:1.5,h:1.5,rh:.95,wall:'#ecdcb8',trim:'#7a5038',roof:['#a85a48','#98503e','#b86a54'],shut:'#4a7a78',over:1}),120),townday2:bake(cottB({w:2.0,d:1.4,h:1.05,rh:.9,wall:'#e0cca4',trim:'#7a5038',roof:['#a85a48','#98503e','#b86a54'],shut:'#6e8f42',wing:1}),120),
+ fruit:bake(grp(g=>{g.add(appleB(['#7a6a24','#a08c34','#c8b04c'],'#5a4034'));for(let i=0;i<11;i++){const a=i*2.4,y=.95+(i%4)*.3,r=1.02-Math.abs(y-1.3)*.55,o=mesh(ball(.15,9),mat('#c8323c'),Math.sin(a)*r,y,Math.cos(a)*r,g);if(i%3==0){mesh(ball(.075,7),mat('#f0e8d8'),Math.sin(a)*(r+.1),y+.02,Math.cos(a)*(r+.1),g);mesh(ball(.035,5),ink,Math.sin(a)*(r+.165),y+.02,Math.cos(a)*(r+.165),g)}}}),150),
  jar:bake(grp(g=>{mesh(cyl(.8,.8,1.9,16),mat('#6a8a90'),0,1,0,g);mesh(cyl(.82,.86,.12,16),mat('#c0d8d8'),0,.06,0,g);mesh(cyl(.6,.6,.22,16),mat('#7d5a3a'),0,2.06,0,g);bx(mat('#e8dcc0'),0,1,.79,.7,.5,.06,g);for(let i=0;i<3;i++)bx(ink,-.05,1.14-i*.13,.83,.42-i*.08,.04,.02,g);for(const s of[-1,1])glo(g,ball(.07,6),'#ffe27a',s*.16,1.55,.76)}),120),
  ledgers:bake(grp(g=>{let y=.18;for(const[w,h,c,r]of[[1.7,.34,'#5e1628',.1],[1.5,.28,'#2f4a3c',-.2],[1.6,.36,'#3a3a5e',.3],[1.2,.26,'#6a4a2c',-.1],[1.0,.3,'#5e1628',.5]]){bookB(g,0,y,0,w,h,w*.72,c,r);y+=h}}),90),
  inktree:bake(bareB('#1a1820'),150),pages:bake(grp(g=>{for(let i=0;i<7;i++){const o=bx(mat(i%2?'#e8e2d0':'#d4ccb8'),Math.sin(i*2.1)*.25,.05+i*.07,Math.cos(i*2.1)*.2,1.5,.05,1.1,g);o.rotation.y=i*.5}for(const[x,z,h]of[[-.9,.3,1.4],[.8,-.4,1.8]]){const q=mesh(cone(.16,h,5),mat('#f4f0e4'),x,h/2,z,g);q.scale.z=.3;bx(ink,x,h*.3,z,.03,h*.7,.06,g)}}),90)});
-Object.assign(SCH,{charred:2.6,snowtree:2.7,floe:.4,townday:2.5,fruit:2.6,jar:2.3,ledgers:1.8,inktree:2.6,pages:1.9});
-for(const k of['charred','snowtree','floe','townday','fruit','jar','ledgers','inktree','pages'])for(const q of SCEN[k])q.castShadow=false;
+Object.assign(SCH,{charred:2.6,snowtree:2.7,floe:.4,townday:2.5,townday2:2.4,fruit:2.6,jar:2.3,ledgers:1.8,inktree:2.6,pages:1.9});
+for(const k of['charred','snowtree','floe','townday','townday2','fruit','jar','ledgers','inktree','pages'])for(const q of SCEN[k])q.castShadow=false;
 Object.assign(PROP,{
  books:bake(grp(g=>{let y=.1;for(const[w,h,c,r]of[[.8,.2,'#d88a8a',.1],[.7,.16,'#8ab8a0',-.4],[.75,.2,'#a0a0d8',.5],[.5,.16,'#d8b888',0]]){bookB(g,0,y,0,w,h,.55,c,r);y+=h*.95}}),420),
  torn:bake(grp(g=>{for(const[x,h,r]of[[-.34,.42,.12],[-.05,.62,-.05],[.28,.36,.1]]){const c=mesh(cone(.24,h,4),mat('#fff'),x,h/2,0,g);c.scale.z=.35;c.rotation.z=r}}),420),
@@ -39,7 +39,7 @@ const WORLD={hill:HI,amber:AM,marsh:MA,tallow:TA,garden:GA,home:HO,
   sky:'#7a98b0',ground:['#6a90ac','#84a8c0','#a4c4d4','#e0eef4'],flow:0,scale:.1,hemi:['#e0ecf8','#7a8ca4',1.35],sun:['#fff4e8',1.35],torch:[.8,1,1.4],scen:[['snowtree',3],['floe',2],['sunk',.8]],decor:['icicle','bones','reed','icicle'],tree:'snowtree',shade:.34}),
  day:rel(TA,{k:'day',n:'Tallow by Day',tag:'Everyone is home. Everyone is so pleased to see you',mist:'#f0dcb0',boss:['mayor'],foes:['neigh','neigh','neigh','baker','guard','ringer'],rule:'polite',rn:'Good manners',rd:'Nobody starts it. If you strike first, the first blow lands twice as hard',
   stone:['#c8b498','#bca88c','#d4c2a6','#ac9a80'],moss:.02,leaf:['#e8d8b8','#8a5a3c','#d8c4a0','#a06a48'],bud:['#5a7a94','#7a9ab0'],cap:'#b86a54',soil:['#b0a088','#a09078','#c0b098'],fr:'#c8b498',rug:['#a83c48','#6a2434','#e0b050','#4a6a8a'],
-  sky:'#8ab0c8',ground:['#8a9a6a','#9cac74','#b4c084','#d8d4a0'],scale:.1,hemi:['#fff4dc','#a08a70',1.6],sun:['#fff4d0',1.95],scen:[['townday',6],['trees',1.5]],decor:['flower','urn','flower','bush'],post:'gatep',lights:0,amb:'birds',tree:'trees',treeS:1,shade:.42}),
+  sky:'#8ab0c8',ground:['#8a9a6a','#9cac74','#b4c084','#d8d4a0'],scale:.1,hemi:['#fff4dc','#a08a70',1.6],sun:['#fff4d0',1.95],scen:[['townday',3],['townday2',3],['well',.4],['trees',1.5]],decor:['flower','urn','flower','bush'],post:'gatep',lights:0,amb:'birds',tree:'trees',treeS:1,shade:.42}),
  orchard:rel(GA,{k:'orchard',n:'The Orchard',tag:'Help yourself. It would like that',mist:'#d8b878',boss:['tree'],foes:['apple','apple','wasp','picker','maw','stump'],rule:'fruit',rn:'Windfall',rd:'Fruit falls while you fight. Do not be under it. Some of it is good to eat',
   stone:['#8a7a5c','#7c6c50','#988868','#6e6048'],gr:['#7a7a34','#6e6e2e','#88883c','#b0a44c','#5a5a28'],path:['#a08050','#8a6c42'],wall:'hedge',leaf:['#4a4a20','#66642a','#868034','#b8a040'],bud:['#c8323c','#e85a4a'],top:'leaf',cap:'#7a7430',soil:['#6a4a34','#583c2c','#7a5840'],fr:'#7a7a34',
   sky:'#8a7a3c',ground:['#5a5a28','#6e6c30','#8a8038','#c0a048'],flow:0,scale:.11,hemi:['#f0e0b0','#6a5a34',1.5],sun:['#ffe0a0',1.8],torch:[1,1,1],scen:[['fruit',5],['cottage',.3]],decor:['windfall','flower','windfall','bush','shroom'],post:'gatep',lights:0,amb:'wood',tree:'fruit',shade:.5}),
@@ -54,7 +54,9 @@ for(const k in WORLD){WORLD[k].k=k}
 // un: wins it takes before that version of a region can turn up
 const UNL={meadow:1,burnt:1,frozen:2,day:2,orchard:3},NEXT={1:['amber','burnt'],2:['marsh','frozen'],3:['tallow','day'],4:['garden','orchard'],5:['home'],6:['count'],7:['last']},twin_={meadow:'hill',burnt:'amber',frozen:'marsh',day:'tallow',orchard:'garden'};
 const exitsOf=f=>seeded(P.seed*11+f*53,()=>{if(f>=P.limit)return{E:'end'};const o=NEXT[f].filter(k=>!UNL[k]||P.un>=UNL[k]).sort(()=>Math.random()-.5);return o.length>1?{E:o[0],N:o[1]}:{[Math.random()<.5?'E':'N']:o[0]}});
-const progress=()=>{const w=META.wins||0;return{un:Math.min(3,w),limit:w<1?6:(META.deep||0)<3?7:8,om:(META.om||[]).filter(k=>OMENS.findIndex(o=>o.k==k)<w),first:w&&META.first=='meadow'?'meadow':'hill'}};
+// after the first win a journey begins in either version of the first region. The coin is tossed once, so choosing a hero does not change it
+let coin=Math.random();
+const progress=()=>{const w=META.wins||0;return{un:Math.min(3,w),limit:w<1?6:(META.deep||0)<3?7:8,om:(META.om||[]).filter(k=>OMENS.findIndex(o=>o.k==k)<w),first:w&&coin<.5?'meadow':'hill'}};
 // a sign by each road, when there are two. Stand by it to read what is down there
 const gearOf=key=>IDS.filter(k=>P.pool.includes(k)&&homeOf(k)==key);
 function signs(){if(bossR.exits.length<2)return;for(const q of bossR.exits){const[a,b]=posF(q.F,-1.7,q.dir=='E'?-2.6:2.6),[x,z]=near1(a,b);stuff.push({t:'sign',x,z,r:.25,ry:q.dir=='E'?-.1:1.35,use:'sign',key:q.key})}say('The road splits','You can only take one')}

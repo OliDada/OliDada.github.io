@@ -14,7 +14,7 @@ own (`TALE`), gets it back, and finds one too many. The sheep are only Wick's.
 **What a win changes** (`progress`, `opened`). First: a seventh region, the Counting House, and forks, where the player
 picks a road; a sign shows the region, its rule and its gear. Regions 1 to 5 each have a second version. Second win: two more of
 those. Third: the last, and champions in ordinary fights. Three wins at the Counting House: an eighth region and the
-real ending. Every win teaches an omen (a rule the player may take on for more reward), and each hero's first win puts
+real ending. Every win adds a dark candle to the first clearing (`vigils`): lit, it is an omen, a harder rule for more reward. After the first win a journey starts in either version of region 1, by chance. And each hero's first win puts
 one new piece of gear on the road (`GIFT`).
 
 | File | What it is |
@@ -24,6 +24,7 @@ one new piece of gear on the road (`GIFT`).
 | `models.js` | What heroes, enemies and bosses look like, split into moving parts |
 | `gear.js` | All gear (`IT`), when it acts (`WHEN`), how rare it is (`RAR`, `pull`), the hero's outfit |
 | `families.js` | What makes a build: the five families and their bonuses (`FAM`), and pairs that become something new (`PAIRS`) |
+| `scenery.js` | How trees, houses, hedges, rocks, crates, bridges and the rest are built. Builders only; `world.js` bakes them |
 | `world.js` | The regions (`THEMES`), clearing sizes and shapes (`SIZES`, `shapeOf`), how they join (`WAY`, `plan`), building one |
 | `effects.js` | Sparks, blasts, rings, screen shake (`shake`, `kick`) and slow motion (`slowT`) |
 | `liquids.js` | Everything wet on the floor. One layer, one liquid per spot, so spills never blend |
@@ -74,3 +75,6 @@ file, raise its `?v=` number in `index.html`.
   each hero in `TALE`, some gear in `HOME`. A new `rule:` goes in `ruleStep`.
 - **New omen**: a line in `OMENS`, then ask `omen('name')` where it matters.
 - **Roads**: positions along one are `(u, o)`: `posF`, `uoF` and `cellF` turn them into the world and back, for either direction.
+- **How a place is dressed**: `DRESS` in `world.js` says what stands in the way (`lump`), what lies along the edges (`edge`), and the
+  colours of bushes and bridges. Everything beyond the clearings is sown with room around it (`RAD`), so nothing grows into a house.
+- **Growing things** are `foliage`: rough lumps covered in tufts. Never a bare ball or box. Edge greenery is drawn most often, so keep it light.

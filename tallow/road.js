@@ -24,7 +24,7 @@ function dressRoad(f,RD){const tr=[],T_=SCEN[TH.tree],ts=TH.treeS||1,small=['flo
   for(let u=Math.max(1,q0.u0);u<Math.min(q0.u1,ROADL-2);u++){const p=R_.pz(u);for(let o=-R_.up[u];o<=R_.dn[u];o++){const q=Math.random(),h=here(u),[x,z]=cellF(q0.F,u,o),off=o-p;if(Math.random()>h)continue;const inner=o>-R_.up[u]&&o<R_.dn[u];
    if(off<-3.4&&inner&&u>3&&u<ROADL-5&&q<.11&&!tr.some(i=>Math.abs(i%N-x)<2&&Math.abs((i/N|0)-z)<2)){fix(T_,x+.5,0,z+.5,rnd(TAU),rnd(1.05,.75)*ts);mark();tr.push(ix(x,z))}
    else if(Math.abs(off)>2.1&&q>.55&&q<.55+(TH.floor=='grass'?.13:.05)&&small.length){fix(PROP[pick(small)],x+rnd(),0,z+rnd(),rnd(TAU),rnd(1,.6));mark()}
-   else if(Math.abs(off)>2.6&&q>.95&&big.length){fix(PROP[pick(big)],x+.5,0,z+.5,rnd(TAU),rnd(1.1,.8));mark()}}}}
+   else if(Math.abs(off)>2.6&&q>.95&&big.length){{const k=pick(big);fix(PROP[k],x+.5,0,z+.5,rnd(TAU),rnd(1.1,.8),0,0,k=='bush'?new T.Color(DRESS[TH.k].bush):norm1);mark()}}}}}
  return tr}
 // ---------- building ahead ----------
 const worldNow=()=>({G,M,KEEP,TALL,links,rooms,torches,level,start,bossR,TH,sec,fixed:fixed.slice()}),setWorld=w=>{({G,M,KEEP,TALL,links,rooms,torches,level,start,bossR,TH,sec}=w);fixed.length=0;for(const f of w.fixed)fixed.push(f);fixAt=-9};
