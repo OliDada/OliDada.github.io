@@ -24,7 +24,7 @@ const rmOf=()=>RM[P.gear.weapon[0]];
 const flourish=()=>{me.comb=2;me.sw=me.swL=.36;me.wu=.05;me.did=1;me.cd=Math.max(me.cd,.22)};
 // true while the right button has your hands
 function rmStep(dt,on){const r=rmOf();me.rcd=(me.rcd||0)-dt;me.guard=0;if(r.spin)return false;const a=aimPt(),f=Math.atan2(a.x-me.x,a.z-me.z),d=Math.hypot(a.x-me.x,a.z-me.z);
- if(r.charge){if(on&&!me.rmo&&me.rcd<=0&&(me.mp>=r.mp||me.chg>0)){if(!me.chg)tone(140,220,.5,.12,'triangle');const b=me.chg||0;me.chg=Math.min(1,b+dt/r.T);me.f=f;if(b<1&&me.chg>=1){glint(me.x+Math.sin(f)*.7,1.2,me.z+Math.cos(f)*.7,1.6);SND.xp(8)}return true}if(me.chg>0){const k=me.chg;me.chg=0;if(k>.12){me.f=f;me.mp=Math.max(0,me.mp-r.mp);me.rcd=.25;r.go(f,k);flourish()}return true}if(!on)me.rmo=0;return false}
+ if(r.charge){if(on&&!me.rmo&&me.rcd<=0&&(me.mp>=r.mp||me.chg>0)){if(!me.chg)tone(140,220,.5,.12,'triangle');const b=me.chg||0;me.chg=Math.min(1,b+dt/r.T);me.f=f;drawFx(dt,me.chg,b,f);return true}if(me.chg>0){const k=me.chg;me.chg=0;if(k>.12){me.f=f;me.mp=Math.max(0,me.mp-r.mp);me.rcd=.25;r.go(f,k);flourish()}return true}if(!on)me.rmo=0;return false}
  if(r.hold){if(!on){me.rmo=0;return false}if(me.rmo||me.mp<=1){me.rmo=1;return false}me.mp-=r.hold*dt;me.f=f;if(r.guard){me.guard=1;return true}if((me.wt-=dt)<=0){me.wt=r.ev;r.go(f);me.sw=me.swL=.1;me.wu=.1;me.did=1;me.comb=(me.comb+1)%2}return true}
  if(!on){me.rmo=0;return false}if(me.rcd>0)return false;if(me.mp<r.mp){if(!me.rmo)SND.wrong();me.rmo=1;return false}me.mp-=r.mp;me.rcd=me.rcM=r.cd;me.f=f;flourish();r.go(f,d);return !!me.leap||!!me.ram}
 // behind the lid: a blow is stopped if whoever is closest stands in front of you
@@ -64,4 +64,4 @@ const AT={weapon:.95,helm:2.05,body:1.1,hands:.95,boots:.15,charm:1.4};let pairF
 function drawPairs(dt){if(panel||me.dead||me.gone>0||(pairFx-=dt)>0)return;pairFx=.075;for(const s of SL){const p=pairOf(P.gear[s]);if(!p)continue;const c=FAM[IT[pick(PAIRS[p].slice(0,2))].f].c,l=s=='weapon'?rnd(1.6,.5):s=='hands'?.6:0,a=me.f+(s=='charm'?time*4:0),r=s=='charm'?.8:l;spray(me.x+Math.sin(a)*r+rnd(.25,-.25),AT[s]+me.y+rnd(.2,-.2),me.z+Math.cos(a)*r+rnd(.25,-.25),Math.random()<.3?'#fff0c0':c,1,.5,.13,2.6,emb)}}
 // ---------- whose gear is it ----------
 // what a hero brings along is not found on the road until that hero has joined you
-const lockedGear=()=>{const mine=H_().gear,o=new Set();HEROES.forEach((h,i)=>{if(!open_h(i))for(const k of h.gear)if(!mine.includes(k)&&!HEROES.some((q,j)=>open_h(j)&&q.gear.includes(k)))o.add(k)});for(const h in GIFT)if(!(META.hw||[]).includes(h))o.add(GIFT[h]);return o};
+const lockedGear=()=>{const mine=H_().gear,o=new Set();HEROES.forEach((h,i)=>{if(!open_h(i)&&!FOLK[h.id])for(const k of h.gear)if(!mine.includes(k)&&!HEROES.some((q,j)=>open_h(j)&&q.gear.includes(k)))o.add(k)});for(const h in GIFT)if(!(META.hw||[]).includes(h))o.add(GIFT[h]);return o};

@@ -15,6 +15,8 @@ const num=(x,y,z,v,c,big=0)=>{if(v==='')return;nums.push({x:x+rnd(.3,-.3),y,z,v:
 
 // ---------- impact: shaking, kicks and slow motion ----------
 let shk=0,kx=0,kz=0,slowT=0,noShake=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const shake=v=>shk=Math.max(shk,v),kick=(dx,dz,v)=>{kx+=dx*v;kz+=dz*v;const l=Math.hypot(kx,kz);if(l>.5){kx*=.5/l;kz*=.5/l}};
+let shH=0,shT=0,RDT=.016,stT=-9;const heat_=v=>{const n=performance.now();shH*=Math.exp((shT-n)/420);shT=n;const k=1/(1+shH*2.4);shH=Math.min(3,shH+v);return k};
+// many small knocks at once count for less and less, so a screen full of arrows does not rattle. Big ones always land
+const shake=v=>{const k=heat_(v);shk=Math.max(shk,v>=.5?v*.85:v*k*.8)},hitStop=(v,big)=>{if(time-stT<(big?.1:.2))return;stT=time;stop=Math.max(stop,v)},kick=(dx,dz,v)=>{v*=heat_(v*.4);kx+=dx*v;kz+=dz*v;const l=Math.hypot(kx,kz);if(l>.5){kx*=.5/l;kz*=.5/l}};
 // sparks thrown the way the blow went
 function burst(x,y,z,dx,dz,c,n,v,s=.1,P=emb){const f=Math.atan2(dx,dz);n=Math.round(n);while(n-->0){const i=P.k++%P.L.length,a=f+rnd(.75,-.75),u=rnd(v,v*.35);P.L[i]={x,y,z,vx:Math.sin(a)*u,vz:Math.cos(a)*u,vy:rnd(v*.45,.4),l:rnd(.42,.16),s:rnd(s,s*.5),r:rnd(6),g:12};P.I.setColorAt(i,col.set(c))}P.I.instanceColor.needsUpdate=true}

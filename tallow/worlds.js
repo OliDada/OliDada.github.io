@@ -55,7 +55,7 @@ for(const k in WORLD){WORLD[k].k=k}
 const UNL={meadow:1,burnt:1,frozen:2,day:2,orchard:3},NEXT={1:['amber','burnt'],2:['marsh','frozen'],3:['tallow','day'],4:['garden','orchard'],5:['home'],6:['count'],7:['last']},twin_={meadow:'hill',burnt:'amber',frozen:'marsh',day:'tallow',orchard:'garden'};
 const exitsOf=f=>seeded(P.seed*11+f*53,()=>{if(f>=P.limit)return{E:'end'};const o=NEXT[f].filter(k=>!UNL[k]||P.un>=UNL[k]).sort(()=>Math.random()-.5);return o.length>1?{E:o[0],N:o[1]}:{[Math.random()<.5?'E':'N']:o[0]}});
 // after the first win a journey begins in either version of the first region. The coin is tossed once, so choosing a hero does not change it
-let coin=Math.random();
+let coin=Math.random();try{coin=+localStorage.getItem('tallow-coin')||coin}catch(e){}
 const progress=()=>{const w=META.wins||0;return{un:Math.min(3,w),limit:w<1?6:(META.deep||0)<3?7:8,om:(META.om||[]).filter(k=>OMENS.findIndex(o=>o.k==k)<w),first:w&&coin<.5?'meadow':'hill'}};
 // a sign by each road, when there are two. Stand by it to read what is down there
 const gearOf=key=>IDS.filter(k=>P.pool.includes(k)&&homeOf(k)==key);

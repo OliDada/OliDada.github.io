@@ -40,6 +40,10 @@ one new piece of gear on the road (`GIFT`).
 | `growth.js` | The Shift special of each hero (`SPEC`), the choice of three every third level (`BOON`), and the man who sells gear for life after a boss (`dealer`) |
 | `secrets.js` | The clearing hidden behind thin growth in every region, the twist some regions have (`TWIST`), the stone that makes a region harder and richer (`risk`), price tags |
 | `road.js` | The walk from one region to the next. `ahead` builds the next region while the boss is dying, `onward` joins it to the end of the road, `dropSeam` lets the old one go once you are far away |
+| `moves.js` | How it feels to move and break things: momentum, leaping gaps (`jumpTo`, `hop`), what each hero rides between fights (`RIDE`), the big versions of the Shift specials (`boost`), the bow being drawn, everything that breaks (`smash`, `BRK`) |
+| `folk.js` | The four who arrive with four pieces of Storm, Grave, Wild or Fool: Vane, Digby, Bramble, Pell. All of each person is in this one file, clothes included (`FOLK`) |
+| `body.js` | How each hero is built (`BOD`), how gear changes the body under it (`CHG`, drawn by `PART`), and what six of one family turns you into (`CREA`) |
+| `smithui.js` | Comparing gear with what you wear (`cmp_`), the smith's screen, the icons on the map (`MAPI`) |
 | `grips.js` | What the right button does with each weapon (`RM`), throwing enemies over edges, gear strength and tempering, which region each piece belongs to (`HOME`), pictures and hints for pairs |
 | `icons.js` | A drawing for each level-up choice (`DRAW`) |
 | `gearui.js` | The gear screen (figure, bag, comparison) and the mouse pointers |
@@ -64,6 +68,11 @@ file, raise its `?v=` number in `index.html`.
 - **New prop that moves, opens or vanishes**: add its name to `LIVE_`, or it is never drawn.
 - **New gear** also needs a family (`families.js`), a rarity and a `WHEN` (`gear.js`) and a home region in `HOME`; a weapon needs a line in `RM` (`grips.js`).
 - **New choice** also needs a drawing in `DRAW` (`icons.js`).
+- **New hero**: an entry in `HEROES`, `TALE`, `SPEC`, `sIC`, `RIDE`, `BOD` and, for clothes, `FOLK`. Copy one from `folk.js`.
+- **Shaking**: many small knocks at once count for less and less (`heat_` in `effects.js`), and hits only stop time through `hitStop`, which will not do it again straight away.
+- **Hitting fast does not freeze a crowd**: after three interruptions in a row an enemy steadies itself (`e.po`, `e.set_` in `smite`) and swings anyway.
+- **Phones** work upright and sideways. The sideways layout is the last part of `style.css`; check it at 844 by 390 and at 667 by 331.
+- **Life** comes only from gear, choices, potions, shrines and some traits. Killing or clearing gives none by itself.
 - **Balance**: strength per region is `STR`, its price `temperCost` (`grips.js`).
 - **New boss**: a model, a line in `KS`, a generator in `BOSS`, and `boss:` in its theme. Leaps use `e.arc`, never steps.
 - **Attacks**: three in a row, the third is the big one (`fin`). Blows land as the swing passes (`soon`), not all at once.
