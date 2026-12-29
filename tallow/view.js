@@ -74,6 +74,7 @@ function heroPose(dt,t){const g=hg,W=H_().walk,sp=Math.hypot(me.vx,me.vz),run=ce
   if(mv=='toss')T_=s<wu?{p:-.15,y:-2.3*w,x:0,z:0,tw:-.7*w,ln:0,sp:0,hop:0}:{p:-.12,y:mx_(-2.3,.7,k),x:0,z:.1,tw:mx_(-.7,.45,k),ln:.18,sp:0,hop:0};
   if(mv=='whirl'){const q=balls.find(b=>b.s==me);T_=q?{p:-.12,y:0,x:0,z:0,tw:wrap(q.a-me.f),ln:.1,sp:0,hop:0}:{p:-.7*w,y:-1.2*w,x:0,z:0,tw:-.3*w,ln:0,sp:0,hop:0}}}
  if(me.whirl){T_={p:.02,y:0,x:0,z:.1,tw:0,ln:.08,sp:0,hop:.08};rate=30}
+ if(me.chg>0){const w=me.chg,j=w>=1?Math.sin(t*50)*.02:0;T_={p:-.02+j,y:.1,x:-.2,z:-.34*w,tw:-.8,ln:-.1*w,sp:0,hop:0};rate=20}if(me.guard){T_={p:-.5,y:0,x:-.3,z:.34,tw:.1,ln:.22,sp:0,hop:0};rate=30}
  if(me.ram)T_={p:-.2,y:-.6,x:0,z:-.2,tw:0,ln:.75,sp:0,hop:0};if(flame)T_={p:-.5,y:.2,x:-.1,z:.25,tw:0,ln:.25,sp:0,hop:0};if(me.leap){const l=me.leap.t;T_=l<.62?{p:-2.6,y:0,x:-.2,z:0,tw:0,ln:-.35,sp:0,hop:0}:{p:mx_(-2.6,.6,eo((l-.62)/.3)),y:0,x:-.2,z:.15,tw:0,ln:.5,sp:0,hop:0};rate=40}
  const r=Math.min(1,dt*rate);for(const q of['p','y','x','z','ln','hop'])ap[q]+=(T_[q]-ap[q])*r;ap.tw+=wrap(T_.tw-ap.tw)*r;ap.sp=T_.sp;
  const id=H_().id,still=1-run;let ry=me.f+ap.tw+ap.sp+Math.sin(p)*.09*run,rx=run*W.lean*(s>=0?.4:1)+ap.ln+(s<0?lowK*.22+Math.sin(t*3.4)*.05*lowK:0),rz=Math.sin(p)*W.roll*run,sy=1,y=me.y+ap.hop+Math.abs(Math.sin(p))*W.bob*run;
@@ -85,7 +86,7 @@ function heroPose(dt,t){const g=hg,W=H_().walk,sp=Math.hypot(me.vx,me.vz),run=ce
  // each of them stands around in their own way
  const look=id=='wick'?Math.sin(t*.55)*.55*Math.max(0,Math.sin(t*.23)):id=='hazel'?(Math.sin(t*.8)>.75?.5:Math.sin(t*.8)<-.75?-.5:0):0;g.head.rotation.y+=((s>=0?-ap.tw*.6:look*still)-g.head.rotation.y)*Math.min(1,dt*(id=='hazel'?16:6));g.head.rotation.x=s>=0?.1:-rx*.6+lowK*.35;g.head.rotation.z=id=='barley'?Math.sin(p*.5)*W.loll*run+(Math.sin(t*.7)>.5?.32:.08)*still:Math.sin(p)*W.loll*run;
  g.arm.rotation.set(ap.p,ap.y,0);g.arm.position.x=ap.x;g.arm.position.z=ap.z;g.arm.visible=!cere;reach(g,!!cere);
- const away=mine.some(m=>m.own),ball_=balls.some(b=>b.s==me);P.gear.weapon.forEach((k,i)=>{if(g.wps[i])g.wps[i].visible=!(k=='lid'&&away)&&!(k=='flail'&&ball_)})}
+ const away=mine.some(m=>m.own),ball_=balls.some(b=>b.s==me);P.gear.weapon.forEach((k,i)=>{if(g.wps[i])g.wps[i].visible=!(k=='lid'&&(away||me.guard))&&!(k=='flail'&&ball_)})}
 // ---------- close to death ----------
 // below a third of your life: a heartbeat you can hear, see and feel, faster the closer it gets
 let lowK=0,beatT=0,beat_=0;function drawLow(dt){const f=me.hp/A.hpm,w=me.dead||panel||!playing&&!window.LOWTEST?0:clamp((.34-f)/.2,0,1)*.65+(f<.34?.35:0);lowK+=(w-lowK)*Math.min(1,dt*(w>lowK?7:3));if(lowK<.01)lowK=0;beat_*=Math.exp(-dt*6);
@@ -114,8 +115,8 @@ function draw(dt,t){
   else if(s.t=='pbell')put(PROP.pbell,s.x,0,s.z,.785,1+s.ring*.18,Math.sin(t*30)*s.ring*.12,0,col.set(BELLC[s.i]).multiplyScalar(1+s.ring*1.6));
   else if(s.t=='smith')put(PROP.smith,s.x,0,s.z,.55+Math.sin(t*1.2)*.08,[1.1,1.1*(1+Math.sin(t*2)*.008),1.1]);else if(s.t=='camp'){put(PROP.camp,s.x,0,s.z);if(!s.out)put(PROP.ember,s.x,0,s.z,0,[1,1+Math.sin(t*14)*.08,1])}else if(PROP[s.t])put(PROP[s.t],s.x,0,s.z,s.ry||0,s.t=='barrel'?.9:1)}
  if(cur&&cur.lock&&!cur.clear)for(const d of cur.doors){const[x,z]=d.c[1];for(const o of d.h<2?[0]:d.h<3?[-1,1]:[-2,0,2])put(PROP.bars,x+.5+(d.dx?0:o),0,z+.5+(d.dx?o:0),d.dx?Math.PI/2:0)}if(bossR.shut)put(PROP.snag,bossR.x+bossR.w+.5,0,bossR.cz+.5,Math.PI/2);
- drawCover(t);drawSeam(dt);if(A.on.has('skull'))for(let i=0;i<(has('+family')?6:3);i++){const a=time*3.4+i*TAU/(has('+family')?6:3);put(PROP.skull,me.x+Math.sin(a)*1.9,.8+Math.sin(t*5+i)*.1,me.z+Math.cos(a)*1.9,a+1.57,1.3)}for(const k of LIVE)flush(PROP[k]);
- for(const m of[GOLD,POT,LID,BALL,XP])for(const q of m)q.count=0;for(const p of potQ)put(POT,...p);potQ.length=0;for(const s of mine)if(s.lid!=null)put(LID,s.x,.9,s.z,t*25,s.r*1.6);for(const b of balls){put(BALL,b.x,.9,b.z,t*20,b.r*1.7);for(let i=1;i<6;i++)put(BALL,b.s.x+(b.x-b.s.x)*i/6,.9,b.s.z+(b.z-b.s.z)*i/6,0,.22)}
+ drawPairs(dt);drawCover(t);drawSeam(dt);if(A.on.has('skull'))for(let i=0;i<(has('+family')?6:3);i++){const a=time*3.4+i*TAU/(has('+family')?6:3);put(PROP.skull,me.x+Math.sin(a)*1.9,.8+Math.sin(t*5+i)*.1,me.z+Math.cos(a)*1.9,a+1.57,1.3)}for(const k of LIVE)flush(PROP[k]);
+ for(const m of[GOLD,POT,LID,BALL,XP])for(const q of m)q.count=0;for(const p of potQ)put(POT,...p);potQ.length=0;if(me.guard)put(LID,me.x+Math.sin(me.f)*.72,1,me.z+Math.cos(me.f)*.72,me.f,1.15,1.25);if(me.chg>0&&Math.random()<me.chg*.6)spray(me.x+Math.sin(me.f),1.2,me.z+Math.cos(me.f),'#ffe9b0',1,1.2,.1,1.5,emb);for(const s of mine)if(s.lid!=null)put(LID,s.x,.9,s.z,t*25,s.r*1.6);for(const b of balls){put(BALL,b.x,.9,b.z,t*20,b.r*1.7);for(let i=1;i<6;i++)put(BALL,b.s.x+(b.x-b.s.x)*i/6,.9,b.s.z+(b.z-b.s.z)*i/6,0,.22)}
  for(const d of drops)d.t=='xp'?put(XP,d.x,d.y+Math.sin(t*4+d.x*3)*.05,d.z,d.age*3,Math.min(1,d.age*8)):put(d.t=='gold'?GOLD:POT,d.x,d.y,d.z,d.age);for(const m of[GOLD,POT,LID,BALL,XP])flush(m);
  // shots, warnings, beams
  lineM.count=shadeM.count=clodM.count=starM.count=0;drawShots(t);// danger is always something real: a shadow, a thing falling, earth moving, a fuse

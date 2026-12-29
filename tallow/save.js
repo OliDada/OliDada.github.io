@@ -12,20 +12,20 @@ function saveRun(){if(!playing||!P||!snap0||me.dead||cere)return;const busy=cur&
  STO('tallow-run',JSON.stringify({v:1,hero:H_().id,P,snap:snap0,hp:Math.max(1,Math.round(me.hp)),mp:Math.round(me.mp),t:Math.round(time),
   rooms:rooms.map(r=>(r.seen?1:0)+(r.clear&&!(r.bellRung&&r.lock&&!r.clear)?2:0)),at:busy?0:rooms.indexOf(cur),boss:!bossR.shut,
   stuff:stuff.slice(0,base0).map(s=>s.gone?1:s.use===null&&(!s.room||s.room.clear)?[s.t,s.out||0]:0),
-  extra:stuff.slice(base0).filter(s=>s.ids&&s.use=='item').map(s=>[s.x,s.z,s.ids,s.price||0,s.life||0]),dealer:(q=>q&&[q.x,q.z])(stuff.find(s=>s.t=='dealer'&&!s.ghost))||null}))}
+  extra:stuff.slice(base0).filter(s=>s.ids&&s.use=='item').map(s=>[s.x,s.z,s.ids,s.price||0,s.life||0,s.l||0]),dealer:(q=>q&&[q.x,q.z])(stuff.find(s=>s.t=='dealer'&&!s.ghost))||null}))}
 const savedRun=()=>{try{const d=JSON.parse(STO('tallow-run'));return d&&d.v==1&&d.P.v>=6&&HEROES.some(h=>h.id==d.hero)&&d.P.pool.concat(...Object.values(d.P.gear)).every(k=>IT[k])?d:null}catch(e){return null}};
 const dropRun=()=>STO('tallow-run',null);
-function loadRun(d){HERO=HEROES.findIndex(h=>h.id==d.hero);P={...d.P,...copy(d.snap)};begin(P);Object.assign(P,{pool:d.P.pool,gear:d.P.gear,bag:d.P.bag,straw:d.P.straw,boon:d.P.boon,risk:d.P.risk});
+function loadRun(d){HERO=HEROES.findIndex(h=>h.id==d.hero);P={...d.P,...copy(d.snap)};P.gl=P.gl||Object.fromEntries(SL.map(s=>[s,P.floor]));begin(P);Object.assign(P,{pool:d.P.pool,gear:d.P.gear,bag:d.P.bag,straw:d.P.straw,boon:d.P.boon,risk:d.P.risk});
  rooms.forEach((r,i)=>{r.seen=!!(d.rooms[i]&1);if(d.rooms[i]&2)r.clear=true;if(r.seen)for(const p of r.dum||[])spawn('dummy',p[0],p[1])});
  d.stuff.forEach((q,i)=>{const s=stuff[i];if(!s||!q)return;if(q===1){if(s.t=='weak')openSecret(1);s.gone=1;return}if(s.g)S.remove(s.g);Object.assign(s,{use:null,ids:null,pot:null,price:0,g:null,t:q[0],out:q[1]})});
- for(const[x,z,ids,price,life]of d.extra){const s=addPed(x,z,price,{ids});if(life)s.life=life}if(d.dealer)stuff.push({t:'dealer',x:d.dealer[0],z:d.dealer[1],r:.5,ry:.785});if(d.boss){for(let o=-1;o<2;o++)G[ix(bossR.x+bossR.w,bossR.cz+o)]=1;bossR.shut=false;ahead()}
+ for(const[x,z,ids,price,life,l]of d.extra){const s=addPed(x,z,price,{ids});if(l)s.l=l;if(life)s.life=life}if(d.dealer)stuff.push({t:'dealer',x:d.dealer[0],z:d.dealer[1],r:.5,ry:.785});if(d.boss){for(let o=-1;o<2;o++)G[ix(bossR.x+bossR.w,bossR.cz+o)]=1;bossR.shut=false;ahead()}
  const r=rooms[d.at];if(r&&r!=start&&r.seen&&r.clear){[me.x,me.z]=near1(r.cx+.5,r.cz+2.5);cur=r}redo();me.hp=Math.min(A.hpm,d.hp);me.mp=d.mp;time=d.t;later=later.filter(l=>!l.fn);talkT=3;herd();cam0();drawMap();build()}
 for(const ev of['pagehide','beforeunload'])addEventListener(ev,saveRun);document.addEventListener('visibilitychange',()=>document.hidden&&saveRun());
 // ---------- unlocking ----------
 const open_h=i=>!HEROES[i].goal||META.un.includes(HEROES[i].id);
 function unlock(id){if(META.un.includes(id))return;const i=HEROES.findIndex(h=>h.id==id);if(i<0)return;META.un.push(id);saveMeta();toast(i)}
 let toastQ=[];function toast(i){toastQ.push(i);if(toastQ.length==1)nextToast()}
-function nextToast(){const i=toastQ[0];if(i==null)return;const h=HEROES[i],o=$('toast');o.innerHTML=`<img src="${face_(i)}" alt=""><div><small>Someone will go with you now</small><b>${h.n}</b><span>${h.d}</span></div>`;o.hidden=false;SND.found(3);setTimeout(()=>{o.hidden=true;toastQ.shift();setTimeout(nextToast,300)},5200)}
+function nextToast(){const i=toastQ[0];if(i==null)return;const h=HEROES[i],o=$('toast');o.innerHTML=`<img src="${face_(i)}" alt=""><div><small>Someone will go with you now</small><b>${h.n}</b><span>${h.d}. ${h.gear.map(k=>IT[k].n).join(' and ')} can now be found on the road</span></div>`;o.hidden=false;SND.found(3);setTimeout(()=>{o.hidden=true;toastQ.shift();setTimeout(nextToast,300)},5200)}
 // ---------- how much to draw ----------
 // auto starts full and steps down if the picture cannot keep up. 0 full, 1 lighter, 2 lightest. Shadows are always
 // redrawn every frame: skipping frames makes them stutter behind whoever casts them
