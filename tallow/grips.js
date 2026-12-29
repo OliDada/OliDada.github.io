@@ -19,7 +19,7 @@ const RM={
  oil:{n:'Smash the lamp',d:'Break one at your feet. A ring of fire, and room to breathe',mp:32,cd:1.7,go(){area(me.x,me.z,2.9*wide(),strong(1.9),13,1);for(let i=0;i<10;i++){const a=i/10*TAU;zone(me.x+Math.sin(a)*2.5,me.z+Math.cos(a)*2.5,.85,3.2,'fire')}for(const e of foes(me.x,me.z,3.2))e.burn=3;blast(me.x,me.z,1.8);SND.wood();SND.fire();ring(me.x,me.z,.4,3.4,.3,'#f9ad3a');me.inv=Math.max(me.inv,.35)}},
  sling:{n:'A proper rock',d:'One big stone that keeps on bouncing',mp:28,cd:1,go(f){bolt(me.x+Math.sin(f)*.8,me.z+Math.cos(f)*.8,f,strong(2),{look:'stone',v:15,t:2.4,r:.48*wide(),c:tintOf(),p:14,kb:11,bn:9,big:1});SND.throw();tone(260,90,.14,.3,'square');kick(-Math.sin(f),-Math.cos(f),.15)}},
  hymn:{n:'Everybody sing',d:'The whole book at once, and every page finds someone',mp:36,cd:1.5,go(f){for(let i=0;i<13;i++)bolt(me.x,me.z,f+i/13*TAU,strong(1.05),{look:'page',v:9.5,t:2.3,r:.22*wide(),c:tintOf(),home:9,bee:1,kb:2,s:rnd(9)});for(const q of[262,330,392,523])tone(q,q,1.1,.07,'sine');ring(me.x,me.z,.3,2.4,.4,'#ffe9b0')}}};
-const rmOf=()=>RM[P.gear.weapon[0]];
+const rmOf=()=>rmNow(); // the weapon's own move, or the spell you carry: finds.js
 // a swing to look at, with the blow itself left out
 const flourish=()=>{me.comb=2;me.sw=me.swL=.36;me.wu=.05;me.did=1;me.cd=Math.max(me.cd,.22)};
 // true while the right button has your hands
@@ -36,15 +36,9 @@ const isDrop=(x,z)=>{const i=ix(Math.floor(x),Math.floor(z));return G[i]==0&&!TA
 let overN=0;
 function overEdge(e,v){const b=e.b;if(v<6.6||b.boss||b.root||b.air||e.k=='dummy'||e.hp<=0)return false;if((b.heavy||e.champ)&&e.hp>e.mx*.4)return false;const X=e.vx/v,Z=e.vz/v;if(!isDrop(e.x+X*(e.r+.45),e.z+Z*(e.r+.45)))return false;
  e.hp=0;e.gone=1;e.fell=1;word(e.x,e.z,pick(['Over','Down','Mind the edge','Bye']));for(let i=0;i<2;i++)drop('xp',e.x,e.z);const y=e.k;e.k='fallen';slay(e,X,Z,0);e.k=y;e.vx=X*Math.max(7.5,v*.75);e.vz=Z*Math.max(7.5,v*.75);e.vy=6;e.y=Math.max(e.y,.2);e.dead=1.05;e.spin=11;SND.throw();tone(620,120,.6,.12,'sine');shake(.18);overN++;const x=e.x+X*6,z=e.z+Z*6;later.push({t:.85,fn:()=>{noise(.18,500,.3,90);tone(70,38,.16,.3,'sine');spray(x,LAND+.4,z,TH.ground[2],12,4,.22,1.4)}});return true}
-// ---------- strength: every piece is as strong as the region it came from ----------
-// It used to be that you grew stronger just by walking on, so nothing you found later mattered. Now that growth is in the gear.
-const STR=.2,strOf=s=>P.gl?.[s]??1,strMean=()=>SL.reduce((n,s)=>n+(P.gear[s].length?strOf(s):1),0)/SL.length;
-const temperCost=s=>{let c=0;for(let l=strOf(s)+1;l<=P.floor;l++)c+=16+32*l;return Math.round(c*(omen('dear')?1.5:1))};
-function temper(s){const c=temperCost(s);if(!c||P.gold<c||!P.gear[s].length)return false;P.gold-=c;P.gl[s]=P.floor;SND.anvil();spray(me.x,1.2,me.z,'#f9ad3a',18,6,.12,1.5,emb);redo();return true}
-const strTag=(l,t)=>{if(!l)return'';const d=t&&P.gear[t].length?l-strOf(t):0;return`<span class="str ${d>0?'up':d<0?'dn':''}">Strength ${l}${d>0?`, yours is ${strOf(t)}`:d<0?`, yours is ${strOf(t)}`:''}</span>`};
 // ---------- where things are found ----------
 // home: the first region a piece turns up in. What belongs to a region is found there far more often than anywhere else
-const HOME={hill:'straw crook knives maul moth shep thorn bowl glass pen',meadow:'eel sling league bile snare',amber:'owlf bow hive echo decoy skull drum pull',burnt:'soot trail ember apron fists match',marsh:'coin flail hymn corpse lid bro veil',frozen:'skates frost storm lance medal',tallow:'waxed staff crown oil bell light',day:'bunting blunder dance cards',garden:'iris jest twin blood splint dice',orchard:'core snow sack',home:'shears scythe giant bolt horns',count:'abacus'};
+const HOME={hill:'straw crook knives maul moth shep thorn bowl glass pen snail',meadow:'eel sling league bile snare',amber:'owlf bow hive echo decoy skull drum pull nest bear',burnt:'soot trail ember apron fists match bellows chimney',marsh:'coin flail hymn corpse lid bro veil dead dirt',frozen:'skates frost storm lance medal cloud',tallow:'waxed staff crown oil bell light',day:'bunting blunder dance cards balloon spring',garden:'iris jest twin blood splint dice',orchard:'core snow sack',home:'shears scythe giant bolt horns rod',count:'abacus third strings stilts'};
 for(const h in HOME)for(const k of HOME[h].split(' '))IT[k].home=h;
 // a version of a region you have not opened yet lends its gear to the one you know
 const homeOf=k=>{const h=IT[k].home||'hill';return UNL[h]>P.un?twin_[h]:h},homeW=k=>{const h=homeOf(k),i=WORLD[h].i;return h==TH.k?7:i<TH.i?1.1:i==TH.i?.7:i==TH.i+1?.5:.06};

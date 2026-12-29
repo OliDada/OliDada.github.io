@@ -74,7 +74,7 @@ Object.assign(BOSS,{
  *pyre(e){for(;;){e.chase=1;yield 1.2;e.chase=0;const a=pick(['stomp','stomp','throw','grass','sparks','run']);
    if(a=='stomp')for(let i=0;i<(mad(e)?3:2);i++){e.want=1;const f=toMe(e),D=Math.min(3.2,Math.hypot(me.x-e.x,me.z-e.z));mark(e.x+Math.sin(f)*D,e.z+Math.cos(f)*D,2.5,.75,e.d*1.2,{big:1,burn:1});yield .75;e.want=-1;e.lean=.4;shake(.4);nova(e,mad(e)?12:8,4.8,rnd(TAU),{c:'#f07838'});yield .35}
    if(a=='throw'){for(let i=0;i<(mad(e)?12:8);i++){const[x,z]=i%2?spot():inB(me.x+me.vx*.5,me.z+me.vz*.5);mark(x,z,1.3,.9,e.d,{c:'#7a5a34',burn:1,cue:'drop'});e.want=i%2?1:-1;yield .16}e.want=0;yield .5}
-   if(a=='grass'){e.want=1;SND.roar();yield .5;e.want=-1;const L=ponds.filter(p=>p.k=='dry'&&inRoom(bossR,p.x,p.z)&&!(p.fire>0)&&!(p.ash>0)).sort(()=>Math.random()-.5).slice(0,mad(e)?5:3);for(const p of L){spray(p.x,.2,p.z,'#f9ad3a',10,3,.14,1.4,emb);catchFire(p);yield .12}yield .4}
+   if(a=='grass'){e.want=1;SND.roar();yield .5;e.want=-1;const L=mix(ponds.filter(p=>p.k=='dry'&&inRoom(bossR,p.x,p.z)&&!(p.fire>0)&&!(p.ash>0))).slice(0,mad(e)?5:3);for(const p of L){spray(p.x,.2,p.z,'#f9ad3a',10,3,.14,1.4,emb);catchFire(p);yield .12}yield .4}
    if(a=='sparks'){e.want=1;yield .5;e.want=-1;call(e,'spark',mad(e)?5:3);yield .6}
    if(a=='run'){const f=toMe(e);e.f=f;e.aimL=f;e.want=1;for(let i=0;i<3;i++){SND.step();yield .26}e.aimL=null;e.ram=1;e.mv=[Math.sin(f)*13,Math.cos(f)*13];SND.roar();for(let i=0;i<9;i++){pools.push({x:e.x,z:e.z,r:.9,t:3,d:e.d*.5});yield .15}e.ram=0;e.mv=null}yield .35}},
  // three-four time. He never quite stops

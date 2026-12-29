@@ -45,6 +45,9 @@ let ppu=22,lift=0;
 const ramp=new T.DataTexture(new Uint8Array([70,130,195,255]),4,1,T.RedFormat);ramp.minFilter=ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;
 // every plain surface gets a coarse pixel texture, fixed to the object so it never swims
 const grain=(m,k=12)=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;float gH(vec3 q){return fract(sin(dot(q,vec3(12.9898,78.233,37.719)))*43758.5453);}').replace('#include <color_fragment>',`#include <color_fragment>\nfloat g1=gH(floor(vOP*${k.toFixed(1)}+.01)),g2=gH(floor(vOP*${(k*.36).toFixed(2)}+7.3));diffuseColor.rgb*=(g2>.66?1.13:g2<.3?.84:1.)*(g1>.9?1.24:g1<.13?.74:1.);`)};m.customProgramCacheKey=()=>'grain'+k;return m};
+// shuffle. Never sort by a random number: browsers do not always do that the same way twice, and a saved region has to grow back exactly.
+// Journeys from before version 8 were grown with the old way, and keep it
+const mix=a=>{if(typeof P!='undefined'&&P&&P.v<8)return a.sort(()=>Math.random()-.5);for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const mat=(c,o={})=>{const m=new T.MeshToonMaterial({color:c,gradientMap:ramp,...o});return o.map?m:grain(m)},glow=c=>new T.MeshBasicMaterial({color:c});
 const mesh=(g,m,x=0,y=0,z=0,p=S)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
 const box=new T.BoxGeometry(1,1,1),D=new T.Object3D(),col=new T.Color();

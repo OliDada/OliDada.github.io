@@ -126,7 +126,7 @@ const lap=(r,x,z,w,d,m)=>x<r.x+r.w+m&&x+w>r.x-m&&z<r.z+r.d+m&&z+d>r.z-m;
 const WAY=[['mouth',5,[2,3],[5,5,7]],['path',3,[4,7],[3,3,5]],['bridge',3,[6,9],[3]]];
 // io: which side you come in from ('E': walking right and down, 'N': right and up) and which ways lead on
 function plan(f,io){const E_=io.out.includes('E'),N_=io.out.includes('N'),x0=io.in=='E'?SX+2:EDGE+4,z1=io.in=='N'?N-SX-2:N-EDGE,okB=b=>b.x>=x0&&b.z>=(N_?WAYOUT+MELD+3:EDGE)&&b.x+b.w<=(E_?N-WAYOUT-MELD-3:N-EDGE)&&b.z+b.d<=z1;
- for(let tries=0;;tries++){links=[];const L=[],bag=['field','hall','room','ell','alley','glade','cross','bend','nook','glade','room'].sort(()=>Math.random()-.5);bag.splice(1,0,'moor');
+ for(let tries=0;;tries++){links=[];const L=[],bag=mix(['field','hall','room','ell','alley','glade','cross','bend','nook','glade','room']);bag.splice(1,0,'moor');
   const st=mk('start');if(io.in=='E'){st.x=SX;st.z=(N>>1)-6}else{st.x=(N>>1)-6;st.z=N-SX-st.d}L.push(st);
   const corr=(a,b,dx,m,h)=>dx?{x:Math.min(a.x+a.w,b.x+b.w),z:m-h,w:Math.max(a.x,b.x)-Math.min(a.x+a.w,b.x+b.w),d:2*h+1}:{x:m-h,z:Math.min(a.z+a.d,b.z+b.d),w:2*h+1,d:Math.max(a.z,b.z)-Math.min(a.z+a.d,b.z+b.d)};
   const attach=(b,from,dirs)=>{for(let g=0;g<70;g++){const a=pick(from),[dx,dz]=pick(dirs);let u=Math.random();const W=a.type=='boss'||b.type=='boss'?WAY[Math.random()<.5?1:2]:WAY[u<.42?0:u<.74?1:2],gap=W[2][0]+Math.random()*(W[2][1]-W[2][0]+1)|0;let h=(pick(W[3])-1)/2;const sa=dx?a.d:a.w,sb=dx?b.d:b.w;if(Math.min(sa,sb)<13)h=Math.min(h,2);

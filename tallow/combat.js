@@ -84,9 +84,9 @@ function cast(k){if(me.dead||me.leap||panel||cere||me.gone>0||me.ram)return;cons
   if(has('decoy')){const g=hg.clone();g.position.set(me.x,0,me.z);S.add(g);decoys.push({x:me.x,z:me.z,f:me.f,t:4,g});if(decoys.length>2)S.remove(decoys.shift().g)}}
  if(k=='potion'&&P.pot>0&&me.hp<A.hpm){P.pot--;P.drank=P.floor;me.heal=(.5+boon('flask')/100)*A.hpm*(omen('dry')?.5:1);if(has('core')&&Math.random()<.5){P.pot++;word(me.x,me.z,'Half left')}SND.pot();ring(me.x,me.z,.3,1.6,.4,'#c8323c')}}
 // ---------- wearing and combining ----------
-const full2=i=>P.gear[i.t].length+i.ids.length>2,cost=i=>12+12*P.floor+14*[...P.gear[i.t],...i.ids].reduce((s,k)=>s+IT[k].q,0)*(omen('dear')?1.5:1)|0,worth=i=>(9+6*(i.l||1))*i.ids.length;
-function wear(i){const old=P.gear[i.t],ol=strOf(i.t);P.gear[i.t]=i.ids;P.gl[i.t]=i.l||1;P.bag=P.bag.filter(b=>b!=i);if(old.length)P.bag.push({t:i.t,ids:old,l:ol});SND.item();redo()}
-function fuse(i){const c=cost(i);if(P.gold<c||!P.gear[i.t].length||full2(i))return false;P.gold-=c;P.gear[i.t]=[...P.gear[i.t],...i.ids];P.gl[i.t]=Math.max(strOf(i.t),i.l||1);P.bag=P.bag.filter(b=>b!=i);SND.anvil();redo();return true}
+const full2=i=>P.gear[i.t].length+i.ids.length>2,cost=i=>12+12*P.floor+14*[...P.gear[i.t],...i.ids].reduce((s,k)=>s+IT[k].q,0)*(omen('dear')?1.5:1)|0,worth=i=>i.ids.reduce((s,k)=>s+[12,20,32,50][IT[k].q],0);
+function wear(i){const old=P.gear[i.t];P.gear[i.t]=i.ids;P.bag=P.bag.filter(b=>b!=i);if(old.length)P.bag.push({t:i.t,ids:old});SND.item();redo()}
+function fuse(i){const c=cost(i);if(P.gold<c||!P.gear[i.t].length||full2(i))return false;P.gold-=c;P.gear[i.t]=[...P.gear[i.t],...i.ids];P.bag=P.bag.filter(b=>b!=i);SND.anvil();redo();return true}
 function sell(i){P.gold+=worth(i);P.bag=P.bag.filter(b=>b!=i);SND.coin();build()}
 function redo(){const h=A.hpm,b4=A.fam||{};stats();for(const f in FAM)for(const n of[4,2])if(fam(f)>=n&&(b4[f]||0)<n){later.push({t:.35,fn:()=>{say(FAM[f].n,FAM[f][n==4?'four':'two']);SND.solve();ring(me.x,me.z,.3,n==4?4:2.8,.5,FAM[f].c);spray(me.x,1,me.z,FAM[f].c,n*8,6,.13,1.6,emb)}});break}if(playing&&fam('fire')>=4)unlock('tinder');if(playing)later.push({t:.05,fn:saveRun});dress();me.hp=Math.min(me.hp,A.hpm);build()}
 

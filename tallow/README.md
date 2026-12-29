@@ -43,8 +43,9 @@ one new piece of gear on the road (`GIFT`).
 | `moves.js` | How it feels to move and break things: momentum, leaping gaps (`jumpTo`, `hop`), what each hero rides between fights (`RIDE`), the big versions of the Shift specials (`boost`), the bow being drawn, everything that breaks (`smash`, `BRK`) |
 | `folk.js` | The four who arrive with four pieces of Storm, Grave, Wild or Fool: Vane, Digby, Bramble, Pell. All of each person is in this one file, clothes included (`FOLK`) |
 | `body.js` | How each hero is built (`BOD`), how gear changes the body under it (`CHG`, drawn by `PART`), and what six of one family turns you into (`CREA`) |
+| `finds.js` | Spells (`SPELL`), which take the right button away from the weapon, and what the second batch of gear does |
 | `smithui.js` | Comparing gear with what you wear (`cmp_`), the smith's screen, the icons on the map (`MAPI`) |
-| `grips.js` | What the right button does with each weapon (`RM`), throwing enemies over edges, gear strength and tempering, which region each piece belongs to (`HOME`), pictures and hints for pairs |
+| `grips.js` | What the right button does with each weapon (`RM`), throwing enemies over edges, which region each piece belongs to (`HOME`), pictures and hints for pairs |
 | `icons.js` | A drawing for each level-up choice (`DRAW`) |
 | `gearui.js` | The gear screen (figure, bag, comparison) and the mouse pointers |
 | `save.js` | The saved journey, unlocked heroes and records, and the lighter drawing modes (`QL`) |
@@ -73,7 +74,9 @@ file, raise its `?v=` number in `index.html`.
 - **Hitting fast does not freeze a crowd**: after three interruptions in a row an enemy steadies itself (`e.po`, `e.set_` in `smite`) and swings anyway.
 - **Phones** work upright and sideways. The sideways layout is the last part of `style.css`; check it at 844 by 390 and at 667 by 331.
 - **Life** comes only from gear, choices, potions, shrines and some traits. Killing or clearing gives none by itself.
-- **Balance**: strength per region is `STR`, its price `temperCost` (`grips.js`).
+- **Balance**: damage comes from gear rarity (`pow` in `RAR`), and `easeK` in `enemies.js` eases enemy life in later regions to match. There are no item levels.
+- **New spell**: an entry in `SPELL`. It has the same shape as a weapon's move in `RM`.
+- **Regions grow from a seed**, so shuffle with `mix()` and never by sorting on a random number.
 - **New boss**: a model, a line in `KS`, a generator in `BOSS`, and `boss:` in its theme. Leaps use `e.arc`, never steps.
 - **Attacks**: three in a row, the third is the big one (`fin`). Blows land as the swing passes (`soon`), not all at once.
 - **Light**: the sun is fixed and torchlight is painted in when a region is built. No light may follow the hero.
