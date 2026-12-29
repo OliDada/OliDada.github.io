@@ -52,6 +52,7 @@ one new piece of gear on the road (`GIFT`).
 | `fabled.js` | The shape of every fabled piece (`FAB`), and what those and the newer pieces add to your body (`PART`, `CHG`) |
 | `trove.js` | Four weapons, bracing (`set_`, `heavyNow`), what the third batch of pieces does, the list of fabled pieces you could make (`ready_`) |
 | `smithui.js` | Comparing gear with what you wear (`cmp_`), the smith's screen, the icons on the map (`MAPI`) |
+| `open.js` | Open regions (`OPEN`, Buttercup Hill so far): big places to wander in (`WILDS`, `r.wild`), camps inside them (`r.open`, `r.in`), small clearings with gates, heights of the ground (`HV`, `hgt`, `heights`), banks and ramps, the hour getting late |
 | `grips.js` | What the right button does with each weapon (`RM`), throwing enemies over edges, which region each piece belongs to (`HOME`), pictures and hints for pairs |
 | `icons.js` | A drawing for each level-up choice (`DRAW`) |
 | `gearui.js` | The gear screen (figure, bag, comparison) and the mouse pointers |

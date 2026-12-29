@@ -34,7 +34,7 @@ const mark=(x,z,r,t,d,o={})=>haz.push({x,z,r,t,T:t,d,...o});
 const glints=[],glint=(x,y,z,s=1)=>{glints.push({x,y,z,s,t:.24});tone(2600,3100,.07,.03,'sine')};
 let tokens=0;
 function foeStep(dt){const c=ix(Math.floor(me.x),Math.floor(me.z));if(c!=cellK||!flow){cellK=c;flow=bfs(Math.floor(me.x),Math.floor(me.z),40)}tokens=E.filter(e=>e.wind>0&&e.b.re<3).length;
- for(const e of E){if(e.lv||e.lift){e.lv=(e.lv||0)-dt*30;e.lift=Math.max(0,(e.lift||0)+e.lv*dt);if(e.lift<=0){if(e.lv<-5&&e.hp>0){e.sq=.5;spray(e.x,.05,e.z,TH.soil[2],3,2.4,.12,.6)}e.lv=0}}if(e.hp>0&&!e.b.boss&&!e.b.air&&!free(e.x,e.z)&&cur){let b=null,m=99;for(let x=cur.x;x<cur.x+cur.w;x++)for(let z=cur.z;z<cur.z+cur.d;z++)if(open(x,z)){const d=Math.hypot(x+.5-e.x,z+.5-e.z);if(d<m){m=d;b=[x+.5,z+.5]}}if(b)[e.x,e.z]=b}
+ for(const e of E){if(e.lv||e.lift){e.lv=(e.lv||0)-dt*30;e.lift=Math.max(0,(e.lift||0)+e.lv*dt);if(e.lift<=0){if(e.lv<-5&&e.hp>0){e.sq=.5;spray(e.x,.05,e.z,TH.soil[2],3,2.4,.12,.6)}e.lv=0}}if(e.hp>0&&!e.b.boss&&!e.b.air&&!free(e.x,e.z)&&cur){const c_=arena();let b=null,m=99;for(let x=c_.x;x<c_.x+c_.w;x++)for(let z=c_.z;z<c_.z+c_.d;z++)if(open(x,z)){const d=Math.hypot(x+.5-e.x,z+.5-e.z);if(d<m){m=d;b=[x+.5,z+.5]}}if(b)[e.x,e.z]=b}
   if(e.hp<=0){e.jump=null;if(e.dead==null)e.dead=.7;e.dead-=dt;e.vy-=22*dt;e.y+=e.vy*dt;if(e.y<0&&free(e.x,e.z)){e.y=0;e.vy*=-.35;e.vx*=.55;e.vz*=.55}e.x+=e.vx*dt;e.z+=e.vz*dt;continue}
   const dx=me.x-e.x,dz=me.z-e.z,d=Math.hypot(dx,dz)||1,b=e.b,ux=dx/d,uz=dz/d;e.age+=dt;e.flash-=dt;e.cd-=dt;e.hit-=dt;e.lean*=Math.exp(-dt*9);if(e.stun>0)e.stun-=dt;
   if(e.burn>0){e.burn-=dt;if(Math.random()<dt*9)spray(e.x,e.s,e.z,pick(['#e87a24','#f9ad3a']),1,1.2,.12,1.6,emb);if((e.bt=(e.bt||.3)-dt)<0){e.bt=.4;tick(e,.2,'#f9ad3a');if(e.hp<=0)continue}}if((e.chT=(e.chT||0)-dt)<0)e.chill=0;
@@ -63,7 +63,7 @@ function foeStep(dt){const c=ix(Math.floor(me.x),Math.floor(me.z));if(c!=cellK||
   if(!me.leap&&!(a.y>.8)&&me.dash<=0){const dx=a.x-me.x,dz=a.z-me.z,d=Math.hypot(dx,dz)||.01,m=a.r+.36-d;if(m>0)a.b.boss||a.b.root?move(me,-dx/d*m,-dz/d*m,.36):(move(a,dx/d*m*.7,dz/d*m*.7,a.r),move(me,-dx/d*m*.3,-dz/d*m*.3,.36))}}
  E=E.filter(e=>!(e.hp<=0&&e.dead<=0))}
 // fliers may cross holes and hedges but never leave the clearing itself, or nobody could reach them
-const flit=(e,dx,dz)=>{const x=e.x+dx,z=e.z+dz,ok=(a,b)=>cur&&inRoom(cur,a,b,.4)&&(M[ix(Math.floor(a),Math.floor(b))]||!M[ix(Math.floor(e.x),Math.floor(e.z))]);if(ok(x,e.z))e.x=x;if(ok(e.x,z))e.z=z};
+const flit=(e,dx,dz)=>{const x=e.x+dx,z=e.z+dz,ok=(a,b)=>cur&&inRoom(arena(),a,b,.4)&&(M[ix(Math.floor(a),Math.floor(b))]||!M[ix(Math.floor(e.x),Math.floor(e.z))]);if(ok(x,e.z))e.x=x;if(ok(e.x,z))e.z=z};
 function act(e,ux,uz,d,f){const b=e.b,t=b.ai;
  if(t=='shoot'){fan(e,e.champ?5:b.air?3:1,b.air?.34:.28,b.air?5:6.5,b.sc?{c:b.sc}:{})}
  else if(t=='butt'){e.dv=.42;e.bit=0;e.hx=Math.sin(e.f);e.hz=Math.cos(e.f);SND.swing()}

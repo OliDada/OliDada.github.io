@@ -31,14 +31,14 @@ function dressRoad(f,RD){const tr=[],T_=SCEN[TH.tree],ts=TH.treeS||1,small=['flo
    else if(Math.abs(off)>2.6&&q>.95&&big.length){{const k=pick(big);fix(PROP[k],x+.5,0,z+.5,rnd(TAU),rnd(1.1,.8),0,0,k=='bush'?new T.Color(DRESS[TH.k].bush):norm1);mark()}}}}}
  return tr}
 // ---------- building ahead ----------
-const worldNow=()=>({G,M,KEEP,TALL,links,rooms,torches,level,start,bossR,TH,sec,fixed:fixed.slice()}),setWorld=w=>{({G,M,KEEP,TALL,links,rooms,torches,level,start,bossR,TH,sec}=w);fixed.length=0;for(const f of w.fixed)fixed.push(f);fixAt=-9};
+const worldNow=()=>({G,M,KEEP,TALL,links,rooms,torches,level,start,bossR,TH,sec,HV,fixed:fixed.slice()}),setWorld=w=>{({G,M,KEEP,TALL,links,rooms,torches,level,start,bossR,TH,sec,HV}=w);fixed.length=0;for(const f of w.fixed)fixed.push(f);fixAt=-9};
 const junk=l=>{if(!l)return;S.remove(l);l.traverse(o=>{o.geometry?.dispose();if(o.material?.map)o.material.map.dispose();o.material?.dispose?.()})};
 let ready={};
 function ahead(){const f=P.floor+1;if(f>P.limit)return;const was=worldNow(),s=P.seed;for(const{dir,key}of bossR.exits){const o=ready[dir];if(o&&o.f==f&&o.s==s&&o.key==key)continue;if(o)junk(o.w.level);G=new Uint8Array(N*N);M=new Uint8Array(N*N);KEEP=new Uint8Array(N*N);TALL=new Uint8Array(N*N);level=null;seeded(s+f*7919+(dir=='N'?5:0),()=>buildFloor(f,key,dir));S.remove(level);level.traverse(o=>o.material?.map&&R.initTexture(o.material.map));ready[dir]={f,s,key,w:worldNow()};setWorld({...was,fixed:was.fixed})}setWorld(was)}
 function makeFloor(){const f=P.floor,key=P.route[f-1]||THEMES[f-1]?.k||'hill',dir=P.ins[f-1]||'E',q=ready[dir];if(q&&q.f==f&&q.s==P.seed&&q.key==key){junk(level);setWorld(q.w);S.add(level);delete ready[dir]}else{G=new Uint8Array(N*N);M=new Uint8Array(N*N);KEEP=new Uint8Array(N*N);TALL=new Uint8Array(N*N);seeded(P.seed+f*7919+(dir=='N'?5:0),()=>buildFloor(f,key,dir))}for(const d in ready){junk(ready[d].w.level);delete ready[d]}look(TH);lay(TH)}
 // ---------- the join ----------
 let seam=null;
-function dropSeam(){if(!seam)return;const s=seam;seam=null;junk(s.old.level);for(let i=fixed.length;i--;)if(fixed[i].old)fixed.splice(i,1);for(const f of s.held)fixed.push(f);fixAt=-9;for(const[i,v]of s.put)G[i]=v;for(let i=stuff.length;i--;)if(stuff[i].ghost){stuff[i].g&&S.remove(stuff[i].g);stuff.splice(i,1)}look(TH);lay(TH)}
+function dropSeam(){if(!seam)return;const s=seam;seam=null;junk(s.old.level);for(let i=fixed.length;i--;)if(fixed[i].old)fixed.splice(i,1);for(const f of s.held)fixed.push(f);fixAt=-9;for(const[i,v]of s.put)G[i]=v;HVo=null;for(let i=stuff.length;i--;)if(stuff[i].ghost){stuff[i].g&&S.remove(stuff[i].g);stuff.splice(i,1)}look(TH);lay(TH)}
 function onward(ex){dropSeam();const old=worldNow(),near_t=o=>Math.abs(o.x-me.x)<34&&Math.abs(o.z-me.z)<34,keep={x:me.x,z:me.z,vx:me.vx,vz:me.vz,f:me.f,dash:me.dash,cvx:cv.x,cvz:cv.z,bx:broP.x,bz:broP.z},ew=ewes.map(e=>[e.x,e.z]),pl=pals.map(p=>[p.x,p.z]),dr=drops.slice(),sp=spills.slice(),op=ponds.filter(near_t),ghosts=[];
  for(const s of stuff){if(s.gone||s.hid||s.t=='weak'||!near_t(s)){s.g&&S.remove(s.g);continue}ghosts.push({t:s.t,x:s.x,z:s.z,ry:s.ry,g:s.g,ids:s.ids,out:s.out,on:s.on,use:null,ghost:1})}stuff.length=0;
  level=null;drops=[];P.floor++;P.route.push(ex.key);P.ins.push(ex.dir);if(P.floor>META.best)META.best=P.floor;if(P.floor>=3)unlock('agnes');saveMeta();trick();me.heal=Math.max(me.heal||0,A.hpm*.35);enter(1);
@@ -47,6 +47,7 @@ function onward(ex){dropSeam();const old=worldNow(),near_t=o=>Math.abs(o.x-me.x)
  // the old country, moved to the near end of the road. Trees of both kinds stand among each other where they meet
  old.level.position.set(dx,0,dz);S.add(old.level);const held=[],mine_=[];for(const f of fixed)(!f.road&&al(f)<WAYOUT+(SCENS.has(f[0])?rnd(11,2):0)?held:mine_).push(f);fixed.length=0;for(const f of mine_)fixed.push(f);for(const f of old.fixed){const q=f.slice();q[1]+=dx;q[3]+=dz;{const u=al(q);if(!f.road&&u>WAYOUT+(SCENS.has(q[0])?rnd(12,1):0)||u<-44)continue}q.old=1;fixed.push(q)}fixAt=-9;
  const put_=[];for(let u=1;u<WAYOUT+MELD;u++)for(let o=-14;o<15;o++){const v=old.G[ix(...cellF(ex.F,u,o))],i=ix(...cellF(F,u,o));if((v==1||v==4)&&(u<WAYOUT||v==4)&&G[i]!=v){put_.push([i,G[i]]);G[i]=v}}for(const e of ewes)if(!free(e.x,e.z)){e.x=me.x;e.z=me.z}
+ HVo=old.HV;HX=dx;HZ=dz;
  seam={old,F,dx,dz,held,t:0,put:put_};cur=null;start.seen=false;flow=null;cellK=-1;for(const r of old.rooms)r.lock=false;lay(TH,old.TH,F,dx,dz);look(old.TH);$('ttl').textContent=old.TH.n;
  SND.wood();for(let i=0;i<7;i++){const[a,b]=posF(F,.5,rnd(1.4,-1.4));spray(a,.2+i*.2,b,i%2?'#5e4a3a':'#4a3a30',4,3,.18,1.1)}road()}
 const oldOpen=(x,z)=>seam&&x>=seam.dx&&seam.old.G[(z-seam.dz)*N+x-seam.dx]==1;
