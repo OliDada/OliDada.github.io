@@ -23,7 +23,7 @@ const RIDE={
  wick:{n:'Up you get',d:'Climb on the ewe. She knows the way',v:2.05,grip:4.6,h:.52,st:.95,snd(){SND.step();noise(.05,700,.09,200)}},
  hazel:{n:'On the shield',d:'Put it down, stand on it, and slide',v:2.2,grip:2.7,h:.2,st:.5,snd(){noise(.16,3400,.05,1700,'bandpass')},c:'#fff2a8'},
  barley:{n:'Tumble',d:'Roll up into a bale and let go',v:2.15,grip:2.5,h:0,st:1.6,snd(){noise(.12,420,.16,160)},c:'#c8a050'},
- corbin:{n:'Borrowed',d:'A stag that owes him one',v:2.25,grip:4,h:1.0,st:1.15,snd(){SND.step();tone(95,60,.07,.14,'sine')}},
+ corbin:{n:'Borrowed',d:'A stag that owes him one',v:2.25,grip:4,h:.7,st:1.15,snd(){SND.step();tone(95,60,.07,.14,'sine')}},
  agnes:{n:'Last ride',d:'The coffin is empty. The road is mostly downhill',v:2.2,grip:2.4,h:.34,st:.55,snd(){noise(.17,520,.1,240,'bandpass')},c:'#8a7a6a'},
  tinder:{n:'Lit fuse',d:'Sit on the powder keg. Light it. Hold on',v:2.45,grip:2.6,h:.44,st:.4,snd(){noise(.14,900,.1,2000,'bandpass')},c:'#f9ad3a'},
  motley:{n:'Keep rolling',d:'It is only a ball. It is only balance',v:2.0,grip:3.4,h:1.02,st:1.4,snd(){tone(rnd(240,200),180,.06,.06,'sine')}},
@@ -34,7 +34,7 @@ function mount(){if(me.dead||cere||me.fall>0)return;const r=rideOf();me.ride={t:
 function dismount(){if(!me.ride)return;me.ride=null;me.sq=.5;me.mo=.8;spray(me.x,.1,me.z,'#c8b49a',8,3,.18,.8)}
 // true while something is carrying you
 function rideStep(dt,mx,mz){const q=me.ride;if(!q)return false;if(!quiet_()||K.att||K.rmb||K.pw||me.dead||cere){dismount();return false}
- const r=rideOf(),top=A.sp*r.v*wade(me)*(slick(me)?1.15:1),mv=Math.hypot(mx,mz)>.1,k=Math.min(1,dt*(mv?r.grip:1.3)*(slick(me)?.5:1));q.t+=dt;me.vx+=(mx*top-me.vx)*k;me.vz+=(mz*top-me.vz)*k;const X=me.vx,Z=me.vz,s=Math.hypot(X,Z);q.r+=s*dt;me.mo=Math.min(1,s/12);
+ const r=rideOf(),top=A.sp*r.v*wade(me)*(slick(me)?1.15:1),mv=Math.hypot(mx,mz)>.1,k=Math.min(1,dt*(mv?r.grip:11)*(slick(me)?.5:1));q.t+=dt;me.vx+=(mx*top-me.vx)*k;me.vz+=(mz*top-me.vz)*k;const X=me.vx,Z=me.vz,s=Math.hypot(X,Z);q.r+=s*dt;me.mo=Math.min(1,s/12);
  if(s>1)me.f=turn(me.f,Math.atan2(X,Z),dt*11);bankTo(dt);const bx=me.x,bz=me.z,hit=move(me,X*dt,Z*dt,.36);
  if(hit&&s>5.5){const f=Math.atan2(X,Z),L=jumpTo(f,12,1);if(L)return hop(f,L,1),true;const a=Math.hypot(me.x-bx,me.z-bz)/(s*dt);if(a<.55&&!(q.bo>time)){q.bo=time+.35;me.vx=-X*.4;me.vz=-Z*.4;me.sq=.7;shake(.28);SND.wood();SND.land(4);spray(me.x+X/s*.6,.7,me.z+Z/s*.6,TH.leaf?.[2]||'#8a889a',14,4,.17,1.2)}}
  for(const o of stuff)if(!o.gone&&o.r){const dx=me.x-o.x,dz=me.z-o.z,d=Math.hypot(dx,dz)||.01,m=o.r+.36-d;if(m>0){if(o.t=='barrel'){smash(o);continue}move(me,dx/d*m,dz/d*m,.36);const n=(me.vx*dx+me.vz*dz)/d;if(n<0){me.vx-=dx/d*n*1.25;me.vz-=dz/d*n*1.25}}}
@@ -59,7 +59,10 @@ function ridePose(dt,t){const q=me.ride;if(!q)return;const r=rideOf(),id=H_().id
  else if(id=='motley'){put(PROP.r_ball,x,me.y+.52,z,f,1,q.r/.52,0,norm1);rz+=Math.sin(t*5)*.09;rx=.1*k+Math.sin(t*3.7)*.05;legs(Math.sin(p*1.6)*.7*k,-Math.sin(p*1.6)*.7*k)}
  else if(r.pose){const o={x,y,z,f,k,p,q,t,b,air,g,legs,rx,ry,rz};r.pose(o);({y,rx,ry,rz}=o)}
  else{const w=Math.sin(p*1.1);y+=Math.abs(w)*.22*k;rx=air?.75:1.05+w*.14*k;legs(w*1.25,w*1.05-.3)}
+ // whoever sits, sits: long legs or a big body from your gear must not lift you off the saddle
+ if(SEATED.has(id))y+=(.86-(.86+(g.up||0))*(g.sz||1))*on;
  g.position.set(x,y,z);g.rotation.set(rx,ry,rz)}
+const SEATED=new Set(['wick','corbin','agnes','tinder','digby','bramble','pell']);
 // ---------- breaking things ----------
 Object.assign(SND,{smash(n){const p=Math.pow(2,Math.min(n-1,12)/12),r=rnd(1.08,.94);noise(.07,4200*r,.42,1100,'highpass');noise(.2,1500*p*r,.5,180);tone(260*p*r,70,.13,.4,'square');tone(120*r,38,.2,.5,'sine');for(let i=0;i<3;i++)setTimeout(()=>noise(.05,rnd(1900,900)*p,.13,400,'bandpass'),60+i*rnd(70,35))},pot2(n){const p=Math.pow(2,Math.min(n-1,12)/12);noise(.06,6200,.36,2400,'highpass');for(const q of[1900,2600,3300])tone(q*p*rnd(1.1,.9),q*.7,.09,.07,'triangle',rnd(.05));noise(.14,2600,.2,900,'bandpass')},snip(){noise(.07,3600,.13,1400,'bandpass');noise(.1,1200,.08,500)},jump(L){noise(.16+L*.01,700,.2,1900,'bandpass');tone(210,420+L*22,.16,.13,'sine')},land(L){noise(.12,900,.22+L*.012,120);tone(110,45,.14,.3,'sine')}});
 function smash(s){if(s.gone)return;s.gone=1;const n=me.smN=time-(me.smT||-9)<1.5?(me.smN||0)+1:1;me.smT=time;const dx=s.x-me.x,dz=s.z-me.z,d=Math.hypot(dx,dz)||1,X=dx/d,Z=dz/d;SND.smash(n);

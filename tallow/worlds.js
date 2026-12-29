@@ -29,8 +29,8 @@ const [HI,AM,MA,TA,GA,HO]=THEMES;
 const rel=(b,o)=>({...b,...o});
 const WORLD={hill:HI,amber:AM,marsh:MA,tallow:TA,garden:GA,home:HO,
  meadow:rel(HI,{k:'meadow',n:'The Drowned Meadow',tag:'It rained for a week. Then it forgot to stop',mist:'#a8c4c8',boss:['eel'],foes:['dsheep','dsheep','slime','heron','toad'],rule:'water',rn:'Deep water',rd:'Water slows you down. It slows them too',
-  gr:['#4c7a5a','#437052','#56866a','#7aa682','#355a44'],path:['#8a7a62','#74664f'],leaf:['#25484a','#33605c','#4a7e70','#74a688'],bud:['#d8ecf0','#9cd8e8'],cap:'#3c6c5c',soil:['#5a5048','#4a423c','#6a5e52'],fr:'#4c7a5a',stone:['#7e8a88','#70807c','#8c9a94','#66746f'],
-  sky:'#4a7a84',ground:['#2c5a6c','#38708a','#4c8aa0','#8cc0c8'],flow:.3,scale:.12,hemi:['#d0e4ec','#4a6a70',1.6],sun:['#e8f4ff',1.55],scen:[['trees',1.4],['reeds',3],['sunk',.9],['bale',.3]],decor:['reed','flower','bush','reed','stump'],tree:'trees',shade:.46}),
+  gr:['#5a7a4c','#527046','#638555','#7f9e66','#44603c'],path:['#94805e','#7c6a4e'],leaf:['#28443a','#38604a','#4e7e58','#86a874'],bud:['#d8ecf0','#9cd8e8'],cap:'#46704e',soil:['#5a5048','#4a423c','#6a5e52'],fr:'#5a7a4c',stone:['#7e8a88','#70807c','#8c9a94','#66746f'],
+  sky:'#4a7a84',ground:['#24506e','#2c5e7e','#3a7090','#6aa4b8'],flow:.3,scale:.12,hemi:['#dce8e4','#4a6a70',1.6],sun:['#fff8ea',1.6],scen:[['trees',1.4],['reeds',3],['sunk',.9],['bale',.3]],decor:['reed','flower','bush','reed','stump'],tree:'trees',shade:.46}),
  burnt:rel(AM,{k:'burnt',n:'The Burnt Wood',tag:'It is out. Mostly',mist:'#6a4a44',boss:['pyre'],foes:['cinder','cinder','spark','bomb','stump','hood'],rule:'dry',rn:'Dry grass',rd:'It catches, and it spreads. Everyone burns the same',
   gr:['#4a3c38','#40332f','#54443e','#8a6a44','#2c2224'],path:['#2e2628','#241c20'],leaf:['#1c1618','#2c2224','#40302c','#6a3a24'],bud:['#f07838','#ffb03c'],top:'stake',cap:'#3a2c2c',soil:['#3e2e2c','#322424','#4c3834'],fr:'#4a3c38',stone:['#5c5250','#504644','#686060','#443c3a'],
   sky:'#3a2020',ground:['#2a1e20','#33252a','#43302e','#70402c'],scale:.14,hemi:['#d8b0a0','#4a2c28',1.45],sun:['#ffb080',1.7],torch:[1.2,.7,.5],scen:[['charred',5],['stone',.5]],decor:['cinders','stump','cinders','bones'],post:'post',lights:1,tree:'charred',shade:.6}),
@@ -50,6 +50,8 @@ const WORLD={hill:HI,amber:AM,marsh:MA,tallow:TA,garden:GA,home:HO,
   stone:['#e4dcc8','#d8d0bc','#ece6d6','#ccc4b0'],floor:'paper',gr:['#efe9da','#e9e2d1','#f4efe3','#c8d0dc','#b8b0a0'],path:['#2a2830','#1a1820'],moss:0,wall:'page',leaf:['#efe9da','#1a1820','#d8d0bc','#8c2030'],bud:['#1a1820','#8c2030'],top:'torn',cap:'#e8e2d2',soil:['#e4dcc8','#c8c0ac','#f0eadc'],fr:'#f4f0e4',win:0,
   sky:'#e8e2d2',ground:['#d8d0bc','#e4dcca','#f0eadc','#a8a090'],flow:0,scale:.1,dep:4,hemi:['#ffffff','#b8b0a4',1.75],sun:['#fffaf0',1.5],torch:[1,1,1],scen:[['inktree',4],['pages',3]],decor:['blots','stool','blots','bones'],post:'gatep',lights:0,amb:'wrong',tree:'inktree',shade:.4}};
 for(const k in WORLD){WORLD[k].k=k}
+// what the country below fades into, and how much
+for(const[k,c,a]of[['hill','#b4cc84',.36],['meadow','#84b4c8',.42],['amber','#e0a058',.34],['burnt','#8a4a3c',.36],['marsh','#7ca894',.42],['frozen','#d4e6f2',.4],['tallow','#34365c',.5],['day','#ecd090',.34],['garden','#b8687c',.36],['orchard','#dcb458',.34],['home','#8c2a2c',.4],['count','#5a3a24',.45],['last','#f4f0e4',.4]])WORLD[k].haze=c,WORLD[k].hz=a;
 // ---------- what leads where ----------
 // un: wins it takes before that version of a region can turn up
 const UNL={meadow:1,burnt:1,frozen:2,day:2,orchard:3},NEXT={1:['amber','burnt'],2:['marsh','frozen'],3:['tallow','day'],4:['garden','orchard'],5:['home'],6:['count'],7:['last']},twin_={meadow:'hill',burnt:'amber',frozen:'marsh',day:'tallow',orchard:'garden'};
@@ -60,6 +62,11 @@ const progress=()=>{const w=META.wins||0;return{un:Math.min(3,w),limit:w<1?6:(ME
 // a sign by each road, when there are two. Stand by it to read what is down there
 const gearOf=key=>IDS.filter(k=>P.pool.includes(k)&&homeOf(k)==key);
 function signs(){if(bossR.exits.length<2)return;for(const q of bossR.exits){const[a,b]=posF(q.F,-1.7,q.dir=='E'?-2.6:2.6),[x,z]=near1(a,b);stuff.push({t:'sign',x,z,r:.25,ry:q.dir=='E'?-.1:1.35,use:'sign',key:q.key})}say('The road splits','You can only take one')}
+// the name hangs over each sign for as long as it is on the screen
+const plates=new Map();
+function drawPlates(){for(const[s,o]of plates)if(s.gone||!stuff.includes(s)||s.ghost){o.remove();plates.delete(s)}const rc=plates.size||stuff.some(s=>s.use=='sign')?el.getBoundingClientRect():0;if(!rc)return;const L=[];
+ for(const s of stuff)if(s.use=='sign'&&!s.ghost){let o=plates.get(s);if(!o){const w=WORLD[s.key];o=document.createElement('div');o.className='plate';o.innerHTML=`<b>${w.n}</b>${w.rn?`<i>${w.rn}</i>`:w.tag}`;$('labels').append(o);plates.set(s,o)}const[x,y]=scr(s.x,2.5,s.z),d=Math.hypot(s.x-me.x,s.z-me.z);const on=!panel&&!cere&&d<24&&near_!=s&&x>-40&&y>-40&&x<RW+40&&y<RH+60;o.style.visibility=on?'':'hidden';if(on){const w=o.offsetWidth/2+6,h=o.offsetHeight;L.push([clamp(x*rc.width/RW,w,innerWidth-w),clamp(y*rc.height/RH,h+90,innerHeight-160),o,w,h])}}
+ if(L.length>1&&Math.abs(L[0][0]-L[1][0])<L[0][3]+L[1][3]&&Math.abs(L[0][1]-L[1][1])<L[0][4]+4){const q=L[0][1]<L[1][1]?0:1;L[1-q][1]=L[q][1]+L[1-q][4]+6}for(const[x,y,o]of L)o.style.transform=`translate(${x|0}px,${y|0}px) translate(-50%,-100%)`}
 const signCard=s=>{const w=WORLD[s.key],L=gearOf(s.key);return`<div><b>${w.n}</b><p>${w.tag}.</p>${w.rn?`<p><span class="when">${w.rn}</span>${w.rd}.</p>`:''}<p class="mut">Found there</p><span class="pics sgn">${L.slice(0,8).map(pic).join('')||'Nothing you have not seen'}</span></div>`};
 // ---------- the rules ----------
 const RULE=()=>TH.rule||'';let ponds=[],fruitT=2;

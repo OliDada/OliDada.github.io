@@ -3,7 +3,11 @@
 // still standing behind you. Ground, trees and light change as you walk.
 // ---------- light and land ----------
 const LK={a:new T.Color(),b:new T.Color()},mixC=(c,a,b,k)=>c.copy(LK.a.set(a)).lerp(LK.b.set(b),k);
-function look(a,b=a,k=0){mixC(S.background,a.sky,b.sky,k);mixC(hemi.color,a.hemi[0],b.hemi[0],k);mixC(hemi.groundColor,a.hemi[1],b.hemi[1],k);hemi.intensity=(a.hemi[2]+(b.hemi[2]-a.hemi[2])*k)*1.12;mixC(sun.color,a.sun[0],b.sun[0],k);sun.intensity=(a.sun[1]+(b.sun[1]-a.sun[1])*k)*1.15}
+function look(a,b=a,k=0){mixC(S.background,a.sky,b.sky,k);mixC(hemi.color,a.hemi[0],b.hemi[0],k);mixC(hemi.groundColor,a.hemi[1],b.hemi[1],k);hemi.intensity=(a.hemi[2]+(b.hemi[2]-a.hemi[2])*k)*1.12;mixC(sun.color,a.sun[0],b.sun[0],k);sun.intensity=(a.sun[1]+(b.sun[1]-a.sun[1])*k)*1.15;
+ const u=post.uniforms,c=up_(null);up_(a,u.la.value).divide(c);up_(b,u.lb.value).divide(c);haze_(a,u.ha.value);haze_(b,u.hb.value);u.ly.value=LAND;if(seam)u.sf.value.set(seam.F.x,seam.F.z,seam.F.dir=='E'?1:0,seam.F.dir=='E'?0:-1)}
+// the light that falls on flat ground: in a region, or with none given, right now. And what the distance there fades into
+function up_(th,v=new T.Vector3()){const h=th?LK.a.set(th.hemi[0]).multiplyScalar(th.hemi[2]*1.12):LK.a.copy(hemi.color).multiplyScalar(hemi.intensity),s=th?LK.b.set(th.sun[0]).multiplyScalar(th.sun[1]*1.15):LK.b.copy(sun.color).multiplyScalar(sun.intensity);return v.set(h.r+s.r,h.g+s.g,h.b+s.b)}
+function haze_(th,v){const c=LK.a.set(th.haze||th.mist);return v.set(c.r,c.g,c.b,th.hz??.5)}
 // the land has two sets of colours: this region's, and from sx back, the one before
 function lay(th,old,F,ox=0,oz=0){const sx=!F?-999:(F.dir=='E'?F.x:-F.z)+WAYOUT+6;landM.uniforms.sd.value.set(F&&F.dir=='N'?0:1,F&&F.dir=='N'?-1:0);const u=landM.uniforms;u.f.value=th.flow;u.k.value=th.scale;th.ground.forEach((c,i)=>u.c.value[i].set(c));u.sx.value=sx;if(old){u.f2.value=old.flow;u.k2.value=old.scale;old.ground.forEach((c,i)=>u.c2.value[i].set(c));u.o2.value.set(ox,oz)}}
 // ---------- the country between ----------
