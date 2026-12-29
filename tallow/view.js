@@ -81,7 +81,10 @@ function heroPose(dt,t){const g=hg,W=H_().walk,sp=Math.hypot(me.vx,me.vz),run=ce
  if(me.whirl)ry=t*21;if(me.dash>0){rx=.75;sy=.86}if(me.leap?.flip)rx=-TAU*Math.min(1,me.leap.t);if(me.hurtT>0)rx=-1.5*me.hurtT;if(cere)ry=turn(me.f,.785,1);if(id=='barley'&&!me.dead)rz+=Math.sin(t*1.5)*.05*still;
  if(me.dead)rx=-Math.min(1.5,me.dead*4);if(me.fall>0){const q=me.fall;sy=q>.45?.16+.1*Math.sin(t*40)*(q>.9?1:0):mx_(1.12,.16,q/.45);rz+=q>.45?.2:Math.sin(q*30)*.2}
  g.position.set(me.x,y,me.z);g.rotation.order='YXZ';g.rotation.set(rx,ry,rz);g.scale.set(b*(1+me.sq*.4+(1-sy)*.5),b*(1-me.sq*.5)*sy,b*(1+me.sq*.4+(1-sy)*.5));
- g.legs[0].rotation.x=Math.sin(p)*.85*run-(s>=wu?.35:0);g.legs[1].rotation.x=-Math.sin(p)*.85*run+(s>=wu?.45:0);if(y>.3&&!me.dead){g.legs[0].rotation.x=-.7;g.legs[1].rotation.x=.4}
+ {// a stride: the knee folds as the leg comes through, gives a little as it lands, and long legs swing less far
+  const L_=.86+(g.up||0),am=.85*Math.min(1,Math.pow(.86/L_,.7)),go=run>.05&&!me.dead&&!me.ride&&!(y>.3);for(const i of[0,1]){const q=p+i*Math.PI,l=g.legs[i];l.rotation.x=(Math.sin(q)*am-.13)*run+(s>=wu?(i?.45:-.35):0);l.kw=go?.12+run*(1.5*Math.pow(Math.max(0,Math.sin(q-1.15)),1.25)+.42*Math.max(0,Math.sin(q+2.15))**4):null}
+  if(go)g.position.y-=L_*.42*run*(1-Math.cos(am*Math.sin(p)))}
+ if(y>.3&&!me.dead){g.legs[0].rotation.x=-.7;g.legs[1].rotation.x=.4}
  g.cape.rotation.x=.05+Math.min(1,sp/7)*.6+Math.sin(t*9)*.06*(1+run)+(me.leap?.8:0);g.cape.rotation.z=clamp(-ap.tw*.25,-.3,.3)+Math.sin(p)*.05*run;
  // each of them stands around in their own way
  const look=id=='wick'?Math.sin(t*.55)*.55*Math.max(0,Math.sin(t*.23)):id=='hazel'?(Math.sin(t*.8)>.75?.5:Math.sin(t*.8)<-.75?-.5:0):0;g.head.rotation.y+=((s>=0?-ap.tw*.6:look*still)-g.head.rotation.y)*Math.min(1,dt*(id=='hazel'?16:6));g.head.rotation.x=s>=0?.1:-rx*.6+lowK*.35;g.head.rotation.z=id=='barley'?Math.sin(p*.5)*W.loll*run+(Math.sin(t*.7)>.5?.32:.08)*still:Math.sin(p)*W.loll*run;
