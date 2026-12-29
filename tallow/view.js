@@ -137,7 +137,7 @@ function draw(dt,t){
  fl.intensity*=Math.exp(-dt*8);aimSun(cv.x,cv.z);
  for(const g of[hg,youG])if(g&&g.parent==S&&g.visible)flesh(g,dt);R.setRenderTarget(colRT);cam.layers.enable(1);R.render(S,cam);
  if(cere){hg.traverse(o=>o.layers.enable(3));cere.g.traverse(o=>o.layers.enable(3));const bg=S.background,au=R.autoClear;S.background=null;R.autoClear=false;R.shadowMap.autoUpdate=false;cam.layers.set(3);R.clearDepth();R.render(S,cam);cam.layers.set(0);R.autoClear=au;R.shadowMap.autoUpdate=true;S.background=bg}
- R.setRenderTarget(norRT);cam.layers.disable(1);S.overrideMaterial=normM;R.shadowMap.autoUpdate=false;R.render(S,cam);R.shadowMap.autoUpdate=true;S.overrideMaterial=null;R.setRenderTarget(null);R.render(postS,postC);
+ dabs(ppu,RW,RH);R.setRenderTarget(norRT);cam.layers.disable(1);S.overrideMaterial=normM;R.shadowMap.autoUpdate=false;R.render(S,cam);R.shadowMap.autoUpdate=true;S.overrideMaterial=null;R.setRenderTarget(null);R.render(postS,postC);
  // numbers and small life bars
  oc.clearRect(0,0,RW,RH);for(const e of E)if(e.hp>0&&!e.b.boss&&e.k!='dummy'&&(e.seen-=dt)>0){const[x,y]=scr(e.x,2*e.s+.2+e.y,e.z),w=e.champ?22:14;oc.fillStyle='#0b0a14';oc.fillRect(x-w/2-1|0,y|0,w+2,4);oc.fillStyle=e.champ?'#f9ad3a':'#d8ccae';oc.fillRect(x-w/2|0,(y|0)+1,Math.ceil(w*e.hp/e.mx),2)}
  for(const n of nums){n.t+=dt;const[x,y]=scr(n.x,n.y,n.z);const u=Math.min(1,n.t*1.5);digits(n.v,x+(n.dx||(n.dx=rnd(9,-9)))*u,y-22*u*(1.7-u)+4,n.t<.05?'#ffffff':n.c,n.big?(n.t<.1?3:2):n.t<.06?2:1)}nums=nums.filter(n=>n.t<(n.big?.75:.55));

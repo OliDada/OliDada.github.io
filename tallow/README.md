@@ -22,7 +22,7 @@ one new piece of gear on the road (`GIFT`).
 | `render.js` | Renderer. Draws small, matches every pixel to one palette (`PAL`), adds outlines and mist. Small builders |
 | `heroes.js` | Who you can be (`HEROES`): fixed starting gear, life, speed, trait, way of walking, voice and lines |
 | `models.js` | Enemies and bosses as loose shapes, split into moving parts. The game swaps these for the sculpted ones |
-| `sculpts.js`, `flesh.js` | The sculpted heroes, and the code that bends their knees, elbows, skirts and cloaks. `tint` recolours a piece |
+| `sculpts.js`, `flesh.js` | The sculpted heroes, and the code that bends their knees, elbows, skirts and cloaks. `tint` recolours a piece. `CHUNK` in `render.js` says how big the dabs of colour on people and creatures are |
 | `creatures.js`, `whole.js` | The sculpted enemies, bosses and smith, and the code that puts them in. After changing a creature's shapes, make `creatures.js` again |
 | `sculpting/` | How the sculptures are made (not used by the game). See its README |
 | `gear.js` | All gear (`IT`), when it acts (`WHEN`), how rare it is (`RAR`, `pull`), the hero's outfit |

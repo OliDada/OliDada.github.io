@@ -12,11 +12,13 @@ const RT_=new T.Vector3(),UP_=new T.Vector3(),BK_=new T.Vector3();cam.matrixWorl
 const opt={minFilter:T.NearestFilter,magFilter:T.NearestFilter,type:T.HalfFloatType};
 const colRT=new T.WebGLRenderTarget(4,4,opt),norRT=new T.WebGLRenderTarget(4,4,opt);norRT.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
 // the second drawing holds which way each surface faces
-const normM=new T.ShaderMaterial({vertexShader:`varying vec3 v;void main(){vec4 p=vec4(position,1.);vec3 n=normal;
+// how many pixels wide one dab of colour is on people and creatures (CHUNK dabs to a step on the ground). Outlines stay sharp
+const CHUNK=15,dabs=(pp,w,h)=>{let n=clamp(Math.round(pp/CHUNK),1,8);if(n==5||n==7)n--;post.uniforms.nb.value=normM.uniforms.nb.value=n;normM.uniforms.s.value.set(w,h)};
+const normM=new T.ShaderMaterial({uniforms:{nb:{value:1},s:{value:new T.Vector2(1,1)}},vertexShader:`varying vec3 v;varying float an;uniform float nb;uniform vec2 s;void main(){vec4 p=vec4(position,1.),c=vec4(0.,0.,0.,1.);vec3 n=normal;
 #ifdef USE_INSTANCING
- mat3 m=mat3(instanceMatrix);n/=vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))+1e-6;n=m*n;p=instanceMatrix*p;
+ mat3 m=mat3(instanceMatrix);n/=vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))+1e-6;n=m*n;p=instanceMatrix*p;c=instanceMatrix*c;
 #endif
- v=normalMatrix*n;gl_Position=projectionMatrix*modelViewMatrix*p;}`,fragmentShader:'varying vec3 v;void main(){gl_FragColor=vec4(normalize(v)*.5+.5,1.);}'});
+ v=normalMatrix*n;gl_Position=projectionMatrix*modelViewMatrix*p;c=projectionMatrix*modelViewMatrix*c;vec2 q=mod(floor((c.xy*.5+.5)*s+.5),nb);an=(q.x+nb*q.y)/64.;}`,fragmentShader:'varying vec3 v;varying float an;void main(){gl_FragColor=vec4(normalize(v)*.5+.5,an);}'});
 const PAL=('0b0a14 14121f 1c1a2b 131a2b 1a2338 23304a 2e4059 3a4059 50566f 7b8398 9ca6b4 c0cacc e0e8dc '+ // night and cool stone
  '262334 343044 444056 575369 6e6b80 8a889a a9a8b2 c9c8c8 '+ // stone
  '4f434c 685860 84706c a08c80 b8a890 '+ // stone by torchlight
@@ -27,19 +29,19 @@ const PAL=('0b0a14 14121f 1c1a2b 131a2b 1a2338 23304a 2e4059 3a4059 50566f 7b839
  '1a2a24 284030 3c5a34 55752a 7f9c3c b2c45c '+ // moss
  '123c44 1f5a5e 1f7a78 3aa090 7cc8ac 30503e 456e50 628e62 8fb382 183652 27577a 4484a4 84bccc 2e2a5c 4a4c9c 7c80cc 4e1c44 7a2856 a83c70 6b4a12 a8741a').split(' ');
 const palV=PAL.map(h=>new T.Vector3(...[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)));
-const post=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:colRT.texture},n:{value:norRT.texture},d:{value:norRT.depthTexture},s:{value:new T.Vector2()},pp:{value:20},mt:{value:0},ms:{value:1},mb:{value:new T.Vector4()},lo:{value:new T.Vector2()},mo:{value:new T.Vector2()},mc:{value:new T.Color('#fff')},al:{value:0},cp:{value:cam.position},cr:{value:RT_},cu:{value:UP_},cb:{value:BK_},ly:{value:-4},sf:{value:new T.Vector4(0,0,1,0)},la:{value:new T.Vector3(1,1,1)},lb:{value:new T.Vector3(1,1,1)},ha:{value:new T.Vector4()},hb:{value:new T.Vector4()},pal:{value:palV}},
+const post=new T.ShaderMaterial({depthTest:false,uniforms:{c:{value:colRT.texture},n:{value:norRT.texture},d:{value:norRT.depthTexture},s:{value:new T.Vector2()},pp:{value:20},mt:{value:0},ms:{value:1},mb:{value:new T.Vector4()},lo:{value:new T.Vector2()},mo:{value:new T.Vector2()},mc:{value:new T.Color('#fff')},al:{value:0},nb:{value:1},cp:{value:cam.position},cr:{value:RT_},cu:{value:UP_},cb:{value:BK_},ly:{value:-4},sf:{value:new T.Vector4(0,0,1,0)},la:{value:new T.Vector3(1,1,1)},lb:{value:new T.Vector3(1,1,1)},ha:{value:new T.Vector4()},hb:{value:new T.Vector4()},pal:{value:palV}},
  vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`uniform sampler2D c,n,d;uniform vec2 s,mo;uniform vec4 mb;uniform vec2 lo;uniform float pp,mt,ms,al,ly;uniform vec3 cp,cr,cu,cb,la,lb;uniform vec4 sf,ha,hb;uniform vec3 mc;float mh(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}float mn(vec2 q){vec2 i=floor(q),g=fract(q);g=g*g*(3.-2.*g);return mix(mix(mh(i),mh(i+vec2(1,0)),g.x),mix(mh(i+vec2(0,1)),mh(i+vec2(1,1)),g.x),g.y);}uniform vec3 pal[${PAL.length}];
+ fragmentShader:`uniform sampler2D c,n,d;uniform vec2 s,mo;uniform vec4 mb;uniform vec2 lo;uniform float pp,mt,ms,al,ly,nb;uniform vec3 cp,cr,cu,cb,la,lb;uniform vec4 sf,ha,hb;uniform vec3 mc;float mh(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}float mn(vec2 q){vec2 i=floor(q),g=fract(q);g=g*g*(3.-2.*g);return mix(mix(mh(i),mh(i+vec2(1,0)),g.x),mix(mh(i+vec2(0,1)),mh(i+vec2(1,1)),g.x),g.y);}uniform vec3 pal[${PAL.length}];
  float D(vec2 o){return texture2D(d,(gl_FragCoord.xy+o)/s).r*259.;}vec3 N(vec2 o){return texture2D(n,(gl_FragCoord.xy+o)/s).xyz*2.-1.;}
  float B(vec2 p){p=mod(floor(p),4.);float a=mod(p.x,2.),b=mod(p.y,2.),e=floor(p.x/2.),f=floor(p.y/2.);return (4.*mod(3.*a+2.*b-4.*a*b+4.,4.)+mod(3.*e+2.*f-4.*e*f+4.,4.))/16.-.47;}
- void main(){vec4 t=texture2D(c,gl_FragCoord.xy/s);vec3 k=t.rgb*1.12;float z=D(vec2(0)),hz=0.;
+ void main(){vec4 t=texture2D(c,gl_FragCoord.xy/s);bool fl=t.a>.8&&t.a<.95;if(fl&&nb>1.5){float a=floor(texture2D(n,gl_FragCoord.xy/s).a*64.+.5),m=t.a>.88?nb:nb<3.5?1.:nb*.5;vec2 o=vec2(mod(a,nb),floor(a/nb)),e=floor((floor(gl_FragCoord.xy)-o)/m)*m+o+floor(m*.5)+.5;vec4 b=texture2D(c,e/s);if(b.a>.8&&b.a<.95&&abs(texture2D(d,e/s).r-texture2D(d,gl_FragCoord.xy/s).r)*259.<.5)t=b;}vec3 k=t.rgb*1.12;float z=D(vec2(0)),hz=0.;
   if(al<.5){ // where in the world this pixel is. Light and haze belong to the place, so ground keeps its colour while you walk from one region to the next
    vec2 q=(gl_FragCoord.xy/s-.5)*s/pp;vec3 w=cp+cr*q.x+cu*q.y;float zz=z>255.?(w.y-ly)/cb.y:z+1.;w-=cb*zz;
    float nn=mn(w.xz*.33)*.7+mn(w.xz*1.4+7.)*.3,g=clamp((dot(w.xz-sf.xy,sf.zw)-34.)/9.+.5+(nn-.5)*1.1,0.,1.);
    if(t.a>.8)k*=mix(la,lb,g);vec4 H=mix(ha,hb,g);hz=smoothstep(-1.1,ly,w.y)*H.a;k=mix(k,H.rgb*(.55+.45*dot(k,vec3(.4))/max(.05,dot(H.rgb,vec3(.4)))),hz);}
   if(t.a>.8){float o=0.,h=0.;vec3 m=N(vec2(0));vec2 e[4];e[0]=vec2(1,0);e[1]=vec2(-1,0);e[2]=vec2(0,1);e[3]=vec2(0,-1);
    for(int i=0;i<4;i++){float q=D(e[i])-z;if(q>.22+2.6/pp)o=1.;else if(q>-.05&&dot(N(e[i]),m)<.45)h=1.;}
-   if(o>0.)k*=mix(.24,.72,hz);else if(h>0.)k=k*1.22+.006;}
+   if(o>0.)k*=mix(.24,.72,hz);else if(h>0.&&(!fl||nb<1.5))k=k*1.22+.006;}
   // a bank of mist that stands at the end of the road (mb: hero x, hero y in pixels, where it begins along the road, which way)
   if(mb.w!=0.){vec2 o=gl_FragCoord.xy-mb.xy,q=(gl_FragCoord.xy+mo);float a=mn(q*vec2(.016,.03)+vec2(mt*.1,0.))*.65+mn(q*vec2(.04,.075)-vec2(mt*.16,mt*.02))*.35,x=(o.x/.7071-ms*o.y/.35355)/(2.*pp),r=length(o*vec2(1.,1.35))/pp;
    float f=(x-mb.z)*mb.w*.24+a*1.5-.55;f=min(f,(r-2.3)*.55+a*.9-.2);k=mix(k,mc*(a>.56?1.1:a>.42?1.:.92),f>.62?1.:f>.4?.72:f>.2?.36:0.);}

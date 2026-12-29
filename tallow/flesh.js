@@ -1,13 +1,18 @@
 // Tallow: sculpted people. Each one is a handful of whole pieces (trunk, leg, arm, cloak, head, hair) from sculpts.js, and
 // this file bends them: knees, elbows, skirts and cloaks follow the same few groups everything else in the game moves.
 // The bending is done here and not by the graphics card, so shadows, outlines and copies all just work.
-const FLESH=new T.MeshToonMaterial({vertexColors:true,gradientMap:ramp,side:T.DoubleSide}),sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const FLESH=new T.MeshToonMaterial({vertexColors:true,gradientMap:ramp,side:T.DoubleSide});
+// marked with a little less than full alpha, so the last pass knows what to draw in bigger dabs
+const mark_=(m,a)=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a='+a+';')};m.customProgramCacheKey=()=>'flesh'+a;return m};
+// faces get dabs of half the size, or nobody would have eyes
+const FACE=mark_(FLESH.clone(),'.85');mark_(FLESH,'.9');
+const sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 // unpack once: points, normals that run smoothly over colour borders, and which colour each point has
 function rest_(d,mir){const key=mir?'gm':'g';if(d[key])return d[key];const s=atob(d.d),b=new Uint8Array(s.length);for(let i=0;i<b.length;i++)b[i]=s.charCodeAt(i);let at_=0;const rd=()=>{let x=0,k=0,c;do{c=b[at_++];x|=(c&127)<<k;k+=7}while(c>127);return x&1?-(x+1)/2:x/2},n=d.n,q=new Int32Array(n*3),ao=new Float32Array(n),tr=new Uint16Array(d.t*3),sl=new Uint8Array(d.t),f=mir?-1:1,V=new Float32Array(n*3),N=new Float32Array(n*3);
  for(let i=0;i<n*3;i++)q[i]=rd()+(i>2?q[i-3]:0);for(let i=0;i<n;i++)ao[i]=b[at_++]/31;let top=0;for(let i=0;i<d.t*3;i++){const k=rd();tr[i]=k<0?top++:top-1-k}for(let i=0;i<d.t;){const c=rd(),l=rd();sl.fill(c,i,i+l);i+=l}
  for(let i=0;i<n;i++){V[i*3]=(d.o[0]+q[i*3]*d.s)*f;V[i*3+1]=d.o[1]+q[i*3+1]*d.s;V[i*3+2]=d.o[2]+q[i*3+2]*d.s}
  for(let i=0;i<d.t;i++){const a=tr[i*3]*3,b=tr[i*3+1]*3,c=tr[i*3+2]*3,x=V[b]-V[a],y=V[b+1]-V[a+1],z=V[b+2]-V[a+2],u=V[c]-V[a],v=V[c+1]-V[a+1],w=V[c+2]-V[a+2],p=[(y*w-z*v)*f,(z*u-x*w)*f,(x*v-y*u)*f];for(const k of[a,b,c]){N[k]+=p[0];N[k+1]+=p[1];N[k+2]+=p[2]}}
- const at=new Map(),P=[],Q=[],A=[],K=[],I=new Uint16Array(d.t*3);for(let i=0;i<d.t;i++)for(let j=0;j<3;j++){const v=tr[i*3+(mir?2-j:j)],k=v*64+sl[i];let o=at.get(k);if(o==null){o=K.length;at.set(k,o);P.push(V[v*3],V[v*3+1],V[v*3+2]);const l=Math.hypot(N[v*3],N[v*3+1],N[v*3+2])||1;Q.push(N[v*3]/l,N[v*3+1]/l,N[v*3+2]/l);A.push(.34+.66*Math.pow(ao[v],1.25));K.push(sl[i])}I[i*3+j]=o}
+ const at=new Map(),P=[],Q=[],A=[],K=[],I=new Uint16Array(d.t*3);for(let i=0;i<d.t;i++)for(let j=0;j<3;j++){const v=tr[i*3+(mir?2-j:j)],k=v*64+sl[i];let o=at.get(k);if(o==null){o=K.length;at.set(k,o);P.push(V[v*3],V[v*3+1],V[v*3+2]);const l=Math.hypot(N[v*3],N[v*3+1],N[v*3+2])||1;Q.push(N[v*3]/l,N[v*3+1]/l,N[v*3+2]/l);A.push(.4+.6*Math.round(Math.pow(ao[v],1.25)*3)/3);K.push(sl[i])}I[i*3+j]=o}
  return d[key]={P:new Float32Array(P),N:new Float32Array(Q),A,K,I,n:K.length}}
 const paint_=m=>{const g=m.rest,C=m.geometry.attributes.color,c=m.cs;for(let i=0;i<g.n;i++){const q=c[g.K[i]],a=g.A[i];C.array[i*3]=q.r*a;C.array[i*3+1]=q.g*a;C.array[i*3+2]=q.b*a}C.needsUpdate=true};
 function piece(d,mir,to){const r=rest_(d,mir),B=new T.BufferGeometry();B.setAttribute('position',new T.BufferAttribute(r.P.slice(),3));B.setAttribute('normal',new T.BufferAttribute(r.N.slice(),3));B.setAttribute('color',new T.BufferAttribute(new Float32Array(r.n*3),3));B.setIndex(new T.BufferAttribute(r.I,1));const m=new T.Mesh(B,FLESH);m.rest=r;m.nm=d.c.map(q=>q[0]);m.cs=d.c.map(q=>new T.Color(q[1]));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;paint_(m);to?.add(m);return m}
@@ -19,7 +24,7 @@ const STILL=[],still_=g=>{for(let i=STILL.length;i--;)if(!STILL[i].parent){STILL
 const shed=g=>{if(g?.sc)for(const m of fleshy(g).concat(g.skull,g.hairM||[]))m.geometry.dispose()};
 function sculpted(k){const s=SCULPT[k],g=new T.Group();g.sc=s;g.hide=[];g.t0=0;
  g.legs=[-.115,.115].map((x,i)=>{const l=new T.Group();l.position.set(x,.86,0);g.add(l);l.fm=piece(s.leg,!i,l);l.th=0;l.kn=.1;return l});
- g.tunic=piece(s.trunk,0,g);const h=g.head=new T.Group();h.position.y=1.66;g.add(h);const put=m=>{m.position.y=.05;m.scale.setScalar(s.hs||1.12);return m};g.skull=put(piece(s.head,0,h));if(s.hair){g.hairM=put(piece(s.hair,0,h));g.hide.push(g.hairM)}
+ g.tunic=piece(s.trunk,0,g);const h=g.head=new T.Group();h.position.y=1.66;g.add(h);const put=m=>{m.position.y=.05;m.scale.setScalar(s.hs||1.12);return m};g.skull=put(piece(s.head,0,h));g.skull.material=FACE;if(s.hair){g.hairM=put(piece(s.hair,0,h));g.hide.push(g.hairM)}
  const p=g.cape=new T.Group();p.position.set(0,1.5,0);g.add(p);if(s.cloak)g.cloth=piece(s.cloak,0,p);
  g.arms=[1,0].map(q=>piece(s.arm,q,g));g.fists=[1,0].map(q=>piece(SCULPT.fist.fist,q,g));g.fs=1;const X=SC_[k]||{};g.handM=X.hand||'#c08a6a';for(const f of g.fists)tint(f,g.handM);g.hatY=X.hat??.16;
  const col=(m,...n)=>{for(const q of n){const i=m.nm.indexOf(q);if(i>=0)return'#'+m.cs[i].getHexString()}return'#6e6250'};g.coatM=mat(col(g.tunic,'tunic'),{side:T.DoubleSide});g.sleeveM=mat(col(g.arms[0],'sleeve'),{side:T.DoubleSide});
