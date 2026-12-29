@@ -21,7 +21,10 @@ one new piece of gear on the road (`GIFT`).
 | --- | --- |
 | `render.js` | Renderer. Draws small, matches every pixel to one palette (`PAL`), adds outlines and mist. Small builders |
 | `heroes.js` | Who you can be (`HEROES`): fixed starting gear, life, speed, trait, way of walking, voice and lines |
-| `models.js` | What heroes, enemies and bosses look like, split into moving parts |
+| `models.js` | Enemies and bosses as loose shapes, split into moving parts. The game swaps these for the sculpted ones |
+| `sculpts.js`, `flesh.js` | The sculpted heroes, and the code that bends their knees, elbows, skirts and cloaks. `tint` recolours a piece |
+| `creatures.js`, `whole.js` | The sculpted enemies, bosses and smith, and the code that puts them in. After changing a creature's shapes, make `creatures.js` again |
+| `sculpting/` | How the sculptures are made (not used by the game). See its README |
 | `gear.js` | All gear (`IT`), when it acts (`WHEN`), how rare it is (`RAR`, `pull`), the hero's outfit |
 | `families.js` | What makes a build: the five families and their bonuses (`FAM`), and pairs that become something new (`PAIRS`, each needs a shape in `FAB`) |
 | `scenery.js` | How trees, houses, hedges, rocks, crates, bridges and the rest are built. Builders only; `world.js` bakes them |
@@ -42,7 +45,7 @@ one new piece of gear on the road (`GIFT`).
 | `secrets.js` | The clearing hidden behind thin growth in every region, the twist some regions have (`TWIST`), the stone that makes a region harder and richer (`risk`), price tags |
 | `road.js` | The walk from one region to the next. `ahead` builds the next region while the boss is dying, `onward` joins it to the end of the road, `dropSeam` lets the old one go once you are far away |
 | `moves.js` | How it feels to move and break things: momentum, leaping gaps (`jumpTo`, `hop`), what each hero rides between fights (`RIDE`), the big versions of the Shift specials (`boost`), the bow being drawn, everything that breaks (`smash`, `BRK`) |
-| `folk.js` | The four who arrive with four pieces of Storm, Grave, Wild or Fool: Vane, Digby, Bramble, Pell. All of each person is in this one file, clothes included (`FOLK`) |
+| `folk.js` | The four who arrive with four pieces of Storm, Grave, Wild or Fool: Vane, Digby, Bramble, Pell. Everything but their bodies is in this one file |
 | `body.js` | How each hero is built (`BOD`), how gear changes the body under it (`CHG`, drawn by `PART`), and what six of one family turns you into (`CREA`) |
 | `finds.js` | Spells (`SPELL`), which take the right button away from the weapon, and what the second batch of gear does |
 | `skillpics.js` | The drawings on the skill buttons (`SKD`, and `RDD` for rides), and the gold |
@@ -59,7 +62,7 @@ one new piece of gear on the road (`GIFT`).
 The scripts are plain (not modules) and share one scope, so `index.html` must load them in order. When you change a
 file, raise its `?v=` number in `index.html`.
 
-- **New hero**: an entry in `HEROES`, then clothes for that id in `hero()` in `models.js`. Traits are checked with `is('id')`.
+- **New hero**: an entry in `HEROES`, then a sculpture (`sculpting/w_<id>.py`) and a line in `SC_` in `flesh.js`. Traits are checked with `is('id')`.
   A `goal` makes a hero locked until `unlock('id')` is called somewhere.
 - **Saving**: a region is grown from `P.seed`, so anything random in `buildFloor` or `furnish` must use `Math.random`
   (it is seeded there) and must not depend on what the player did in that region.
@@ -73,7 +76,7 @@ file, raise its `?v=` number in `index.html`.
 - **New prop that moves, opens or vanishes**: add its name to `LIVE_`, or it is never drawn.
 - **New gear** also needs a family (`families.js`), a rarity and a `WHEN` (`gear.js`) and a home region in `HOME`; a weapon needs a line in `RM` (`grips.js`).
 - **New choice** also needs a drawing in `DRAW` (`icons.js`).
-- **New hero**: an entry in `HEROES`, `TALE`, `SPEC`, `sIC`, `RIDE`, `BOD` and, for clothes, `FOLK`. Copy one from `folk.js`.
+- **New hero**: an entry in `HEROES`, `TALE`, `SPEC`, `sIC`, `RIDE`, `BOD`, `FOLK` and `SC_`, plus a sculpture. Copy one from `folk.js`.
 - **Shaking**: many small knocks at once count for less and less (`heat_` in `effects.js`), and hits only stop time through `hitStop`, which will not do it again straight away.
 - **Hitting fast does not freeze a crowd**: after three interruptions in a row an enemy steadies itself (`e.po`, `e.set_` in `smite`) and swings anyway.
 - **Phones** work upright and sideways. The sideways layout is the last part of `style.css`; check it at 844 by 390 and at 667 by 331.

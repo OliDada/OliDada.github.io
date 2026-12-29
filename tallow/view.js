@@ -135,7 +135,7 @@ function draw(dt,t){
  for(const g of blasts)if(g.visible){g.t+=dt*2.3;g.p.forEach(q=>{const u=clamp(g.t-q.l,0,1),e=1-Math.pow(1-u,3);q.position.set(q.d[0]*g.r*.8*e,q.d[1]*g.r*.7*e+u*.5,q.d[2]*g.r*.8*e);q.scale.setScalar(Math.max(.001,g.r*q.z*(u<.25?.6+u*1.6:1.33*(1-u))));q.material.uniforms.t.value=u});if(g.t>1.15)g.visible=false}
  for(const o of rings)if(o.visible){o.t+=dt/o.d;const e=1-Math.pow(1-Math.min(1,o.t),2);o.scale.setScalar(o.r0+(o.r1-o.r0)*e);if(o.t>=1)o.visible=false}for(const b of bolts)if(b.visible){b.t-=dt;if(b.w0){b.scale.x=b.w0*Math.max(.02,b.t/.13)}if(b.t<0){b.visible=false;b.w0=0}}
  fl.intensity*=Math.exp(-dt*8);aimSun(cv.x,cv.z);
- R.setRenderTarget(colRT);cam.layers.enable(1);R.render(S,cam);
+ for(const g of[hg,youG])if(g&&g.parent==S&&g.visible)flesh(g,dt);R.setRenderTarget(colRT);cam.layers.enable(1);R.render(S,cam);
  if(cere){hg.traverse(o=>o.layers.enable(3));cere.g.traverse(o=>o.layers.enable(3));const bg=S.background,au=R.autoClear;S.background=null;R.autoClear=false;R.shadowMap.autoUpdate=false;cam.layers.set(3);R.clearDepth();R.render(S,cam);cam.layers.set(0);R.autoClear=au;R.shadowMap.autoUpdate=true;S.background=bg}
  R.setRenderTarget(norRT);cam.layers.disable(1);S.overrideMaterial=normM;R.shadowMap.autoUpdate=false;R.render(S,cam);R.shadowMap.autoUpdate=true;S.overrideMaterial=null;R.setRenderTarget(null);R.render(postS,postC);
  // numbers and small life bars
