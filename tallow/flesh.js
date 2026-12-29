@@ -6,6 +6,8 @@ const FLESH=new T.MeshToonMaterial({vertexColors:true,gradientMap:ramp,side:T.Do
 const mark_=(m,a)=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a='+a+';')};m.customProgramCacheKey=()=>'flesh'+a;return m};
 // faces get dabs of half the size, or nobody would have eyes
 const FACE=mark_(FLESH.clone(),'.85');mark_(FLESH,'.9');
+// everything worn and carried is drawn in the same dabs as whoever wears it
+const WORN=new Map(),worn_=g=>{if(g.mk)return;g.mk=1;g.traverse(o=>{const m=o.material;if(!o.isMesh||!m?.isMeshToonMaterial||m==FLESH||m==FACE||m.map||m.transparent)return;let c=WORN.get(m.uuid);if(!c){c=grain(m.clone());const f=c.onBeforeCompile;c.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=.9;')};c.customProgramCacheKey=()=>'worn';WORN.set(m.uuid,c);if(WORN.size>400)WORN.clear()}o.material=c})};
 const sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 // unpack once: points, normals that run smoothly over colour borders, and which colour each point has
 function rest_(d,mir){const key=mir?'gm':'g';if(d[key])return d[key];const s=atob(d.d),b=new Uint8Array(s.length);for(let i=0;i<b.length;i++)b[i]=s.charCodeAt(i);let at_=0;const rd=()=>{let x=0,k=0,c;do{c=b[at_++];x|=(c&127)<<k;k+=7}while(c>127);return x&1?-(x+1)/2:x/2},n=d.n,q=new Int32Array(n*3),ao=new Float32Array(n),tr=new Uint16Array(d.t*3),sl=new Uint8Array(d.t),f=mir?-1:1,V=new Float32Array(n*3),N=new Float32Array(n*3);
@@ -46,7 +48,7 @@ function bendArm(m,S_,E_,W_,th){const r=m.rest,P=m.geometry.attributes.position,
   n[i]=ax*a+(v*bx_+w*dx)*b+(v*cx+w*ex)*c;n[i+1]=ay*a+(v*by+w*dy)*b+(v*cy+w*ey)*c;n[i+2]=az*a+(v*bz+w*dz)*b+(v*cz+w*ez)*c}P.needsUpdate=N.needsUpdate=true}
 const elbow=(S_,W_,s,out)=>{fD.subVectors(W_,S_);const d=Math.max(.12,fD.length()),k=Math.max(1,d/.616),a=.3*k,b=.32*k,x=(a*a-b*b+d*d)/(2*d),h=Math.sqrt(Math.max(0,a*a-x*x));fD.normalize();fP.set(s*.62,-1,-.45);fP.addScaledVector(fD,-fP.dot(fD));if(fP.lengthSq()<1e-4)fP.set(s,0,0);fP.normalize();return out.copy(S_).addScaledVector(fD,x).addScaledVector(fP,h)};
 // everything about one person, after the game has said where legs, arms, head and cape should be
-function flesh(g,dt=0,up=g.upA){if(!g.sc)return;const t=performance.now()/1000,L=g.legs;
+function flesh(g,dt=0,up=g.upA){if(!g.sc)return;worn_(g);const t=performance.now()/1000,L=g.legs;
  L.forEach((l,i)=>{const a=l.rotation.x,v=dt?clamp((a-l.th)/dt,-14,14):0;l.th=a;const want=.1+clamp(-v*.11,0,1.15)+Math.max(0,-a-.55)*1.75;l.kn=dt?l.kn+(want-l.kn)*Math.min(1,dt*22):.1+Math.max(0,-a-.55)*1.75;l.ft=-clamp((a+l.kn)*.55,-.5,.6);if(l.fm.visible)bendLeg(l)});
  if(g.tunic.visible)bendTrunk(g.tunic,L[0].rotation.x,L[1].rotation.x,Math.sin(t*2.1)*.025);if(g.cloth&&g.cape.parent)bendCloth(g.cloth,g.cape.rotation.x,g.cape.rotation.z,t);
  g.arm.updateMatrix();const M=g.arm.matrix.elements,w=g.tw||1,u=g.up||0;g.sl.forEach((f,i)=>{const s=f.side,fi=g.fists[i];fS.set(s*.205*w,1.41+u,-.005);if(up){fH.set(s*.19*w,2.1+u,.12);fZ.set(0,0,1)}else{fH.set(.3,0,s>0?.28:.62).applyMatrix4(g.arm.matrix);fZ.set(M[8],M[9],M[10])}

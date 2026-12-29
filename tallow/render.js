@@ -12,8 +12,8 @@ const RT_=new T.Vector3(),UP_=new T.Vector3(),BK_=new T.Vector3();cam.matrixWorl
 const opt={minFilter:T.NearestFilter,magFilter:T.NearestFilter,type:T.HalfFloatType};
 const colRT=new T.WebGLRenderTarget(4,4,opt),norRT=new T.WebGLRenderTarget(4,4,opt);norRT.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
 // the second drawing holds which way each surface faces
-// how many pixels wide one dab of colour is on people and creatures (CHUNK dabs to a step on the ground). Outlines stay sharp
-const CHUNK=15,dabs=(pp,w,h)=>{let n=clamp(Math.round(pp/CHUNK),1,8);if(n==5||n==7)n--;post.uniforms.nb.value=normM.uniforms.nb.value=n;normM.uniforms.s.value.set(w,h)};
+// how many pixels wide one dab of colour is on people, what they carry, and creatures: two at the usual zoom, more when you come closer (higher CHUNK: finer). Outlines stay sharp
+const CHUNK=26,dabs=(pp,w,h)=>{let n=pp<22?1:clamp(Math.round(pp/CHUNK),2,8);if(n==5||n==7)n--;post.uniforms.nb.value=normM.uniforms.nb.value=n;normM.uniforms.s.value.set(w,h)};
 const normM=new T.ShaderMaterial({uniforms:{nb:{value:1},s:{value:new T.Vector2(1,1)}},vertexShader:`varying vec3 v;varying float an;uniform float nb;uniform vec2 s;void main(){vec4 p=vec4(position,1.),c=vec4(0.,0.,0.,1.);vec3 n=normal;
 #ifdef USE_INSTANCING
  mat3 m=mat3(instanceMatrix);n/=vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))+1e-6;n=m*n;p=instanceMatrix*p;c=instanceMatrix*c;
