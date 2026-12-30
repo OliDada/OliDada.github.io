@@ -1,13 +1,13 @@
 // Tallow: bodies. Everyone is built differently (BOD), what you wear changes the body underneath it (CHG, PART), and six
 // pieces of one family turn you into something else (CREA).
 // w: width of the trunk, h: size of all of it, hd: head, ar: thickness of the arms, l: longer or shorter legs
-const BOD={wick:{hd:1.02},hazel:{w:.9,h:1.03,hd:.92,l:.1},barley:{w:1.36,hd:1.22,ar:1.15,l:-.08},corbin:{w:.8,hd:.95,l:.24},agnes:{w:1.14,h:1.03},tinder:{w:1.1,h:.86,hd:1.22,l:-.1},motley:{w:.84,hd:1.2,l:.17,ar:.85},forty:{w:1.42,h:1.06,hd:1.15,ar:1.7,l:-.12},vane:{w:.78,h:1.04,hd:.96,l:.26,ar:.85},digby:{w:1.5,h:.92,hd:1.18,ar:1.35,l:-.2},bramble:{w:.94,h:.8,hd:1.34,l:-.04},pell:{w:.92,h:.96,hd:1.3,ar:.8,l:.04}};
+const BOD={wick:{hd:1.02},hazel:{w:.9,h:1.03,hd:.92,l:.1},barley:{w:1.36,hd:1.22,ar:1.15,l:-.08},corbin:{w:.8,hd:.95,l:.24},agnes:{w:1.14,h:1.03},tinder:{w:.72,h:.92,hd:1.1,ar:.8,l:.06},motley:{w:.84,hd:1.2,l:.17,ar:.85},forty:{w:1.42,h:1.06,hd:1.15,ar:1.7,l:-.12},vane:{w:.78,h:1.04,hd:.96,l:.26,ar:.85},digby:{w:1.42,h:1.1,hd:1.36,ar:1.65,l:-.14},bramble:{w:.94,h:.8,hd:1.34,l:-.04},pell:{w:.98,h:1,hd:1.22,ar:.95,l:.06}};
 const CHG={giant:{hd:1.16,w:1.18,h:1.06},twin:{x:'head2'},echo:{x:'loose'},moth:{x:'wings'},hive:{hd:1.18},crown:{hd:1.1,x:'drip'},jest:{hd:1.2,w:.88},straw:{w:.82,l:.1},iris:{hd:1.32},pen:{x:'wool'},veil:{x:'ghost'},
  corpse:{w:.76,x:'ribs'},shep:{w:1.32,x:'wool'},thorn:{x:'spikes'},snow:{w:1.62,x:'belly',ar:1.35},apron:{w:1.24,x:'stove'},blood:{w:.8,x:'heart'},drum:{w:1.4,x:'belly'},waxed:{w:1.12,x:'drip'},soot:{x:'coalback'},sack:{w:1.3,l:-.12},
  storm:{x:'coils'},ember:{ar:1.25},frost:{ar:1.6,x:'ice'},pull:{x:'arms'},bowl:{ar:2},bile:{ar:1.4,x:'boils'},eel:{x:'tent'},shears:{ar:.7,l:.08},match:{ar:.6},cards:{x:'arms'},
  trail:{x:'coal'},bolt:{l:.12},decoy:{l:-.16},league:{l:.34},dance:{l:.14,w:.92},owlf:{x:'bird'},snare:{x:'peg'},skates:{x:'bone'},horns:{x:'goat'},
  coin:{x:'hump'},medal:{w:1.12},core:{x:'tail'},skull:{w:.92},bro:{x:'tiny'},light:{x:'halo'}};
-const newLegs=(g,fn)=>g.legs.forEach((l,i)=>{for(const c of l.children)c.visible=false;fn(l,i?1:-1)}),skin_=()=>mat({barley:'#b0925e',motley:'#e0d8c8',forty:'#d8ccb4',pell:'#d8b078',agnes:'#c8a890',tinder:'#a87a60',bramble:'#d8c0a0',isak:'#c08a80',marit:'#c89a7c'}[H_().id]||'#c09078');
+const newLegs=(g,fn)=>g.legs.forEach((l,i)=>{for(const c of l.children)c.visible=false;fn(l,i?1:-1)}),skin_=()=>mat({barley:'#b0925e',motley:'#e0d8c8',forty:'#d8ccb4',pell:'#94683c',agnes:'#c8a890',tinder:'#2e262a',digby:'#c4b69a',wax:'#e6d29c',bramble:'#d8c0a0',isak:'#8a5c3c',marit:'#ece6d6'}[H_().id]||'#c09078');
 const limb_=(g,x,y,z,m,l=.5,r=.055,hm=m)=>{const a=new T.Group();a.position.set(x,y,z);g.add(a);mesh(cap(r,l*.5),m,0,-l*.27,0,a);const b=new T.Group();b.position.y=-l*.56;a.add(b);mesh(cap(r*.85,l*.45),m,0,-l*.24,0,b);mesh(ball(r*1.55,8),hm,0,-l*.55,0,b);b.rotation.x=-.9;return a};
 // what each change looks like. g.an collects whatever has to move
 const PART={

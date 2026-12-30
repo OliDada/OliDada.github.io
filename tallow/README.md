@@ -9,7 +9,7 @@ straight into the next region, with no loading and nothing hidden. Roads leave u
 never left. The tone: worn, dark medieval, grown-up proportions. Nothing cute. It starts pleasant and ends badly.
 
 **The story.** Things go missing along this road, and somebody is keeping count. Each hero has lost something of their
-own (`TALE`), gets it back, and finds one too many. The sheep are only Wick's.
+own (`TALE`), gets it back, and finds one too many. The sheep are only Abel's.
 
 **What a win changes** (`progress`, `opened`). First: a seventh region, the Counting House, and forks, where the player
 picks a road; a sign shows the region, its rule and its gear. Regions 1 to 5 each have a second version. Second win: two more of
@@ -138,3 +138,12 @@ A creature can have more heads in the same place, named `h2` to `h5`. `faceOf` a
 
 ## Floors, leaves, thrown things
 `calm_(material)` ignores the flash when something is hit. Give it to everything drawn on the floor, or it changes colour as you attack. Leaves on hedges are grown by `grow` in `world.js`, on every side that can be seen. The Captain's anchor is its own part (`ak`), left out while it is in the air. The Owl, Stag, Tree, Snowman, Crab, Big Cap, Eel and Eye are sculpted by hand like the others.
+
+## Who is who
+The shepherd is called Abel, but his id is `wick`, because every save knows him by it. Wick is the candle, id `wax`, and lives in `waxman.js`: he hits harder and gets shorter as his life goes down (`burnt_`), his Shift is a pool that runs along the ground (`me.pool`), and he comes along once the Tallow King is beaten.
+
+In `SC_` (flesh.js) a person can have `fs` (how big the hands are) and `keep` (their hair stays on under a hat, for heads that are mostly hair: the bear, the nutcracker).
+
+`?new` in the address loads `sculpts-new.js` and `looks-new.js`: looks that are being tried out and are not chosen yet. Their sources are in `sculpting/new/`.
+
+**Designing a person**: one idea you can say in one word (a candle, a goose, a weathercock), one big shape, two or three flat colours, one strong face. Nothing hung on it, no patches, no texture. The family people should be the plainest possible picture of their family.

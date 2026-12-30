@@ -14,8 +14,8 @@ Object.assign(TALE,{
  marit:{lead:'She shut the gate and counted them, and there was one too many. She has been trying to work out which.',end:['All in','Twenty-nine through the gate, and one, and her. She counts again to be sure. It comes out right.'],end7:['Struck off','She finds the page and reads it to them. They eat it. They eat the next one. She holds the book open for them.'],end8:['South','They go up all at once, the way they do. She has run along under them every year. This year she does not come down.']}});
 try{HERO=clamp(+localStorage.getItem('tallow-hero')||0,0,HEROES.length-1)}catch(e){}
 Object.assign(FOLK,{isak:1,marit:1});Object.assign(GIFT,{isak:'globe',marit:'falcon'});
-Object.assign(BOD,{isak:{w:1.24,h:1.02,hd:1.1,ar:1.2,l:-.1},marit:{w:.88,h:1.05,hd:1,ar:.86,l:.16}});
-Object.assign(SC_,{isak:{hand:'#d8d0c4',hat:.2},marit:{hand:'#c89a7c',hat:.18}});
+Object.assign(BOD,{isak:{w:1.3,h:1,hd:1.14,ar:1.3,l:-.16},marit:{w:1.04,h:.94,hd:1.08,l:0,ar:1}});
+Object.assign(SC_,{isak:{hand:'#8a5c3c',fs:1.25,hat:.55,keep:1},marit:{hand:'#ece6d6',hat:.24,keep:1}});
 // ---------- what is different about each of them ----------
 {const h0=gearHit;gearHit=function(e,cr,direct){h0(e,cr,direct);if(direct&&is('isak')&&!e.isk&&e.k!='dummy'){e.isk=1;cold_(e,1.6,.5);tone(1200,1900,.12,.09)}}}
 // ---------- Shift ----------
@@ -60,7 +60,7 @@ Object.assign(PROP,{
 LIVE_.push('r_walrus','r_walf','r_basket');
 Object.assign(RIDE,{
  isak:{n:'Get on with it',d:'A walrus he shares his lunch with. Belly down, and mind the tusks',v:2.2,grip:2.7,h:.3,st:1.5,snd(){noise(.13,900,.14,260);if(Math.random()<.12)tone(130,80,.4,.14,'sawtooth')},c:'#e8f4f8',pose(o){
-  const w=Math.sin(o.p*.8),h=Math.max(0,w)*.2*o.k,a=o.air?-.35:-.13*Math.cos(o.p*.8)*o.k;put(PROP.r_walrus,o.x,me.y+h,o.z,o.f,1,a,-o.b*.6);for(const s of[-1,1])put(PROP.r_walf,o.x+Math.sin(o.f)*.5+Math.cos(o.f)*s*.42,me.y+h+.24,o.z+Math.cos(o.f)*.5-Math.sin(o.f)*s*.42,o.f+(s<0?Math.PI:0)-s*.5*w*o.k,1,0,-.35+.5*w*o.k);o.y+=h;o.rx=.1*o.k-a*.4;o.legs(-1.15,-1.15)}},
+  const w=Math.sin(o.p*.8),h=Math.max(0,w)*.2*o.k,a=o.air?-.35:-.13*Math.cos(o.p*.8)*o.k;put(PROP.r_walrus,o.x,me.y+h,o.z,o.f,1,a,-o.b*.6);for(const s of[-1,1])put(PROP.r_walf,o.x+Math.sin(o.f)*.5+Math.cos(o.f)*s*.42,me.y+h+.24,o.z+Math.cos(o.f)*.5-Math.sin(o.f)*s*.42,o.f+(s<0?Math.PI:0)-s*.5*w*o.k,1,0,-.35+.5*w*o.k);o.y+=h+.5;o.rx=.1*o.k-a*.4;o.legs(-1.15,-1.15)}},
  marit:{n:'Up, up, up',d:'Four geese, four ropes and the washing basket',v:2.35,grip:3.3,h:.5,st:2.2,snd(){noise(.12,1100,.1,400,'bandpass');if(Math.random()<.3)tone(rnd(340,300),220,.1,.07,'sawtooth')},pose(o){
   const B=Math.sin(o.t*3)*.08+(o.air?.3:0),y=me.y+.42+B,sw=Math.sin(o.t*2.1)*.05-.1*o.k,X=Math.sin(o.f),Z=Math.cos(o.f);put(PROP.r_basket,o.x,y,o.z,o.f,1,-sw,-o.b*.5);[[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([l,q],i)=>{const a=l*.97,c=q*.97+.18*o.k,b=Math.sin(o.t*4+i*1.7)*.07;flyGoose(o.x+Z*a+X*c,y+2.08+b,o.z-X*a+Z*c,o.f+l*.12*(1-o.k),1.1,Math.sin(o.t*(13+i)+i*2)*.85,-.12)});o.y=y+.05;o.rx=-sw*.7;o.legs(.05,-.05)}}});
 SEATED.add('isak');

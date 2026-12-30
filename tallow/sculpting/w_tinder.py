@@ -1,40 +1,35 @@
-from kit import *
+# Tinder: a struck match. Thin as one, burnt from the top down, and very pleased about it
+from com import *
 HS=1.12
-COL=dict(boot='#2e2426',sole='#141014',strap='#a8541e',legs='#4a4454',tunic='#6a5a58',apron='#8c5c38',aprond='#5e3c28',sleeve='#8a4a28',wrap='#ccb898',skin='#cc9470',neck='#a87456',belt='#2c201c',brass='#c8923a',flask='#b8542a',cork='#e0c890',cloth='#c86a2a',cloak='#2e2a2c',white='#f2ead8',iris='#e8902a',brow='#7a3418',hair='#a8431c',hairt='#e8862c',mouth='#1e1014',teeth='#f0e6cc',gold='#e8b840',soot='#4a3a36',goggle='#c8923a',lens='#7ab0a8',gstrap='#3a2620')
+T=dict(trunk=1500,head=2600,hair=1100)
+COL=dict(boot='#d8b480',sole='#8a6a44',legs='#d8b480',tunic='#d8b480',wood='#d8b480',woodd='#a87c4c',char='#2e262a',chard='#1c161a',brown='#6e4630',sleeve='#2e262a',skin='#2e262a',skinl='#4e4046',neck='#2e262a',ember='#e8602a',emberl='#ffc858',white='#ffc858',iris='#fff4cc',mouth='#e8602a',tooth='#2e262a',ash='#a09494')
+def burn(f,on,y0,s=.05):
+    a=np.arctan2(f.x,f.z);e=s*np.sin(a*3+1)+s*.5*np.sin(a*8)+s*.3*np.sin(f.x*90);f.paint('brown',y0-.12-f.y+e,on);f.paint('char',y0-f.y+e,on+['brown'])
+def grainy(f,on):f.shade(1-.2*ss(.3,.95,np.sin(f.x*95+2*np.sin(f.y*6))*np.sin(f.z*80+1)),on)
 def trunk():
-    f=Trunk();torso(f,chest=(.215,.2,.152),waist=(.2,.2,.15),belly=.02);skirt(f,bot=.66,r=.265,rt=.195,folds=.035,nf=8,hem=.03)
-    # the apron, scorched
-    f.add('apron',f.chain([(0,1.4,.13),(0,1.15,.17),(0,.95,.19),(0,.66,.225)],[.12,.16,.165,.17],.05,flat=(1,1,7)),.02)
-    for s in S:f.add('apron',f.chain([(s*.09,1.4,.13),(s*.12,1.5,.0),(s*.1,1.35,-.14)],[.022]*3,.02),.02)
-    for x,y,r in((.09,.7,.05),(-.1,.75,.035),(.03,1.2,.03),(-.12,.6,.05)):f.paint('aprond',f.ell((x,y,.22),(r,r,.12)),['apron'])
-    f.add('aprond',f.box((0,.8,.225),(.1,.06,.012),rot=(-.14,0,0),rd=.01),.008)
-    belt(f,r=.214,pouch=0)
-    # a row of little bombs
-    a,b=np.array((-.2,1.42,.09)),np.array((.18,1.06,.17));f.add('belt',f.chain([a,(a+b)/2+[0,0,.05],b],[.026]*3,.03,flat=(1,1,1.4)),.02)
-    for i in range(4):
-        t=.12+i*.24;p=a*(1-t)+b*t+[0,0,.05+.06*(1-(2*t-1)**2)*.7];f.add('flask',f.chain([p+[0,-.045,0],p+[0,.02,0]],[.03,.024],.01),.006);f.add('cork',f.cone(p+[0,.035,0],p+[0,.058,0],.012,.011),.003)
-    f.add('cloth',f.tor((0,1.53,.01),.12,.045,sc=(1,.95)),.05);f.add('cloth',f.chain([(-.02,1.5,.12),(-.01,1.42,.17),(0,1.36,.17)],[.06,.045,.01],.03,flat=(1,1,1.5)),.03)
-    neck(f);return f
-def leg(): f=Leg();boot(f,top=-.5,r=.092,cuff=.03,foot=.175,toe=.08,straps=(-.7,-.6),thigh=.12);f.add('strap',f.ell((.004,-.79,.21),(.065,.05,.05)),.01);return f
-def arm(): f=Arm();sleeve(f,r=(.1,.088,.08),to=-.4);f.add('sleeve',f.tor((0,-.41,0),.07,.026),.02);f.add('wrap',f.chain([(0,-.42,0),(0,-.62,0)],[.062,.052],.01),.01);f.paint('soot',f.ell((.04,-.5,.03),(.04,.05,.05)),['wrap']);return f
-def cloak(): f=Cloak(L=1.0);cape(f,L=.8,w=.33,gap=(1.1,1.5,1.7),folds=.06,hem=.17,nf=10);return f
+    f=Trunk(h=.0088,lo=(-.3,.6,-.28),hi=(.3,1.72,.28))
+    # one square stick, split up the middle where the legs begin, bent a little by the heat
+    y=f.y;bx=.03*np.sin(y*4.2+.4);x0=f.x;f.x=x0-bx*ss(.9,1.2,y);f.add('wood',f.box((0,1.2,0),(.125,.36,.105),rd=.02),.02);f.add('wood',f.box((0,1.46,0),(.15,.07,.105),rd=.03),.05);f.add('wood',f.box((0,.88,0),(.155,.1,.105),rd=.03),.05);f.cut('wood',f.chain([(0,.76,0),(0,.9,0)],[.03,.004],.01)+.0,.01);f.cut('wood',f.chain([(.05,1.02,.12),(.03,1.2,.12),(.07,1.36,.12)],[.012,.009,.003],.01),.008)
+    burn(f,['wood'],1.18,.05);f.paint('ember',f.chain([(-.05,1.46,.11),(-.02,1.36,.11),(-.07,1.28,.11),(-.05,1.2,.11)],[.011,.009,.01,.003],.01),['char']);f.paint('ember',f.chain([(.05,1.44,-.11),(.08,1.32,-.11),(.03,1.24,-.11)],[.011,.009,.003],.01),['char']);f.x=x0;f.add('char',f.box((.0,1.58,0),(.062,.12,.06),rd=.02),.03);grainy(f,['wood','brown']);return f
+def leg():
+    f=Leg(h=.0085);f.add('legs',f.chain([(0,.02,0),(0,-.4,.008),(0,-.78,0)],[.062,.052,.046],.01,flat=(1.08,1,1.08)),.02);f.add('legs',f.ell((0,-.43,.005),(.062,.05,.062)),.03);f.add('legs',f.chain([(0,-.8,-.03),(0,-.81,.06),(0,-.81,.16)],[.046,.044,.034],.02),.02);f.paint('woodd',f.y+.72+.02*np.sin(f.x*90),['legs']);grainy(f,['legs']);return f
+def arm():
+    f=Arm(h=.0082);f.add('sleeve',f.chain([(0,-.0,0),(0,-.3,.0),(0,-.62,0)],[.06,.045,.04],.02),.02);f.add('sleeve',f.ell((0,-.3,0),(.054,.048,.054)),.03);f.paint('ember',f.chain([(.04,-.1,.03),(.05,-.2,.02),(.03,-.28,.04)],[.01,.008,.002],.01),['sleeve']);f.paint('ember',f.chain([(.0,-.4,.05),(.02,-.5,.04)],[.009,.002],.01),['sleeve']);return f
 def head():
-    f=Head(lo=(-.24,-.28,-.24),hi=(.24,.27,.26));face(f,w=1.0,jaw=(.106,.088,.105),jy=-.06,cheek=.044,nose=((.045,.12),(.0,.15),(-.018,.158)),nr=(.014,.02,.027),nw=.02,bt=(.076,.088,.06),bw=(.012,.015,.006),eye=(.026,.0205),ey=.028,mouth=None,ears=1.25,brow=.018)
-    # grin with a gold tooth
-    P=[(-.068,-.055,.118),(-.035,-.083,.132),(0,-.09,.137),(.035,-.083,.132),(.068,-.055,.118)];f.add('mouth',f.chain(P,[.007,.014,.016,.014,.007],.01),.003)
-    for i in range(5):
-        x=-.044+i*.022;f.add('gold' if i==3 else 'teeth',f.box((x,-.078-.006*(1-abs(i-2)/2),.146-abs(x)*.18),(.0082,.008,.006),rd=.003),.001)
-    for x,y,r in((.09,-.03,.03),(-.085,-.055,.022),(.03,.11,.03),(-.07,.09,.02)):f.paint('soot',f.ell((x,y,.12),(r,r*.8,.06)),['skin'])
-    crop(f,front=.03);return f
+    # the head of a match: too big for the stick, blistered, and grinning
+    f=Head(lo=(-.24,-.28,-.24),hi=(.24,.3,.27));f.add('skin',f.ell((0,.02,-.005),(.178,.205,.175)),.03);f.add('skin',f.ell((0,-.1,.02),(.135,.11,.13)),.06);f.g['skin']+=.007*np.sin(f.x*34+1)*np.sin(f.y*31)*np.sin(f.z*33)
+    rng=np.random.RandomState(3)
+    for i in range(26):
+        b=i*2.4;u=1-1.7*(i+.5)/26;q=np.sqrt(1-u*u);d=np.array([np.sin(b)*q,u,np.cos(b)*q])
+        if d[2]>.45 and u<.62:continue
+        f.add('skin',f.ell(np.array([0,.02,-.005])+d*[.172,.198,.168],(.026+.02*rng.rand(),)*3),.02)
+    for s in S:f.cut('skin',f.ell((s*.07,.035,.17),(.052,.046,.05),(0,0,s*.4)),.012);f.add('white',f.ell((s*.07,.034,.118),(.054,.046,.04),(0,0,s*.4)),.003);f.add('iris',f.ell((s*.062,.03,.152),(.017,.021,.012)),.002);f.add('skin',f.chain([(s*.015,.07,.17),(s*.075,.105,.158),(s*.13,.1,.115)],[.022,.024,.012],.02),.02)
+    P=[(-.12,-.045,.115),(-.065,-.1,.145),(0,-.115,.155),(.065,-.1,.145),(.12,-.045,.115)];f.cut('skin',f.chain(P,[.012,.034,.042,.034,.012],.01),.01);f.add('mouth',f.chain([(x*.92,y,z-.035) for x,y,z in P],[.018,.038,.046,.038,.018],.01),.003);f.paint('emberl',f.chain([(-.05,-.115,.14),(0,-.125,.15),(.05,-.115,.14)],[.016,.022,.016],.01),['mouth'])
+    for i in range(8):u=(i-3.5)/3.7;z=.158-.04*u*u;y=-.105+.055*u*u;f.add('tooth',f.cone((u*.1,y+.045,z),(u*.098,y+.002,z+.003),.0125,.003),.003);f.add('tooth',f.cone((u*.1+.012,y-.045,z-.004),(u*.098+.012,y-.004,z),.0115,.003),.003)
+    for P in([(.13,.15,.08),(.09,.1,.14),(.13,.03,.12)],[(-.03,.19,.08),(-.05,.13,.14),(-.02,.1,.165)],[(-.15,.04,.08),(-.13,-.04,.11)],[(.02,.16,-.12),(-.04,.06,-.17),(.03,-.04,-.16),(-.01,-.12,-.12)],[(-.12,.12,-.1),(-.15,.02,-.08)]):f.paint('ember',f.chain(P,[.0105]*(len(P)-1)+[.003],.01),['skin'])
+    f.paint('ash',.2-f.y+.02*np.sin(f.x*50),['skin']);return f
 def hair():
-    f=Hair(lo=(-.34,-.2,-.36),hi=(.34,.5,.3));d=f.ell((0,.07,-.03),(.158,.15,.165));d=np.maximum(d,(f.z-.06)+(f.y-.1)*-.5);f.add('hair',d,.01)
-    # blown back and still alight at the ends
-    rng=np.random.RandomState(4)
-    for i in range(17):
-        a=i*2.4;r=.13*np.sqrt((i+.5)/17);p=np.array([np.sin(a)*r,.17-r*.3,-.03+np.cos(a)*r*.8]);q=p+[np.sin(a)*r*.95,.13+.07*rng.rand(),-.06-.05*rng.rand()+np.cos(a)*r*.4];t=q+[np.sin(a)*.03,.06,-.055];f.add('hair',f.chain([p,q,t],[.042,.028,.005],.02),.02)
-    f.paint('hairt',.0-(f.y-.31)-.12*np.maximum(0,np.abs(f.x)-.05)-.04*np.sin(f.x*60)*np.sin(f.z*50),['hair'])
-    for s in S:f.add('hair',f.chain([(s*.14,.08,.0),(s*.2,.06,-.06),(s*.25,.1,-.11)],[.035,.028,.005],.02),.02)
-    # goggles pushed up
-    f.add('gstrap',f.tor((0,.115,-.02),.155,.014,rot=(-.18,0,0),sc=(1,1.02)),.004)
-    for s in S:f.add('goggle',f.tor((s*.055,.142,.125),.036,.013,rot=(1.2,0,0)),.004);f.add('lens',f.ell((s*.055,.142,.125),(.031,.029,.018)),.002)
-    f.add('goggle',f.cone((-.02,.142,.135),(.02,.142,.135),.01,.01),.003);return f
+    # smoke-thin crooked splinters where the flame was
+    f=Hair(h=.0078,lo=(-.24,.06,-.24),hi=(.24,.46,.2))
+    for x,z,dx,dz,l in((0,0,.02,-.02,.2),(-.06,.02,-.06,.0,.13),(.065,-.01,.06,-.03,.15),(.02,-.08,.03,-.07,.12),(-.04,-.07,-.05,-.06,.1)):f.add('skin',f.chain([(x,.18,z),(x+dx*.6,.2+l*.6,z+dz*.5),(x+dx*.5,.2+l,z+dz*1.1)],[.034,.021,.004],.01),.02)
+    f.paint('ember',.31-f.y+.02*np.sin(f.x*60),['skin']);f.paint('emberl',.355-f.y,['ember','skin']);return f

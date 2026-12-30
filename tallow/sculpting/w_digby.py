@@ -1,27 +1,32 @@
-from kit import *
-HS=1.12
-COL=dict(boot='#3a2c22',sole='#181310',strap='#1e1814',legs='#4a4438',tunic='#5a5c44',waist='#7a4a38',sleeve='#d0c4a8',wrap='#d0c4a8',skin='#c88e74',nose='#c87060',neck='#a87458',apron='#7c5c40',belt='#2a201a',brass='#c8923a',scarf='#8c4a32',cloak='#34362a',white='#efe6d2',iris='#4a5a3c',brow='#8a8278',stache='#a8a094',hair='#8a8278',mouth='#4a2420',hat='#2c2a28',hatb='#7a6a50',hatd='#4a4438',steel='#8a94a2',wood='#8a6040',mud='#4a3a28')
+# Digby: a great slope of a man. The head comes out of the front of him, not the top
+from com import *
+HS=.92
+T=dict(trunk=2900,head=2600)
+COL=dict(oil2='#6e6448',patch='#7a4c34',boot='#2e2622',sole='#141012',legs='#2e2a28',tunic='#56503c',oil='#4e4a3a',oild='#34302a',mud='#7a5a3c',rope='#c0a474',sleeve='#56503c',cuff='#8c8a78',skin='#c4b69a',skind='#8f8a70',neck='#8f8a70',white='#e8dfc0',iris='#2a2420',brow='#8f8a70',mouth='#2c1c20',nose='#b07860',teeth='#ecdcb0',belt='#c0a474')
 def trunk():
-    f=Trunk(lo=(-.46,.05,-.5),hi=(.46,2.05,.42));torso(f,chest=(.215,.2,.155),waist=(.215,.22,.16),belly=.06);skirt(f,bot=.56,r=.29,rt=.215,folds=.03,nf=8,hem=.03)
-    f.paint('waist',np.maximum(np.abs(f.x)-.1-.25*np.clip(1.0-f.y,0,1),np.maximum(1.02-f.y,-f.z)),['tunic'])
-    for i in range(4):f.add('brass',f.ell((0,1.1+i*.075,.225-.022*max(0,i-1)),(.014,.014,.012)),.003)
-    # an apron with the graves still on it
-    f.add('apron',f.chain([(0,1.02,.19),(0,.88,.212),(0,.64,.25)],[.16,.17,.15],.05,flat=(1,1,6)),.02);f.paint('mud',f.y-.62-.04*np.sin(f.x*40)-.03*np.sin(f.x*91),['apron']);belt(f,r=.23,pouch=0)
-    f.add('scarf',f.tor((0,1.53,.0),.125,.05,sc=(1,.95)),.05);f.add('scarf',f.chain([(-.07,1.5,.12),(-.09,1.38,.18),(-.08,1.24,.2)],[.036,.034,.03],.02,flat=(1,1,1.7)),.02);f.paint('hatb',np.abs(((f.y*14)%1)-.5)-.13,['scarf'])
-    # the spade, strapped across his back
-    a=np.array([.26,.72,-.27]);b=np.array([-.2,1.78,-.27]);f.add('wood',f.cone(a,b,.021,.021),.004);d=(b-a)/np.linalg.norm(b-a);f.add('wood',f.cone(a-d*.0+[-.07,-.03,0],a+[.07,.03,0],.02,.02),.01)
-    f.add('steel',f.chain([b+d*.02,b+d*.2],[.115,.075],.03,flat=(1,1,6)),.006);f.add('steel',f.cone(b-d*.05,b+d*.08,.03,.02),.01);f.paint('mud',-(f.y-1.93)+.02*np.sin(f.x*60),['steel'])
-    f.add('belt',f.chain([(.19,1.45,.05),(.02,1.3,-.2),(-.05,1.25,-.28)],[.024]*3,.03),.01);f.add('belt',f.chain([(.2,1.44,.03),(.04,1.24,.19),(-.18,1.06,.13)],[.022]*3,.03,flat=(1,1,1.5)),.015);neck(f,r=.08);return f
-def leg(): f=Leg();boot(f,top=-.46,r=.098,cuff=.034,foot=.17,toe=.082,straps=(-.62,),thigh=.12,heel=1);f.paint('mud',f.y+.74+.03*np.sin(np.arctan2(f.x,f.z)*5),['boot']);return f
-def arm(): f=Arm();sleeve(f,r=(.105,.098,.085),to=-.42,wrap=None);f.add('sleeve',f.tor((0,-.42,0),.075,.028),.02);f.add('skin',f.chain([(0,-.42,0),(0,-.62,0)],[.066,.054],.01),.01);f.add('tunic',f.ell((0,0,0),(.125,.12,.12)),.02);return f
-def cloak(): f=Cloak(L=.9);cape(f,L=.68,w=.33,gap=(1.2,1.6,1.8),folds=.04,hem=.08,nf=7);return f
+    f=Trunk(lo=(-.6,.05,-.62),hi=(.6,1.98,.5));y=f.y
+    # hump, shoulders, and a coat that goes straight down from them
+    f.add('oil',f.ell((.05,1.54,-.2),(.32,.38,.3)),.05);f.add('oil',f.cone((-.26,1.4,-.04),(.26,1.4,-.04),.17,.17),.2);f.add('oil',f.ell((0,1.12,-.06),(.36,.4,.3)),.25);f.add('oil',f.cloth([(1.3,.3),(1.05,.35),(.6,.43),(.18,.49)],solid=True,sz=.86,folds=.035,nf=7,hem=.05,c=(0,-.04)),.12)
+    f.cut('oil',f.cloth([(.55,.36),(.05,.44)],solid=True,sz=.86,c=(0,-.04)),.02);skirt(f,c='legs',bot=.55,r=.2,rt=.17,folds=0,hem=0)
+    f.cut('oil',f.ell((0,1.66,.2),(.17,.2,.2)),.05);f.add('oil',f.chain([(-.19,1.72,.02),(-.17,1.5,.2),(0,1.4,.27),(.17,1.5,.2),(.19,1.72,.02)],[.05,.055,.055,.055,.05],.03),.04)
+    f.cut('oil',f.chain([(.04,1.38,.36),(.05,.9,.36),(.06,.2,.42)],[.014]*3,.01),.015);f.shade(1-.4*ss(.05,.0,np.abs(f.x-.05))*(f.z>.1)*(y<1.4),['oil'])
+    # a second layer over the shoulders, stitched down the spine, patched, and pockets big enough for a skull
+    f.add('oil2',f.cloth([(1.78,.22),(1.6,.37),(1.34,.45),(1.12,.47)],th=.03,sz=.86,folds=.022,nf=9,hem=.06,c=(0,-.07),gap=[(1.78,.9),(1.5,.75),(1.12,.55)]),.03)
+    f.shade(1-.5*ss(.014,.0,np.abs(f.x-.02))*(f.z<0),['oil','oil2']);[f.add('rope',f.cone((-.03,1.72-i*.085,-.5+.0*i-.03*np.cos(i*.4)),(.07,1.7-i*.085,-.5-.03*np.cos(i*.4)),.011,.011),.003) for i in range(0)]
+    for s in S:f.add('oil2',f.box((s*.24,.7,.31),(.095,.1,.035),rot=(-.12,s*.6,0),rd=.03),.015);f.add('oil2',f.box((s*.24,.8,.315),(.105,.035,.045),rot=(-.12,s*.6,0),rd=.02),.008)
+    f.paint('patch',f.box((-.3,1.36,-.32),(.12,.1,.2),(0,.6,.15)),['oil2']);f.paint('patch',f.box((.28,.62,-.4),(.1,.11,.2),(0,-.5,-.1)),['oil'])
+    f.paint('oil2',np.maximum(1.3-y,f.z-.0),['oil']);a=np.arctan2(f.x,f.z);f.paint('mud',y-.4-.09*np.sin(a*4+2)-.05*np.sin(a*9),['oil']);f.paint('oild',y-.56-.1*np.sin(a*4+2)-.04*np.sin(a*11),['oil'])
+    f.add('rope',f.tor((0,.99,-.03),.395,.026,sc=(1,.87)),.006);f.add('rope',f.chain([(.1,.99,.31),(.13,.85,.35),(.1,.7,.37)],[.024,.022,.03],.01),.008);f.shade(1-.3*ss(.2,.9,np.sin(a*46+y*70)),['rope']);grain(f,['oil'],.14);neck(f,skin='neck',r=.1,hi=1.62);return f
+def leg(): f=Leg();boot(f,top=-.5,r=.11,cuff=.03,foot=.19,toe=.095,thigh=.12);return f
+def arm():
+    f=Arm(h=.0088);f.add('sleeve',f.chain([(0,-.01,0),(0,-.2,0),(0,-.36,0)],[.13,.12,.11],.05),.04);f.add('sleeve',f.tor((0,-.36,0),.1,.03),.02);f.add('skin',f.chain([(0,-.36,0),(0,-.5,0),(0,-.63,0)],[.088,.1,.075],.02),.01);f.paint('mud',f.y+.52+.03*np.sin(np.arctan2(f.x,f.z)*4),['skin']);grain(f,['sleeve']);return f
 def head():
-    f=Head(lo=(-.24,-.3,-.24),hi=(.24,.24,.28));face(f,w=1.06,jaw=(.122,.092,.115),jy=-.07,cheek=.05,nose=((.045,.125),(.0,.155),(-.02,.165)),nr=(.018,.03,.036),nw=.024,bt=(.07,.07,.036),bw=(.017,.02,.01),eye=(.021,.0125),lid=.012,bags=1,mouth=(-.1,.02,.006),ears=1.2)
-    f.paint('nose',f.ell((0,-.018,.17),(.04,.035,.05)),['skin']);f.add('skin',f.ell((0,-.14,.05),(.1,.05,.085)),.05)
-    for s in S:f.add('stache',f.chain([(s*.004,-.052,.17),(s*.055,-.07,.158),(s*.11,-.1,.115),(s*.14,-.085,.08)],[.02,.032,.024,.008],.02),.012);f.add('stache',f.chain([(s*.138,.05,.02),(s*.142,-.03,.03),(s*.13,-.07,.05)],[.018,.03,.016],.02),.012)
-    crop(f,'hair',front=.02,r=(.146,.13,.152));return f
-def hair():
-    f=Hair(lo=(-.36,-.05,-.4),hi=(.36,.52,.34));a=np.arctan2(f.x,f.z+.02);r=np.sqrt(f.x**2+(f.z+.02)**2);y0=.115+.12*f.z+.16*np.clip(np.abs(f.x)-.14,0,1)
-    f.add('hat',np.maximum(np.abs(f.y-y0)-.012,r-.25)*.8,.01);f.add('hat',f.cloth([(.45,.178),(.3,.155),(.1,.165)],folds=.0,sz=1.03,c=(0,-.03),solid=True),.02)
-    f.cut('hat',f.ell((.03,.49,-.02),(.15,.05,.14)),.02);f.cut('hat',f.box((-.1,.3,.13),(.055,.012,.05),rot=(0,0,.5)),.01);f.cut('hat',f.ell((0,.0,-.02),(.148,.17,.155)),.01)
-    f.add('hatb',f.cloth([(.18,.166),(.125,.17)],th=.012,sz=1.03,c=(0,-.03)),.004);f.paint('hatd',f.box((.1,.36,.1),(.05,.035,.09),rot=(0,.6,.2)),['hat']);return f
+    f=Head(lo=(-.27,-.32,-.24),hi=(.27,.24,.3));f.add('skin',f.ell((0,.035,-.01),(.122,.115,.13)),.03);f.add('skin',f.ell((0,-.09,.045),(.155,.115,.12)),.08);f.add('skin',f.ell((0,-.15,.11),(.11,.055,.06)),.05)
+    for s in S:
+        f.add('skin',f.chain([(s*.012,.07,.135),(s*.09,.06,.105)],[.042,.036],.02),.02);f.cut('skin',f.ell((s*.05,.022,.15),(.034,.022,.04)),.02);f.add('white',f.ell((s*.05,.02,.112),(.024,.016,.02)),.003);f.add('iris',f.ell((s*.047,.016,.129),(.011,.012,.007)),.002)
+        f.add('skin',f.chain([(s*.018,-.004,.135),(s*.055,-.012,.128),(s*.1,.0,.1)],[.012,.014,.01],.01),.012);f.add('skin',f.ell((s*.14,.0,.0),(.024,.05,.034)),.015);f.add('skin',f.chain([(s*.09,-.05,.115),(s*.13,-.11,.08)],[.034,.045],.02),.04)
+    f.add('skin',f.chain([(0,.05,.13),(0,.0,.17),(0,-.026,.178)],[.024,.036,.044],.02),.02);f.paint('nose',f.ell((0,-.02,.19),(.045,.04,.05)),['skin'])
+    # an underbite
+    f.cut('skin',f.chain([(-.095,-.085,.155),(0,-.075,.19),(.095,-.085,.155)],[.012,.018,.012],.01),.01);f.paint('mouth',f.chain([(-.095,-.085,.15),(0,-.075,.18),(.095,-.085,.15)],[.017,.023,.017],.01),['skin'])
+    for x in(-.055,.045,.072):f.add('teeth',f.cone((x,-.092,.166-abs(x)*.2),(x,-.055,.172-abs(x)*.2),.019,.009),.003)
+    f.paint('skind',f.y*-1+.105+.02*np.sin(f.x*40),['skin']);f.paint('skind',f.ell((.08,.1,.09),(.03,.02,.04)),['skin']);grain(f,['skin'],.1);return f

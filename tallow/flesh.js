@@ -28,12 +28,13 @@ function sculpted(k){const s=SCULPT[k],g=new T.Group();g.sc=s;g.hide=[];g.t0=0;
  g.legs=[-.115,.115].map((x,i)=>{const l=new T.Group();l.position.set(x,.86,0);g.add(l);l.fm=piece(s.leg,!i,l);l.th=0;l.kn=.1;return l});
  g.tunic=piece(s.trunk,0,g);const h=g.head=new T.Group();h.position.y=1.66;g.add(h);const put=m=>{m.position.y=.05;m.scale.setScalar(s.hs||1.12);return m};g.skull=put(piece(s.head,0,h));g.skull.material=FACE;if(s.hair){g.hairM=put(piece(s.hair,0,h));g.hide.push(g.hairM)}
  const p=g.cape=new T.Group();p.position.set(0,1.5,0);g.add(p);if(s.cloak)g.cloth=piece(s.cloak,0,p);
- g.arms=[1,0].map(q=>piece(s.arm,q,g));g.fists=[1,0].map(q=>piece(SCULPT.fist.fist,q,g));g.fs=1;const X=SC_[k]||{};g.handM=X.hand||'#c08a6a';for(const f of g.fists)tint(f,g.handM);g.hatY=X.hat??.16;
+ g.arms=[1,0].map(q=>piece(s.arm,q,g));g.fists=[1,0].map(q=>piece(SCULPT.fist.fist,q,g));g.fs=1;const X=SC_[k]||{};g.handM=X.hand||'#c08a6a';for(const f of g.fists)tint(f,g.handM);g.hatY=X.hat??.16;g.fs=X.fs||1;if(X.keep)g.hide=[];
  const col=(m,...n)=>{for(const q of n){const i=m.nm.indexOf(q);if(i>=0)return'#'+m.cs[i].getHexString()}return'#6e6250'};g.coatM=mat(col(g.tunic,'tunic'),{side:T.DoubleSide});g.sleeveM=mat(col(g.arms[0],'sleeve'),{side:T.DoubleSide});
  const a=g.arm=new T.Group();a.rotation.order='YXZ';a.position.y=1.06;g.add(a);g.sl=[-1,1].map(s=>{const m=new T.Group();m.side=s;g.add(m);return m});
  const sl=g.slash=new T.Mesh(new T.RingGeometry(.01,.02,3),FXM('#fff'));sl.visible=false;a.add(sl);X.glow?.(g,h);return g}
-// what is not in the sculpture: the colour of the hands, where a hat sits, and what glows
-const SC_={wick:{},hazel:{hand:'#b98468'},barley:{hand:'#a8845a'},corbin:{hand:'#c08c6a'},agnes:{hand:'#c8a08a'},tinder:{hand:'#cc9470'},motley:{hand:'#ded6c6'},forty:{hand:'#d8ccb4',glow(g,h){for(const s of[-1,1])glo(h,ball(.017,7),'#ffd968',s*.094,.1,.142)}},vane:{hand:'#c89478'},digby:{hand:'#c88e74'},bramble:{hand:'#a88a68'},pell:{hand:'#d8b078'}};
+// what is not in the sculpture: the colour of the hands, how big they are (fs), where a hat sits, whether the hair stays on
+// under it (keep), and what glows
+const SC_={wick:{},hazel:{hand:'#b98468'},barley:{hand:'#a8845a'},corbin:{hand:'#c08c6a'},agnes:{hand:'#c8a08a'},tinder:{hand:'#2e262a'},motley:{hand:'#ded6c6'},forty:{hand:'#d8ccb4',glow(g,h){for(const s of[-1,1])glo(h,ball(.017,7),'#ffd968',s*.094,.1,.142)}},vane:{hand:'#c89478'},digby:{hand:'#c4b69a',fs:1.4},bramble:{hand:'#a88a68'},pell:{hand:'#94683c',hat:.6,keep:1}};
 // ---------- bending ----------
 const _u=new T.Vector3(0,1,0),_a=new T.Vector3(),_b=new T.Vector3(),fv=()=>new T.Vector3(),fS=fv(),fH=fv(),fE=fv(),fW=fv(),fD=fv(),fP=fv(),fX=fv(),fY=fv(),fZ=fv(),fM=new T.Matrix4();
 function bendLeg(l){const m=l.fm,r=m.rest,P=m.geometry.attributes.position,N=m.geometry.attributes.normal,p=P.array,n=N.array,A=r.P,B=r.N;const k=l.kn,f=l.ft||0;if(l.lk!=null&&Math.abs(l.lk-k)+Math.abs(l.lf-f)<.002)return;l.lk=k;l.lf=f;const Y=-.43,Z=-.79;

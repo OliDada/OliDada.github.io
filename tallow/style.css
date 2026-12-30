@@ -241,7 +241,7 @@ body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;backg
 /* a phone held upright */
 @media(max-aspect-ratio:21/20){#title #mnn,#title #mnn.long{font-size:min(60px,15vw);margin:0 0 4px}#mnl{left:16px;right:16px;top:53%;width:auto;text-align:center}#mnd{font-size:18px;margin:0 0 6px}#mnq{border:0;padding:0;font-size:16px;margin:0 0 8px;min-height:18px}#mnt h3{display:inline;font-size:17px;margin-right:6px}#mnt p{display:inline;font-size:16px}
 #mnr{top:max(14px,env(safe-area-inset-top));left:auto;right:12px;width:auto}#mnr ul{gap:5px}#mnr li{padding:4px;background:#1c1624b8}#mnr li>div{display:none}#mnr li img{width:40px;height:40px}.mna{top:37%;left:10px}.mna.r{left:auto;right:10px}
-#mnb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:calc(100vw - 20px)}#mnb button{width:auto;height:min(58px,7.4vh);padding:2px}#mnb button[aria-checked=true]{transform:none}#title footer{gap:9px}#title footer .go{font-size:22px;padding:9px 30px 13px;order:2}#mnb{order:1}.mnw{order:3;margin:0}#mnc{padding-top:7vh}#title.mnu .mnm{flex-direction:column;align-items:center}
+#mnb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:calc(100vw - 20px)}#mnb button{width:auto;height:min(58px,7.4vh);padding:2px}#mnb button[aria-checked=true]{transform:none}#title footer{gap:9px}#title footer .go{font-size:22px;padding:9px 30px 13px;order:2}#mnb{order:1}.mnw{order:3;margin:0}#mnc{padding-top:7vh}#title.mnu .mnm{flex-direction:column;align-items:center}
 #title.mnu.pick::before{background:linear-gradient(#0b0a1470,#0b0a1400 14%,#0b0a1400 42%,#0b0a14d8 58%,#0b0a14f0)}}
 @media(max-aspect-ratio:21/20) and (max-height:700px){#mnq{display:none}}
 /* and on its side */

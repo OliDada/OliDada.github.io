@@ -1,56 +1,49 @@
-# Isak, who cut ice out of the lake for a living: a long coat with fur at every edge, frost in the beard, a cap with flaps
-from kit import *
-HS=1.06
-COL=dict(boot='#3a2e2a',sole='#161214',strap='#6a4a34',legs='#3a4250',tunic='#4c6478',lining='#d8d0c4',sleeve='#4c6478',wrap='#d8d0c4',skin='#c08a80',neck='#a87468',belt='#4a3024',brass='#b8a070',fur='#d8d0c4',furd='#b0a498',rope='#b89a68',steel='#9cb0c0',ice='#a8dce8',white='#e8f0f0',iris='#a8d8e8',brow='#e8ecec',mouth='#5a3438',beard='#e4eaec',beardd='#b8c8d0',scarf='#8a3438',cap='#5a4438',frost='#d4ecf4')
+# Isak: somewhere inside all that there is a man. Hide, shag, and a small cold face
+from com import *
+HS=1.14
+T=dict(trunk=3400,hair=2700)
+COL=dict(muzz='#9c7850',ink='#1a1418',tooth='#f0e4c4',boot='#3a2c28',sole='#161214',legs='#3a2c28',tunic='#4a3830',fur='#5c4232',furl='#74563e',furd='#4a342a',ruff='#a88a62',ruffd='#7e6244',sleeve='#5c4232',wrap='#dcd4c4',mitt='#8a5c3c',skin='#c08878',nose='#b8504c',neck='#a87064',white='#eef2f2',iris='#6ab4d0',brow='#eef0f0',beard='#eef0f0',beardd='#b4c8d4',mouth='#4a3038',belt='#8a5c3c')
+def shag(f,cs,rows,rng,l,w,k=.012,skip=None):
+    n=0
+    for j,(y,r,m,sz) in enumerate(rows):
+        for i in range(m):
+            b=(i+.5*(j%2)+.3*rng.rand())/m*6.283
+            if skip and skip(b,y):continue
+            p=np.array([np.sin(b)*r,y,np.cos(b)*r*sz]);o=np.array([np.sin(b),0,np.cos(b)]);L=l*(.8+.45*rng.rand());n+=1;f.add(cs[(i*2+j)%len(cs)],f.chain([p-o*.02,p+o*.045+[0,-L*.5,0],p+o*.02+[.02*np.sin(i),-L,0]],[w,w*.85,.006],.02),k)
 def trunk():
-    f=Trunk(lo=(-.46,.05,-.42),hi=(.46,1.74,.42));torso(f,chest=(.225,.2,.152),waist=(.2,.2,.15),belly=.02)
-    skirt(f,bot=.34,r=.35,rt=.195,folds=.03,nf=7,hem=.02,gap=[(1.06,.05),(.8,.25),(.34,.5)],solid=False,th=.022);skirt(f,c='legs',bot=.6,r=.2,rt=.16,folds=0,hem=0)
-    # fur down the front and round the hem
-    for s in S:
-        for i in range(9):y=1.42-i*.125;x=.028+.0*i+(.0 if y>1.0 else (1.0-y)*.2);z=.15 if y>1.0 else .165+(1.0-y)*.13;f.add('fur',f.ell((s*x,y,z),(.034,.075,.028)),.025)
-    for i in range(26):
-        a=i/26*6.283+.12;r=.352+.018*np.sin(7*a+.6)
-        if abs(((a+3.1416)%6.283)-3.1416)<.5:continue
-        f.add('fur',f.ell((np.sin(a)*r,.345+.012*(i%2),np.cos(a)*r*.8),(.045,.04,.04)),.025)
-    f.shade(1-.25*ss(.3,.9,np.sin(f.x*90+f.y*40)*np.sin(f.y*80+f.z*70)),['fur'])
-    # a rope over the shoulder, and the big hook he pulls the blocks with
-    f.add('rope',f.chain([(-.21,1.44,.05),(-.1,1.28,.155),(.06,1.12,.175),(.2,.98,.12)],[.02]*4,.02),.01);f.add('rope',f.chain([(-.2,1.44,-.03),(-.02,1.25,-.165),(.18,1.0,-.12)],[.02]*3,.02),.01)
-    belt(f,y=1.0,r=.212,pouch=0)
-    f.add('steel',f.chain([(.235,.99,.06),(.25,.82,.08),(.25,.68,.1),(.235,.6,.15),(.21,.61,.2),(.2,.66,.21)],[.013,.014,.014,.013,.01,.004],.01),.004);f.add('steel',f.tor((.235,1.0,.06),.028,.009,rot=(1.4,0,.2)),.003)
-    f.add('strap' if 0 else 'belt',f.box((-.2,.88,.09),(.05,.075,.035),rot=(0,-.6,0),rd=.02),.01)
-    # scarf, wound twice
-    f.add('scarf',f.tor((0,1.5,.0),.125,.045,sc=(1,.9)),.03);f.add('scarf',f.tor((0,1.57,.0),.11,.036,sc=(1,.9)),.02);f.add('scarf',f.chain([(.07,1.5,.14),(.09,1.36,.175),(.085,1.2,.185)],[.036,.038,.045],.02,flat=(1,1,1.8)),.02)
-    f.shade(1-.2*ss(.2,.8,np.sin(f.y*120)),['scarf'])
-    neck(f,hi=1.66);return f
+    f=Trunk(h=.0115,lo=(-.62,.05,-.6),hi=(.62,1.78,.6));rng=np.random.RandomState(3)
+    f.add('fur',f.cloth([(1.6,.16),(1.46,.31),(1.2,.4),(.9,.45),(.6,.44),(.36,.36)],solid=True,sz=.95),.05);skirt(f,c='legs',bot=.5,r=.2,rt=.2,folds=0,hem=0)
+    shag(f,['fur','furd','fur','furl'],[(1.5,.27,17,.95),(1.36,.35,24,.95),(1.2,.41,27,.95),(1.04,.44,29,.95),(.88,.46,30,.95),(.72,.46,30,.95),(.57,.445,28,.95),(.44,.41,25,.95)],rng,.34,.056,k=.03)
+    f.add('furl',f.chain([(0,1.4,.3),(0,1.1,.43),(0,.7,.46),(0,.5,.42)],[.1,.15,.16,.08],.05,flat=(1,1,2.2)),.05)
+    # toggles, and a belt lost in it
+    for h in(1.24,1.02):f.add('belt',f.cone((-.06,h,.46+.02*(h<1.1)),(.06,h+.01,.46+.02*(h<1.1)),.022,.022),.004)
+    neck(f);return f
 def leg():
-    f=Leg();boot(f,top=-.44,r=.09,cuff=0,straps=(-.7,-.58),thigh=.115)
-    for i in range(12):
-        a=i/12*6.283;f.add('fur',f.ell((np.sin(a)*.098,-.44+.01*(i%2),np.cos(a)*.098),(.04,.045,.04)),.025)
-    return f
+    f=Leg();rng=np.random.RandomState(5);f.add('boot',f.chain([(0,-.79,0),(0,-.6,0),(0,-.45,0)],[.1,.1,.105],.03),.03);f.add('boot',f.ell((0,-.79,.06),(.1,.075,.16)),.05);f.add('sole',f.box((0,-.848,.05),(.09,.016,.15),rd=.014),.01);f.add('legs',f.chain([(0,-.45,0),(0,.0,0)],[.1,.12],.03),.03)
+    shag(f,['wrap','wrap'],[(-.42,.095,10,1)],rng,.13,.036);return f
 def arm():
-    f=Arm();sleeve(f,r=(.105,.095,.09),to=-.5,wrap=None)
-    for i in range(11):
-        a=i/11*6.283;f.add('fur',f.ell((np.sin(a)*.074,-.52+.01*(i%2),np.cos(a)*.074),(.036,.042,.036)),.022)
-    f.add('wrap',f.cone((0,-.52,0),(0,-.625,0),.056,.05),.01);return f
+    f=Arm(h=.009,lo=(-.21,-.74,-.21)) if 0 else Arm(h=.009);rng=np.random.RandomState(6);f.add('sleeve',f.chain([(0,-.01,0),(0,-.28,0),(0,-.46,0)],[.12,.115,.1],.05),.04);shag(f,['sleeve','furl','furd'],[(-.04,.09,9,1),(-.18,.09,9,1),(-.32,.085,9,1)],rng,.16,.04);f.add('mitt',f.chain([(0,-.45,0),(0,-.62,0)],[.075,.07],.01),.01);shag(f,['wrap'],[(-.44,.075,10,1)],rng,.1,.034);return f
 def head():
-    f=Head();face(f,w=1.02,jaw=(.1,.095,.105),chin=1,cheek=.046,brow=.027,nose=((.05,.122),(.0,.168),(-.024,.176)),nr=(.018,.025,.031),nw=.023,bt=(.056,.072,.05),bw=(.014,.017,.01),eye=(.021,.0125),bags=1,ears=.9)
-    # beard, and what has frozen to it
-    f.add('beard',f.ell((0,-.12,.055),(.112,.08,.09)),.03)
-    for s in S:f.add('beard',f.chain([(s*.118,.01,.03),(s*.115,-.07,.05),(s*.08,-.13,.08)],[.022,.04,.05],.03),.03)
-    for i,(x,l,z) in enumerate([(-.09,.1,.045),(-.05,.15,.07),(0,.19,.085),(.05,.16,.072),(.092,.1,.045)]):f.add('beard',f.chain([(x*.85,-.14,.07),(x,-.16-l*.45,z+.012),(x*.8,-.16-l,z)],[.05,.04,.012],.03),.018)
-    for s in S:f.add('beard',f.chain([(s*.008,-.052,.17),(s*.05,-.07,.155),(s*.095,-.1,.115)],[.019,.026,.01],.02),.01)
-    for i,(x,y,z,l) in enumerate([(-.07,-.22,.085,.1),(-.028,-.27,.1,.13),(.018,-.3,.1,.1),(.062,-.24,.09,.12),(.0,-.045,.185,.05)]):f.add('ice',f.cone((x,y,z),(x,y-l,z+.004),.0125,.002),.004)
-    f.paint('beardd',-.235-f.y+.02*np.sin(f.x*60),['beard']);f.paint('frost',np.maximum(.045-f.y,-1)+.2*(f.y<-.0)+.25*(f.z<.13),['brow'])
-    f.add('mouth',f.ell((0,-.092,.15),(.024,.008,.012)),.004)
-    f.paint('mouth',f.ell((0,-.03,.185),(.02,.012,.02)),[]);return f
+    f=Head(lo=(-.24,-.42,-.24),hi=(.24,.24,.36));f.z=f.z-.06;face(f,w=1.08,jaw=(.112,.092,.105),cheek=.054,brow=.034,nose=((.045,.122),(.0,.165),(-.018,.176)),nr=(.019,.03,.04),nw=.027,bt=(.064,.082,.052),bw=(.02,.027,.016),eye=(.024,.0155),bags=1,ears=0,mouth=None,lid=.008);f.paint('nose',f.ell((0,-.012,.19),(.05,.04,.05)),['skin'])
+    for s in S:f.paint('nose',f.ell((s*.09,-.03,.12),(.034,.026,.06)),['skin']);f.add('beard',f.chain([(s*.008,-.054,.182),(s*.06,-.08,.172),(s*.105,-.17,.15),(s*.1,-.31,.13)],[.028,.046,.04,.006],.02),.012)
+    f.add('beard',f.ell((0,-.13,.06),(.11,.07,.09)),.03);f.paint('beardd',f.y+.21+.02*np.sin(f.x*70),['beard']);f.z=f.z+.06;return f
 def hair():
-    f=Hair(lo=(-.36,-.36,-.4),hi=(.36,.42,.32));d=f.ell((0,.09,-.025),(.172,.185,.178));d=np.maximum(d,.03-f.y);f.add('cap',d,.01);f.cut('cap',f.ell((0,.01,-.01),(.142,.16,.15)),.01)
-    # the band turned up, the flaps down
-    rng=np.random.RandomState(4)
-    for i in range(20):
-        a=i/20*6.283;f.add('fur',f.ell((np.sin(a)*.168,.095+.05*np.cos(a)*.6+.012*(i%2),-.02+np.cos(a)*.172),(.044,.055,.044)),.03)
+    # a bear, and he is looking out from under its teeth
+    f=Hair(h=.0098,lo=(-.42,-.36,-.46),hi=(.42,.56,.46));rng=np.random.RandomState(7);f.add('fur',f.ell((0,.1,-.09),(.25,.27,.25)),.03);f.add('fur',f.chain([(0,.29,-.06),(0,.33,.07),(0,.315,.18)],[.2,.135,.1],.05,flat=(.92,1.1,1)),.06);f.add('muzz',f.chain([(0,.315,.12),(0,.31,.235)],[.1,.082],.03,flat=(.9,1.15,1)),.03)
+    f.cut('fur',f.ell((0,-.03,.07),(.18,.225,.3)),.02);f.cut('muzz',f.ell((0,-.0,.1),(.16,.21,.36)),.02)
+    f.add('ink',f.ell((0,.35,.31),(.045,.034,.028)),.006)
     for s in S:
-        for i in range(5):f.add('fur',f.ell((s*(.158+.006*np.sin(i*2)),.05-i*.055,.0+.006*i),(.034,.044,.066-.006*i)),.03)
-        f.add('rope',f.chain([(s*.155,-.2,.03),(s*.15,-.29,.05),(s*.135,-.33,.07)],[.009,.008,.008],.01),.004)
-    f.shade(1-.28*ss(.2,.9,np.sin(f.x*95+f.y*30)*np.sin(f.y*85+f.z*70)),['fur']);f.paint('furd',f.y+.12-.03*np.sin(f.z*60),['fur'])
-    f.add('steel',f.tor((0,.13,.165),.024,.007,rot=(1.4,0,0)),.003);return f
+        f.add('fur',f.ell((s*.19,.42,-.08),(.085,.09,.05)),.02);f.add('muzz',f.ell((s*.19,.415,-.045),(.05,.055,.03)),.01);f.add('ink',f.ell((s*.1,.4,.1),(.026,.024,.022)),.004);f.add('fur',f.chain([(s*.04,.43,.1),(s*.13,.44,.05)],[.03,.03],.02),.02)
+        f.add('tooth',f.cone((s*.062,.26,.25),(s*.06,.15,.262),.024,.004),.006)
+        for i in range(4):f.add('tooth',f.cone((s*(.085+.014*i),.245,.215-.045*i),(s*(.085+.014*i),.195,.22-.045*i),.014,.004),.004)
+    for i in range(3):f.add('tooth',f.cone(((i-1)*.028,.25,.28),((i-1)*.028,.205,.285),.012,.005),.003)
+    for j,(e,m) in enumerate(((.75,9),(.35,13),(-.05,15),(-.45,15))):
+        for i in range(m):
+            b=(i+.5*(j%2))/m*6.283;o=np.array([np.sin(b)*np.cos(e),np.sin(e),np.cos(b)*np.cos(e)])
+            if o[2]>.12:continue
+            p=np.array([0,.1,-.09])+o*[.24,.26,.24];f.add(['fur','furd','fur','furl'][(i+j)%4],f.chain([p-o*.02,p+o*.035+[0,-.06,-.03],p+o*.03+[0,-.19,-.045]],[.05,.043,.006],.02),.014)
+    for i in range(16): # its cheeks, hanging beside his
+        b=.95+i*.27
+        if 2.2<b<4.1:pass
+        o=np.array([np.sin(b),np.cos(b),0]);p=o*[.2,.24,1]+[0,-.03,.09];f.add('furl' if i%2 else 'fur',f.chain([p,p+o*.05+[0,-.03,.03],p+o*.08+[0,-.13,.01]],[.045,.04,.006],.02),.014)
+    return f

@@ -3,7 +3,7 @@
 // lines: what they say. Each kind of moment picks one at random.
 let HERO=0;
 const HEROES=[
- {id:'wick',n:'Wick',d:'A shepherd. He left the gate open',gear:['crook','light'],hp:100,sp:6,voice:125,
+ {id:'wick',n:'Abel',d:'A shepherd. He left the gate open',gear:['crook','light'],hp:100,sp:6,voice:125,
   trait:'The one that stayed',say:'A ghostly ewe follows him and charges at enemies. Another joins at levels 5, 10 and 15',
   walk:{f:12.5,bob:.1,roll:.05,lean:.1,loll:.05},
   lines:{start:['Forty-one, forty-two. That is not right.','I only closed my eyes for a minute.'],fight:['Easy now. Easy.','You are not one of mine.','Come by!'],boss:['That one is not mine either.','Stay behind me, girl.'],low:['Not yet. I have not finished counting.','Who will shut the gate?'],streak:['Thirty-one, thirty-two...','That is a flock.'],item:['Somebody will want this back.','This will do.'],dodge:['Too slow, old thing.'],won:['One less.','Back to sleep with you.'],r2:['The birds have stopped.'],r3:['There is a church under there.'],r4:['Every light on. What a waste.'],r5:['Do not look at the flowers.'],r6:['This is my hill. This was my hill.']}},
@@ -23,7 +23,7 @@ const HEROES=[
   trait:'Last rites',say:'Every twelfth kill, a bell tolls. It strikes everything in sight and gives her back a quarter of her mana',
   walk:{f:11.5,bob:.04,roll:.02,lean:.06,loll:.02},
   lines:{start:['I have a list. It is getting longer.','Forgive me. I am going to be loud.'],fight:['Kneel.','You were buried once already.','Page nine.'],boss:['I will need a larger hole.','And who sent you?'],low:['Not today. I have the evening service.','I can hear the bell.'],streak:['Amen. Amen. Amen.'],item:['Lost property.','For the poor. I am the poor.'],dodge:['Providence.'],won:['Rest. I mean it this time.','Sleep.'],r2:['The leaves have no business being that red.'],r3:['My church. They sank my church.'],r4:['Who is lighting all of these?'],r5:['I did not plant this.'],r6:['This is not on the map of any heaven.']}},
- {id:'tinder',n:'Tinder',d:'A charcoal burner. She was told not to',goal:'Beat a boss while wearing four Fire pieces',gear:['oil','trail'],hp:90,sp:6.2,voice:195,
+ {id:'tinder',n:'Tinder',d:'A match. She was told not to',goal:'Beat a boss while wearing four Fire pieces',gear:['oil','trail'],hp:90,sp:6.2,voice:195,
   trait:'Fireproof',say:'Burning ground heals her, and she hits a third harder while standing near a fire',
   walk:{f:14,bob:.1,roll:.06,lean:.16,loll:.06},
   lines:{start:['It was cold. That is all I said.','I brought matches.'],fight:['Warm up.','Dry wood. Lovely.','Stand still, it catches better.'],boss:['Ooh. That will burn for days.','How dry are you?'],low:['I have gone out worse than this.','Just embers. Just embers.'],streak:['Look at it go!'],item:['Does it burn?','I will find out.'],dodge:['Sparks fly.'],won:['Ash.','Smells like home.'],r2:['Oh. Oh, all of this is so dry.'],r3:['Wet. Horrible. Wet.'],r4:['A whole town of candles. Finally.'],r5:['Flowers burn too.'],r6:['I did not do this one. I swear.']}},
