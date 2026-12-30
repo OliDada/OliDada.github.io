@@ -2,7 +2,7 @@
 // Each theme sets the ground, what grows round the edges (wall + top), the light, the land beyond (scen), who lives
 // there, the boss, and what you collect. dep is how far below the clearings the land lies.
 const THEMES=[
- {k:'hill',n:'Buttercup Hill',tag:'A good morning to go and look for the sheep',mist:'#e4ecc8',boss:['ram','gander'],foes:['sheep','sheep','shroom','slime','crow'],
+ {k:'hill',n:'Buttercup Hill',tag:'A good morning for a walk',mist:'#e4ecc8',boss:['ram','gander'],foes:['sheep','sheep','shroom','slime','crow'],
   stone:['#8a8878','#7e7c6e','#96937f','#75735f'],floor:'grass',gr:['#5f7f34','#587830','#688a3a','#86a24a','#44602a'],path:['#a8855a','#8f6e48'],moss:.8,wall:'hedge',leaf:['#2f4a28','#3f6030','#56783a','#7f9c3c'],bud:['#f0e2c4','#f9c84a'],top:'leaf',cap:'#4c6c32',soil:['#7d5a3e','#6a4a34','#8f6a48'],fr:'#5f7f34',win:0,
   sky:'#7f9c3c',ground:['#4c6c32','#5a7c38','#6e8f42','#a8b45c'],flow:0,scale:.085,dep:4,hemi:['#e4ecd8','#6a7a4a',1.75],sun:['#fff0cc',2.1],torch:[1,1,1],scen:[['trees',3],['poplar',.8],['cottage',.35],['cottage2',.35],['mill',.07],['bale',.8]],decor:['flower','bush','flower','stump'],post:'gatep',lights:0,amb:'birds'},
  {k:'amber',n:'The Amber Wood',tag:'The birds stopped a while ago',mist:'#dcb888',boss:['owl','stag'],foes:['shroom','stump','stump','arch','crow','spit','brute'],
@@ -205,8 +205,8 @@ function buildFloor(f,key,dir){TH=WORLD[key];seed=f*977+3;const outs=exitsOf(f),
   for(const[r,q0,t]of[[a,p-s,-s],[b,e+s,s]]){const C_=dx?r.cx:r.cz,D_=dx?r.cz:r.cx;let q=q0,n=0;for(;;q+=t,n++){for(const o of O)if(Math.abs(o)<2||n<3)carve(r,...cell(q,o));if((q-C_)*t>=1||n>(r.open?120:40))break}for(let i=Math.min(m,D_);i<=Math.max(m,D_);i++)for(let o=-1;o<2;o++)dx?carve(r,C_+o,i):carve(r,i,C_+o);if(!l.sec)ways.push([dx,Math.min(q0,C_-t*.0),Math.max(q0,C_)+1,m],[dx?0:1,Math.min(m,D_),Math.max(m,D_)+1,C_])}}
  for(const r of rooms){r.area=0;for(let z=0;z<r.d;z++)for(let x=0;x<r.w;x++)if(r.m[z*r.w+x]){const i=ix(r.x+x,r.z+z);M[i]=G[i]=1;r.area++}}
  for(const r of rooms)if(r.type=='fight'||r.type=='elite')pieces(r);
- start=rooms.find(r=>r.type=='start');bossR=rooms.find(r=>r.type=='boss');bossR.kind=P.bk?.[TH.k]||pick(TH.boss);bossR.exits=Object.entries(outs).map(([d,k])=>({dir:d,key:k,F:frameOut(bossR,d),shape:roadShape(f,d),u0:0,u1:k=='end'?ENDW:WAYOUT+MELD}));start.in=dir;
- const RD=[...bossR.exits];if(f>1)RD.push({entry:1,dir,F:frameIn(start,dir),shape:roadShape(f-1,dir),u0:WAYOUT,u1:ROADL});
+ start=rooms.find(r=>r.type=='start');bossR=rooms.find(r=>r.type=='boss')||start;bossR.kind=P.bk?.[TH.k]||pick(TH.boss);bossR.exits=Object.entries(outs).map(([d,k])=>({dir:d,key:k,F:frameOut(bossR,d),shape:roadShape(f,d),u0:0,u1:k=='end'?ENDW:WAYOUT+MELD}));start.in=dir;
+ const RD=[...bossR.exits];if(f>1||P.vil)RD.push({entry:1,dir,F:frameIn(start,dir),shape:roadShape(f-1,dir),u0:WAYOUT,u1:ROADL});
  RD.forEach((q,i)=>{for(let u=q.u0;u<q.u1;u++)for(let o=-q.shape.up[u];o<=q.shape.dn[u];o++){const j=ix(...cellF(q.F,u,o));G[j]=1;lane[j]=1;rdc[j]=1;if(!q.entry&&q.key!='end'&&u>=WAYOUT)meld[j]=i+1}});
  // surfaces
  const wt=canvas(8*Q,WH*Q,wallArt),kt=canvas(8*Q,8*Q,cliffArt),ct=canvas(2*Q,2*Q,capArt),ft=canvas(8*Q,8*Q,floorArt);

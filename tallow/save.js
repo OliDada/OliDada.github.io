@@ -8,7 +8,7 @@ const seeded=(s,f)=>{const o=Math.random;let a=s>>>0;Math.random=()=>{a=a+0x6D2B
 let playing=false,snap0=null,base0=0,saveT=0;
 const copy=o=>JSON.parse(JSON.stringify(o));
 const markRegion=()=>{snap0=copy({pool:P.pool,gear:P.gear,bag:P.bag,boon:P.boon||{},risk:0})};
-function saveRun(){if(!playing||!P||P.dev||P.yard||!snap0||me.dead||cere)return;const busy=cur&&cur.lock&&!cur.clear;
+function saveRun(){if(!playing||!P||!P.floor||P.dev||P.yard||!snap0||me.dead||cere)return;const busy=cur&&cur.lock&&!cur.clear;
  STO('tallow-run',JSON.stringify({v:1,hero:H_().id,P,snap:snap0,hp:Math.max(1,Math.round(me.hp)),mp:Math.round(me.mp),t:Math.round(time),
   rooms:rooms.map(r=>(r.seen?1:0)+(r.clear&&!(r.bellRung&&r.lock&&!r.clear)?2:0)),at:busy?0:rooms.indexOf(cur),boss:!bossR.shut,
   stuff:stuff.slice(0,base0).map(s=>s.gone?1:s.use===null&&(!s.room||s.room.clear)?[s.t,s.out||0]:0),

@@ -119,8 +119,21 @@ Every boss is a duel. `duels.js` has the rules (the round, the opening, the chan
 ### Boss room
 `dev.js`. "Boss room" on the title, only on localhost, a local network address, or with `?dev` in the address. Pick a boss, who you are, your gear, whether you can die. In the fight: R again, N next, H half life, G can or cannot die, B the list. It keeps a copy of all progress, puts it back when you leave, and `P.dev` stops anything being saved.
 
+## The village
+`village.js` is region 0: the square where they choose somebody every year, and where the journey starts. `WORLD.yard` is
+its look (`k:'yard'` is an old name). It is built once, from the constant `YSEED`, and used for the title (seen from a
+distance), for choosing (`P.yard` is set), and then as the beginning of the run (`P.vil`, `P.floor` 0). `setOut` swaps the
+new journey in under your feet, opens the gate and has region 1 built, and `road.js` does the rest as it does between any
+two regions. Nothing is saved before region 1. Journeys with `P.vil` come into region 1 by a road, older ones do not.
+
+- `VHOUSE`, `VSTALL`, `VBENCH`: what stands where, in `vAt(u, v)`: u to the right on the screen, v away from you.
+- The villagers are drawn from 16 kinds (`vf`, and arms down `va` or up `vb`). `muster` places them, `cheer(t)` sets them off.
+- `gather` puts everyone you have unlocked round the stage. Those you have not are things (`shut_`): a snowman, a weathercock, a candle, one sheep too many.
+- The stage is raised ground (`VL.H`), so everything on it is lifted by the same code as any hill.
+- `freshCandle` is the new candle on your back. `dress` puts it there.
+
 ## Choosing a character
-`yard.js` is the candlelit floor where you choose (`WORLD.yard`, `P.yard`). It is a real region with real combat, so every attack works on the straw men. It is built once and stays while you switch.
+`menu.js` is the title and the choosing, `yard.js` the trying out: on the stage, with real combat, so every attack works on the straw men.
 
 ## Lettering
 `fonts/pixelify-tallow.woff2` is Pixelify Sans with B E T Z e f j 2 5 7 redrawn. The license is next to it.
@@ -151,9 +164,10 @@ In `SC_` (flesh.js) a person can have `fs` (how big the hands are) and `keep` (t
 
 **Capes** are `bendCloth` in `flesh.js`: a chain that hangs from the shoulders. A `cloak` in a sculpture can be anything that should hang and trail (Hazel's is the two ends of a scarf). Keep hems nearly straight, rags look like spikes from the front.
 
-## What it is about: the candle (chosen, not built yet)
-The village has one great candle. While it burns, everything is awake: snowmen, scarecrows, weathercocks, nutcrackers. It is burning
-down. The custom is that somebody walks to the end of the road and lights a new one, or they all go back to being things.
+## What it is about: the candle (the village is built, the end is not)
+At the end of the road stands one great candle. While it burns, everything is awake: snowmen, scarecrows, weathercocks, nutcrackers.
+It is burning down. Every year the village chooses somebody to carry a new one there and light it, or they all go back to being things.
+Whoever does it stays there to look after it, which is why somebody has to be chosen again.
 
 - The further along the road, the nearer the candle, and the longer things have been awake. That is why it gets stranger. A boss is a thing that has been awake far too long.
 - Gear wakes up when somebody wears it. That is why it grows onto you.

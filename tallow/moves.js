@@ -4,7 +4,7 @@ const quiet_=()=>MN.st=='pick'?!!(me.ride||MN.rd):!(cur&&cur.lock&&!cur.clear)&&
 // ---------- leaping ----------
 // a place you may come down on: open ground in a clearing or on a way between two. In a fight, only the same clearing
 // the road between two regions counts too, once it is open: the one you came by, and those that lead on
-const onRoad=(x,z)=>{const on=(F,a,b)=>{const[u,o]=uoF(F,x,z);return u>a&&u<b&&Math.abs(o)<8};return!!seam&&on(seam.F,-1,ROADL+1)||P.floor>1&&on(frameIn(start,start.in),WAYOUT,ROADL+1)||!bossR.shut&&bossR.exits.some(q=>on(q.F,-1,q.key=='end'?ENDW:WAYOUT+MELD-3))};
+const onRoad=(x,z)=>{const on=(F,a,b)=>{const[u,o]=uoF(F,x,z);return u>a&&u<b&&Math.abs(o)<8};return!!seam&&on(seam.F,-1,ROADL+1)||(P.floor>1||P.vil&&P.floor)&&on(frameIn(start,start.in),WAYOUT,ROADL+1)||!bossR.shut&&bossR.exits.some(q=>on(q.F,-1,q.key=='end'?ENDW:WAYOUT+MELD-3))};
 const landAt=(x,z)=>{const i=ix(Math.floor(x),Math.floor(z));if(!roomy(x,z,.42))return false;if(sec&&!sec.open&&inRoom(sec.b,x,z))return false;const r=M[i]&&rooms.find(q=>inRoom(q,x,z));if(cur&&cur.lock&&!cur.clear)return r==cur;return!!r||onRoad(x,z)||links.some(l=>x>l.c.x&&z>l.c.z&&x<l.c.x+l.c.w&&z<l.c.z+l.c.d)};
 // how far it is to the other side of whatever is in the way, or 0 if there is no other side
 function jumpTo(f,max,high){const X=Math.sin(f),Z=Math.cos(f);let gap=0;for(let d=.4;d<max;d+=.25){const x=me.x+X*d,z=me.z+Z*d,i=ix(Math.floor(x),Math.floor(z));if(G[i]==2)return 0;if(G[i]!=1){if(TALL[i]&&!high)return 0;gap=1}else if(gap&&landAt(x+X*.35,z+Z*.35))return d+.35}return 0}
