@@ -92,7 +92,7 @@ const fl=new T.PointLight('#ff9a4a',0,12,1.2);S.add(fl);
 // ---------- small builders ----------
 const wood=mat('#7d4e3a'),woodD=mat('#5e3831'),iron=mat('#444056'),gold=mat('#c8902e'),wax=mat('#ead8ac'),bone=mat('#d8ccae'),moss=mat('#4a682e');
 // ---------- fire ----------
-// Every flame in the game is this one. It is a drawing that always faces you, made anew twelve times a second: tongues that
+// Every flame in the game is this one. It is a drawing that always faces you, made anew about eight times a second, in three colours: tongues that
 // climb, narrow and break off, pale at the heart and red where it goes out. It gives its own colour and answers to no light.
 // kind 0: a candle, calm. 1: a torch, or anything that burns by itself. 2: wide, for wood and coals and ground. 3: a ball of it, thrown or breathed
 // col 0: fire, 1: violet, 2: green, 3: cold
@@ -105,13 +105,15 @@ const flT={value:0},FLAME=new T.ShaderMaterial({uniforms:{t:flT},side:T.DoubleSi
 #endif
  vec4 v=modelViewMatrix*c;p=vec2(fq.x,fq.y);k=vec3(fk.xy,fract(id)*17.);asp=fq.z*a/max(.001,fq.w*b);v.xy+=vec2(fq.x*fq.z*a,(fq.y-(fk.x>2.5?.5:.0))*fq.w*b*.94);v.z+=fk.x>2.5?.1:.32*min(1.,fq.z*a*2.);gl_Position=projectionMatrix*v;}`,
  fragmentShader:`varying vec2 p;varying vec3 k;varying float asp;varying float old;uniform float t;float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}float n(vec2 q){vec2 i=floor(q),g=fract(q);g=g*g*(3.-2.*g);return mix(mix(h(i),h(i+vec2(1,0)),g.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),g.x),g.y);}
- void main(){float T=floor(t*12.)/12.,s=k.z,x=p.x,y=p.y,f=0.,q=0.;
-  if(k.x<.5){float H=.84+.14*n(vec2(T*5.,s));y/=H;x-=(n(vec2(T*2.6,s+3.))-.5)*.95*y*y;if(y>1.)discard;float w=1.3*sqrt(y+.01)*pow(1.-y,.95);f=1.-abs(x)/max(w,.01);if(f<0.)discard;q=f*.75+.62-y*.72;if(y<.13)q=.5;}
-  else if(k.x<1.5){float a=n(vec2(x*2.1+s,y*2.5-T*3.3)),b=n(vec2(x*4.6+s*2.,y*5.4-T*6.));x+=(n(vec2(y*1.6-T*2.1,s))-.5)*1.15*y;float w=.86*pow(y+.015,.3)*pow(max(0.,1.-y),.6);f=1.-abs(x)/max(w,.02)+(a-.5)*1.35*y+(b-.5)*.75*y-y*.2;if(f<.1)discard;q=f*.95+.42-y*.62;}
-  else if(k.x<2.5){float X=x*max(1.,asp*1.5),a=n(vec2(X*1.9+s,T*2.3)),b=n(vec2(X*4.3+s*3.,T*4.1)),e=1.-pow(abs(x),2.6);x+=0.;float H=e*(.3+.62*a+.3*(b-.5)),c=n(vec2(X*3.6+s,y*4.6-T*5.2)),d=n(vec2(X*1.7+s*5.,y*2.3-T*3.));f=(H-y)*1.7+(c-.5)*.85*(y+.12)+(d-.5)*.55*y;f=min(f,(e-.06)*2.2);if(f<.05)discard;q=f*.85+.3-y*.5;}
-  else{vec2 c=vec2(x,y*2.-1.);float r=length(c),a=n(vec2(c.x*2.3+s,c.y*1.5+s*2.-T*4.)),b=n(vec2(c.x*5.+s*3.,c.y*3.2-T*7.));f=1.-r+(a-.5)*(.6+.9*old)+(b-.5)*(.25+.6*old)-old*.18;if(f<.2||r>1.)discard;q=max(.31,1.08-old*1.05)+(f-.55)*.42;}
-  int i=q>1.02?0:q>.76?1:q>.5?2:q>.3?3:4;vec3 c;
-  if(k.y<.5)c=i==0?vec3(1.,.888,.39):i==1?vec3(1.,.686,.138):i==2?vec3(.947,.418,.042):i==3?vec3(.807,.195,.018):vec3(.527,.069,.014);
+ // a wide fire: three tongues that rise by turns and lean, out of one low bed. Drawn three times, one inside the other
+ bool wd(float x,float y,float T,float s){if(y<.0||y>1.)return false;if(y<.26*sqrt(max(0.,1.-x*x)))return true;for(int i=0;i<3;i++){float I=float(i)-1.,A=n(vec2(T*1.9+I*7.,s+I*3.)),H=(i==1?.66:.4)+.34*A,Y=y/H;if(Y>=1.)continue;float L=(n(vec2(T*1.3+I*4.,s*2.))-.5)*1.1+I*-.12,X=x-I*.5-L*Y*Y*.6,w=.5*pow(1.-Y,.72)*(1.-.35*smoothstep(.35,.8,Y));if(abs(X)<w)return true;}return false;}
+ void main(){float T=floor(t*8.5)/8.5,s=k.z,x=p.x,y=p.y,f=0.,q=0.;
+  if(k.x<.5){float H=.86+.12*n(vec2(T*4.,s));y/=H;x-=(n(vec2(T*2.2,s+3.))-.5)*.85*y*y;if(y>1.)discard;float w=1.3*sqrt(y+.01)*pow(1.-y,.95);f=1.-abs(x)/max(w,.01);if(f<0.)discard;q=f*.8+.55-y*.8;}
+  else if(k.x<1.5){float a=n(vec2(x*1.5+s,y*1.9-T*2.6));x+=(n(vec2(y*1.4-T*1.8,s))-.5)*1.1*y;float w=.88*pow(y+.015,.3)*pow(max(0.,1.-y),.62);f=1.-abs(x)/max(w,.02)+(a-.5)*1.1*y-y*.12;if(f<.1)discard;q=f*.95+.28-y*.75;}
+  else if(k.x<2.5){if(!wd(x,y,T,s))discard;q=wd(x/.68,y/.52,T,s)?1.:wd(x/.9,y/.86,T,s)?.5:0.;}
+  else{vec2 c=vec2(x,y*2.-1.);float r=length(c),a=n(vec2(c.x*1.7+s,c.y*1.3+s*2.-T*2.6));f=1.-r+(a-.5)*(.7+.7*old)-old*.15;if(f<.2||r>1.)discard;q=.98-old*1.25+(f-.5)*.5;}
+  int i=q>.72?1:q>.2?2:3;vec3 c;
+  if(k.y<.5)c=i==1?vec3(1.,.686,.138):i==2?vec3(.947,.418,.042):vec3(.527,.069,.014);
   else if(k.y<1.5)c=i==0?vec3(.86,.72,1.):i==1?vec3(.62,.36,.93):i==2?vec3(.202,.216,.604):i==3?vec3(.2,.07,.47):vec3(.076,.012,.058);
   else if(k.y<2.5)c=i==0?vec3(.93,1.,.55):i==1?vec3(.445,.552,.107):i==2?vec3(.212,.333,.045):i==3?vec3(.0908,.178,.0232):vec3(.045,.102,.034);
   else c=i==0?vec3(.89,1.,.9):i==1?vec3(.527,.604,.604):i==2?vec3(.202,.578,.413):i==3?vec3(.0423,.352,.279):vec3(.0137,.195,.191);
