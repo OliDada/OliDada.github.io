@@ -57,7 +57,7 @@ one new piece of gear on the road (`GIFT`).
 - `lands.js`: the third version of regions 1 to 5 (Shearing Day, the Hollow Wood, the Salt Flats, Tallow Below, the Glasshouse) and their rules: bells, bouncing mushrooms, the tide, wax, glass. `wilds.js`: who lives there. A crossroads shows two of the three.
 - `latecomers.js`: Isak (four Frost) and Marit (four Flock), everything about them in one file. Copy it for a new hero.
 - `menu.js`: the title, choosing who goes, and the way in. All of it happens in the first clearing itself: `menuStep` moves the camera, `gather` puts everyone you have unlocked round the fire, `show_` lets somebody step in, `setOut` to `landed` is the jump into the game. `logo` draws the name in wax. `AIR` is what floats round each hero: a new hero needs a line there.
-- `duels.js`: boss fights with a rhythm (`duel`): a fixed order of attacks, an `opening` after each round where damage counts nearly double, and a second half (`TURN`) that begins at half life. `GROUND` builds the arena. Done so far: Old Barnaby (`ram`) and Long Margaret (`eel`). The rest still use the random generators in `BOSS`.
+- `duels.js`: boss fights with a rhythm (`duel`): a fixed order of attacks, an `opening` after each round where damage counts nearly double, and a second half (`TURN`) that begins at half life. `GROUND` builds the arena. Barnaby and Margaret are here, the rest in `rivals.js` and `strangers.js`.
 - Ordinary fights: `FEWER` and `JOB` in `play.js`. A blow that has begun is only stopped by a heavy one (right click, Shift, perfect dodge).
 - `steeds.js`: what you ride while six of a family have changed you. `c_<family>` in `RIDE`.
 - `kin.js`: the Frost and Flock families (geese, crows, snowballs), what their ten pieces do, how characters are earned, and drinking.
@@ -108,3 +108,8 @@ file, raise its `?v=` number in `index.html`.
 - **Growing things** are `foliage`: rough lumps covered in tufts. Never a bare ball or box. Edge greenery is drawn most often, so keep it light.
 - **Prices at the smith**: `joinC` in `combat.js`. A fabled piece costs more for each one you already have. How many potions you can carry: `potM`.
 - **Dusk** is a tint over the finished picture (`dk` in `render.js`). Never change the sun slowly: everything is matched to a palette, so whole paths would jump from one colour to another.
+
+## Bosses
+
+Every boss is a duel. `duels.js` has the rules (the round, the opening, the change at half life) and the first two. `rivals.js` has the other 22 from before, `strangers.js` the ten second bosses with their models. A new one needs: a line in `KS`, a model in `K_`, an `ANIM`, its name in `WORLD[region].boss`, `ground('name', room => ...)` for the arena, and `DU('name', round, 'what it says at half life', change, second round)`. Every arena has one thing the boss can be caught out with (`setThings`, `caught`).
+`trials.js` has the challenges that put gear and spells on the road.

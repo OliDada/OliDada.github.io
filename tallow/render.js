@@ -1,6 +1,7 @@
 // Tallow: drawing. Everything renders small, then every pixel is matched to one palette and outlined.
 // The scripts are plain (not modules) and share one scope; index.html loads them in order.
-const T=THREE,$=i=>document.getElementById(i),rnd=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// FORCE: lets rivals.js ask an old boss for one particular move (see act there)
+let FORCE=null;const T=THREE,$=i=>document.getElementById(i),rnd=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>{if(FORCE&&a.length>2&&a.includes(FORCE.a)){if(FORCE.n++)throw FORCE;return FORCE.a}return a[Math.random()*a.length|0]},TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const turn=(a,b,k)=>a+(((b-a+Math.PI*9)%TAU)-Math.PI)*Math.min(1,k);
 let seed=7;const sr=(a=1,b=0)=>{seed=(seed*16807)%2147483647;return b+seed/2147483647*(a-b)},sp=a=>a[sr()*a.length|0];
 // ---------- renderer: draw small, then colour every pixel from one palette ----------

@@ -73,4 +73,4 @@ function act(e,ux,uz,d,f){const b=e.b,t=b.ai;
  else if(t=='bomb'){e.gone=1;e.hp=0;blast(e.x,e.z,2.2);area(e.x,e.z,2.1,2,9);if(d<2.3)hurt(e.d);for(const o of E)if(o.armour&&Math.hypot(o.x-e.x,o.z-e.z)<3.4)stagger(o,3);e.dead=.01}
  else if(t=='slam')return;
  else{e.vx+=ux*(t=='guard'?7:5);e.vz+=uz*(t=='guard'?7:5);arcFx(e.x,e.z,f,b.re+.2,'#c0cacc');SND.swing();if(d<b.re+.5)hurt(e.d)}}
-const stagger=(e,t)=>{e.stun=t;e.gen=null;e.q=null;SND.crit();spray(e.x,1.5,e.z,'#fff2a8',14,6,.14,1.4,emb);word(e.x,e.z,'Stunned')};
+let stagger=(e,t)=>{e.stun=t;e.gen=null;e.q=null;SND.crit();spray(e.x,1.5,e.z,'#fff2a8',14,6,.14,1.4,emb);word(e.x,e.z,'Stunned')};

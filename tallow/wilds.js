@@ -135,6 +135,6 @@ Object.assign(BOSS,{
    if(a=='glass'){word(e.x,e.z,'Mind your heads');e.want=1;noise(.5,6000,.3,2600,'highpass');yield .5;e.want=-1;for(let q=0;q<(mad(e)?3:2);q++){const ax=q%2,L=ax?bossR.d:bossR.w;yield*linesOf(e,ax,rnd(L-3,3),{c:'#c8f0e4',cue:'drop'});yield mad(e)?.75:1}}
    if(a=='petals'){const o=rnd(TAU);for(let i=0;i<26;i++){for(let j=0;j<(mad(e)?3:2);j++)shot(e.x,e.z,o-i*.36+j/(mad(e)?3:2)*TAU,4.1+(i%5)*.5,e.d*.7,{c:i%2?'#d86a88':'#f0d060',r:.24});if(i%5==0)SND.note(i/5%3);yield .09}}e.want=0;yield .28}}})}
 // when the Last Light puts them out, everything goes dim until she has finished
-let dimT=0,dimK=0;{const r0=roomStep;roomStep=function(dt){r0(dt);const on=dimT&&E.some(e=>e.k=='lampmoth'&&e.hp>0);if(!on)dimT=0;if(!on&&dimK<=0)return;dimK=clamp(dimK+(on?dt*3:-dt*2.2),0,1);const k=dimK,L=lookK;post.uniforms.dk.value.set((1-.34*L)*(1-.62*k),(1-.4*L)*(1-.56*k),(1-.16*L)*(1-.38*k))}}
+let dimT=0,dimK=0;{const r0=roomStep;roomStep=function(dt){r0(dt);const on=dimT&&E.some(e=>e.b.boss&&e.hp>0);if(!on)dimT=0;if(!on&&dimK<=0)return;dimK=clamp(dimK+(on?dt*3:-dt*2.2),0,1);const k=dimK,L=lookK;post.uniforms.dk.value.set((1-.34*L)*(1-.62*k),(1-.4*L)*(1-.56*k),(1-.16*L)*(1-.38*k))}}
 // what the rats look like when he throws himself about
 {const d0=drawItems;drawItems=function(dt,t){d0(dt,t);for(const s of shots)if(s.rat&&s.t>0)pose('rat',s.x,Math.abs(Math.sin(t*20+s.x))*.1,s.z,Math.atan2(s.vx,s.vz),1,1,1,0,0,norm,{ll:[Math.sin(t*30)*.9],lr:[-Math.sin(t*30)*.9],al:[-Math.sin(t*30)*.9],ar:[Math.sin(t*30)*.9]})}}

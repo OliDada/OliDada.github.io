@@ -10,7 +10,7 @@ const rings=Array.from({length:14},()=>{const o=new T.Mesh(new T.RingGeometry(.8
 const ring=(x,z,r0,r1,d,c)=>{const o=rings[rk++%14];Object.assign(o,{t:0,d,r0,r1,visible:true});o.material.uniforms.c.value.set(c);o.position.set(x,.05,z);return o};
 const bolts=Array.from({length:40},()=>{const o=new T.Mesh(box,FXM('#dfe8ff'));o.layers.set(1);o.visible=false;o.t=0;S.add(o);return o});let bok=0;
 function zap(a,b){let p=[a.x,1,a.z];for(let i=1;i<=3;i++){const q=i<3?[a.x+(b.x-a.x)*i/3+rnd(.5,-.5),1+rnd(.4,-.3),a.z+(b.z-a.z)*i/3+rnd(.5,-.5)]:[b.x,.9,b.z],o=bolts[bok++%40];o.position.set((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2);o.lookAt(...q);o.scale.set(.09,.09,Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]));o.visible=true;o.t=.13;p=q}}
-const word=(x,z,t)=>{const o=document.createElement('div');o.className='word t';o.textContent=t;$('labels').append(o);words.push({x,z,o,t:0})};const words=[];
+let word=(x,z,t)=>{const o=document.createElement('div');o.className='word t';o.textContent=t;$('labels').append(o);words.push({x,z,o,t:0})};const words=[];
 const num=(x,y,z,v,c,big=0)=>{if(v==='')return;nums.push({x:x+rnd(.3,-.3),y,z,v:String(v),c,t:0,big});if(nums.length>40)nums.shift()};
 
 // ---------- impact: shaking, kicks and slow motion ----------

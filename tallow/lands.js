@@ -121,7 +121,7 @@ const RSET={bells:['fbell',.62,1,2.2],bounce:['bshroom',.72,2,1.9],glass:['pane'
 const TD={t:14,y:-9,in:0};let tideM=null;
 const dryAt=(x,z)=>stuff.some(s=>s.t=='bank'&&Math.hypot(s.x-x,s.z-z)<1.95);
 const tideOn=o=>TD.in&&RULE()=='tide'&&!(o.b&&(o.b.air||o.b.boss))&&hgt(o.x,o.z)<TD.y+.02&&!dryAt(o.x,o.z)&&!(o==me&&(me.leap||me.fall>0));
-function tideStep(dt){const on=RULE()=='tide'&&!seam&&!(bossR&&bossR.clear);if(!on){TD.t=16;TD.in=0;TD.y+=(LAND-1-TD.y)*Math.min(1,dt*1.4);if(tideM)tideM.visible=TD.y>LAND-.4;return}
+function tideStep(dt){const on=RULE()=='tide'&&!seam&&!(bossR&&(bossR.clear||cur==bossR));if(!on){TD.t=16;TD.in=0;TD.y+=(LAND-1-TD.y)*Math.min(1,dt*1.4);if(tideM)tideM.visible=TD.y>LAND-.4;return}
  const base=cur&&cur.lock&&!cur.clear?hgt(cur.cx+.5,cur.cz+.5):0,o=TD.t;TD.t-=dt;const quiet=quiet_();
  // 16 seconds or so dry, 4 climbing, 8 in, 3 going out
  if(TD.t<0&&o>=0){SND.gate();tone(110,108,2.6,.3,'sine');tone(165,163,2,.14,'sine');word(me.x,me.z,'The tide');noise(3.4,500,.22,120)}
