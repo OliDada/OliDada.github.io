@@ -73,9 +73,9 @@ const ramAt=v=>function*(e){const f=toMe(e);e.f=f;e.want=-1;e.ram=1;e.mv=[Math.s
 // ---------- out of reach ----------
 // up he goes. His shadow looks for you, stops, and then he is under it. o.see: how high he hangs, if he can be seen up there
 const skyward=function*(e,n,o={}){e.want=1;e.hold=1;yield .4;e.shut='Out of reach';e.up=1;e.want=0;SND.swing();SND.roar?.();for(let i=0;i<8;i++)spray(e.x+rnd(1.4,-1.4),.1,e.z+rnd(1.4,-1.4),TH.soil[i%3],3,5,.22,1);const top=o.see||11,S_={x:e.x,z:e.z,r:e.r*1.5};high_.push(S_);
- for(let k=0;k<n;k++){for(let q=0;q<1;q+=.05){e.jy=top*q*q*(o.see?1:1);yield .02}if(!o.see)e.hide=1;
+ for(let k=0;k<n;k++){e.up=1;for(let q=.05;q<1.01;q+=.05){e.jy=top*q*q;yield .02}if(!o.see)e.hide=1;
   for(let q=0;q<(o.look||1.5)+k*.1;q+=.03){yield .03;const d=Math.hypot(me.x-S_.x,me.z-S_.z)||1,v=Math.min(d,(o.v||7.6)*.03);const[x,z]=inB(S_.x+(me.x-S_.x)/d*v,S_.z+(me.z-S_.z)/d*v);S_.x=x;S_.z=z;S_.r=e.r*1.3+Math.sin(time*9)*.08;if(o.see){e.x=S_.x;e.z=S_.z;e.jy=top+Math.sin(time*5)*.3}if(((q/.03)|0)%(o.every||7)==0)o.drop?.(e,S_)}
-  mark(S_.x,S_.z,o.r||2.6,.5,e.d*1.25,{big:1});tone(900,200,.45,.16,'sine');yield .32;e.x=S_.x;e.z=S_.z;e.hide=0;for(let q=0;q<1;q+=.13){e.jy=top*(1-q);yield .02}e.jy=0;e.sq=.5;shake(.6);SND.slam();cracks(e.x,e.z,2.4);quake(e,e.x,e.z,o.R||6.5,e.d*.7);o.land?.(e);
+  mark(S_.x,S_.z,o.r||2.6,.5,e.d*1.25,{big:1});tone(900,200,.45,.16,'sine');yield .32;e.x=S_.x;e.z=S_.z;e.hide=0;for(let q=0;q<1;q+=.13){e.jy=top*(1-q);yield .02}e.jy=0;e.up=0;e.sq=.5;shake(.6);SND.slam();cracks(e.x,e.z,2.4);quake(e,e.x,e.z,o.R||6.5,e.d*.7);o.land?.(e);
   if(k<n-1)yield .4}
  high_=high_.filter(s=>s!=S_);e.up=0;e.jy=0;e.shut=0;e.hold=0;opening(e,o.sec||3.3,o.w||'Winded');yield o.sec||3.3};
 // ---------- who uses what ----------
