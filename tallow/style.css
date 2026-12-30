@@ -207,7 +207,7 @@ body[data-mode=touch] #near .new button{border-left:2px solid #4a3e5a;border-rad
 /* ---------- the way in (menu.js) ---------- */
 #title.mnu{padding:0;overflow:hidden;background:none;transition:opacity .5s}
 #title.mnu::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 74% at 50% 46%,#0b0a1400 38%,#0b0a14a8 78%,#0b0a14e6);transition:opacity .9s}
-#title.mnu.first::before{background:linear-gradient(#0b0a14d8,#0b0a1488 34%,#0b0a1400 52%,#0b0a1400 74%,#0b0a14d8)}
+#title.mnu.first::before{background:linear-gradient(#0b0a14b8,#0b0a1460 32%,#0b0a1400 46%,#0b0a1400 76%,#0b0a14d8)}
 #title.mnu>div{position:absolute;inset:0;max-width:none;margin:0;padding:0;background:none;box-shadow:none;display:block;text-align:left;min-height:0!important}
 #title.mnu .go{margin:0;padding:13px 34px 17px;font-size:24px}
 /* the title */
