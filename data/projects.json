@@ -1,31 +1,10 @@
 [
   {
-    "title": "Elsewhere",
-    "path": "/galaxy-explorer/index.html",
-    "source": "/galaxy-explorer/README.md",
-    "aspect": "fill",
-    "thumbnail": "data/thumbnails/elsewhere-thumbnail.png",
-    "description": "Explore a galaxy, fly between stars, and land on planets.",
-    "controls": [
-      ["W / S", "thrust"],
-      ["A / D", "steer"],
-      ["R / F", "ascend / descend"],
-      ["Up / Down", "pitch"],
-      ["Shift", "boost"],
-      ["L", "land / take off"],
-      ["M / G", "system / galaxy map"],
-      ["H", "flight manual"]
-    ],
-    "kind": "adventure",
-    "tags": ["game", "space", "exploration"],
-    "featured": true
-  },
-  {
     "title": "Tallow",
     "path": "/tallow/index.html",
     "source": "/tallow/README.md",
     "aspect": "fill",
-    "thumbnail": "data/thumbnails/tallow-thumbnail.png",
+    "thumbnail": "data/thumbnails/tallow-thumbnail.png?v=2",
     "description": "Walk a road that gets stranger the further you go. Fight, find odd gear, and turn into something else.",
     "controls": [
       ["WASD", "move"],
@@ -48,6 +27,27 @@
       "stuck": "Get more gear before the boss. The skull on the map is the boss, the chest is treasure and the anvil is the smith.",
       "help": [["heal|potion|life|health", "Press Q to drink a potion. Campfires give all your life back."], ["phone|mobile|touch|attack", "Left thumb moves. Drag your right thumb on the right half of the screen to aim and attack."], ["smith|combine|fuse", "Find the anvil on the map. He joins a piece from your bag with the one you wear for the same place."], ["spell|right click", "A spell takes over your right click until you put it away in the gear screen."]]
     }
+  },
+  {
+    "title": "Elsewhere",
+    "path": "/galaxy-explorer/index.html",
+    "source": "/galaxy-explorer/README.md",
+    "aspect": "fill",
+    "thumbnail": "data/thumbnails/elsewhere-thumbnail.png",
+    "description": "Explore a galaxy, fly between stars, and land on planets.",
+    "controls": [
+      ["W / S", "thrust"],
+      ["A / D", "steer"],
+      ["R / F", "ascend / descend"],
+      ["Up / Down", "pitch"],
+      ["Shift", "boost"],
+      ["L", "land / take off"],
+      ["M / G", "system / galaxy map"],
+      ["H", "flight manual"]
+    ],
+    "kind": "adventure",
+    "tags": ["game", "space", "exploration"],
+    "featured": true
   },
   {
     "title": "Niceland",
