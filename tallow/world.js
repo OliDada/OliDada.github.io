@@ -208,7 +208,7 @@ function buildFloor(f,key,dir){TH=WORLD[key];seed=f*977+3;const outs=exitsOf(f),
  const wt=canvas(8*Q,WH*Q,wallArt),kt=canvas(8*Q,8*Q,cliffArt),ct=canvas(2*Q,2*Q,capArt),ft=canvas(8*Q,8*Q,floorArt);
  for(const t of[wt,ft,kt,ct])t.wrapS=t.wrapT=T.RepeatWrapping;const FMs=RD.map(quads),KMs=RD.map(quads),F=quads(),W=quads(),ST=quads(),C=quads(),K=quads(),Hh=new Float32Array(N*N),tint=new T.Color(TH.cap);
  // tall growth stands behind a clearing, a low edge in front. Where another clearing lies just behind, it stays low so nothing is hidden
- for(let z=2;z<N-2;z++)for(let x=2;x<N-2;x++){const i=ix(x,z);if(M[i]||G[i]||br[i]||lane[i])continue;const back=M[i+1]||M[i+N]||M[i+N+1],front=M[i-1]||M[i-N]||M[i-N-1]||M[i-N+1]||M[i+N-1];if(!back&&!front)continue;let tall=back&&!front;for(let k=1;k<5&&tall;k++)for(const q of[0,1,N])if(G[i-k*(N+1)-q]==1||M[i-k*(N+1)-q]){tall=0;break}Hh[i]=tall?WH:.42;TALL[i]=tall?1:0}
+ for(let z=2;z<N-2;z++)for(let x=2;x<N-2;x++){const i=ix(x,z);if(M[i]||G[i]||br[i]||lane[i])continue;const back=M[i+1]||M[i+N]||M[i+N+1],front=M[i-1]||M[i-N]||M[i-N-1]||M[i-N+1]||M[i+N-1];if(!back&&!front)continue;let tall=back&&!front&&!TH.bare;for(let k=1;k<5&&tall;k++)for(const q of[0,1,N])if(G[i-k*(N+1)-q]==1||M[i-k*(N+1)-q]){tall=0;break}Hh[i]=tall?WH:.42;TALL[i]=tall?1:0}
  const cls=new Uint8Array(N*N);for(let i=0;i<N*N;i++)cls[i]=br[i]?4:G[i]==1||G[i]==3||G[i]==4?1:Hh[i]>0?2:0;
  // the road is only half built here, the rest belongs to the region next door. Both halves have to bend the same way
  for(const q of RD)for(let u=q.entry?q.u0-5:q.u1,n=0;n<5;n++,u++)if(u<ROADL)for(let o=-q.shape.up[u];o<=q.shape.dn[u];o++){const j=ix(...cellF(q.F,u,o));if(!cls[j])cls[j]=1,rdc[j]=1}

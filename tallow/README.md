@@ -113,3 +113,13 @@ file, raise its `?v=` number in `index.html`.
 
 Every boss is a duel. `duels.js` has the rules (the round, the opening, the change at half life) and the first two. `rivals.js` has the other 22 from before, `strangers.js` the ten second bosses with their models. A new one needs: a line in `KS`, a model in `K_`, an `ANIM`, its name in `WORLD[region].boss`, `ground('name', room => ...)` for the arena, and `DU('name', round, 'what it says at half life', change, second round)`. Every arena has one thing the boss can be caught out with (`setThings`, `caught`).
 `trials.js` has the challenges that put gear and spells on the road.
+`tricks.js` gives eleven bosses a mechanic of their own. Tools in it: `part` makes a piece of a boss (an enemy with its own step function that belongs to the boss), `e.shut='text'` makes the boss untouchable and puts the text in its bar, `copyK` borrows another creature's model. Define fights with `duel()` or `DU()`, never by assigning to `DUEL`, because the generators are captured.
+
+### Boss room
+`dev.js`. "Boss room" on the title, only on localhost, a local network address, or with `?dev` in the address. Pick a boss, who you are, your gear, whether you can die. In the fight: R again, N next, H half life, G can or cannot die, B the list. It keeps a copy of all progress, puts it back when you leave, and `P.dev` stops anything being saved.
+
+## Choosing a character
+`yard.js` is the candlelit floor where you choose (`WORLD.yard`, `P.yard`). It is a real region with real combat, so every attack works on the straw men. It is built once and stays while you switch.
+
+## Lettering
+`fonts/pixelify-tallow.woff2` is Pixelify Sans with B E T Z e f j 2 5 7 redrawn. The license is next to it.

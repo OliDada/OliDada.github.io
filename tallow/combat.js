@@ -2,7 +2,7 @@
 // ---------- hitting things ----------
 let boomQ=[];const DC=['#fff3d6','#cfc4d8'];
 // a boss that is being burned down too fast toughens up for a moment, so strong builds win sooner but never instantly
-function wound(e,v,c,big){e.seen=1.5;if(e.b.boss){v/=1+(e.heat||0)*(e.stun>0||e.open_>time?12:34);e.heat=(e.heat||0)+v/e.mx;if(DUEL[e.k]&&!e.half&&e.hp-v<e.mx*.5){v=Math.max(0,e.hp-e.mx*.5);e.half=1}else if(e.half==1)v=0}e.hp-=v;num(e.x,1.5*e.s+.3,e.z,Math.max(1,Math.round(v)),c,big)}
+function wound(e,v,c,big){if(e.shut)return;e.seen=1.5;if(e.b.boss){v/=1+(e.heat||0)*(e.stun>0||e.open_>time?12:34);e.heat=(e.heat||0)+v/e.mx;if(DUEL[e.k]&&!e.half&&e.hp-v<e.mx*.5){v=Math.max(0,e.hp-e.mx*.5);e.half=1}else if(e.half==1)v=0}e.hp-=v;num(e.x,1.5*e.s+.3,e.z,Math.max(1,Math.round(v)),c,big)}
 function tick(e,mult,c){if(e.hp<=0)return;wound(e,A.w*mult,c,0);e.act=1;if(e.hp<=0)slay(e,0,0,2)}
 // direct=1 for your own attacks; 0 for everything they set off
 function smite(e,mult,dx,dz,kb,direct=1,o={}){if(e.dead||e.hp<=0||e.hide||e.inv>0)return;let guard=1;if(e.calm>0){mult*=2;wakeUp(e)}

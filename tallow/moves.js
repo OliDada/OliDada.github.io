@@ -1,6 +1,6 @@
 // Tallow: how it feels to move and to break things. Momentum, leaping over gaps, what each hero rides between fights
 // (RIDE), the big versions of the Shift specials, the bow being drawn, and everything that breaks (smash, BRK).
-const quiet_=()=>!(cur&&cur.lock&&!cur.clear)&&!E.some(e=>e.hp>0&&e.k!='dummy'&&Math.hypot(e.x-me.x,e.z-me.z)<13);
+const quiet_=()=>MN.st=='pick'?!!(me.ride||MN.rd):!(cur&&cur.lock&&!cur.clear)&&!E.some(e=>e.hp>0&&e.k!='dummy'&&Math.hypot(e.x-me.x,e.z-me.z)<13);
 // ---------- leaping ----------
 // a place you may come down on: open ground in a clearing or on a way between two. In a fight, only the same clearing
 // the road between two regions counts too, once it is open: the one you came by, and those that lead on

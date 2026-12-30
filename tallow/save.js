@@ -2,19 +2,19 @@
 // that outlasts it (tallow-meta): who you have unlocked, records, and which boss you met last in each region.
 // A region is grown from a seed, so a saved journey rebuilds the same map and then marks what you have done in it.
 const STO=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
-const META=(()=>{let m={};try{m=JSON.parse(STO('tallow-meta')||'{}')}catch(e){}return{un:[],runs:0,wins:0,best:1,last:{},won:[],...m}})(),saveMeta=()=>STO('tallow-meta',JSON.stringify(META));
+const META=(()=>{let m={};try{m=JSON.parse(STO('tallow-meta')||'{}')}catch(e){}return{un:[],runs:0,wins:0,best:1,last:{},won:[],...m}})(),saveMeta=()=>saveMeta.off?.()||STO('tallow-meta',JSON.stringify(META));
 // run f with chance fixed by a number, so it comes out the same every time
 const seeded=(s,f)=>{const o=Math.random;let a=s>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{Math.random=o}};
 let playing=false,snap0=null,base0=0,saveT=0;
 const copy=o=>JSON.parse(JSON.stringify(o));
 const markRegion=()=>{snap0=copy({pool:P.pool,gear:P.gear,bag:P.bag,boon:P.boon||{},risk:0})};
-function saveRun(){if(!playing||!P||!snap0||me.dead||cere)return;const busy=cur&&cur.lock&&!cur.clear;
+function saveRun(){if(!playing||!P||P.dev||P.yard||!snap0||me.dead||cere)return;const busy=cur&&cur.lock&&!cur.clear;
  STO('tallow-run',JSON.stringify({v:1,hero:H_().id,P,snap:snap0,hp:Math.max(1,Math.round(me.hp)),mp:Math.round(me.mp),t:Math.round(time),
   rooms:rooms.map(r=>(r.seen?1:0)+(r.clear&&!(r.bellRung&&r.lock&&!r.clear)?2:0)),at:busy?0:rooms.indexOf(cur),boss:!bossR.shut,
   stuff:stuff.slice(0,base0).map(s=>s.gone?1:s.use===null&&(!s.room||s.room.clear)?[s.t,s.out||0]:0),
   extra:stuff.slice(base0).filter(s=>s.ids&&s.use=='item').map(s=>[s.x,s.z,s.ids,s.price||0,s.life||0]),spells:stuff.filter(s=>s.use=='spell').map(s=>[s.x,s.z,s.sp,s.price||0]),dealer:(q=>q&&[q.x,q.z])(stuff.find(s=>s.t=='dealer'&&!s.ghost))||null}))}
 const savedRun=()=>{try{const d=JSON.parse(STO('tallow-run'));return d&&d.v==1&&d.P.v>=7&&HEROES.some(h=>h.id==d.hero)&&d.P.pool.concat(...Object.values(d.P.gear)).every(k=>IT[k])?d:null}catch(e){return null}};
-const dropRun=()=>STO('tallow-run',null);
+const dropRun=()=>P?.dev||STO('tallow-run',null);
 function loadRun(d){HERO=HEROES.findIndex(h=>h.id==d.hero);P={...d.P,...copy(d.snap)};
  // saved before the regions were opened up, or before every boss had its own arena: the ground is new, so begin this region again with everything you have
  if(d.P.v<11){P.v=11;P.late=null;d={...d,P:{...d.P,v:11,spS:0},rooms:[],stuff:[],extra:[],spells:[],dealer:null,boss:false,at:-1}}begin(P);Object.assign(P,{pool:d.P.pool,gear:d.P.gear,bag:d.P.bag,straw:d.P.straw,sack:d.P.sack,boon:d.P.boon,risk:d.P.risk});
@@ -26,7 +26,7 @@ function loadRun(d){HERO=HEROES.findIndex(h=>h.id==d.hero);P={...d.P,...copy(d.s
 for(const ev of['pagehide','beforeunload'])addEventListener(ev,saveRun);document.addEventListener('visibilitychange',()=>document.hidden&&saveRun());
 // ---------- unlocking ----------
 const open_h=i=>!HEROES[i].goal||META.un.includes(HEROES[i].id);
-function unlock(id){if(META.un.includes(id))return;const i=HEROES.findIndex(h=>h.id==id);if(i<0)return;META.un.push(id);saveMeta();toast(i)}
+function unlock(id){if(P?.dev||META.un.includes(id))return;const i=HEROES.findIndex(h=>h.id==id);if(i<0)return;META.un.push(id);saveMeta();toast(i)}
 let toastQ=[];function toast(i){toastQ.push(i);if(toastQ.length==1)nextToast()}
 function nextToast(){const i=toastQ[0];if(i==null)return;const h=HEROES[i],o=$('toast');o.innerHTML=`<img src="${face_(i)}" alt=""><div><small>Someone will go with you now</small><b>${h.n}</b><span>${h.d}. ${FOLK[h.id]?h.trait+': '+h.say.toLowerCase():h.gear.map(k=>IT[k].n).join(' and ')+' can now be found on the road'}</span></div>`;o.hidden=false;SND.found(3);setTimeout(()=>{o.hidden=true;toastQ.shift();setTimeout(nextToast,300)},5200)}
 // ---------- how much to draw ----------
