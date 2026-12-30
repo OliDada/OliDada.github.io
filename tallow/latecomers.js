@@ -1,7 +1,7 @@
 // Tallow: the last two people, one for Frost and one for Flock. Wear four pieces of either when a boss goes down and they
 // turn up. Everything about them is here, the way folk.js does it for the four before them.
 HEROES.push(
- {id:'isak',n:'Isak',d:'He cut ice out of the lake for a living. Then the lake cut back',goal:'Beat a boss while wearing four Frost pieces',gear:['shovel','snowb'],hp:125,sp:5.8,voice:88,
+ {id:'isak',n:'Isak',d:'He cut ice out of the lake all his life. In the end he was mostly ice',goal:'Beat a boss while wearing four Frost pieces',gear:['shovel','snowb'],hp:125,sp:5.8,voice:88,
   trait:'Cold hands',say:'Whoever he hits for the first time stands frozen for a moment',walk:{f:10.5,bob:.1,roll:.11,lean:.07,loll:.05},
   lines:{start:['Good. It is cold.','Forty years on the lake. You learn to listen to it.'],fight:['Hold still. You will anyway.','Straight lines. Cut in straight lines.','Mind where you stand.'],boss:['That one will not fit on the sled.','Thick. I have cut thicker.'],low:['I can hear it cracking.','Warm. Why am I warm?'],streak:['Stack them up. Stack them up.'],item:['That will keep.','Wrap it in straw.'],dodge:['Thin there.'],won:['Cut and stacked.','Quiet again. Good.'],r2:['Trees. You cannot see the weather coming.'],r3:['This froze badly. In a hurry.'],r4:['They bought my ice here. For their fish. For their dead.'],r5:['It never gets cold enough in here. He sees to that.'],r6:['I know this floor. I cut it.'],
    w_meadow:['Too green. It is up to something.'],w_burnt:['I would not last an hour.'],w_frozen:['Now then. This is a floor.'],w_day:['Everybody is melting.'],w_orchard:['Apples keep all winter on ice.'],w_count:['How much for a block? He wrote it down every time.'],w_last:['It is like the lake, at the end of the day.'],w_fair:['They sold my ice here. In little paper cups.'],w_hollow:['Damp. Never cold, only damp.'],w_flats:['A lake with nothing in it. I did not do this.'],w_below:['Something down there is keeping warm.'],w_glass:['It is all ice. No. It is all glass. Shame.']}},
@@ -14,8 +14,8 @@ Object.assign(TALE,{
  marit:{lead:'She shut the gate and counted them, and there was one too many. She has been trying to work out which.',end:['All in','Twenty-nine through the gate, and one, and her. She counts again to be sure. It comes out right.'],end7:['Struck off','She finds the page and reads it to them. They eat it. They eat the next one. She holds the book open for them.'],end8:['South','They go up all at once, the way they do. She has run along under them every year. This year she does not come down.']}});
 try{HERO=clamp(+localStorage.getItem('tallow-hero')||0,0,HEROES.length-1)}catch(e){}
 Object.assign(FOLK,{isak:1,marit:1});Object.assign(GIFT,{isak:'globe',marit:'falcon'});
-Object.assign(BOD,{isak:{w:1.3,h:1,hd:1.14,ar:1.3,l:-.16},marit:{w:1.04,h:.94,hd:1.12,l:0,ar:1}});
-Object.assign(SC_,{isak:{hand:'#8a5c3c',fs:1.25,hat:.55,keep:1},marit:{hand:'#f0eadc',hat:.24,keep:1}});
+Object.assign(BOD,{isak:{w:.98,h:1.04,hd:1.16,ar:.95,l:.02},marit:{w:1.04,h:.94,hd:1.12,l:0,ar:1}});
+Object.assign(SC_,{isak:{hand:'#edf3f5',hat:.24},marit:{hand:'#f0eadc',hat:.24,keep:1}});
 // ---------- what is different about each of them ----------
 {const h0=gearHit;gearHit=function(e,cr,direct){h0(e,cr,direct);if(direct&&is('isak')&&!e.isk&&e.k!='dummy'){e.isk=1;cold_(e,1.6,.5);tone(1200,1900,.12,.09)}}}
 // ---------- Shift ----------

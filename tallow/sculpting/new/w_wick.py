@@ -1,18 +1,24 @@
-# a shepherd: a wool hood and a long white beard
-from com import *
-HS=1.06
-T=dict(trunk=1300,head=1900,hair=900)
-COL=dict(boot='#4a3428',sole='#2c1e18',legs='#4a3428',tunic='#7c5c40',cloak='#7c5c40',fleece='#ece2cc',sleeve='#7c5c40',skin='#d8a47c',neck='#d8a47c',beard='#efe8da',ink='#241814',white='#f8efdc')
+from kit import *
+HS=1.14
+T=dict(cloak=800,head=1700,hair=1000)
+COL=dict(boot='#46301f',sole='#1e1614',strap='#2a1c16',legs='#343040',tunic='#6e6250',sleeve='#5e5444',wrap='#b0a080',skin='#c08a6a',belt='#4a2a1c',brass='#d8a038',cloak='#7a2028',mantle='#7a2028',trim='#6a1c24',neck='#a87458',white='#efe6d2',iris='#3c6a8c',brow='#a8a094',beard='#aca498',stache='#c4bcb0',mouth='#4a2420')
 def trunk():
-    f=Trunk(h=.0108,lo=(-.5,.2,-.48),hi=(.5,1.74,.46));f.add('cloak',f.cloth([(1.52,.12),(1.4,.24),(1.15,.27),(.75,.33),(.3,.41)],solid=True,folds=.022,nf=7,sz=.9),.03);f.cut('cloak',f.cloth([(.7,.26),(.15,.36)],solid=True,sz=.9),.02);[f.add('fleece',f.ell((np.sin(b)*.235,1.41+.03*np.cos(b)*-1,np.cos(b)*.21),(.095,.085,.09)),.02) for b in np.arange(11)*.5712];return f
-def leg(): f=Leg();boot(f,top=-.42,r=.09,cuff=.0,foot=.17,toe=.075,thigh=.1);return f
-def arm():
-    f=Arm(h=.0088);f.add('sleeve',f.chain([(0,-.01,0),(0,-.3,0),(0,-.52,0)],[.095,.085,.105],.03),.04);f.add('skin',f.cone((0,-.5,0),(0,-.63,0),.05,.046),.008);return f
+    f=Trunk();torso(f);skirt(f);belt(f)
+    0 and f.add('belt',f.chain([(-.2,1.42,.07),(-.08,1.28,.152),(.07,1.12,.165),(.17,1.0,.13)],[.026]*4,.03,flat=(1,1,1.6)),.02)
+    f.add('mantle',f.cloth([(1.60,.10),(1.53,.16),(1.45,.24),(1.33,.285),(1.19,.30)],th=.02,folds=.03,nf=7,ph=1,sz=.8,hem=.03,c=(0,-.005)),.03)
+    f.add('mantle',f.tor((0,1.555,.0),.115,.04,sc=(1,.9)),.05);f.add('brass',f.ell((.0,1.47,.17),(.034,.034,.018)),.01);neck(f)
+    return f
+def leg(): f=Leg();boot(f,straps=(-.66,-.56));return f
+def arm(): f=Arm();sleeve(f);return f
+def cloak(): f=Cloak();cape(f,L=1.22,w=.42,folds=.05,nf=9,hem=.02,gap=(1.05,1.35,1.5));return f
 def head():
-    f=Head(h=.0072,lo=(-.24,-.68,-.22),hi=(.24,.24,.42));f.add('skin',f.ell((0,.03,-.01),(.14,.155,.145)),.03);f.add('skin',f.chain([(0,.05,.13),(0,-.01,.19),(0,-.035,.2)],[.026,.036,.04],.02),.02)
-    for s in S:f.add('skin',f.ell((s*.075,-.02,.1),(.048,.036,.04)),.03);f.cut('skin',f.ell((s*.06,.03,.148),(.038,.026,.036)),.015);f.add('white',f.ell((s*.06,.028,.112),(.036,.024,.022)),.003);f.add('ink',f.ell((s*.056,.027,.13),(.014,.017,.009)),.002);f.add('beard',f.chain([(s*.015,.075,.15),(s*.065,.085,.14),(s*.125,.05,.09)],[.019,.028,.014],.01),.005)
-    f.add('beard',f.chain([(0,-.13,.06),(0,-.26,.15),(0,-.42,.24),(0,-.62,.28)],[.135,.125,.095,.015],.05),.01)
-    for s in S:f.add('beard',f.chain([(s*.13,.0,.02),(s*.11,-.1,.07)],[.03,.06],.03),.03);f.add('beard',f.chain([(0,-.068,.175),(s*.07,-.09,.16),(s*.14,-.16,.13)],[.032,.036,.012],.02),.01)
+    f=Head();face(f)
+    f.add('beard',f.ell((0,-.115,.06),(.1,.075,.085)),.03)
+    for s in S: f.add('beard',f.chain([(s*.112,.0,.035),(s*.105,-.07,.055),(s*.07,-.12,.085)],[.022,.036,.045],.03),.03)
+    for i,(x,l,z) in enumerate([(-.075,.13,.05),(-.04,.2,.075),(0,.27,.09),(.04,.21,.078),(.078,.135,.05)]):
+        f.add('beard',f.chain([(x*.8,-.13,.075),(x*.95+.006*(i%2),-.15-l*.45,z+.012),(x*.7,-.15-l,z)],[.045,.034,.009],.03),.018)
+    for s in S: f.add('stache',f.chain([(s*.006,-.052,.166),(s*.045,-.07,.152),(s*.085,-.112,.115)],[.017,.023,.008],.02),.01)
+    crop(f,'beard',front=.02)
     return f
 def hair():
     f=Hair(h=.0088,lo=(-.3,-.26,-.52),hi=(.3,.4,.24));d=f.ell((0,.02,-.03),(.21,.225,.215));d=np.maximum(d,-f.ell((0,-.0,.08),(.155,.17,.22)));f.add('cloak',np.maximum(d,f.z-.12),.02);f.add('cloak',f.chain([(0,.12,-.08),(0,.17,-.17),(0,.13,-.25)],[.14,.1,.03],.04),.05);f.add('cloak',f.chain([(0,-.08,-.1),(0,-.22,-.06)],[.17,.14],.04),.04);f.cut('cloak',f.ell((0,-.02,.08),(.15,.18,.2)),.01);return f

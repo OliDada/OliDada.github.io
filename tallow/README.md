@@ -147,3 +147,5 @@ In `SC_` (flesh.js) a person can have `fs` (how big the hands are) and `keep` (t
 `?new` in the address loads `sculpts-new.js` and `looks-new.js`: looks that are being tried out and are not chosen yet. Their sources are in `sculpting/new/`.
 
 **Designing a person**: one idea you can say in one word (a candle, a goose, a weathercock), one big shape, two or three flat colours, one strong face. Nothing hung on it, no patches, no texture. The family people should be the plainest possible picture of their family.
+
+**Capes** are `bendCloth` in `flesh.js`: a chain that hangs from the shoulders. A `cloak` in a sculpture can be anything that should hang and trail (Hazel's is the two ends of a scarf). Keep hems nearly straight, rags look like spikes from the front.

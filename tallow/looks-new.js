@@ -1,3 +1,1 @@
 // Tallow: the builds, hands and hat heights that go with sculpts-new.js
-Object.assign(BOD,{isak:{w:.98,h:1.04,hd:1.16,ar:.95,l:.02},tinder:{w:.88,h:.96,hd:1.3,ar:.9,l:-.04},motley:{w:.82,h:1.0,hd:1.2,ar:.85,l:.18},wick:{w:1,h:.98,hd:1.08},hazel:{w:.88,h:1,hd:1.1,ar:.88,l:.14},barley:{w:1.2,h:.98,hd:1.24,ar:.95,l:-.1},corbin:{w:.86,h:1.08,hd:1.0,ar:.85,l:.26},agnes:{w:1.08,h:1,hd:1.12,l:0},forty:{w:1.24,h:1.04,hd:1.24,ar:1.45,l:-.1}});
-Object.assign(SC_,{isak:{hand:'#edf3f5',hat:.24},tinder:{hand:'#d8502a',hat:.22},motley:{hand:'#f2ead8',hat:.27,keep:1},wick:{hand:'#d8a47c',hat:.24},hazel:{hand:'#a8744a',hat:.2,keep:1},barley:{hand:'#5a3e2c',hat:.24},corbin:{hand:'#dcae88',hat:.22},agnes:{hand:'#d8a688',hat:.24},forty:{hand:'#2e2830',hat:.24,keep:1,fs:1.25}});

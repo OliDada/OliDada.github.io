@@ -48,7 +48,7 @@ const IT={
  // feet: how you move and dodge
  trail:{t:'boots',n:'Coalwalkers',d:'You leave a trail of fire',a:'Smouldering',c:'#e87a24'},
  bolt:{t:'boots',n:'Thunderboots',d:'Your dodge strikes like lightning, coming and going',a:'Crackling',c:'#5a78d8'},
- decoy:{t:'boots',n:'Liar\'s Slippers',d:'Dodging leaves a copy of you that keeps attacking',a:'Lying',c:'#d8649a'},
+ decoy:{t:'boots',n:'Liar\'s Slippers',d:'Dodging leaves a copy of you that keeps attacking',a:'Lying',c:'#6f8f4a'},
  league:{t:'boots',n:'Seven-League Boots',d:'You dodge much further and cut through everyone on the way',a:'Striding',c:'#c8902e'},
  dance:{t:'boots',n:'Dancing Shoes',d:'Attack at full speed while you move, and faster too',a:'Dancing',c:'#c8323c'},
  // one from each region, found nowhere earlier

@@ -1,34 +1,25 @@
-from kit import *
-HS=1.1
-COL=dict(boot='#7a2838',boot2='#3a4a68',sole='#1e161c',legs='#3a4a68',tunic='#8a2c3c',blue='#3a4a68',gold='#d0a040',sleeve='#8a2c3c',wrap='#d8d0c0',ruff='#ded6c6',belt='#2c2028',brass='#d8a838',cloak='#2c3448',mask='#e6dece',maskd='#b8ac98',line='#1a1420',red='#b83440',blush='#d08078',white='#f4ecdc',iris='#1a1420',cap='#8a2c3c',cap2='#3a4a68',bell='#e0b040',neck='#a87458',hair='#2a2026')
+# the jester: red one side, blue the other, white face, very long nose
+from com import *
+HS=1.12
+T=dict(trunk=1500,head=1900,hair=1500)
+COL=dict(boot='#c8963a',sole='#c8963a',legs='#34507c',tunic='#a02c3c',red='#a02c3c',blue='#34507c',gold='#e0ac3c',sleeve='#a02c3c',ruff='#f0e8d4',belt='#e0ac3c',skin='#f0e8d4',mask='#f0e8d4',neck='#f0e8d4',ink='#1a1420',lip='#a02c3c',cap='#a02c3c',bell='#ffd45c')
 def trunk():
-    f=Trunk();torso(f,chest=(.195,.2,.138),waist=(.158,.2,.12));ang=np.arctan2(f.x,f.z)
-    # a skirt of eight points
-    skirt(f,bot=.66,r=.3,rt=.165,folds=.0,hem=0,solid=False,th=.016);k=np.abs(((ang/6.283*8)%1)-.5)*2;f.g['tunic']=np.maximum(f.g['tunic'],(.66+.16*(1-k)-f.y)*.7)
-    f.add('legs',f.cloth([(1.05,.155),(.8,.19)],sz=.8,solid=True),.02)
-    f.paint('blue',np.where(((ang/6.283*8).round()%2)==0,-1.,1.)*np.where(f.y<1.0,1,-1)*-1,['tunic'])
-    # diamonds on the chest
-    u=(f.x/.075+(f.y-1.0)/.115);v=(f.x/.075-(f.y-1.0)/.115);f.paint('tunic',np.where(f.y>1.03,-1.,1.),['tunic']);f.paint('gold',np.where((f.y>1.03)&((np.floor(u/2)+np.floor(v/2))%2==0),-1.,1.),['tunic']);f.paint('blue',np.where((f.y>1.03)&((np.floor(u/2)+np.floor(v/2))%2==1)&(np.floor(u/2)%2==0),-1.,1.),['tunic'])
-    f.add('belt',f.cloth([(1.03,.178),(.99,.18)],th=.018,sz=.8),.01);f.add('brass',f.ell((0,1.01,.158),(.03,.03,.014)),.005)
-    # the ruff
-    r=np.sqrt(f.x**2+(f.z/.92)**2);y0=1.5+.032*np.sin(ang*13)*np.clip((r-.08)/.1,0,1)-.1*np.clip(r-.08,0,1);f.add('ruff',np.maximum(np.abs(f.y-y0)*.6-.012,r-.225),.01);f.add('ruff',f.cone((0,1.46,0),(0,1.55,0),.095,.075),.02);f.shade(1-.35*ss(.1,-.9,np.sin(ang*13)),['ruff'])
-    neck(f);return f
+    f=Trunk(h=.0098,lo=(-.38,.5,-.36),hi=(.38,1.74,.36));torso(f,c='red',chest=(.185,.2,.135),waist=(.14,.2,.115));f.add('red',f.cloth([(1.05,.145),(.9,.25),(.62,.32)],solid=True,sz=.86),.04);a=np.arctan2(f.x,f.z);k=np.abs(((a/6.283*8)%1)-.5)*2;f.cut('red',(f.y-(.66+.16*k))*.8,.004);f.cut('red',f.cloth([(.78,.24),(.5,.29)],solid=True,sz=.86),.01);f.paint('blue',f.x,['red'])
+    f.add('belt',f.cloth([(1.05,.165),(1.0,.168)],th=.026,sz=.84),.004)
+    for h,z in((1.33,.142),(1.17,.142)):f.add('gold',f.box((0,h,z),(.036,.036,.012),rot=(0,0,.785),rd=.006),.004)
+    r=np.hypot(f.x,f.z/.94);y0=1.5+.036*np.sin(a*9)*np.clip((r-.08)/.1,0,1)-.12*np.clip(r-.08,0,1);f.add('ruff',np.maximum(np.abs(f.y-y0)*.62-.02,r-.25),.01);f.add('ruff',f.cone((0,1.46,0),(0,1.58,0),.09,.07),.02);return f
 def leg():
-    f=Leg();boot(f,top=-.6,r=.07,cuff=.014,point=.09,thigh=.1,toe=.06);f.add('brass',f.ell((.004,-.7,.285),(.022,.022,.022)),.004);f.paint('gold',np.abs(((f.y+f.x*.6)*9)%1-.5)-.12,['legs']);return f
-def arm(): f=Arm();sleeve(f,r=(.115,.075,.06));f.add('sleeve',f.ell((0,-.08,0),(.118,.12,.118)),.03);a=np.arctan2(f.x,f.z);f.paint('gold',np.maximum(np.abs(((a/6.283*7)%1)-.5)-.16,-.2-f.y),['sleeve']);f.add('ruff',f.cloth([(-.52,.06),(-.6,.1)],th=.012,folds=.016,nf=9),.01);return f
-def cloak(): f=Cloak(L=.85);cape(f,L=.66,w=.3,gap=(1.3,1.7,1.9),folds=.05,hem=.1,nf=8);return f
+    f=Leg(h=.0088);f.add('legs',f.chain([(0,.02,0),(0,-.4,.0),(0,-.7,0)],[.088,.068,.056],.02),.02);f.add('boot',f.chain([(0,-.7,0),(0,-.79,-.0),(0,-.8,.12),(0,-.79,.23),(0,-.71,.3)],[.064,.062,.056,.038,.022],.02),.008);f.add('bell',f.ell((0,-.67,.31),(.034,.034,.034)),.004);return f
+def arm():
+    f=Arm(h=.0088);f.add('sleeve',f.ell((0,-.09,0),(.12,.14,.12)),.02);f.add('sleeve',f.chain([(0,-.1,0),(0,-.32,0),(0,-.52,0)],[.09,.066,.058],.02),.03);f.add('ruff',f.cloth([(-.49,.055),(-.58,.1)],solid=True,sz=1),.006);return f
 def head():
-    f=Head(lo=(-.2,-.28,-.24),hi=(.2,.24,.46));f.add('mask',f.ell((0,.02,.0),(.126,.165,.14)),.03);f.add('mask',f.ell((0,-.085,.045),(.075,.085,.09)),.05);f.add('hair',f.ell((0,.03,-.03),(.13,.158,.14)),.005)
-    for s in S:f.add('mask',f.ell((s*.07,-.012,.09),(.038,.034,.034)),.03);f.add('mask',f.chain([(s*.015,.065,.125),(s*.055,.09,.12),(s*.1,.07,.08)],[.014,.018,.012],.02),.02)
-    # the nose
-    f.add('mask',f.chain([(0,.045,.12),(0,.02,.2),(0,-.01,.3),(0,-.055,.385)],[.024,.03,.024,.009],.03),.03)
+    f=Head(lo=(-.22,-.32,-.22),hi=(.22,.24,.52));f.add('mask',f.ell((0,.02,.0),(.138,.17,.145)),.03);f.add('mask',f.ell((0,-.09,.045),(.088,.09,.092)),.05)
+    for s in S:f.add('mask',f.ell((s*.075,-.015,.09),(.042,.036,.036)),.03);f.add('mask',f.chain([(s*.02,.075,.135),(s*.062,.1,.13),(s*.11,.075,.085)],[.018,.022,.014],.02),.02)
+    f.add('mask',f.chain([(0,.05,.12),(0,.03,.21),(0,.0,.33),(0,-.05,.45)],[.03,.036,.028,.01],.03),.03)
     for s in S:
-        f.cut('mask',f.ell((s*.054,.028,.142),(.033,.02,.03),rot=(0,0,s*.25)),.006);f.add('line',f.ell((s*.054,.028,.112),(.034,.023,.012)),.002);f.add('white',f.ell((s*.052,.026,.116),(.016,.012,.012)),.002);f.add('iris',f.ell((s*.05,.026,.125),(.007,.008,.006)),.002)
-        f.paint('red',f.cone((s*.056,.05,.12),(s*.06,.115,.11),.011,.003),['mask']);f.paint('red',f.cone((s*.058,.0,.12),(s*.066,-.075,.1),.01,.002),['mask']);f.paint('blush',f.ell((s*.088,-.035,.1),(.025,.022,.05)),['mask'])
-    f.add('line',f.chain([(-.062,-.06,.108),(-.03,-.092,.124),(0,-.1,.13),(.03,-.092,.124),(.062,-.06,.108)],[.004,.007,.008,.007,.004],.01),.003)
-    f.add('line',f.chain([(-.03,.0+.103,.128),(.0,.12,.13)],[.003,.003],.01),.003);return f
+        f.cut('mask',f.ell((s*.064,.035,.15),(.04,.03,.036)),.008);f.add('ink',f.ell((s*.064,.035,.11),(.042,.032,.026)),.002);f.add('bell',f.ell((s*.06,.032,.132),(.016,.018,.01)),.002)
+    P=[(-.095,-.05,.1),(-.055,-.1,.128),(0,-.115,.14),(.055,-.1,.128),(.095,-.05,.1)];f.add('lip',f.chain(P,[.008,.018,.021,.018,.008],.01),.003);return f
 def hair():
-    f=Hair(lo=(-.52,-.2,-.3),hi=(.52,.46,.24));d=f.ell((0,.045,-.03),(.155,.17,.165));d=np.maximum(d,(f.z-.055)+(f.y-.1)*-.4);f.add('cap',d,.01)
-    f.add('cap',f.chain([(np.sin(a)*.145,.04+np.cos(a)*.155,.055-.03*np.sin(a)**2) for a in np.linspace(-2.1,2.1,15)],[.018]*15,.01),.01)
-    for s in S:f.add('cap',f.chain([(s*.07,.14,-.02),(s*.17,.27,-.03),(s*.3,.29,-.03),(s*.4,.18,-.02),(s*.43,.06,.0)],[.1,.075,.055,.035,.015],.05),.05);f.add('bell',f.ell((s*.433,.03,.0),(.036,.036,.036)),.004)
-    f.add('cap',f.chain([(0,.15,-.08),(0,.2,-.18),(0,.1,-.26)],[.09,.06,.015],.05),.05);f.paint('cap2',f.x-0,['cap']);return f
+    f=Hair(h=.0092,lo=(-.54,-.24,-.34),hi=(.54,.5,.24));d=f.ell((0,.05,-.03),(.175,.19,.18));d=np.maximum(d,(f.z-.06)+(f.y-.1)*-.45);f.add('cap',d,.015)
+    for s in S:f.add('cap',f.chain([(s*.07,.15,-.03),(s*.19,.31,-.03),(s*.34,.3,-.02),(s*.44,.13,.0)],[.12,.09,.06,.028],.04),.04);f.add('bell',f.ell((s*.45,.07,.0),(.05,.05,.05)),.004)
+    f.paint('blue',f.x,['cap']);return f
