@@ -1,13 +1,8 @@
 from kit import *
 HS=1.12
-T=dict(trunk=1900)
-COL=dict(crossd='#5e3a24',cross='#8a5a34',boot='#4a3040',sole='#1e1418',strap='#c8a050',legs='#48506c',wood='#d8b078',woodd='#a07a4c',tunic='#b08a3e',sleeve='#b08a3e',trim='#5a2c40',wrap='#d8b078',ruff='#e8e0d0',belt='#3a2420',brass='#d8c090',cloak='#5a2c40',face='#e6d8bc',paint='#b84850',white='#f8f2e4',iris='#2a2028',brow='#4a2c2c',line='#2a1a20',hair='#33222a',cap='#5a2c40',pom='#d8b860',str='#efe8d8')
+COL=dict(boot='#4a3040',sole='#1e1418',strap='#c8a050',legs='#48506c',wood='#d8b078',woodd='#a07a4c',tunic='#b08a3e',sleeve='#b08a3e',trim='#5a2c40',wrap='#d8b078',ruff='#e8e0d0',belt='#3a2420',brass='#d8c090',cloak='#5a2c40',face='#e6d8bc',paint='#b84850',white='#f8f2e4',iris='#2a2028',brow='#4a2c2c',line='#2a1a20',hair='#33222a',cap='#5a2c40',pom='#d8b860',str='#e0d8c8')
 def trunk():
-    f=Trunk(lo=(-.46,.05,-.36),hi=(.46,2.86,.36));c=np.array([0,2.72,-.06])
-    f.add('cross',f.box(c,(.4,.034,.034),rot=(0,.25,.1),rd=.012),.01);f.add('cross',f.box(c+[0,.035,0],(.036,.03,.24),rot=(.1,.25,0),rd=.012),.01);f.add('crossd',f.tor(c+[0,.02,0],.055,.02),.004)
-    for a,b in((c+[.37,.03,-.09],(.21,1.48,-.02)),(c+[-.37,-.03,.09],(-.21,1.48,-.02)),(c+[-.055,.03,-.22],(0,1.42,-.15))):f.add('str',f.cone(a,b,.0105,.0105),.003);f.add('str',f.ell(a,(.026,.026,.026)),.005);f.add('brass',f.ell(b,(.03,.03,.03)),.005)
-    f.add('str',f.chain([c+[.2,.0,-.05],c+[.21,-.2,-.03],c+[.18,-.36,-.05],c+[.23,-.46,-.02]],[.0105]*4,.02),.003)
-    torso(f,chest=(.19,.195,.14),waist=(.165,.2,.125));skirt(f,bot=.7,r=.285,rt=.17,folds=.05,nf=11,hem=.0,solid=False,th=.016);f.add('legs',f.cloth([(1.05,.155),(.78,.2)],sz=.8,solid=True),.02)
+    f=Trunk();torso(f,chest=(.19,.195,.14),waist=(.165,.2,.125));skirt(f,bot=.7,r=.285,rt=.17,folds=.05,nf=11,hem=.0,solid=False,th=.016);f.add('legs',f.cloth([(1.05,.155),(.78,.2)],sz=.8,solid=True),.02)
     f.paint('trim',np.abs(f.y-.735)-.018,['tunic']);ang=np.arctan2(f.x,f.z)
     for y in(1.12,1.23,1.34):f.add('brass',f.ell((0,y,.15+.004*(y>1.2)),(.024,.024,.016)),.004);f.paint('trim',np.maximum(np.abs(f.y-y)-.01,np.maximum(np.abs(f.x)-.1,-f.z)),['tunic'])
     f.add('belt',f.cloth([(1.03,.185),(.985,.187)],th=.018,sz=.8),.01);f.add('brass',f.box((0,1.007,.165),(.035,.03,.014),rd=.01),.004)
@@ -32,11 +27,11 @@ def head():
     f.cut('face',f.box((0,-.07,.14),(.048,.0065,.05)),.003);f.add('line',f.ell((0,-.088,.045),(.066,.055,.056)),.001);f.paint('line',np.maximum(np.abs(f.x)-.048,np.maximum(np.abs(f.y+.07)-.0065,-f.z)),['face'])
     # a crack, and the wood showing where the paint has gone
     f.paint('line',f.chain([(.05,.17,.06),(.035,.12,.11),(.06,.095,.11),(.05,.07,.12)],[.005,.004,.0035,.002],.005),['face']);f.paint('woodd',f.ell((-.09,.09,.08),(.035,.03,.04)),['face']);f.paint('woodd',f.ell((.05,-.14,.1),(.03,.018,.03)),['face'])
-    crop(f,front=.045);return f
+    crop(f,front=.045);f.add('str',f.cone((.0,.17,-.02),(.02,.235,-.03),.006,.005),.002);return f
 def hair():
-    f=Hair(lo=(-.3,-.16,-.3),hi=(.34,.4,.24))
+    f=Hair(lo=(-.3,-.16,-.3),hi=(.34,.72,.24))
     for i in range(15):a=np.pi+(i-7)*.32;f.add('hair',f.ell((np.sin(a)*.13,.03-.03*(i%2),-.02+np.cos(a)*.13),(.044,.048,.044)),.012)
     # a small hat on one side, and the string that used to hold him up
     r=np.sqrt((f.x-.05)**2+(f.z+.02)**2);y0=.165-.32*(f.x-.05)+.3*np.clip(r-.1,0,1)*.6;f.add('cap',np.maximum(np.abs(f.y-y0)-.012,r-.15)*.8,.01);f.add('cap',f.chain([(.05,.16,-.02),(.075,.25,-.025)],[.1,.092],.02),.015);f.add('pom',f.tor((.056,.19,-.02),.1,.016,rot=(0,0,-.3)),.004)
     f.add('hair',f.ell((0,.09,-.03),(.138,.1,.14)),.01);f.cut('hair',f.ell((0,.02,-.0),(.124,.15,.133)),.004)
-    return f
+    f.add('str',f.chain([(.08,.32,-.03),(.07,.45,-.05),(.1,.56,-.02),(.08,.68,-.06)],[.0075]*4,.02),.004);return f

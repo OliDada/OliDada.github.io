@@ -1,10 +1,9 @@
 # Isak, who cut ice out of the lake for a living: a long coat with fur at every edge, frost in the beard, a cap with flaps
 from kit import *
 HS=1.06
-T=dict(trunk=2000)
-COL=dict(lips='#3a5478',fish='#24405c',icel='#e2f8fa',iced='#5ea6c8',boot='#3a2e2a',sole='#161214',strap='#6a4a34',legs='#3a4250',tunic='#4c6478',lining='#d8d0c4',sleeve='#4c6478',wrap='#d8d0c4',skin='#7fa2b8',neck='#6a8ca4',belt='#4a3024',brass='#b8a070',fur='#d8d0c4',furd='#b0a498',rope='#b89a68',steel='#9cb0c0',ice='#a4dcea',white='#34485c',iris='#e8fbff',brow='#e8ecec',mouth='#5a3438',beard='#e4eaec',beardd='#b8c8d0',scarf='#8a3438',cap='#5a4438',frost='#d4ecf4')
+COL=dict(boot='#3a2e2a',sole='#161214',strap='#6a4a34',legs='#3a4250',tunic='#4c6478',lining='#d8d0c4',sleeve='#4c6478',wrap='#d8d0c4',skin='#c08a80',neck='#a87468',belt='#4a3024',brass='#b8a070',fur='#d8d0c4',furd='#b0a498',rope='#b89a68',steel='#9cb0c0',ice='#a8dce8',white='#e8f0f0',iris='#a8d8e8',brow='#e8ecec',mouth='#5a3438',beard='#e4eaec',beardd='#b8c8d0',scarf='#8a3438',cap='#5a4438',frost='#d4ecf4')
 def trunk():
-    f=Trunk(lo=(-.46,.05,-.66),hi=(.46,1.74,.42));torso(f,chest=(.225,.2,.152),waist=(.2,.2,.15),belly=.02)
+    f=Trunk(lo=(-.46,.05,-.42),hi=(.46,1.74,.42));torso(f,chest=(.225,.2,.152),waist=(.2,.2,.15),belly=.02)
     skirt(f,bot=.34,r=.35,rt=.195,folds=.03,nf=7,hem=.02,gap=[(1.06,.05),(.8,.25),(.34,.5)],solid=False,th=.022);skirt(f,c='legs',bot=.6,r=.2,rt=.16,folds=0,hem=0)
     # fur down the front and round the hem
     for s in S:
@@ -22,14 +21,6 @@ def trunk():
     # scarf, wound twice
     f.add('scarf',f.tor((0,1.5,.0),.125,.045,sc=(1,.9)),.03);f.add('scarf',f.tor((0,1.57,.0),.11,.036,sc=(1,.9)),.02);f.add('scarf',f.chain([(.07,1.5,.14),(.09,1.36,.175),(.085,1.2,.185)],[.036,.038,.045],.02,flat=(1,1,1.8)),.02)
     f.shade(1-.2*ss(.2,.8,np.sin(f.y*120)),['scarf'])
-    # the block he was after, roped on. Somebody is still in it
-    B=lambda e=0:f.box((0,1.2,-.42),(.3-e,.36-e,.17),rot=(.06,0,.05),rd=.03)
-    f.add('ice',B(),.01);f.cut('ice',f.box((.3,1.56,-.3),(.12,.1,.2),rot=(0,0,.7)),.01);f.cut('ice',f.box((-.31,.86,-.55),(.1,.12,.12),rot=(0,.5,.5)),.01)
-    f.paint('iced',np.maximum(f.box((0,1.2,-.4),(.245,.3,.4),rot=(.06,0,.05)),-1),['ice'])
-    h=np.minimum(f.ell((.03,1.36,-.6),(.09,.11,.12)),f.chain([(.03,1.28,-.6),(.0,1.02,-.6),(.02,.85,-.6)],[.05,.12,.11],.05));h=np.minimum(h,f.chain([(-.08,1.15,-.6),(-.17,1.24,-.6),(-.15,1.4,-.6)],[.04,.034,.04],.03));zz=f.z+.592-.06*(f.y-1.2);f.add('fish',np.maximum(h,np.abs(zz)-.014),.003);f.paint('icel',np.minimum(f.ell((.0,1.38,-.6),(.016,.02,.05)),f.ell((.07,1.385,-.6),(.016,.02,.05))),['fish'])
-    for x in(-.17,-.12):f.paint('icel',f.cone((x-.05,1.47,-.6),(x+.03,1.3,-.6),.013,.004),['ice','iced'])
-    f.paint('icel',np.maximum(-(f.y-1.53),-1)+.02*np.sin(f.x*20),['ice'])
-    for s in S:f.add('rope',f.chain([(s*.16,1.46,.08),(s*.2,1.5,-.1),(s*.2,1.57,-.42),(s*.2,1.2,-.61),(s*.2,.83,-.42),(s*.2,1.0,.0),(s*.17,1.2,.16),(s*.16,1.46,.08)],[.02]*8,.02),.01)
     neck(f,hi=1.66);return f
 def leg():
     f=Leg();boot(f,top=-.44,r=.09,cuff=0,straps=(-.7,-.58),thigh=.115)
@@ -43,13 +34,14 @@ def arm():
     f.add('wrap',f.cone((0,-.52,0),(0,-.625,0),.056,.05),.01);return f
 def head():
     f=Head();face(f,w=1.02,jaw=(.1,.095,.105),chin=1,cheek=.046,brow=.027,nose=((.05,.122),(.0,.168),(-.024,.176)),nr=(.018,.025,.031),nw=.023,bt=(.056,.072,.05),bw=(.014,.017,.01),eye=(.021,.0125),bags=1,ears=.9)
-    # the beard is ice now, all the way down
-    f.add('ice',f.ell((0,-.12,.06),(.118,.075,.09)),.02)
-    for s in S:f.add('ice',f.chain([(s*.12,.02,.03),(s*.12,-.07,.05),(s*.08,-.13,.08)],[.02,.04,.05],.03),.02)
-    for x,z,l,r in((0,.11,.32,.05),(-.052,.1,.25,.045),(.055,.1,.27,.045),(-.1,.075,.17,.04),(.102,.075,.19,.038),(-.028,.135,.17,.03),(.03,.135,.2,.03),(-.13,.04,.11,.028),(.132,.04,.1,.028)):f.add('ice',f.cone((x,-.12,z),(x*1.05,-.13-l,z+.006),r,.004),.012)
-    for s in S:f.add('icel',f.chain([(s*.008,-.05,.172),(s*.05,-.068,.158),(s*.098,-.1,.12),(s*.108,-.17,.11)],[.018,.024,.014,.003],.015),.008)
-    f.paint('icel',-f.y-.09+.03*np.sin(f.x*70),['ice']);f.paint('iced',.0+f.y+.24+.02*np.sin(f.x*50),['ice'])
-    f.add('lips',f.ell((0,-.094,.155),(.03,.01,.014)),.004)
+    # beard, and what has frozen to it
+    f.add('beard',f.ell((0,-.12,.055),(.112,.08,.09)),.03)
+    for s in S:f.add('beard',f.chain([(s*.118,.01,.03),(s*.115,-.07,.05),(s*.08,-.13,.08)],[.022,.04,.05],.03),.03)
+    for i,(x,l,z) in enumerate([(-.09,.1,.045),(-.05,.15,.07),(0,.19,.085),(.05,.16,.072),(.092,.1,.045)]):f.add('beard',f.chain([(x*.85,-.14,.07),(x,-.16-l*.45,z+.012),(x*.8,-.16-l,z)],[.05,.04,.012],.03),.018)
+    for s in S:f.add('beard',f.chain([(s*.008,-.052,.17),(s*.05,-.07,.155),(s*.095,-.1,.115)],[.019,.026,.01],.02),.01)
+    for i,(x,y,z,l) in enumerate([(-.07,-.22,.085,.1),(-.028,-.27,.1,.13),(.018,-.3,.1,.1),(.062,-.24,.09,.12),(.0,-.045,.185,.05)]):f.add('ice',f.cone((x,y,z),(x,y-l,z+.004),.0125,.002),.004)
+    f.paint('beardd',-.235-f.y+.02*np.sin(f.x*60),['beard']);f.paint('frost',np.maximum(.045-f.y,-1)+.2*(f.y<-.0)+.25*(f.z<.13),['brow'])
+    f.add('mouth',f.ell((0,-.092,.15),(.024,.008,.012)),.004)
     f.paint('mouth',f.ell((0,-.03,.185),(.02,.012,.02)),[]);return f
 def hair():
     f=Hair(lo=(-.36,-.36,-.4),hi=(.36,.42,.32));d=f.ell((0,.09,-.025),(.172,.185,.178));d=np.maximum(d,.03-f.y);f.add('cap',d,.01);f.cut('cap',f.ell((0,.01,-.01),(.142,.16,.15)),.01)
