@@ -8,7 +8,7 @@ let quakes=[],lake=null;
 const opening=(e,t,w='Winded')=>{e.open_=time+t;e.openT=t;e.openW=w;e.want=0;e.mv=null;e.bite=0;e.chase=0;e.aimL=null;e.sq=.4;word(e.x,e.z,w);tone(620,240,.4,.14,'triangle');spray(e.x,1.6*e.s,e.z,'#fff2a8',12,4,.13,1.5,emb)},winded=e=>e.open_>time;
 {const s0=smite;smite=function(e,mult,dx,dz,kb,direct=1,o={}){if(e&&e.b.boss&&winded(e)){mult*=1.8;if(direct&&Math.random()<.5)spray(e.x,1.1*e.s,e.z,'#ffe27a',3,5,.12,1.4,emb)}s0(e,mult,dx,dz,kb,direct,o)};
  const b0=bossStep;bossStep=function(e,dt,dx,dz,d){if(!DUEL[e.k])return b0(e,dt,dx,dz,d);
-  if(e.inv>0)e.inv-=dt;if(e.half==1&&!e.arc){e.half=2;Object.assign(e,{mv:null,ram:0,bite:0,chase:0,want:0,aimL:null,crouch:0,open_:0,stun:0,hide:0,shut:0,jy:0,up:0,talk:0,inv:9,roll:0});haz=haz.filter(h=>h.t<.1);shots=[];quakes=[];e.gen=TURN[e.k](e);e.wt=0}
+  if(e.inv>0)e.inv-=dt;if(e.half==1&&!e.arc){e.half=2;for(const a of limbs)if(a.e==e)a.back=1;Object.assign(e,{hold:0,spin:0,mv:null,ram:0,bite:0,chase:0,want:0,aimL:null,crouch:0,open_:0,stun:0,hide:0,shut:0,jy:0,up:0,talk:0,inv:9,roll:0});haz=haz.filter(h=>h.t<.1);shots=[];quakes=[];e.gen=TURN[e.k](e);e.wt=0}
   if(winded(e)&&!me.dead){e.lean=.3+Math.sin(e.age*3)*.05;e.run=0;if(Math.random()<dt*9){const a=e.age*3+rnd(.6),r=.55*e.s;spray(e.x+Math.sin(a)*r,1.75*e.s+(e.jy||0),e.z+Math.cos(a)*r,'#fff2a8',1,.5,.13,2.6,emb)}}
   const f=e.f;b0(e,dt,dx,dz,d);if(winded(e)||e.hold)e.f=f;
   // it cannot stand in what stands in its way
