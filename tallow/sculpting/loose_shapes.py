@@ -9,5 +9,5 @@ async def main():
     async def h(r): await r.fulfill(body=src,content_type='text/javascript')
     await pg.route('**/render.js*',h); await pg.goto('http://127.0.0.1:8123/tallow/'); await pg.wait_for_timeout(3500)
     d=await pg.evaluate("()=>{const o={};for(const k in K_)o[k]=K_[k].map(p=>({r:p.r,p:[...p.p.elements].slice(12,15),L:p.m.src}));for(const k of ['smith'])o['p_'+k]=[{r:'b',p:[0,0,0],L:PROP[k].src}];return o}")
-    json.dump(d,open('/home/claude/sc/loose.json','w')); print(len(d),{k:(len(v),sum(len(q['L']) for q in v),sum((len(l['i']) if l['i'] else len(l['v'])//3)//3 for q in v for l in q['L'])) for k,v in d.items()}); await b.close()
+    json.dump(d,open('/home/claude/sc/loose.json','w')); print(len(d),{k:(len(v),sum(len(q['L'] or []) for q in v),sum((len(l['i']) if l['i'] else len(l['v'])//3)//3 for q in v for l in q['L'] or [])) for k,v in d.items()}); await b.close()
 asyncio.run(main())

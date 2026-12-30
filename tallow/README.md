@@ -126,3 +126,6 @@ Every boss is a duel. `duels.js` has the rules (the round, the opening, the chan
 
 ## Things lying on the ground
 Give their material to `nigh_(material, d)` (render.js). It draws them a little nearer than they are, each kind by its own amount, so that no two fight over the same place: drawings on the floor .03, liquid, cracks and fire .09, shadows of what is coming .2, rings .24.
+
+## Sculpted bosses
+The Gander, the Strongest Man, the Dancing Master, the Bone Whale, the Captain, the Tallow King, the Oven and the Mayor are sculpted by hand in `sculpting/folk_.py`. In the game's own files the newer ones only say where a part turns, how much `room` it has, and what glows. After changing either: `loose_shapes.py`, `melt.py name`, `build2.py`.

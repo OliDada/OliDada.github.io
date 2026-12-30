@@ -9,7 +9,7 @@ const touch_=(p,m=1,q=.4)=>{if(!me.leap&&Math.hypot(me.x-p.x,me.z-p.z)<p.r+q)hur
 // while a boss is shut, nothing you do to him counts. shut is what the bar says about it
 {const s0=smite;smite=function(e,m,dx,dz,kb,direct=1,o={}){if(e&&e.shut){if(direct&&e.hp>0&&!e.hide&&!(e.shT>time)){e.shT=time+.35;SND.clank();spray(e.x,1.3*e.s,e.z,'#a8b8ff',5,4,.1,1.2,emb)}e.burn=0;return}
  // tin at the back, iron at the front
- if(e&&e.k=='stove'&&e.armour&&Math.abs(wrap(toMe(e)-e.f))>1.75){const a=e.armour;e.armour=0;s0(e,m*1.35,dx,dz,kb,direct,o);e.armour=a;if(direct)spray(e.x-Math.sin(e.f)*e.r,1.2,e.z-Math.cos(e.f)*e.r,'#ffe27a',5,5,.12,1.4,emb);return}
+ if(e&&e.k=='stove'&&e.armour&&(e.dr_>.4||Math.abs(wrap(toMe(e)-e.f))>1.75)){const a=e.armour;e.armour=0;s0(e,m*1.35,dx,dz,kb,direct,o);e.armour=a;if(direct)spray(e.x-Math.sin(e.f)*e.r,1.2,e.z-Math.cos(e.f)*e.r,'#ffe27a',5,5,.12,1.4,emb);return}
  s0(e,m,dx,dz,kb,direct,o)}}
 const copyM=(q,n)=>{const m=new T.InstancedMesh(q.geometry,q.material,n);m.count=0;m.frustumCulled=false;m.castShadow=q.castShadow;m.receiveShadow=q.receiveShadow;m.layers.mask=q.layers.mask;for(let i=0;i<n;i++)m.setColorAt(i,WHITE_);S.add(m);return m},copyK=(a,b,n,f)=>{K_[a]=K_[b].filter(p=>!f||f(p)).map(p=>({...p,m:p.m.map(q=>copyM(q,n))}))};
 copyK('gosl','gander',8);copyK('dancer','skate',2);copyK('lump','clog',16);copyK('capo','bigcap',6,p=>p.r=='h');K_.capo[0]={...K_.capo[0],r:'b',p:new T.Matrix4().makeTranslation(0,.34,0)};
@@ -59,9 +59,19 @@ DU('clog',function*(e){yield*stalk(e,1.2);yield*slam_(e,3,3);yield*drip_(e,5);yi
 // ==================== the Oven has a back ====================
 // Iron in front. He turns slowly, and the back of him is only tin
 {const b0=bossStep;bossStep=function(e,dt,dx,dz,d){const f=e.f;b0(e,dt,dx,dz,d);if(e.k=='stove'&&e.armour&&!e.mv&&e.aimL==null&&!winded(e))e.f=f+clamp(wrap(e.f-f),-1.25*dt,1.25*dt)}}
-KS.stove.tag='All iron, from the front';
-DU('stove',function*(e){yield*walk_(e,1.2);yield*oldAct(e,'stomp');yield*rush(e,0);yield*walk_(e,1);yield*oldAct(e,'bombs');yield*walk_(e,1.6);yield*oldAct(e,'jets');yield*rush(e,0)},'The door comes off',function*(e){e.armour=0;for(let i=0;i<4;i++){fan(e,7,.24,8,{c:'#f9ad3a'});blast(e.x+rnd(1.4,-1.4),e.z+rnd(1.4,-1.4),2);yield .18}},
- function*(e){yield*rush(e,0,1);yield*rush(e,0,1);yield*oldAct(e,'jets');yield*oldAct(e,'stomp');yield*leaps(e,3);yield*rush(e,0,1);yield*oldAct(e,'bombs')});
+KS.stove.tag='All iron, until he opens his mouth';
+// The door in his front is open whenever he can be hurt from there, and everything that burns comes out of it
+ANIM.stove=(an,e,t)=>{const d=e.dr_||0;an.dr=[0,-2.35*d+Math.sin(t*7)*.05*d,e.armour?0:-.16*d]};
+const mouth_=(e,q=1)=>[e.x+Math.sin(e.f)*e.r*q,e.z+Math.cos(e.f)*e.r*q];
+{const b0=bossStep;bossStep=function(e,dt,dx,dz,d){b0(e,dt,dx,dz,d);if(e.k!='stove')return;const w=e.oven||winded(e)||!e.armour?1:0;if(w!=e.dw_){e.dw_=w;if(e.age>.5){SND.clank();tone(w?180:120,w?300:70,.18,.24,'sawtooth');if(w){const[x,z]=mouth_(e);for(let i=0;i<14;i++)spray(x,1.6,z,pick(['#ffe27a','#f9ad3a']),1,5,.16,1.3,emb)}}}e.dr_=(e.dr_||0)+(w-(e.dr_||0))*Math.min(1,dt*(w?13:9));
+ if(e.dr_>.5&&Math.random()<dt*16){const[x,z]=mouth_(e,.8);spray(x,1.7,z,pick(['#ffe27a','#f9ad3a','#e85a24']),1,1.4,.12,1.8,emb)}}}
+// one long breath of fire out of the open door. He turns while he does it, so the place to be is behind him
+const breath=function*(e,n,t,v){e.oven=1;e.want=1;e.hold=1;const s=wrap(toMe(e)-e.f)>0?1:-1;e.f=toMe(e)-s*.95;tone(70,190,.9,.3,'sawtooth');noise(.9,400,.2,1600,'bandpass');yield .55;const M={get x(){return mouth_(e,.62)[0]},get z(){return mouth_(e,.62)[1]},get hp(){return e.hp},get stun(){return winded(e)?1:0}},B=[];for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.34,b={e:M,a:e.f+o,o_:o,w:0,l:10.5,t,warn:.45,c:'#f9ad3a',d:e.d*.8,fire:1};B.push(b);beams.push(b)}
+ let k=0;for(let q=0;q<t+.45;q+=.02){yield .02;if(q>.4){k=Math.min(1,k+.03);e.f+=s*v*k*.02;e.want=-.4;if((q*50|0)%9==0){shake(.09);noise(.16,900,.12,300,'bandpass')}}for(const b of B)b.a=e.f+b.o_;if(winded(e))break}for(const b of B)b.t=0;e.oven=0;e.hold=0;e.want=0;yield .35};
+// loaves that have been in too long, thrown out of the door
+const loaves=function*(e,n){e.oven=1;e.want=1;e.f=toMe(e);yield .5;e.want=-1;for(let i=0;i<n;i++){const[x,z]=near1(...inB(me.x+rnd(3.4,-3.4),me.z+rnd(3.4,-3.4)));e.f=turn(e.f,toMe(e),.5);const[a,b]=mouth_(e,1.1);spray(a,1.6,b,'#f9ad3a',5,5,.16,1.4,emb);SND.pot();mark(x,z,1.35,.8,e.d,{c:'#7a4a2a',cue:'drop'});yield .13}yield*oldAct(e,'bombs');e.oven=0;e.want=0;yield .3};
+DU('stove',function*(e){yield*walk_(e,1.2);yield*oldAct(e,'stomp');yield*breath(e,1,2.6,1.15);yield*rush(e,0);yield*walk_(e,1);yield*loaves(e,5);yield*walk_(e,1.2);yield*breath(e,3,2.6,.95);yield*rush(e,0)},'The door will not shut',function*(e){e.armour=0;for(let i=0;i<4;i++){fan(e,7,.24,8,{c:'#f9ad3a'});const[x,z]=mouth_(e,1.5);blast(x+rnd(1,-1),z+rnd(1,-1),2);yield .18}},
+ function*(e){yield*rush(e,0,1);yield*rush(e,0,1);yield*breath(e,3,3.6,1.35);yield*oldAct(e,'stomp');yield*leaps(e,3);yield*loaves(e,8);yield*rush(e,0,1);yield*breath(e,5,2.4,.9)});
 // ==================== Aunt Iris loses her eyes ====================
 // They roll about and go on looking. It hurts her when you step on one
 const looseT_=function*(e,n){const have=E.filter(p=>p.k=='lookr'&&p.hp>0).length;for(let i=have;i<n;i++){e.want=1;yield .3;e.want=-1;const f=toMe(e)+rnd(1.2,-1.2);SND.pot();part(e,'lookr',e.x+Math.sin(f)*1.6,e.z+Math.cos(f)*1.6,e.mx*.035,(p,dt)=>{p.y=.25+Math.abs(Math.sin(p.age*4))*.35*(p.look?0:1);p.q-=dt;if(p.look){p.f=p.la;if(p.q<=0){p.look=0;p.q=rnd(2.8,2)}return}const v=3.6,X=Math.sin(p.f_)*v*dt,Z=Math.cos(p.f_)*v*dt,hx=!free(p.x+X+Math.sign(X)*.5,p.z)||!inRoom(bossR,p.x+X,p.z,.7),hz=!free(p.x,p.z+Z+Math.sign(Z)*.5)||!inRoom(bossR,p.x,p.z+Z,.7);if(hx)p.f_=-p.f_;else p.x+=X;if(hz)p.f_=Math.PI-p.f_;else p.z+=Z;p.f=turn(p.f,toMe(p),dt*8);touch_(p,.7,.3);if(p.q<=0){p.look=1;p.q=1.15;p.la=toMe(p);beams.push({e:p,a:p.la,w:0,l:9,t:.3,warn:.75,c:'#ff6a8a',d:e.d*.8})}},{f_:f,q:rnd(2.2,1)});yield .2;e.want=0}};
