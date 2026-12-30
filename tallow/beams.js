@@ -60,7 +60,7 @@ const hurl=function*(e,n,look){for(let i=0;i<n;i++){e.hold=1;e.f=toMe(e);const b
  const s0=smite;smite=function(e,m,dx,dz,kb,direct=1,o={}){if(e?.glim>time&&direct){e.glim=0;e.brk=1;hitStop(.09,1);shake(.4);ring(e.x,e.z,.6,3.2,.25,'#fff3d6')}return s0(e,m,dx,dz,kb,direct,o)};
  const i0=itemStep;itemStep=function(dt){i0(dt);for(const b of balls_){if(b.held){if(b.e.hp<=0||winded(b.e))b.t=0;continue}b.t-=dt;b.y+=((b.ret?1.3:.85)-b.y)*Math.min(1,dt*6);const T_=b.ret?b.e:me,f=Math.atan2(T_.x-b.x,T_.z-b.z);b.f+=clamp(wrap(f-b.f),-1,1)*dt*(b.ret?14:1.15);b.x+=Math.sin(b.f)*b.v*dt;b.z+=Math.cos(b.f)*b.v*dt;if(Math.random()<dt*30)spray(b.x,.3,b.z,BALL_[b.look].c,1,2,.16,.9);
    const d=Math.hypot(T_.x-b.x,T_.z-b.z);if(!b.ret&&!b.gl&&d<3.4){b.gl=1;glint(b.x,1.6,b.z,2)}
-   if(b.ret&&d<b.e.r+b.r){b.t=0;const e=b.e;if(!(e.inv>0)&&!e.hide&&e.half!=1){Object.assign(e,{mv:null,hold:0,want:0});wound(e,e.mx*.035,'#ffd968',1);opening(e,3.4,BALL_[b.look].w)}}
+   if(b.ret&&d<b.e.r+b.r){b.t=0;const e=b.e;if(!(e.inv>0)&&!e.hide&&e.half!=1){Object.assign(e,{mv:null,hold:0,want:0});wound(e,e.mx*.035,'#ffd968',1);if(e.hp<=0)slay(e,0,0,6);else opening(e,3.4,BALL_[b.look].w)}}
    else if(!b.ret&&d<b.r+.3&&!me.leap){hurt(b.e.d*1.15);b.t=0}else if(!inRoom(bossR,b.x,b.z,.4))b.t=0;
    if(b.t<=0){SND.boom();shake(.3);spray(b.x,.8,b.z,BALL_[b.look].c,26,8,.25,1.4);if(b.look=='iron')cracks(b.x,b.z,1.6)}}balls_=balls_.filter(b=>b.t>0&&b.e.hp>0)};
  const e0=enter;enter=function(w){balls_=[];high_=[];return e0(w)}}

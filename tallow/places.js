@@ -160,7 +160,10 @@ function smithYard(r){const X=r.cx+.5,Z=r.z,at=(k,x,z,ry=0,s=1)=>fix(PROP[k],X+x
  r.wares=[[X+.5,Z+5.4,'weapon'],[X+3.3,Z+5.4,'mate']];for(const w of r.wares)ware_(w);addPed(X+8.7,Z+5.4,12,{pot:1})}
 // his spell stands in the same row, from the start. It comes last, so that journeys saved before it did still line up
 {const f0=furnish;furnish=function(){f0();const r=rooms.find(r=>r.wares);if(!r)return;P.spS=P.floor;if(P.spAt?.[0]!=P.floor)P.spAt=[P.floor,spellPick()];addSpell(r.cx+6.5,r.z+5.4,P.spAt[1],Math.round((45+18*P.floor)*(omen('dear')?1.5:1)))}}
-const wareP=()=>28+P.floor*7,ware_=w=>{const L=P.pool.filter(mate);return addPed(w[0],w[1],wareP(),w[2]=='weapon'?{ok:k=>IT[k].t=='weapon'}:L.length&&Math.random()<.45?{ok:k=>L.includes(k)}:{})},
+const wareP=()=>28+P.floor*7,ware_=w=>{const L=P.pool.filter(mate);
+ // he always has one thing from the place you are in
+ if(w[2]!='weapon'){const H_=P.pool.filter(k=>IT[k].t!='weapon'&&homeOf(k)==TH.k);if(H_.length&&!stuff.some(s=>s.ids&&s.use=='item'&&!s.gone&&s.price&&Math.hypot(s.x-w[0],s.z-w[1])<9&&homeOf(s.ids[0])==TH.k))return addPed(w[0],w[1],wareP(),{ok:k=>H_.includes(k)})}
+ return addPed(w[0],w[1],wareP(),w[2]=='weapon'?{ok:k=>IT[k].t=='weapon'}:L.length&&Math.random()<.45?{ok:k=>L.includes(k)}:{})},
 restockC=()=>Math.round((8+4*P.floor)*Math.pow(1.8,P.rs?.[0]==P.floor?P.rs[1]:0));
 function restock(){const c=restockC(),r=cur;if(!r?.wares)return;if(P.gold<c){SND.wrong();return}P.gold-=c;P.rs=[P.floor,(P.rs?.[0]==P.floor?P.rs[1]:0)+1];SND.coin();SND.wood();
  r.wares.forEach((w,i)=>{const s=stuff.find(s=>s.use=='item'&&!s.gone&&s.ids&&Math.hypot(s.x-w[0],s.z-w[1])<.6),old=s?.ids||[];if(s){s.gone=1;s.use=null;if(s.g)S.remove(s.g);s.g=null}for(const p of stuff)if(p.t=='ped'&&!p.gone&&Math.hypot(p.x-w[0],p.z-w[1])<.6)p.gone=1;puff(w[0],w[1],'#e8dcc0');later.push({t:.18+i*.12,fn:()=>{if(cur!=r)return;const n=ware_(w);if(n)n.pop=1;for(const k of old)if(!P.pool.includes(k))P.pool.push(k);SND.found?.(0);build();saveRun()}})});shownNear=0;build()}
