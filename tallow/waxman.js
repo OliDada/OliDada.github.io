@@ -7,7 +7,7 @@ HEROES.push(
    w_meadow:['Water on all sides. Nobody splash.'],w_burnt:['This was not me.'],w_frozen:['I last longer in the cold. It is not a comfort.'],w_day:['Nobody needs a candle at noon.'],w_orchard:['There are wasps in the light.'],w_count:['He works by candle. I wonder whose.'],w_last:['There is nothing to see by me here. There is nothing.'],w_fair:['They have a tent for the best tallow.'],w_hollow:['Moths. Oh no. Moths.'],w_flats:['You can see me for miles.'],w_below:['Mother?'],w_glass:['There are hundreds of me.']}});
 TALE.wax={lead:'They boiled the fat and poured it and put a string in it, and in the night it opened its eyes. It remembered the hill.',end:['A light in the window','He stands himself on the sill and lets the gate have what is left of him. By morning they have all found it.'],end7:['Paid for','The man in the ledger reads by a very small candle. He looks up. It is looking at him. He has not blinked in some time.'],end8:['Out','There is a dark so large that one candle does nothing to it. He stays anyway. After a while there is another one.']};
 try{HERO=clamp(+localStorage.getItem('tallow-hero')||0,0,HEROES.length-1)}catch(e){}
-FOLK.wax=1;BOD.wax={w:.94,h:1.06,hd:1.02,ar:.95};SC_.wax={hand:'#e6d29c',hat:.24};sIC.wax=sIC.tinder;
+FOLK.wax=1;BOD.wax={w:.94,h:1.06,hd:1.02,ar:.95};SC_.wax={hand:'#ecd9a4',hat:.26};sIC.wax=sIC.tinder;
 {const b0=bossDown;bossDown=function(e){b0(e);if(e.k=='king')unlock('wax')}}
 // ---------- burning down ----------
 const burnt_=()=>is('wax')&&!me.dead?1-clamp(me.hp/A.hpm,0,1):0;

@@ -14,8 +14,8 @@ Object.assign(TALE,{
  marit:{lead:'She shut the gate and counted them, and there was one too many. She has been trying to work out which.',end:['All in','Twenty-nine through the gate, and one, and her. She counts again to be sure. It comes out right.'],end7:['Struck off','She finds the page and reads it to them. They eat it. They eat the next one. She holds the book open for them.'],end8:['South','They go up all at once, the way they do. She has run along under them every year. This year she does not come down.']}});
 try{HERO=clamp(+localStorage.getItem('tallow-hero')||0,0,HEROES.length-1)}catch(e){}
 Object.assign(FOLK,{isak:1,marit:1});Object.assign(GIFT,{isak:'globe',marit:'falcon'});
-Object.assign(BOD,{isak:{w:1.3,h:1,hd:1.14,ar:1.3,l:-.16},marit:{w:1.04,h:.94,hd:1.08,l:0,ar:1}});
-Object.assign(SC_,{isak:{hand:'#8a5c3c',fs:1.25,hat:.55,keep:1},marit:{hand:'#ece6d6',hat:.24,keep:1}});
+Object.assign(BOD,{isak:{w:1.3,h:1,hd:1.14,ar:1.3,l:-.16},marit:{w:1.04,h:.94,hd:1.12,l:0,ar:1}});
+Object.assign(SC_,{isak:{hand:'#8a5c3c',fs:1.25,hat:.55,keep:1},marit:{hand:'#f0eadc',hat:.24,keep:1}});
 // ---------- what is different about each of them ----------
 {const h0=gearHit;gearHit=function(e,cr,direct){h0(e,cr,direct);if(direct&&is('isak')&&!e.isk&&e.k!='dummy'){e.isk=1;cold_(e,1.6,.5);tone(1200,1900,.12,.09)}}}
 // ---------- Shift ----------

@@ -1,39 +1,29 @@
-from kit import *
-HS=1.06
-COL=dict(boot='#2a2622',sole='#121014',strap='#8a5a30',legs='#363848',tunic='#4a6290',lining='#c8843c',shirt='#dcd8d0',sleeve='#4a6290',wrap='#6a4a34',skin='#c89478',neck='#b07c62',belt='#4a3020',brass='#d8963c',copper='#c8783a',cloak='#2c3a54',white='#f2f0ea',iris='#5aa8d8',brow='#dcd8e4',mouth='#5a2c30',hair='#e4e0ee',haird='#9cc4e4',scar='#ecb8a8',strapg='#3a261c',lens='#a8d8f0',rope='#b89a68')
+# a weathercock
+from com import *
+HS=1.0
+T=dict(trunk=1900,head=1500,hair=500)
+COL=dict(boot='#d8a040',sole='#d8a040',legs='#d8a040',tunic='#4f9a8a',cu='#4f9a8a',cul='#84c4b0',sleeve='#4f9a8a',skin='#4f9a8a',neck='#4f9a8a',comb='#c43a30',bill='#e0a844',ink='#16121a',eye='#ffe9a0',bolt='#ffd45c')
 def trunk():
-    f=Trunk(lo=(-.44,.05,-.46),hi=(.44,2.62,.4));torso(f,chest=(.19,.2,.135),waist=(.155,.2,.118))
-    skirt(f,bot=.28,r=.33,rt=.165,folds=.05,nf=8,hem=.04,gap=[(1.06,.2),(.8,.45),(.28,.75)],solid=False,th=.018);skirt(f,c='legs',bot=.7,r=.18,rt=.15,folds=0,hem=0)
-    f.paint('lining',np.maximum(np.abs(f.y-(.34+.0*f.x))-.022,-1),['tunic'])
-    # shirt, lapels, high collar
-    f.paint('shirt',np.maximum(np.abs(f.x)-.05*ss(1.02,1.35,f.y)-.012,np.maximum(1.04-f.y,-f.z)),['tunic'])
-    for s in S:f.add('tunic',f.chain([(s*.03,1.08,.13),(s*.07,1.28,.145),(s*.1,1.46,.09)],[.018,.034,.03],.02,flat=(1,1,1.5)),.015)
-    f.add('tunic',f.cloth([(1.66,.15),(1.58,.115),(1.46,.15)],th=.016,sz=.95,gap=[(1.66,1.0),(1.46,.7)]),.03)
-    # a climber's harness
-    for s in S:f.add('belt',f.chain([(s*.15,1.45,.06),(s*.08,1.2,.145),(s*.03,1.04,.13)],[.02]*3,.02,flat=(1,1,1.4)),.01);f.add('belt',f.chain([(s*.15,1.45,-.02),(s*.02,1.25,-.15)],[.02]*2,.02),.01)
-    belt(f,r=.178,pouch=0);f.add('brass',f.tor((-.15,.94,.1),.036,.009,rot=(1.3,0,.4)),.003)
-    # coils of rope and copper on the hip, joined to the belt
-    for i,(c,y) in enumerate((('rope',.88),('copper',.86),('rope',.845))):f.add(c,f.tor((.185+.012*i,y,.03+.012*i),.085,.017,rot=(0,0,1.45)),.006)
-    # the rod on his back
-    a=np.array([-.05,.95,-.19]);b=np.array([.07,2.32,-.25]);f.add('copper',f.cone(a,b,.014,.012),.004);f.add('brass',f.ell(b+[0,.0,0],(.042,.042,.042)),.005);f.add('copper',f.cone(b+[0,.03,0],b+[.012,.2,0],.013,.004),.005);f.add('brass',f.tor((.055,2.16,-.243),.022,.01),.004)
-    for y in(1.08,1.38):f.add('belt',f.ell((a+(b-a)*(y-.95)/1.37),(.035,.03,.045)),.01)
-    neck(f,hi=1.68);return f
-def leg(): f=Leg();boot(f,top=-.34,r=.072,cuff=.016,point=.02,straps=(-.72,-.6,-.48),thigh=.092);return f
-def arm():
-    f=Arm();sleeve(f,r=(.085,.07,.074),to=-.44,wrap=None);f.paint('lining',np.abs(f.y+.45)-.018,['sleeve']);f.add('wrap',f.chain([(0,-.42,0),(0,-.62,0)],[.05,.046],.01),.01)
-    for i in range(4):f.add('copper',f.tor((0,-.5-.026*i,0),.05,.0085,rot=(.12,0,0)),.002)
+    f=Trunk(h=.0108,lo=(-.4,.5,-.9),hi=(.4,2.1,.44));f.add('cu',f.ell((0,1.1,.03),(.25,.34,.27),(-.2,0,0)),.05);f.add('cu',f.ell((0,.96,-.16),(.2,.22,.27),(.5,0,0)),.1);f.add('cu',f.chain([(0,1.34,.08),(0,1.54,.04),(0,1.76,.01)],[.18,.125,.1],.05),.06)
+    f.paint('cul',f.ell((0,1.08,.3),(.17,.3,.16)),['cu'])
+    # one tail feather, and it is a bolt of lightning
+    P=[np.array(p) for p in((0,.98,-.24),(0,1.28,-.62),(0,1.36,-.44),(0,1.72,-.74),(0,1.78,-.56),(0,2.06,-.8))]
+    for n,(a,b) in enumerate(((.1,.075),(.06,.085),(.085,.06),(.05,.07),(.07,.004))):f.add('bolt',f.cone(P[n],P[n+1],a,b,flat=(2.0,1,1)),.004)
     return f
-def cloak(): f=Cloak(L=1.0);cape(f,L=.78,w=.29,gap=(1.3,1.7,1.9),folds=.05,hem=.14,nf=8);return f
+def leg():
+    f=Leg(h=.0085);f.add('tunic',f.chain([(0,.03,0),(0,-.14,.0),(0,-.26,0)],[.125,.1,.045],.03),.03);f.add('legs',f.chain([(0,-.2,0),(0,-.78,0)],[.04,.038],.01),.01)
+    for i in(-1,0,1):f.add('boot',f.chain([(0,-.8,0),(i*.07,-.82,.12),(i*.11,-.835,.22)],[.04,.034,.014],.01),.014)
+    f.add('boot',f.chain([(0,-.8,0),(0,-.83,-.13)],[.036,.012],.01),.012);return f
+def arm():
+    f=F((-.2,-.76,-.24),(.2,.15,.2),.0092);f.add('sleeve',f.chain([(0,-.01,0),(0,-.3,0),(0,-.6,0)],[.09,.065,.05],.03),.03)
+    for i in range(3):f.add('cul' if i==1 else 'sleeve',f.chain([(0,-.12-.14*i,-.04),(0,-.24-.14*i,-.12),(0,-.36-.13*i,-.15)],[.05,.05,.01],.02,flat=(1.4,1,1)),.012)
+    return f
 def head():
-    f=Head(lo=(-.2,-.3,-.24),hi=(.2,.24,.26));face(f,w=.88,jaw=(.076,.095,.094),jy=-.065,chin=1,cheek=.032,nose=((.05,.118),(.008,.162),(-.03,.172)),nr=(.013,.019,.017),nw=.014,bt=(.066,.09,.07),bw=(.008,.01,.005),eye=(.023,.018),mouth=(-.092,.028,.005),ears=1.1,bags=1)
-    for x,y,x2,y2 in((.07,.03,.09,-.02),(.09,-.02,.072,-.045),(.072,-.045,.09,-.1),(.088,-.045,.108,-.065)):f.paint('scar',f.cone((x,y,.1),(x2,y2,.09),.0055,.004),['skin'])
-    crop(f,front=.02);return f
+    f=Head(lo=(-.2,-.3,-.24),hi=(.2,.4,.42));f.add('skin',f.ell((0,.035,0),(.13,.145,.155)),.03);f.add('skin',f.chain([(0,-.02,0),(0,-.24,-.01)],[.115,.1],.03),.04)
+    f.add('bill',f.chain([(0,.03,.11),(0,.02,.23),(0,-.05,.35)],[.082,.06,.008],.02),.01)
+    for s in S:f.cut('skin',f.ell((s*.11,.06,.09),(.04,.05,.055)),.012);f.add('eye',f.ell((s*.098,.058,.085),(.038,.048,.05)),.003);f.add('ink',f.ell((s*.126,.055,.1),(.014,.021,.021)),.002);f.add('skin',f.chain([(s*.05,.095,.15),(s*.13,.13,.08)],[.026,.02],.01),.012);f.add('comb',f.chain([(s*.03,-.07,.13),(s*.036,-.2,.14)],[.03,.042],.02),.01)
+    return f
 def hair():
-    f=Hair(lo=(-.32,-.16,-.34),hi=(.32,.62,.26));d=f.ell((0,.06,-.035),(.142,.148,.152));d=np.maximum(d,(f.z-.05)+(f.y-.1)*-.5);f.add('hair',d,.01);rng=np.random.RandomState(2)
-    # every hair of it straight up
-    for i in range(21):
-        a=i*2.4;r=.12*np.sqrt((i+.5)/21);p=np.array([np.sin(a)*r,.18-r*.55,-.03+np.cos(a)*r*.9]);q=p+[np.sin(a)*r*.75,.2+.12*rng.rand()-r*.5,np.cos(a)*r*.6-.01];f.add('hair',f.chain([p,(p+q)/2+[np.cos(a)*.012,0,.01],q],[.033,.02,.004],.015),.015)
-    f.paint('haird',.33-f.y+.05*np.sin(f.x*70)*np.sin(f.z*60),['hair'])
-    f.add('strapg',f.tor((0,.105,-.02),.137,.013,rot=(-.1,0,0),sc=(1,1.07)),.004)
-    for s in S:f.add('brass',f.tor((s*.05,.115,.125),.034,.012,rot=(1.35,0,0)),.004);f.add('lens',f.ell((s*.05,.115,.125),(.03,.028,.018)),.002)
+    f=Hair(h=.0078,lo=(-.12,.04,-.3),hi=(.12,.46,.26));f.add('comb',f.chain([(0,.14,.12),(0,.18,.0),(0,.13,-.12)],[.05,.065,.045],.02,flat=(1.5,1,1)),.01)
+    for z0,z1,h in((.1,.14,.3),(.01,.01,.39),(-.09,-.14,.31)):f.add('comb',f.chain([(0,.17,z0),(0,h,z1)],[.06,.03],.02,flat=(1.5,1,1)),.02)
     return f
