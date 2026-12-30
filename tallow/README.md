@@ -39,6 +39,7 @@ one new piece of gear on the road (`GIFT`).
 | `view.js`, `ui.js` | Hero animation (`SWING`, `heroPose`), projectiles (`drawShots`), each frame; HUD, map, menus, hero picker |
 | `worlds.js` | Every place by name (`WORLD`), which road leads where (`NEXT`, `UNL`, `exitsOf`), signs, and the rule each newer place has (`ruleStep`) |
 | `beasts.js` | Who lives in the newer places: 14 enemies and seven bosses |
+| `village.js`, `telling.js` | Where the journey starts, and the story in three pictures |
 | `marks.js` | What being trapped, frozen, burnt, dizzy or stuck looks like |
 | `story.js` | Openings and endings (`TALE`), omens (`OMENS`), what a win opens, and what the newest gear does |
 | `more-foes.js` | Nine more enemies with their thinking (`AI`), and the second boss of every region |
@@ -130,7 +131,10 @@ two regions. Nothing is saved before region 1. Journeys with `P.vil` come into r
 - The villagers are drawn from 16 kinds (`vf`, and arms down `va` or up `vb`). `muster` places them, `cheer(t)` sets them off.
 - `gather` puts everyone you have unlocked round the stage. Those you have not are things (`shut_`): a snowman, a weathercock, a candle, one sheep too many.
 - The stage is raised ground (`VL.H`), so everything on it is lifted by the same code as any hill.
-- `freshCandle` is the new candle on your back. `dress` puts it there.
+- `freshCandle` is the new candle. It stands on the stage and is picked up as you leave (`VL.nw`). It is not shown on anybody's body: Oli did not like how that looked.
+- `houseB(o)` makes a house, shingle by shingle. Everything here is baked with `bakeP`, without the coarse grain other things have, so it stays crisp. Few colours: brick red and slate roofs, cream walls, and red and gold for the stage, which should be the brightest thing in the picture.
+- While somebody is being chosen the camera does not move at all. They hop up from where they stood.
+- `telling.js`: what it is all about, in three pictures with one line each, before the first choice (`tallow-told` in localStorage) and under How to play. The pictures are drawn from the game's own models. `greatCandle(H, R)` is the candle at the end of the road.
 
 ## Choosing a character
 `menu.js` is the title and the choosing, `yard.js` the trying out: on the stage, with real combat, so every attack works on the straw men.
