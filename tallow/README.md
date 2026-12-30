@@ -186,3 +186,10 @@ Whoever does it stays there to look after it, which is why somebody has to be ch
 
 ## The one in the chair (being tried out)
 `chair.js`, only in the boss room for now. Whoever wins sits down, and the next last boss is them. A sitter is a hero, what they wear, a spell, and how many pieces they have lost. `chAs(G, fn)` swaps the sitter in for the hero while `fn` runs, so `dress` and `heroPose` draw them with their real gear and real swings. What they carry becomes attacks, never strength: `WAYS` (weapon, every weapon needs one), `KINS` (the family they have most of), `SAYS` (spell), `TURNS` (Shift, gone with the boots). `chLift` is every windup: the real swing, held long enough to read. Losing to them takes a piece, in the order of `chOrder`. The boss room remembers who sat last under `tallow-chair`. To make it the real ending: put `chair` in a region's `boss`, save the sitter in `META`, and give the first journey somebody to find there.
+
+## Fire
+Every flame is one material, `FLAME` in render.js: a drawing that always faces the camera and is made anew twelve times a second. Never build a flame out of shapes.
+- `fire(x,y,z,size,group,col)`: a candle below size .45, a torch above it. `blaze(x,y,z,halfwidth,height,group)`: wide, for wood, coals and bowls. `flameM(kind,halfwidth,height,col)` is the mesh itself (kind 3 is a ball of fire).
+- `col`: 0 fire, 1 violet, 2 green, 3 cold.
+- `bake` keeps flames apart from the rest of a thing (`bakeFl`). They live on layer 1, so a camera that should see them needs `layers.enable(1)`.
+- `fires.js`: standing flames on burning ground (`zones`, `pools`, `ponds`), and `puff_` for breath. Beams of fire use the same balls (`PROP.fpf_`, `PROP.fpc_`); the colour they are given says how old they are.

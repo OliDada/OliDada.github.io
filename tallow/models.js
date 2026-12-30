@@ -1,7 +1,8 @@
 // Tallow: every creature, built from small shapes and baked into a few moving parts each.
 const ink=mat('#14121f'),steel=mat('#b4bec8'),steelD=mat('#6f7b8c'),red=mat('#d23340',{side:T.DoubleSide}),redD=mat('#8c2030',{side:T.DoubleSide}),lea=mat('#5e3831'),skin=mat('#6e7a54'),skinD=mat('#4a5638'),eye=glow('#ffe27a');
 const cap=(r,l)=>new T.CapsuleGeometry(r,l,4,10),cone=(r,h,n=10)=>new T.ConeGeometry(r,h,n);
-const glo=(g,geo,c,x,y,z)=>{const o=new T.Mesh(geo,glow(c));o.position.set(x,y,z);g.add(o);return o};
+// what was once turned on a lathe to look like a flame is a flame now: the outer shape gives its size, the inner one is not needed
+const glo=(g,geo,c,x,y,z)=>{const L=geo.type=='LatheGeometry'&&geo.parameters.points;if(L&&L[0].x==0&&L[L.length-1].x==0&&L.length>3){const h=L[L.length-1].y,q=new T.Group();q.position.set(x,y,z);g.add(q);if(L[0].y<.005&&!/ffe27a|fff/.test(c)){const w=Math.max(...L.map(p=>p.x)),gr=/a8|7fc/.test(c)?2:0;q.add(h<.38?flameM(0,w*1.9,h*1.25,gr):flameM(1,w*2.1,h*1.45,gr))}return q}const o=new T.Mesh(geo,glow(c));o.position.set(x,y,z);g.add(o);return o};
 // ---------- the heroes ----------
 // They are sculpted (sculpts.js) and bent by flesh.js. Gear needs: tunic, legs[i].fm and arms (recoloured with tint), hide (what
 // hats cover), hatY (where the first hat sits), cape (the cloak), arm (holds the weapon), sl (follows each forearm).
@@ -13,7 +14,7 @@ function reach(g,up){g.upA=up}
 const KCAND=[[-.42,1.44,-.06,.3],[-.27,1.5,-.2,.34],[.32,1.47,-.17,.32],[.46,1.38,-.03,.26],[.08,1.52,-.3,.3],[-.5,.56,.16,.2],[.44,.5,.3,.2]]; // the little candles that are stuck on him: x, height, z, how big
 // for creatures that are sculpted (sculpting/folk_.py): only where a part turns, how much room it has, and what glows are said here
 const room=(g,a,b)=>bx(mat('#8a889a'),(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,b[0]-a[0],b[1]-a[1],b[2]-a[2],g);
-const flame_=(g,x,y,z,s=1)=>{for(const[r,h,c,o]of[[.215,.44,'#ffe27a',0],[.195,.64,'#f9ad3a',.01],[.15,.84,'#e06a20',.02]]){const m=glo(g,lathe([0,0],[r*.72,h*.07],[r,h*.26],[r*.9,h*.46],[r*.55,h*.7],[r*.2,h*.88],[0,h]),c,x,y+o,z);m.scale.setScalar(s)}};
+const flame_=(g,x,y,z,s=1)=>fire(x,y,z,s*.9,g);
 const model=(n,fn,o={})=>{const L=[],y=o.y||1;fn((r,p,f)=>L.push({r,p:new T.Matrix4().makeTranslation(p[0]*(o.w||1),p[1]*y,p[2]),m:bake(grp(g=>{const q=new T.Group();f(q);const h=r=='h'&&o.h||1;q.scale.set(h*(r=='h'?1:o.w||1),r=='h'?h:y,h);g.add(q)}),n)}));return L};
 const face=(g,y,z,w=.12,r=.075,m=ink)=>{for(const s of[-1,1]){const e=mesh(ball(r,10),m,s*w,y,z,g);e.scale.y=1.35}};
 const leg=(P,x,y,m,b,r=.09)=>{P(x<0?'ll':'lr',[x,y,0],g=>{mesh(cap(r,y*.45),m,0,-y*.4,0,g);const f=mesh(ball(r*1.6,10),b,0,-y+r*.9,r*.7,g);f.scale.set(.9,.65,1.35)})};

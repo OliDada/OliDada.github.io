@@ -91,11 +91,41 @@ function aimSun(x,z){const t=42/2048*4;sC.set(x,0,z);const a=sC.dot(sR),b=sC.dot
 const fl=new T.PointLight('#ff9a4a',0,12,1.2);S.add(fl);
 // ---------- small builders ----------
 const wood=mat('#7d4e3a'),woodD=mat('#5e3831'),iron=mat('#444056'),gold=mat('#c8902e'),wax=mat('#ead8ac'),bone=mat('#d8ccae'),moss=mat('#4a682e');
-const fire=(x,y,z,s,p)=>{const f=new T.Group();f.position.set(x,y,z);const a=new T.Mesh(lathe([0,0],[.16,.12],[.2,.28],[.13,.5],[0,.8]),glow('#e87a24')),b=new T.Mesh(lathe([0,.04],[.1,.14],[.12,.26],[0,.52]),glow('#ffe27a'));b.position.set(.1,0,.1);f.add(a,b);f.scale.setScalar(s);p.add(f);return f};
+// ---------- fire ----------
+// Every flame in the game is this one. It is a drawing that always faces you, made anew twelve times a second: tongues that
+// climb, narrow and break off, pale at the heart and red where it goes out. It gives its own colour and answers to no light.
+// kind 0: a candle, calm. 1: a torch, or anything that burns by itself. 2: wide, for wood and coals and ground. 3: a ball of it, thrown or breathed
+// col 0: fire, 1: violet, 2: green, 3: cold
+const flT={value:0},FLAME=new T.ShaderMaterial({uniforms:{t:flT},side:T.DoubleSide,vertexShader:`attribute vec4 fq;attribute vec3 fk;varying vec2 p;varying vec3 k;varying float asp;varying float old;void main(){old=0.;vec4 c=vec4(position,1.);float a=length(modelMatrix[0].xyz),b=length(modelMatrix[1].xyz),id=fk.z;
+#ifdef USE_INSTANCING
+ a*=length(instanceMatrix[0].xyz);b*=length(instanceMatrix[1].xyz);c=instanceMatrix*c;id+=float(gl_InstanceID)*.371;
+#endif
+#ifdef USE_INSTANCING_COLOR
+ old=1.-instanceColor.r;
+#endif
+ vec4 v=modelViewMatrix*c;p=vec2(fq.x,fq.y);k=vec3(fk.xy,fract(id)*17.);asp=fq.z*a/max(.001,fq.w*b);v.xy+=vec2(fq.x*fq.z*a,(fq.y-(fk.x>2.5?.5:.0))*fq.w*b*.94);v.z+=fk.x>2.5?.1:.32*min(1.,fq.z*a*2.);gl_Position=projectionMatrix*v;}`,
+ fragmentShader:`varying vec2 p;varying vec3 k;varying float asp;varying float old;uniform float t;float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}float n(vec2 q){vec2 i=floor(q),g=fract(q);g=g*g*(3.-2.*g);return mix(mix(h(i),h(i+vec2(1,0)),g.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),g.x),g.y);}
+ void main(){float T=floor(t*12.)/12.,s=k.z,x=p.x,y=p.y,f=0.,q=0.;
+  if(k.x<.5){float H=.84+.14*n(vec2(T*5.,s));y/=H;x-=(n(vec2(T*2.6,s+3.))-.5)*.95*y*y;if(y>1.)discard;float w=1.3*sqrt(y+.01)*pow(1.-y,.95);f=1.-abs(x)/max(w,.01);if(f<0.)discard;q=f*.75+.62-y*.72;if(y<.13)q=.5;}
+  else if(k.x<1.5){float a=n(vec2(x*2.1+s,y*2.5-T*3.3)),b=n(vec2(x*4.6+s*2.,y*5.4-T*6.));x+=(n(vec2(y*1.6-T*2.1,s))-.5)*1.15*y;float w=.86*pow(y+.015,.3)*pow(max(0.,1.-y),.6);f=1.-abs(x)/max(w,.02)+(a-.5)*1.35*y+(b-.5)*.75*y-y*.2;if(f<.1)discard;q=f*.95+.42-y*.62;}
+  else if(k.x<2.5){float X=x*max(1.,asp*1.5),a=n(vec2(X*1.9+s,T*2.3)),b=n(vec2(X*4.3+s*3.,T*4.1)),e=1.-pow(abs(x),2.6);x+=0.;float H=e*(.3+.62*a+.3*(b-.5)),c=n(vec2(X*3.6+s,y*4.6-T*5.2)),d=n(vec2(X*1.7+s*5.,y*2.3-T*3.));f=(H-y)*1.7+(c-.5)*.85*(y+.12)+(d-.5)*.55*y;f=min(f,(e-.06)*2.2);if(f<.05)discard;q=f*.85+.3-y*.5;}
+  else{vec2 c=vec2(x,y*2.-1.);float r=length(c),a=n(vec2(c.x*2.3+s,c.y*1.5+s*2.-T*4.)),b=n(vec2(c.x*5.+s*3.,c.y*3.2-T*7.));f=1.-r+(a-.5)*(.6+.9*old)+(b-.5)*(.25+.6*old)-old*.18;if(f<.2||r>1.)discard;q=max(.31,1.08-old*1.05)+(f-.55)*.42;}
+  int i=q>1.02?0:q>.76?1:q>.5?2:q>.3?3:4;vec3 c;
+  if(k.y<.5)c=i==0?vec3(1.,.888,.39):i==1?vec3(1.,.686,.138):i==2?vec3(.947,.418,.042):i==3?vec3(.807,.195,.018):vec3(.527,.069,.014);
+  else if(k.y<1.5)c=i==0?vec3(.86,.72,1.):i==1?vec3(.62,.36,.93):i==2?vec3(.202,.216,.604):i==3?vec3(.2,.07,.47):vec3(.076,.012,.058);
+  else if(k.y<2.5)c=i==0?vec3(.93,1.,.55):i==1?vec3(.445,.552,.107):i==2?vec3(.212,.333,.045):i==3?vec3(.0908,.178,.0232):vec3(.045,.102,.034);
+  else c=i==0?vec3(.89,1.,.9):i==1?vec3(.527,.604,.604):i==2?vec3(.202,.578,.413):i==3?vec3(.0423,.352,.279):vec3(.0137,.195,.191);
+  gl_FragColor=vec4(c/1.12,.5);}`});
+const flameM=(kind,hw,h,col=0,seed=Math.random())=>{const g=new T.BufferGeometry(),P=[],q=[],k=[];for(const[x,y]of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){P.push(0,0,0);q.push(x,y,hw,h);k.push(kind,col,seed)}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(P,3));g.setAttribute('fq',new T.Float32BufferAttribute(q,4));g.setAttribute('fk',new T.Float32BufferAttribute(k,3));g.boundingBox=new T.Box3(new T.Vector3(-hw*.7,kind==3?-h/2:0,-hw*.7),new T.Vector3(hw*.7,kind==3?h/2:h*.85,hw*.7));const m=new T.Mesh(g,FLAME);m.layers.set(1);m.frustumCulled=false;return m};
+// s: how big. Small ones are candles
+const fire=(x,y,z,s,p,col=0)=>{const f=new T.Group();f.position.set(x,y-.02,z);f.add(s<.45?flameM(0,.4*s,1.15*s,col):flameM(1,.5*s,1.35*s,col));p.add(f);return f},
+ blaze=(x,y,z,hw,h,p,col=0)=>{const m=flameM(2,hw,h,col);m.position.set(x,y,z);p.add(m);return m};
 const vm=grain(new T.MeshToonMaterial({vertexColors:true,gradientMap:ramp,side:T.DoubleSide})),vg=new T.MeshBasicMaterial({vertexColors:true});
-function bake(g,cap){g.updateMatrixWorld(true);const out=[[],[]];g.traverse(o=>{if(!o.isMesh||o==g.slash)return;const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(o.matrixWorld);out[o.material.isMeshBasicMaterial?1:0].push([q,o.material.color,q.attributes.color])});
+function bake(g,cap){g.updateMatrixWorld(true);const out=[[],[]],fl_=[];g.traverse(o=>{if(!o.isMesh||o==g.slash)return;if(o.material==FLAME){fl_.push(o);return}const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(o.matrixWorld);out[o.material.isMeshBasicMaterial?1:0].push([q,o.material.color,q.attributes.color])});
  return out.map((L,k)=>{if(!L.length)return null;const P=[],N=[],C=[];for(const[q,c,k_]of L){const p=q.attributes.position,n=q.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));k_?C.push(c.r*k_.getX(i),c.g*k_.getY(i),c.b*k_.getZ(i)):C.push(c.r,c.g,c.b)}}
-  const B=new T.BufferGeometry();for(const[n,a]of[['position',P],['normal',N],['color',C]])B.setAttribute(n,new T.Float32BufferAttribute(a,3));const m=new T.InstancedMesh(B,k?vg:vm,cap);m.count=0;m.frustumCulled=false;m.castShadow=!k;m.receiveShadow=!k;m.setColorAt(0,new T.Color(1,1,1));for(let i=0;i<cap;i++)m.setColorAt(i,col.set('#fff'));S.add(m);return m}).filter(Boolean)}
+  const B=new T.BufferGeometry();for(const[n,a]of[['position',P],['normal',N],['color',C]])B.setAttribute(n,new T.Float32BufferAttribute(a,3));const m=new T.InstancedMesh(B,k?vg:vm,cap);m.count=0;m.frustumCulled=false;m.castShadow=!k;m.receiveShadow=!k;m.setColorAt(0,new T.Color(1,1,1));for(let i=0;i<cap;i++)m.setColorAt(i,col.set('#fff'));S.add(m);return m}).filter(Boolean).concat(fl_.length?[bakeFl(fl_,cap)]:[])}
+// the flames of a baked thing are kept apart from the rest of it, so that they can move
+function bakeFl(L,cap){const B=new T.BufferGeometry(),A={position:[],fq:[],fk:[]},v=new T.Vector3();for(const o of L){const e=o.matrixWorld.elements,a=Math.hypot(e[0],e[1],e[2]),b=Math.hypot(e[4],e[5],e[6]),g=o.geometry.attributes;for(let i=0;i<g.position.count;i++){v.set(0,0,0).applyMatrix4(o.matrixWorld);A.position.push(v.x,v.y,v.z);A.fq.push(g.fq.getX(i),g.fq.getY(i),g.fq.getZ(i)*a,g.fq.getW(i)*b);A.fk.push(g.fk.getX(i),g.fk.getY(i),g.fk.getZ(i))}}for(const[n,k]of[['position',3],['fq',4],['fk',3]])B.setAttribute(n,new T.Float32BufferAttribute(A[n],k));B.setAttribute('normal',new T.Float32BufferAttribute(A.position,3));const m=new T.InstancedMesh(B,FLAME,cap);m.count=0;m.frustumCulled=false;m.castShadow=m.receiveShadow=false;m.layers.set(1);m.setColorAt(0,new T.Color(1,1,1));m.instanceColor.array.fill(1);S.add(m);return m}
 const grp=f=>{const g=new T.Group();f(g);return g};
 const FXM=(c,d=0)=>new T.ShaderMaterial({uniforms:{c:{value:new T.Color(c)}},vertexShader:'void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*p;gl_Position.z-='+(d*2/259).toFixed(7)+';}',fragmentShader:'uniform vec3 c;void main(){gl_FragColor=vec4(c,.5);}',side:T.DoubleSide});
 // how high the ground is: one number for each corner of a square, or nothing where the land is flat (open.js fills it in).

@@ -3,7 +3,7 @@
 let gsel=null,gfull=null,gonly=null;
 // you, exactly as you look in the game: the same figure, borrowed for a moment every frame and drawn the same way.
 // He watches the pointer. Drag to turn him, scroll or press the buttons to come closer
-const FG={y:.35,v:0,z:1,zt:1,py:0,hy:0,hx:0,mx:null,my:0,at:0,S:new T.Scene(),c:new T.OrthographicCamera(-1,1,1,-1,.1,40),o:null};
+const FG={y:.35,v:0,z:1,zt:1,py:0,hy:0,hx:0,mx:null,my:0,at:0,S:new T.Scene(),c:new T.OrthographicCamera(-1,1,1,-1,.1,40),o:null};FG.c.layers.enable(1);
 {const l=new T.DirectionalLight('#fff0dc',2.1);l.position.set(-3,5,5);FG.S.add(new T.HemisphereLight('#e8e4f4','#6a5c70',1.7),l,l.target);const c=FG.c;c.position.set(0,3.6,9);c.lookAt(0,0,0);c.updateMatrixWorld()}
 addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){FG.mx=e.clientX;FG.my=e.clientY}});
 function figSize(w,h){const f=FG;if(f.w==w&&f.h==h)return;f.w=w;f.h=h;for(const r of f.o||[])r.dispose();const mk=t=>new T.WebGLRenderTarget(w,h,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,type:t});f.o=[mk(T.HalfFloatType),mk(T.HalfFloatType),mk(T.UnsignedByteType)];f.o[1].depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);f.b=new Uint8Array(w*h*4);f.img=new ImageData(w,h)}
