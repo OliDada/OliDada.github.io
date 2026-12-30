@@ -123,3 +123,6 @@ Every boss is a duel. `duels.js` has the rules (the round, the opening, the chan
 
 ## Lettering
 `fonts/pixelify-tallow.woff2` is Pixelify Sans with B E T Z e f j 2 5 7 redrawn. The license is next to it.
+
+## Things lying on the ground
+Give their material to `nigh_(material, d)` (render.js). It draws them a little nearer than they are, each kind by its own amount, so that no two fight over the same place: drawings on the floor .03, liquid, cracks and fire .09, shadows of what is coming .2, rings .24.

@@ -75,7 +75,7 @@ Object.assign(KS,{
  graftm:{m:'graftm',s:1.04,hp:40,d:15,sp:3.3,r:.38,re:1.9,w:.5,cd:1.3,n:'Cutting',c:'#6a7a4a',ai:'melee',$:2.5},
  champ:{m:'champ',s:1.5,hp:420,d:12,sp:3,r:1.0,boss:1,n:'The Best in Show',tag:'Four years running. Nobody else has been allowed to enter',c:'#f4ecd8'},
  lampmoth:{m:'lampmoth',s:1.4,hp:400,d:12,sp:3.4,r:.8,boss:1,fl:1,n:'The Last Light',tag:'She has eaten all the others',c:'#a090b4'},
- whale:{m:'whale',s:1.5,hp:460,d:11.5,sp:2.8,r:1.1,boss:1,wet:1,n:'What the Sea Left',tag:'It never noticed that the water had gone',c:'#ece2d0'},
+ whale:{m:'whale',s:1.5,hp:460,d:11.5,sp:2.8,r:1.1,boss:1,wet:1,n:'The Bone Whale',tag:'It never noticed that the water had gone',c:'#ece2d0'},
  ratking:{m:'ratking',s:1.35,hp:520,d:13,sp:3.1,r:1.05,boss:1,n:'All of Them',tag:'They voted, and this is who they chose',c:'#5a4e4c'},
  grafter:{m:'grafter',s:1.4,hp:560,d:11.5,sp:2.5,r:.9,boss:1,n:'The Head Gardener',tag:'He tries everything on himself first',c:'#4e6a4a'}});
 const flap=(v,k,o=0)=>(an,e,t,w)=>{const q=Math.sin(t*v+e.ph)*k+o;an.al=[0,0,q];an.ar=[0,0,-q]},trot=(an,e,t,w,s)=>{an.al=[-s*.8];an.ar=[s*.8];an.h=[w>0?.5*w:Math.sin(t*1.6+e.ph)*.08]};

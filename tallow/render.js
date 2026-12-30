@@ -63,6 +63,9 @@ const grain=(m,k=12)=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.repla
 // Journeys from before version 8 were grown with the old way, and keep it
 const mix=a=>{if(typeof P!='undefined'&&P&&P.v<8)return a.sort(()=>Math.random()-.5);for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const mat=(c,o={})=>{const m=new T.MeshToonMaterial({color:c,gradientMap:ramp,...o});return o.map?m:grain(m)},glow=c=>new T.MeshBasicMaterial({color:c});
+// things lying flat on the ground are drawn a little nearer than they are, each kind by its own amount, so that no two of them fight over the same place.
+// drawings on the floor .03, liquid, cracks and fire .09, shadows of what is coming .2, rings .24
+const nigh_=(m,d)=>{const f=m.onBeforeCompile,k=m.customProgramCacheKey?.bind(m);m.onBeforeCompile=(s,r)=>{f?.call(m,s,r);s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z-='+(d*2/259).toFixed(7)+';')};const q=k?.();m.customProgramCacheKey=()=>q+'near'+d;return m};
 const mesh=(g,m,x=0,y=0,z=0,p=S)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
 const box=new T.BoxGeometry(1,1,1),D=new T.Object3D(),col=new T.Color();
 const bx=(m,x,y,z,w,h,d,p)=>{const o=mesh(box,m,x,y,z,p);o.scale.set(w,h,d);return o};
@@ -92,7 +95,7 @@ function bake(g,cap){g.updateMatrixWorld(true);const out=[[],[]];g.traverse(o=>{
  return out.map((L,k)=>{if(!L.length)return null;const P=[],N=[],C=[];for(const[q,c]of L){const p=q.attributes.position,n=q.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(c.r,c.g,c.b)}}
   const B=new T.BufferGeometry();for(const[n,a]of[['position',P],['normal',N],['color',C]])B.setAttribute(n,new T.Float32BufferAttribute(a,3));const m=new T.InstancedMesh(B,k?vg:vm,cap);m.count=0;m.frustumCulled=false;m.castShadow=!k;m.receiveShadow=!k;m.setColorAt(0,new T.Color(1,1,1));for(let i=0;i<cap;i++)m.setColorAt(i,col.set('#fff'));S.add(m);return m}).filter(Boolean)}
 const grp=f=>{const g=new T.Group();f(g);return g};
-const FXM=c=>new T.ShaderMaterial({uniforms:{c:{value:new T.Color(c)}},vertexShader:'void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*p;}',fragmentShader:'uniform vec3 c;void main(){gl_FragColor=vec4(c,.5);}',side:T.DoubleSide});
+const FXM=(c,d=0)=>new T.ShaderMaterial({uniforms:{c:{value:new T.Color(c)}},vertexShader:'void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*p;gl_Position.z-='+(d*2/259).toFixed(7)+';}',fragmentShader:'uniform vec3 c;void main(){gl_FragColor=vec4(c,.5);}',side:T.DoubleSide});
 // how high the ground is: one number for each corner of a square, or nothing where the land is flat (open.js fills it in).
 // Everything that moves counts its height from the ground, and is lifted here, at the moment it is drawn
 let HV=null,HVo=null,HX=0,HZ=0; // heights of the ground, and those of the region you are leaving, which lies HX,HZ away

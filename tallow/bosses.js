@@ -32,7 +32,7 @@ const BOSS={
    if(a=='sprout'&&E.filter(o=>o.hp>0).length<4){call(e,'eye',mad(e)?3:2);yield .4}
    yield .5;SND.roar();e.want=1;yield .35;e.hide=1;spray(e.x,.3,e.z,'#5e3831',24,6,.2);SND.slam();yield .7;for(let i=0;i<(mad(e)?3:2);i++){const x=clamp(me.x,bossR.x+2,bossR.x+bossR.w-2),z=clamp(me.z,bossR.z+2,bossR.z+bossR.d-2);mark(x,z,2.3,.75,e.d*1.2,{c:'#8a6a50',big:1,cue:'mound'});yield .75;e.x=x;e.z=z;spray(x,.3,z,'#5e3831',18,7,.2)}e.hide=0;e.sq=.6;yield 1}},
  *owl(e){for(;;){if(!FORCE)for(let k=0;k<(mad(e)?3:2);k++){e.want=1;yield .35;e.up=1;SND.swing();yield .4;e.hide=1;for(let i=0;i<7;i++){e.x+=(me.x-e.x)*.4;e.z+=(me.z-e.z)*.4;yield .1}const[x,z]=[clamp(me.x,bossR.x+2,bossR.x+bossR.w-2),clamp(me.z,bossR.z+2,bossR.z+bossR.d-2)];e.x=x;e.z=z;mark(x,z,2.6,.6,e.d*1.2,{big:1});yield .42;e.hide=0;e.up=0;yield .18;e.want=-1;nova(e,mad(e)?14:10,5.2,rnd(TAU),{c:'#c0e8ff'});yield .45}
-   const a=pick(['fan','ice','ring']);if(a=='fan'){for(let i=0;i<4;i++){e.want=i%2?1:-1;fan(e,7,.17,8.5,{c:'#e0e8dc',arrow:1});yield .42}}
+   const a=pick(['fan','ice','ring']);if(a=='fan'){for(let i=0;i<3;i++){e.want=1;e.f=Math.atan2(me.x-e.x,me.z-e.z);yield .3;e.want=-1;fan(e,mad(e)?6:5,.31,6.2,{c:'#e0e8dc',arrow:1});yield .5}}
    if(a=='ice'){e.want=1;for(let i=0;i<(mad(e)?18:12);i++){const[x,z]=i%3?spot():[me.x,me.z];mark(x,z,1.35,.85,e.d,{c:'#c8bca4',ice:1,cue:'drop'});yield .11}e.want=0;yield .5}
    if(a=='ring'){for(let i=0;i<3;i++){const o=rnd(TAU);for(let j=0;j<20;j++)if(j%7)shot(e.x,e.z,o+j/20*TAU,4.6+i*.5,e.d*.8,{c:'#7c80cc'});SND.note(i);yield .55}}yield .6}},
  *stove(e){for(;;){e.chase=1;yield 1.1;e.chase=0;const a=pick(['ram','ram','stomp','bombs','jets']);
