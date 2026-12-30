@@ -131,7 +131,8 @@ two regions. Nothing is saved before region 1. Journeys with `P.vil` come into r
 - The villagers are drawn from 16 kinds (`vf`, and arms down `va` or up `vb`). `muster` places them, `cheer(t)` sets them off.
 - `gather` puts everyone you have unlocked round the stage. Those you have not are things (`shut_`): a snowman, a weathercock, a candle, one sheep too many.
 - The stage is raised ground (`VL.H`), so everything on it is lifted by the same code as any hill.
-- `freshCandle` is the new candle. It stands on the stage and is picked up as you leave (`VL.nw`). It is not shown on anybody's body: Oli did not like how that looked.
+- Nothing here is a flat picture. A painted backdrop and a painted sign were both tried, and looked stuck on. The arch over the stage (`vback`) and the gate (`vgate`) are the same idea: bent timber wound with leaves and flowers.
+- `newCandle` is the new candle. It stands on the stage and is picked up as you leave (`VL.nw`). It is not shown on anybody's body: Oli did not like how that looked.
 - `houseB(o)` makes a house, shingle by shingle. Everything here is baked with `bakeP`, without the coarse grain other things have, so it stays crisp. Few colours: brick red and slate roofs, cream walls, and red and gold for the stage, which should be the brightest thing in the picture.
 - While somebody is being chosen the camera does not move at all. They hop up from where they stood.
 - `telling.js`: what it is all about, in three pictures with one line each, before the first choice (`tallow-told` in localStorage) and under How to play. The pictures are drawn from the game's own models. `greatCandle(H, R)` is the candle at the end of the road.
