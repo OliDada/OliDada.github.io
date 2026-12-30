@@ -7,7 +7,10 @@ const part=(h,k,x,z,hp,pt,o={},sc=1)=>{const p=spawn(k,x,z,0,sc);p.mx=p.hp=hp;p.
 const touch_=(p,m=1,q=.4)=>{if(!me.leap&&Math.hypot(me.x-p.x,me.z-p.z)<p.r+q)hurt(p.d*m)},gone_=p=>{p.hp=0;p.dead=0},alive_=L=>L.filter(p=>p.hp>0);
 {const i0=itemStep;itemStep=function(dt){for(const p of E)if(p.pt&&p.hp>0){if(p.of.hp<=0&&p.of.dead!=null){p.hp=0;slay(p,0,0,3);continue}if(!me.dead&&!cere)p.pt(p,dt)}i0(dt)}}
 // while a boss is shut, nothing you do to him counts. shut is what the bar says about it
-{const s0=smite;smite=function(e,m,dx,dz,kb,direct=1,o={}){if(e&&e.shut){if(direct&&e.hp>0&&!e.hide&&!(e.shT>time)){e.shT=time+.35;SND.clank();spray(e.x,1.3*e.s,e.z,'#a8b8ff',5,4,.1,1.2,emb)}e.burn=0;return}
+{const s0=smite;smite=function(e,m,dx,dz,kb,direct=1,o={}){if(e&&e.hide&&e.of)return;
+ // one swing through a whole crowd that is really one boss only bites properly into one of them
+ if(e&&e.of&&e.hp>0){const h=e.of;if(time-(h.mT_??-9)<.06)m*=h.mN_++?.15:.4;else{h.mT_=time;h.mN_=0}}
+ if(e&&e.shut){if(direct&&e.hp>0&&!e.hide&&!(e.shT>time)){e.shT=time+.35;SND.clank();spray(e.x,1.3*e.s,e.z,'#a8b8ff',5,4,.1,1.2,emb)}e.burn=0;return}
  // tin at the back, iron at the front
  if(e&&e.k=='stove'&&e.armour&&(e.dr_>.4||Math.abs(wrap(toMe(e)-e.f))>1.75)){const a=e.armour;e.armour=0;s0(e,m*1.35,dx,dz,kb,direct,o);e.armour=a;if(direct)spray(e.x-Math.sin(e.f)*e.r,1.2,e.z-Math.cos(e.f)*e.r,'#ffe27a',5,5,.12,1.4,emb);return}
  s0(e,m,dx,dz,kb,direct,o)}}
@@ -19,6 +22,8 @@ Object.assign(FULL,{gosl:'blood',lump:'wax',dancer:'slime',mawh:'sap',capo:'sap'
 const PT={ai:'none',root:1,air:1,re:0,w:1,cd:9,sp:0,hp:20,d:8,$:1};
 Object.assign(KS,{ratseg:{...PT,m:'rat',s:2.3,r:.52,n:'Some of them',c:'#5a4e4c'},fare:{...PT,m:'ghost',s:1.25,r:.45,n:'A passenger',c:'#a8c8b8'},dancer:{...PT,m:'dancer',s:1.3,r:.6,n:'His partner',c:'#a07898'},lump:{...PT,m:'lump',s:1.12,r:.95,n:'Some of it',c:'#e0d0a4'},lookr:{...PT,m:'eye',s:1.7,r:.6,n:'One of her eyes',c:'#f0e8e0'},maid:{...PT,m:'wasp',s:1.5,r:.4,n:'A lady in waiting',c:'#e0a830'},capo:{...PT,m:'capo',s:1.05,r:1.05,n:'A cap',c:'#2e6a70'},mawh:{...PT,m:'mawh',s:1.35,r:.62,n:'A mouth',c:'#4a7a44'},egg:{...PT,m:'egg',s:1.25,r:.42,n:'An egg',c:'#efe6d0'},
  gosl:{m:'gosl',s:.62,hp:9,d:6,sp:5,r:.26,re:.85,w:.32,cd:1,n:'A gosling',c:'#e8e2d0',ai:'melee',$:.6}});
+LIVE_.push('anch');PROP.anch=K_.captain.find(p=>p.r=='ak').m.map(q=>{const g=q.geometry.clone().translate(-.12,.74,.1),m=copyM(q,3);m.geometry=g;return m});
+{const a0=ANIM.captain;ANIM.captain=(an,e,t,w,s)=>{a0?.(an,e,t,w,s);if(limbs.some(a=>a.e==e&&a.hand)){an.ar=[-1.5,0,0];an.ak=false}else an.ak=an.ar}}
 Object.assign(ANIM,{gosl:ANIM.gander,dancer:ANIM.skate,lump:ANIM.clog});
 const walk_=function*(e,t){e.chase=1;yield t;e.chase=0};
 // ==================== the Gander lays ====================
@@ -74,7 +79,7 @@ DU('stove',function*(e){yield*walk_(e,1.2);yield*oldAct(e,'stomp');yield*breath(
  function*(e){yield*rush(e,0,1);yield*rush(e,0,1);yield*breath(e,3,3.6,1.35);yield*oldAct(e,'stomp');yield*leaps(e,3);yield*loaves(e,8);yield*rush(e,0,1);yield*breath(e,5,2.4,.9)});
 // ==================== Aunt Iris loses her eyes ====================
 // They roll about and go on looking. It hurts her when you step on one
-const looseT_=function*(e,n){const have=E.filter(p=>p.k=='lookr'&&p.hp>0).length;for(let i=have;i<n;i++){e.want=1;yield .3;e.want=-1;const f=toMe(e)+rnd(1.2,-1.2);SND.pot();part(e,'lookr',e.x+Math.sin(f)*1.6,e.z+Math.cos(f)*1.6,e.mx*.035,(p,dt)=>{p.y=.25+Math.abs(Math.sin(p.age*4))*.35*(p.look?0:1);p.q-=dt;if(p.look){p.f=p.la;if(p.q<=0){p.look=0;p.q=rnd(2.8,2)}return}const v=3.6,X=Math.sin(p.f_)*v*dt,Z=Math.cos(p.f_)*v*dt,hx=!free(p.x+X+Math.sign(X)*.5,p.z)||!inRoom(bossR,p.x+X,p.z,.7),hz=!free(p.x,p.z+Z+Math.sign(Z)*.5)||!inRoom(bossR,p.x,p.z+Z,.7);if(hx)p.f_=-p.f_;else p.x+=X;if(hz)p.f_=Math.PI-p.f_;else p.z+=Z;p.f=turn(p.f,toMe(p),dt*8);touch_(p,.7,.3);if(p.q<=0){p.look=1;p.q=1.15;p.la=toMe(p);beams.push({e:p,a:p.la,w:0,l:9,t:.3,warn:.75,c:'#ff6a8a',d:e.d*.8})}},{f_:f,q:rnd(2.2,1)});yield .2;e.want=0}};
+const looseT_=function*(e,n){const have=E.filter(p=>p.k=='lookr'&&p.hp>0).length;for(let i=have;i<n;i++){e.want=1;yield .3;e.want=-1;const f=toMe(e)+rnd(1.2,-1.2);SND.pot();part(e,'lookr',e.x+Math.sin(f)*1.6,e.z+Math.cos(f)*1.6,e.mx*.035,(p,dt)=>{p.y=.25+Math.abs(Math.sin(p.age*4))*.35*(p.look?0:1);p.q-=dt;if(p.look){p.f=p.la;if(p.q<=0){p.look=0;p.q=rnd(2.8,2)}return}const v=3.6,X=Math.sin(p.f_)*v*dt,Z=Math.cos(p.f_)*v*dt,hx=!free(p.x+X+Math.sign(X)*.5,p.z)||!inRoom(bossR,p.x+X,p.z,.7),hz=!free(p.x,p.z+Z+Math.sign(Z)*.5)||!inRoom(bossR,p.x,p.z+Z,.7);if(hx)p.f_=-p.f_;else p.x+=X;if(hz)p.f_=Math.PI-p.f_;else p.z+=Z;p.f=turn(p.f,toMe(p),dt*8);touch_(p,.7,.3);if(p.q<=0){p.look=1;p.q=1.15;p.la=toMe(p);beams.push({e:p,a:p.la,w:0,l:9,t:.3,warn:.75,look:'ray',s:.7,c:'#ff6a8a',d:e.d*.8})}},{f_:f,q:rnd(2.2,1)});yield .2;e.want=0}};
 {const s0=slay;slay=function(e,dx,dz,kb){const was=e.dead;s0(e,dx,dz,kb);if(e.k=='lookr'&&!was&&e.of&&e.of.hp>0){const h=e.of;word(h.x,h.z,pick(['Ow','She saw that']));wound(h,h.mx*.035,'#ffd968',1);h.sq=.4;if(h.hp<=0)slay(h,0,0,3)}}}
 DU('bloom',function*(e){yield*looseT_(e,2);yield*oldAct(e,'spiral');yield*gaze(e);yield*oldAct(e,'vines');yield*oldAct(e,'fans');yield*gaze(e);opening(e,1.8,'Blinking');yield 1.8},'All of them open',function*(e){for(let i=0;i<10;i++){const a=i*.628,x=bossR.cx+Math.sin(a)*8,z=bossR.cz+Math.cos(a)*7;if(free(x,z))spray(x,.6,z,'#d8649a',8,4,.18,1.4);yield .05}},
  function*(e){yield*looseT_(e,4);yield*gaze(e,2);yield*oldAct(e,'vines');yield*oldAct(e,'spiral');yield*looseT_(e,3);yield*gaze(e,2);yield*oldAct(e,'fans');opening(e,2,'Blinking');yield 2});
@@ -115,12 +120,12 @@ DU('whale',function*(e){yield*breach(e,2);yield*oldAct(e,'bones');yield*spine_(e
 // The heap falls over and turns into a line of rats, nose to tail. Cut it in the middle and there are two lines. They use
 // the drains
 const lineOut=function*(e){const N_=10,h=e.hp/N_,T_=[];e.hide=1;SND.boom();spray(e.x,1,e.z,'#5a4e4c',50,8,.24,1.3);const seg=(x,z)=>part(e,'ratseg',x,z,h,p=>{p.y=Math.abs(Math.sin(p.age*9+p.ph))*.12;touch_(p,.8,.28)});
- {const s=[],q=[];for(let i=0;i<N_;i++)s.push(seg(e.x,e.z));T_.push({s,q:[[e.x,e.z,0]],f:toMe(e)+rnd(1,-1),w:rnd(9),cd:1})}
+ {const s=[],q=[];for(let i=0;i<N_;i++){const p=seg(e.x,e.z);if(i)p.hide=1;s.push(p)}T_.push({s,q:[[e.x,e.z,0]],f:toMe(e)+rnd(1,-1),w:rnd(9),cd:1})}
  for(;;){const v=mad(e)?7.4:6.6;for(let i=T_.length;i--;){const t=T_[i],k=t.s.findIndex(p=>p.hp<=0);if(k>=0){const a=t.s.slice(0,k),b=t.s.slice(k+1),off=(k+1)*GAP_;SND.crit();T_.splice(i,1);if(a.length)T_.push({...t,s:a});if(b.length){const p=b[0];T_.push({s:b,q:t.q.slice(0,Math.max(1,t.q.length-off)),f:p.f+rnd(1.6,.9)*pick([-1,1]),w:rnd(9),cd:1.4})}}}
   if(!T_.length)break;e.hp=Math.max(1,T_.reduce((s,t)=>s+t.s.reduce((q,p)=>q+p.hp,0),0));
   for(const t of T_){const dt=.02,H=t.s[0];let[x,z]=t.q[t.q.length-1];t.w+=dt;t.cd-=dt;const sp=v+(10-t.s.length)*.16;t.f+=clamp(wrap(Math.atan2(me.x-x,me.z-z)-t.f),-1,1)*dt*1.5+Math.sin(t.w*3.1)*dt*2.4;const ok=f=>{const X=x+Math.sin(f)*1.1,Z=z+Math.cos(f)*1.1;return free(X,Z)&&inRoom(bossR,X,Z,.6)};if(!ok(t.f)){const s=t.s_||(t.s_=pick([-1,1]));let g=0;while(!ok(t.f)&&g++<40)t.f+=s*.16}else t.s_=0;
    const D=t.cd<0&&stuff.find(s=>s.t=='bdrain'&&Math.hypot(s.x-x,s.z-z)<.75);if(D){const o=pick(stuff.filter(s=>s.t=='bdrain'&&s!=D&&inRoom(bossR,s.x,s.z)));if(o){t.cd=2.6;x=o.x;z=o.z;t.f=Math.atan2(me.x-x,me.z-z);spray(D.x,.2,D.z,'#6a7078',14,5,.18,1.2);spray(x,.2,z,'#6a7078',20,6,.2,1.3);SND.pot()}}else{x+=Math.sin(t.f)*sp*dt;z+=Math.cos(t.f)*sp*dt}
-   t.q.push([x,z,t.f]);if(t.q.length>GAP_*(t.s.length+2))t.q.shift();t.s.forEach((p,i)=>{const r=t.q[Math.max(0,t.q.length-1-i*GAP_)];p.x=r[0];p.z=r[1];p.f=turn(p.f,r[2],.3);p.s=(i?2.15:2.9)});e.x=H.x;e.z=H.z}
+   t.q.push([x,z,t.f]);if(t.q.length>GAP_*(t.s.length+2))t.q.shift();t.s.forEach((p,i)=>{const r=t.q[Math.max(0,t.q.length-1-i*GAP_)];p.x=r[0];p.z=r[1];p.f=turn(p.f,r[2],.3);p.s=(i?2.15:2.9);if(p.hide&&t.q.length>i*GAP_+3){p.hide=0;SND.pot();spray(p.x,.4,p.z,'#5a4e4c',7,4,.18,1.2)}});e.x=H.x;e.z=H.z}
   yield .02}
  e.hide=0;e.hp=0;slay(e,0,0,6)},GAP_=8;
 DU('ratking',function*(e){yield*oldAct(e,'scatter');yield*leaps(e,3,'bdrain','Stuck in the drain');yield*oldAct(e,'throw');yield*oldAct(e,'bite');yield*leaps(e,2,'bdrain','Stuck in the drain');yield*oldAct(e,'tails')},'Everybody out',function*(e){e.inv=0;yield*lineOut(e)},function*(e){yield*stalk(e,1)});

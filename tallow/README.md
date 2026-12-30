@@ -129,3 +129,12 @@ Give their material to `nigh_(material, d)` (render.js). It draws them a little 
 
 ## Sculpted bosses
 The Gander, the Strongest Man, the Dancing Master, the Bone Whale, the Captain, the Tallow King, the Oven and the Mayor are sculpted by hand in `sculpting/folk_.py`. In the game's own files the newer ones only say where a part turns, how much `room` it has, and what glows. After changing either: `loose_shapes.py`, `melt.py name`, `build2.py`.
+
+## Beams, and bosses you cannot just hit
+`beams.js`. Every beam is made of something (fire, yarn, a branch, a look) and starts at a place on the body: `from_(boss, right, up, forward)`. `beamLook` draws them. The same file has the ways to open a boss that are not "make him hit something": `hurl` (a ball to knock back), `ramAt` (strike in the moment he flashes white), `vigil_` (put out the King's candles), and the ways to be out of reach: `skyward`, `among`.
+
+## Faces that change
+A creature can have more heads in the same place, named `h2` to `h5`. `faceOf` at the end of `beams.js` says which one is showing. The Mayor has five and the Strongest Man three. A head is `mhead(f, mood)` in `sculpting/folk_.py`.
+
+## Floors, leaves, thrown things
+`calm_(material)` ignores the flash when something is hit. Give it to everything drawn on the floor, or it changes colour as you attack. Leaves on hedges are grown by `grow` in `world.js`, on every side that can be seen. The Captain's anchor is its own part (`ak`), left out while it is in the air. The Owl, Stag, Tree, Snowman, Crab, Big Cap, Eel and Eye are sculpted by hand like the others.

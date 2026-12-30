@@ -5,7 +5,8 @@ from sdf import F
 from out import dec
 from make import pack
 from folk_ import PEOPLE
-MORE=dict(skate=2.8,champ=1.5,lampmoth=1.4,whale=3.6,ratking=1.6,grafter=1.6,btoad=1.4,strong=2.7,mill=1.5,bigcap=1.4,yeti=1.3,captain=4.4,jack=1.6,clog=1.5,hornet=1.5,mouth=1.7,king=4.8,herd=1.5,ram=1.3,bloom=1.4,tree=1.4,arch=1.25,nobody=1.2,stove=3.6,keeper=1.3,ferry=1.2,gard=1.6,stag=1.3,mayor=5,owl=1.3,crab=1.2,p_smith=2,neigh=1.3,baker=1.3,picker=1.3,clerk=1.3,hood=1.15,ringer=1.15,shorn=1.2,pyre=1.2,gander=2.1)
+MORE=dict(skate=2.8,champ=1.5,lampmoth=1.4,whale=3.6,ratking=1.6,grafter=1.6,btoad=1.4,strong=4,mill=1.5,bigcap=3.6,yeti=4.2,captain=4.4,jack=1.6,clog=1.5,hornet=1.5,mouth=1.7,king=4.8,herd=1.5,ram=1.3,bloom=4.2,tree=5,arch=1.25,nobody=1.2,stove=3.6,keeper=1.3,ferry=1.2,gard=1.6,stag=4,mayor=7,owl=4,crab=3.6,eel=3.4,p_smith=2,neigh=1.3,baker=1.3,picker=1.3,clerk=1.3,hood=1.15,ringer=1.15,shorn=1.2,pyre=1.2,gander=2.1)
+HD=('h','h2','h3','h4','h5')
 def tidy(v,i):
     v=np.array(v,float).reshape(-1,3);t=np.array(i if i else range(len(v))).reshape(-1,3);u,inv=np.unique(np.round(v,3),axis=0,return_inverse=True);inv=inv.ravel();t=inv[t];t=t[(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2])];return u,t
 def info(v,t):
@@ -41,7 +42,7 @@ def part(name,q,budget,i=0):
 def go(a):
     k,D=a;t0=time.time();size=[max(1e-3,sum(info(*tidy(l['v'],l['i']))[0] for l in q['L'] if not l['b']))**.6 for q in D];tot=2100*MORE.get(k,1);out=[];n=0
     for i,(q,s) in enumerate(zip(D,size)):
-        w=1.6 if q['r']=='h' and (k,i) in PEOPLE else 1;m,g=part(k,q,max(110,w*tot*s/sum(size)),i);out.append(m and dict(r=q['r'],**m));n+=m['t'] if m else 0
+        w=1.6 if q['r'] in HD and (k,i) in PEOPLE else 1;m,g=part(k,q,max(110,w*tot*s/sum(size)),i);out.append(m and dict(r=q['r'],**m));n+=m['t'] if m else 0
     s=json.dumps(out,separators=(',',':'));open(f'/home/claude/sc/mk/{k}.json','w').write(s);print(k,n,'triangles',len(s)//1024,'KB',round(time.time()-t0,1),'s',flush=True)
 if __name__=='__main__':
     import os;os.makedirs('/home/claude/sc/mk',exist_ok=True);D=json.load(open('/home/claude/sc/loose.json'));K=sys.argv[1:] or [k for k in D if D[k]]

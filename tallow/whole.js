@@ -6,4 +6,4 @@ let makeWhole;const done_=new Set();
   B.setAttribute('position',new T.BufferAttribute(r.P,3));B.setAttribute('normal',new T.BufferAttribute(r.N,3));B.setAttribute('color',new T.BufferAttribute(C,3));B.setIndex(new T.BufferAttribute(r.I,1));
   const m=new T.InstancedMesh(B,face?FACE:FLESH,cap);m.count=0;m.frustumCulled=false;m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.layers.mask=o.layers.mask;for(let j=0;j<cap;j++)m.setColorAt(j,WHITE_);S.remove(o);o.geometry.dispose();o.dispose();S.add(m);L[i]=m};
  // (again at the end of strangers.js, for whoever is made after this file)
- makeWhole=()=>{for(const k in WHOLE)if(!done_.has(k)){if(k.startsWith('p_')){done_.add(k);swap(PROP[k.slice(2)],WHOLE[k][0],1)}else if(K_[k]){done_.add(k);K_[k].forEach((p,i)=>swap(p.m,WHOLE[k][i],p.r=='h'||own.has(k)))}}};makeWhole()}
+ makeWhole=()=>{for(const k in WHOLE)if(!done_.has(k)){if(k.startsWith('p_')){done_.add(k);swap(PROP[k.slice(2)],WHOLE[k][0],1)}else if(K_[k]){done_.add(k);K_[k].forEach((p,i)=>swap(p.m,WHOLE[k][i],/^h\d?$/.test(p.r)||own.has(k)))}}};makeWhole()}

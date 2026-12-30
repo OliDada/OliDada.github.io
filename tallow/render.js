@@ -66,6 +66,8 @@ const mat=(c,o={})=>{const m=new T.MeshToonMaterial({color:c,gradientMap:ramp,..
 // things lying flat on the ground are drawn a little nearer than they are, each kind by its own amount, so that no two of them fight over the same place.
 // drawings on the floor .03, liquid, cracks and fire .09, shadows of what is coming .2, rings .24
 const nigh_=(m,d)=>{const f=m.onBeforeCompile,k=m.customProgramCacheKey?.bind(m);m.onBeforeCompile=(s,r)=>{f?.call(m,s,r);s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z-='+(d*2/259).toFixed(7)+';')};const q=k?.();m.customProgramCacheKey=()=>q+'near'+d;return m};
+// a drawing on the floor does not answer to the flash of a blow: its colours would jump from one to the next
+const calm_=m=>{const f=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{f?.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace(/NUM_POINT_LIGHTS/g,'0'))};m.customProgramCacheKey=()=>'calm';return m};
 const mesh=(g,m,x=0,y=0,z=0,p=S)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
 const box=new T.BoxGeometry(1,1,1),D=new T.Object3D(),col=new T.Color();
 const bx=(m,x,y,z,w,h,d,p)=>{const o=mesh(box,m,x,y,z,p);o.scale.set(w,h,d);return o};

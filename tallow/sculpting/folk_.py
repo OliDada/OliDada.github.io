@@ -353,7 +353,7 @@ def gleg(f):
     f.add('knob',np.maximum(np.abs(f.y+.425)-.014,np.maximum(np.maximum(np.abs(f.x)*1.0-.03-f.z*.52,f.z-.33+.05*np.cos(f.x*36)),-f.z)),.01);f.add('leg',f.cone((0,-.4,0),(0,-.42,-.12),.032,.014),.02)
 Q('gander',3,range(2),gz,.011)(gleg);Q('gander',5,range(2),gz,.011)(gleg)
 # ---------- the strongest man ----------
-sm=dict(skin='#d6aa8a',red='#a82c38',cream='#e4d2a4',strap='#4a3024',brass='#c8902e',white=W,iris='#14121f',brow='#2e2020',stache='#2e2020',mouth='#3a1018',boot='#3a2822',lace='#c8b890',ink='#5a5668',nail='#8a5a48',wood='#7d4e3a',wrap='#d8ccb0',iron='#5a5e68')
+sm=dict(flush='#c4705a',gum='#c8606a',skin='#d6aa8a',red='#a82c38',cream='#e4d2a4',strap='#4a3024',brass='#c8902e',white=W,iris='#14121f',brow='#2e2020',stache='#2e2020',mouth='#3a1018',boot='#3a2822',lace='#c8b890',ink='#5a5668',nail='#8a5a48',wood='#7d4e3a',wrap='#d8ccb0',iron='#5a5e68')
 @Q('strong',0,range(16),sm,.015)
 def _(f):
     sk='skin'
@@ -367,13 +367,20 @@ def _(f):
     f.add('strap',f.tor((0,-.07,.02),.375,.075,sc=(1.08,.98)),.008);f.add('brass',f.ell((0,-.07,.41),(.17,.125,.05)),.004);f.add('red',f.ell((0,-.07,.45),(.075,.06,.03)),.003)
     # an anchor on the chest, done by somebody who was not looking
     f.paint('ink',np.minimum.reduce([np.maximum(np.abs(f.x-.25)-.016,np.abs(f.y-.75)-.075),np.maximum(np.abs(f.x-.25)-.05,np.abs(f.y-.79)-.014),np.abs(np.hypot(f.x-.25,f.y-.73)-.055)-.014+np.clip(f.y-.71,0,1)*9])*1+(f.z<.05)*9,[sk])
-@P('strong',1,range(23),sm,.0098)
-def _(f):
+# 0 sure of himself, 1 giving it everything, 2 seeing stars
+def shead(f,q=0):
     with At(f,(0,.19,.03),1.62) as g:
-        face(g,w=.98,jaw=(.112,.1,.108),jy=-.07,chin=1,cheek=.046,brow=.034,eye=(.022,.014),nose=((.045,.122),(.0,.16),(-.026,.165)),nr=(.02,.026,.031),nw=.026,ears=1.15,browc='brow',bt=(.056,.08,.062),bw=(.012,.017,.009),mouth=(-.105,.036,.01))
+        face(g,w=.98,jaw=(.112,.1,.108),jy=-.07,chin=1,cheek=.046,brow=.034,eye=((.022,.014),(.021,.011),(.025,.021))[q],iris='iris' if q!=2 else None,nose=((.045,.122),(.0,.16),(-.026,.165)),nr=(.02,.026,.031),nw=.026,ears=1.15,browc='brow',bt=((.056,.08,.062),(.04,.066,.086),(.1,.094,.06))[q],bw=(.012,.017,.009),mouth=(-.105,.036,.01) if q==0 else None)
         g.add('skin',g.cone((0,-.08,-.03),(0,-.26,-.06),.1,.13),.05);g.add('skin',g.chain([(-.09,-.1,-.09),(0,-.09,-.11),(.09,-.1,-.09)],[.045,.05,.045],.02),.02)
         for s in S:g.add('stache',g.chain([(s*.004,-.056,.162),(s*.055,-.072,.152),(s*.115,-.06,.115),(s*.165,-.01,.09),(s*.17,.04,.09),(s*.145,.055,.1)],[.016,.026,.02,.012,.009,.005],.015),.01);g.add('stache',g.cone((s*.132,.03,-.01),(s*.122,-.06,.03),.02,.012),.01)
         g.add('stache',g.chain([(0,.17,.02),(.01,.2,.05),(.045,.185,.09),(.03,.165,.115)],[.03,.022,.014,.006],.02),.01)
+        if q==1:
+            g.add('mouth',g.box((0,-.112,.118),(.062,.036,.045),rd=.02),.005);g.paint('flush',np.maximum(g.ell((0,.0,.08),(.16,.16,.14)),-1),['skin'])
+            for i in range(6):x=-.045+i*.018;g.add('cream',g.box((x,-.1,.16-3*x*x),(.0082,.012,.008),rd=.003),.001);g.add('cream',g.box((x,-.127,.157-3*x*x),(.0082,.012,.008),rd=.003),.001)
+        if q==2:
+            g.add('mouth',g.ell((.012,-.116,.132),(.034,.026,.03)),.005);g.add('gum',g.chain([(.02,-.125,.15),(.032,-.155,.158)],[.017,.015],.01),.004)
+            for s in S:g.add('ink',g.ell((s*.052+.012,.03+s*.007,.126),(.008,.008,.007)),.002)
+for n,i in enumerate((1,6,7)):P('strong',i,range(23) if n==0 else (0,),sm,.0098)(lambda f,n=n:shead(f,n))
 def sarm(f,s,ham):
     f.add('skin',f.ell((s*.03,-.02,0),(.2,.19,.19)),.06);f.add('skin',f.chain([(s*.05,-.05,0),(s*.11,-.24,.02),(s*.12,-.45,.05)],[.15,.165,.115],.08),.06);f.add('skin',f.ell((s*.11,-.25,.09),(.125,.17,.1)),.05)
     f.add('skin',f.chain([(s*.12,-.45,.05),(s*.13,-.56,.12),(s*.12,-.72,.19)],[.115,.135,.085],.06),.05);f.add('strap',f.cone((s*.125,-.62,.155),(s*.12,-.71,.185),.122,.105),.006)
@@ -600,23 +607,41 @@ def _(f):
     f.add('gold',f.chain([(-.31,1.34,.24),(-.27,1.1,.42),(0,.94,.63),(.27,1.1,.42),(.31,1.34,.24)],[.03]*5,.03)+.008*np.sin(f.x*60),.004);f.add('gold',f.ell((0,.88,.675),(.105,.11,.035)),.004);f.add('sash',f.ell((0,.88,.7),(.05,.055,.02)),.002)
     f.add('sash',f.ell((.3,1.2,.36),(.09,.09,.05)),.004);f.add('white',f.ell((.3,1.2,.4),(.045,.045,.025)),.002)
     for x in(.27,.34):f.add('sash',f.cone((x,1.15,.4),(x+(x-.305)*1.2,.99,.46),.03,.034,flat=(1,1,1.8)),.004)
-@P('mayor',1,A_,my,.0125)
-def _(f):
+# five faces for one head: 0 pleased, 1 talking, 2 furious, 3 lost for words, 4 far too pleased
+def mhead(f,q=0):
     with At(f,(0,.12,.01),2.15) as g:
-        face(g,w=1.04,jaw=(.135,.1,.118),jy=-.065,cheek=.056,brow=.024,eye=(.033,.031),ex=.056,ey=.034,iris=None,nose=((.035,.13),(.005,.165),(-.012,.172)),nr=(.014,.024,.031),nw=.022,browc=None,mouth=None,skip=S);g.add('skin',g.ell((0,-.15,.02),(.135,.05,.11)),.03);g.add('skin',g.cone((0,-.1,-.02),(0,-.2,-.02),.1,.1),.03)
+        face(g,w=1.04,jaw=(.135,.1,.118),jy=-.065,cheek=.056,brow=.024,eye=((.033,.031),(.034,.034),(.034,.021),(.034,.035),(.037,.037))[q],ex=.056,ey=.034,iris=None,nose=((.035,.13),(.005,.165),(-.012,.172)),nr=(.014,.024,.031),nw=.022,browc=None,mouth=None,skip=S);g.add('skin',g.ell((0,-.15,.02),(.135,.05,.11)),.03);g.add('skin',g.cone((0,-.1,-.02),(0,-.2,-.02),.1,.1),.03)
         for s in S:
-            g.add('iris',g.ell((s*.052,.032,.1295),(.0095,.0105,.006)),.002);g.add('brow',g.chain([(s*.02,.085,.146),(s*.06,.118,.132),(s*.108,.105,.095)],[.012,.018,.009],.015),.008);g.paint('blush',g.ell((s*.098,-.022,.1),(.036,.032,.06)),['skin'])
+            p=((.052,.032),(.052,.034),(.046,.03),(.05,.052),(.05,.034))[q];w=(.0095,.0095,.0075,.0085,.0065)[q];g.add('iris',g.ell((s*p[0],p[1],.1295-(.004 if q==3 else 0)),(w,w*1.1,.006)),.002);b=((.085,.118,.105),(.11,.142,.118),(.055,.095,.128),(.135,.118,.072),(.1,.15,.112))[q];g.add('brow',g.chain([(s*(.02 if q!=2 else .012),b[0],.146),(s*.06,b[1],.134),(s*.108,b[2],.095)],[.014,.018,.009] if q!=2 else [.019,.02,.01],.015),.008);
+            if q==2:g.add('skin',g.chain([(s*.012,.066,.148),(s*.06,.075,.142)],[.016,.012],.02),.012);g.paint('blush',g.ell((s*.06,.0,.1),(.12,.1,.12)),['skin'])
+            if q==3:g.paint('blush',np.maximum(g.ell((s*.1,-.03,.1),(.02,.02,.05)),-1),['skin'])
+            g.paint('blush',g.ell((s*.098,-.022,.1),(.036,.032,.06)),['skin'])
             g.add('stache',g.chain([(s*.138,.06,-.01),(s*.155,-.02,.01),(s*.155,-.1,.045),(s*.115,-.15,.075)],[.026,.042,.04,.016],.02)+.004*np.sin(g.y*110),.012);g.add('stache',g.chain([(s*.006,-.036,.172),(s*.05,-.034,.16),(s*.09,-.008,.135),(s*.112,.026,.118)],[.012,.018,.012,.004],.012),.006)
-        # all of his teeth, and some more
-        P_=[(-.108,-.028,.1),(-.06,-.078,.132),(0,-.094,.142),(.06,-.078,.132),(.108,-.028,.1)];g.add('mouth',g.chain(P_,[.013,.036,.043,.036,.013],.02),.004)
-        for i in range(8):
-            u=(i+.5)/8*2-1;x=u*.092;y=-.092+.056*u*u*1.1;z=.176-.044*u*u
-            g.add('teeth',g.box((x,y+.02-.007*abs(u),z),(.0108,.018-.007*abs(u),.009),rd=.003),.001);g.add('teeth',g.box((x,y-.019+.006*abs(u),z-.002),(.0108,.0165-.007*abs(u),.009),rd=.003),.001)
-        g.add('gold',g.tor((.056,.03,.142),.037,.006,(1.57,0,0)),.002);g.add('gold',g.chain([(.09,.02,.135),(.12,-.05,.1),(.13,-.14,.09)],[.004,.004,.004],.01),.002)
+        if q in(0,4):
+            # all of his teeth, and some more
+            P_=[(-.108-.014*(q>3),-.028+.03*(q>3),.1-.012*(q>3)),(-.06,-.078,.132),(0,-.094-.02*(q>3),.142),(.06,-.078,.132),(.108+.014*(q>3),-.028+.03*(q>3),.1-.012*(q>3))];g.add('mouth',g.chain(P_,[.013,.036+.01*(q>3),.043+.014*(q>3),.036+.01*(q>3),.013],.02),.004)
+            for i in range(8):
+                u=(i+.5)/8*2-1;x=u*.092;y=-.092+.056*u*u*1.1;z=.19+.014*(q>3)-.044*u*u
+                g.add('teeth',g.box((x,y+.02+.012*(q>3)-.007*abs(u),z),(.0108,.018-.007*abs(u),.009),rd=.003),.001);g.add('teeth',g.box((x,y-.019-.022*(q>3)+.006*abs(u),z-.002),(.0108,.0165-.007*abs(u),.009),rd=.003),.001)
+        elif q==1:
+            g.add('skin',g.ell((0,-.13,.05),(.09,.07,.09)),.04);g.add('mouth',g.ell((0,-.112,.13),(.062,.056,.05)),.006);g.add('gum',g.ell((0,-.142,.15),(.036,.02,.035)),.005)
+            for i in range(6):x=-.041+i*.0164;g.add('teeth',g.box((x,-.073-.1*x*x*30*.2,.187-abs(x)*.35),(.0076,.012,.009),rd=.003),.001)
+        elif q==2:
+            g.add('skin',g.ell((0,-.13,.05),(.11,.07,.09)),.04);g.add('mouth',g.box((0,-.108,.122),(.096,.056,.055),rd=.035),.006)
+            for i in range(8):
+                u=(i+.5)/8*2-1;x=u*.082;z=.19-.036*u*u
+                g.add('teeth',g.box((x,-.073,z),(.0096,.02,.01),rd=.003),.001);g.add('teeth',g.box((x,-.146,z-.003),(.0096,.018,.01),rd=.003),.001)
+        else:
+            g.add('mouth',g.chain([(-.056,-.118,.12),(-.028,-.09,.14),(0,-.082,.146),(.028,-.092,.14),(.056,-.124,.12)],[.01,.018,.021,.018,.01],.01),.004);g.add('teeth',g.box((0,-.074,.162),(.026,.006,.008),rd=.003),.002)
+            g.add('edge',g.ell((-.115,.09,.11),(.012,.02,.012)),.003);g.add('edge',g.ell((.075,.135,.125),(.01,.016,.01)),.003)
+        if q!=3:
+            g.add('gold',g.tor((.056,.03,.142),.037,.006,(1.57,0,0)),.002);g.add('gold',g.chain([(.09,.02,.135),(.12,-.05,.1),(.13,-.14,.09)],[.004,.004,.004],.01),.002)
+        else:g.add('gold',g.tor((.12,-.12,.12),.034,.006,(1.2,0,.4)),.002)
         # the hat sits well back
-        c=np.cos(.42);q=np.sin(.42);Y=(g.y-.165)*c-(g.z+.045)*q*-1*-1;Z=(g.z+.045)*c+(g.y-.165)*q;r=np.hypot(g.x-.02,Z)
+        A=(.42,.5,.24,.72,.42)[q];c=np.cos(A);v=np.sin(A);Y=(g.y-.165)*c-(g.z+.045)*v;Z=(g.z+.045)*c+(g.y-.165)*v;r=np.hypot(g.x-.02,Z)
         g.add('hat',np.maximum(r-(.108+.02*ss(.0,.26,Y)),np.maximum(-Y-.03,Y-.2))*.95,.006);g.add('hat',np.maximum(r-.168,np.abs(Y-.0-.9*g.x*g.x)-.012)*.95,.015);g.paint('band',np.maximum(np.abs(Y-.05)-.03,r-.14),['hat'])
         g.add('stache',g.ell((0,.05,-.07),(.13,.11,.1)),.02)
+for n,i in enumerate((1,6,7,8,9)):P('mayor',i,A_,my,.0125)(lambda f,n=n:mhead(f,n))
 def marm(f,s):
     with At(f) as g:arm_(g,s,c='coat',hand='glove',to=(.1,-.68,.15),r=(.15,.125,.1),cuff='gold',big=1.55,elbow=.09,inn=.06);g.add('shirt',g.cone((s*.1,-.6,.13),(s*.1,-.65,.143),.115,.115),.004)
     if s>0: # the scissors for opening things
@@ -679,7 +704,11 @@ P('captain',2,A_,cp,.0145)(claw_)
 @P('captain',3,A_,cp,.0165)
 def _(f):
     with At(f) as g:
-        arm_(g,1,c='coat',hand='glove',to=(.12,-.7,.16),r=(.15,.12,.11),cuff='gold',big=1.5,elbow=.08,inn=.05);x=.12;y=-.74;g.add('iron',g.cone((x,y,-.14),(x,y,1.2),.045,.055),.004);g.add('iron',g.tor((x,y,-.17),.055,.018,(0,0,1.57)),.004)
+        arm_(g,1,c='coat',hand='glove',to=(.12,-.7,.16),r=(.15,.12,.11),cuff='gold',big=1.5,elbow=.08,inn=.05)
+@P('captain',6,A_,cp,.0165)
+def _(f): # what he throws
+    with At(f) as g:
+        x=.12;y=-.74;g.add('iron',g.cone((x,y,-.14),(x,y,1.2),.045,.055),.004);g.add('iron',g.tor((x,y,-.17),.055,.018,(0,0,1.57)),.004)
         g.add('wood',g.cone((x-.27,y,.42),(x+.27,y,.42),.035,.035),.006)
         for s in S:
             g.add('iron',g.ell((x+s*.28,y,.42),(.04,.05,.05)),.004);g.add('iron',g.chain([(x,y,1.22),(x+s*.2,y,1.17),(x+s*.36,y,1.02),(x+s*.45,y,.8)],[.075,.07,.06,.03],.05),.02);g.add('iron',g.cone((x+s*.4,y,.92),(x+s*.3,y,.78),.075,.012,flat=(1,1.6,1)),.02);g.add('iron',g.cone((x+s*.4,y,.92),(x+s*.5,y,.86),.06,.02,flat=(1,1.6,1)),.02)
@@ -691,3 +720,344 @@ def _(f): # what is left of a leg
 @Q('captain',5,A_,cp,.0125)
 def _(f):
     f.add('trou',f.chain([(0,.0,0),(0,-.32,.03)],[.125,.1],.03),.03);f.add('boot',f.chain([(0,-.42,.02),(0,-.66,.0),(0,-.8,-.01)],[.105,.09,.09],.04),.02);f.add('boot',f.chain([(0,-.82,-.02),(0,-.825,.14),(0,-.835,.24)],[.085,.085,.055],.04),.04);f.add('boot',f.cloth([(-.3,.165),(-.36,.15),(-.44,.115)],th=.022),.02);f.add('gold',f.box((0,-.76,.13),(.045,.035,.03)),.004)
+# ---------- the Owl Bishop: a barn owl that has worn the robes for too long ----------
+ob=dict(cream='#e4d8bc',spot='#6a5644',tan='#b08a58',tand='#7c5c3e',robe='#44305e',robed='#2c2042',gold='#d8a038',disc='#f0e8d6',rim='#8c6238',dark='#16121e',beak='#c8a878',claw='#2a2228',mitre='#e8dcc0',red='#9c2c40')
+A40=range(60)
+def quill_(f,c,p,q,w,k=.008,sag=0): p=np.array(p,float);q=np.array(q,float);f.add(c,f.chain([p,p*.5+q*.5+[0,sag,0],q],[w*.6,w,w*.22],.02),k)
+@Q('owl',0,A40,ob,.0135)
+def _(f):
+    f.add('cream',f.ell((0,.78,.03),(.33,.5,.27)),.03);f.add('cream',f.ell((0,1.14,.02),(.27,.22,.24)),.08)
+    # breast feathers, laid like slates
+    for j in range(8):
+        y=1.2-j*.115
+        for i in range(7):
+            a=(i-3+.5*(j%2))*.27;r=np.interp(y,[.35,.8,1.25],[.27,.335,.27]);p=np.array([np.sin(a)*r,y,.03+np.cos(a)*r*.83]);f.add('cream',f.chain([p,p+[np.sin(a)*.025,-.1,.028]],[.045,.022],.01),.012);f.paint('spot',f.ell(p+[np.sin(a)*.03,-.085,.04],(.016,.026,.05)),['cream'])
+    # the cope, stiff with gold, and too long for him
+    f.add('robe',f.cloth([(1.3,.24),(1.16,.36),(.8,.42),(.4,.47),(.06,.54)],th=.024,folds=.045,nf=9,ph=.4,sz=.92,gap=[(1.3,.55),(.8,.85),(.06,1.05)],hem=.07),.02)
+    A=np.abs(np.arctan2(f.x,f.z/.92));g=np.interp(f.y,[.06,.8,1.3],[1.05,.85,.55]);f.paint('gold',np.maximum(A-g-.13,-1),['robe']);f.paint('robed',np.maximum(A-g-.17,-1)+(A-g<.13)*9,['robe']);f.paint('gold',np.abs(f.y-.2-.03*np.sin(A*9))-.022,['robe'])
+    for i in range(9):a=1.35+i*.45;f.paint('gold',np.minimum(np.maximum(np.abs(((np.arctan2(f.x,f.z/.92)%6.283)-a))*.45-.014,np.abs(f.y-.42)-.075),np.maximum(np.abs(((np.arctan2(f.x,f.z/.92)%6.283)-a))*.45-.045,np.abs(f.y-.445)-.014)),['robe'])
+    f.add('robe',f.cloth([(1.42,.22),(1.32,.3),(1.2,.4)],th=.03,folds=.02,nf=12,sz=.9,hem=.03,gap=[(1.42,.3),(1.2,.45)]),.02);f.add('gold',f.box((0,1.27,.33),(.1,.05,.025),rd=.015),.005);f.add('red',f.ell((0,1.27,.355),(.03,.03,.018)),.003)
+    for s in S: # a stole, and feet that would close round a head
+        f.add('red',f.chain([(s*.1,1.2,.29),(s*.12,.8,.335),(s*.115,.36,.3)],[.045,.05,.055],.02,flat=(1,1,2.4)),.006);f.paint('gold',np.minimum(np.abs(f.y-.42)-.014,np.maximum(np.minimum(np.maximum(np.abs(f.x-s*.118)-.009,np.abs(f.y-.62)-.05),np.maximum(np.abs(f.x-s*.118)-.03,np.abs(f.y-.635)-.01)),-1)),['red'])
+        f.add('cream',f.chain([(s*.17,.4,.05),(s*.19,.14,.07)],[.13,.07],.03),.04);f.add('beak',f.chain([(s*.19,.14,.07),(s*.2,.07,.12)],[.05,.045],.02),.01)
+        for i,(x,z) in enumerate(((-.13,.34),(0,.42),(.13,.34),(0,-.12))):f.add('beak',f.chain([(s*.2,.075,.12),(s*.2+x*.6,.095,.12+(z-.12)*.6),(s*.2+x,.06,z)],[.04,.036,.03],.02),.012);f.add('claw',f.chain([(s*.2+x,.075,z),(s*.2+x*1.2,.07,z+np.sign(z)*.07),(s*.2+x*1.25,.015,z+np.sign(z)*.1)],[.028,.022,.004],.01),.004)
+@Q('owl',1,A40,ob,.0108)
+def _(f):
+    f.add('tan',f.ell((0,.2,-.03),(.35,.35,.32)),.03);f.add('tan',f.cone((0,-.05,0),(0,-.2,0),.26,.24),.08)
+    for i in range(46): # the ruffled back of the head
+        a=2.4*i;y=.46-.62*(i/46);r=np.sqrt(max(.02,1-((y-.2)/.38)**2))*.34
+        if np.cos(a)>.35 and y>-.1:continue
+        p=np.array([np.sin(a)*r,y,-.03+np.cos(a)*r*.92]);f.add('tan' if i%3 else 'tand',f.chain([p,p+[np.sin(a)*.045,-.09,np.cos(a)*.045]],[.05,.016],.01),.012)
+    # one heart for a face
+    d=f.ell((-.145,.2,.2),(.235,.3,.17),(0,0,-.22));e=f.ell((.145,.2,.2),(.235,.3,.17),(0,0,.22));m=np.minimum(d,e);f.add('disc',m,.02);f.cut('disc',f.cone((0,.52,.36),(0,.3,.42),.055,.02),.03)
+    f.paint('rim',-np.minimum(np.hypot((f.x+.145)/.235,(f.y-.2)/.3),np.hypot((f.x-.145)/.235,(f.y-.2)/.3))*.2+.176,['disc']);ang=np.arctan2(np.abs(f.x)-.16,f.y-.2);f.shade(1-.2*ss(.2,.9,np.sin(ang*17)),['disc'])
+    for s in S:f.cut('disc',f.ell((s*.17,.2,.42),(.092,.1,.085)),.02);f.add('dark',f.ell((s*.17,.2,.3),(.098,.106,.06)),.004);f.add('dark',f.ell((s*.165,.195,.46),(.036,.05,.03)),.002);f.add('disc',f.chain([(s*.035,.24,.4),(s*.13,.325,.4),(s*.27,.34,.31)],[.025,.034,.012],.02),.02);f.paint('rim',f.chain([(s*.09,.16,.38),(s*.05,.02,.38)],[.03,.012],.02),['disc'])
+    f.add('disc',f.chain([(0,.34,.33),(0,.16,.4)],[.04,.045],.02),.03);f.add('beak',f.chain([(0,.17,.41),(0,.05,.475),(0,-.07,.46),(0,-.12,.425)],[.036,.045,.028,.005],.02),.006)
+    for s in S:f.add('tand',f.chain([(s*.2,.44,.1),(s*.34,.55,.04),(s*.42,.7,-.06)],[.07,.045,.006],.03),.02)
+    # the mitre: two stiff points and a gap between, gone at the edge
+    for z,t in((.1,-.1),(-.14,.12)):
+        Y=f.y-.44;w=.235*np.clip(1-((Y-.2)/.5)*(Y>.2),0,1)*(1+.12*np.clip(Y/.2,0,1));q=np.maximum(np.maximum((np.abs(f.x)-w)*.7,np.abs(f.z-z-t*.9*(Y)*-.0-(.05*(1-(f.x/.25)**2) if z>0 else -.05*(1-(f.x/.25)**2)))-.024),-Y);f.add('mitre',q,.01)
+    f.add('gold',f.tor((0,.47,-.02),.225,.032,sc=(1,.78)),.006)
+    f.cut('mitre',f.ell((.2,.86,.1),(.07,.06,.2)),.01);f.paint('gold',np.maximum(np.minimum(np.maximum(np.abs(f.x)-.02,np.abs(f.y-.7)-.17),np.maximum(np.abs(f.x)-.075,np.abs(f.y-.75)-.022)),-np.abs(f.z)+.03),['mitre'])
+    for x in(-.09,.09):f.add('red',f.chain([(x,.46,-.24),(x*1.3,.2,-.4),(x*1.4,-.08,-.4)],[.028,.034,.04],.02,flat=(1,1,2)),.004)
+def owing(f,s):
+    f.add('tan',f.chain([(0,0,-.03),(s*.3,.06,-.06),(s*.62,.05,-.09),(s*.86,-.06,-.1)],[.1,.085,.06,.025],.03),.02)
+    for i in range(9):
+        u=i/8;p=(s*(.1+.72*u),.03-.03*u,-.08);q=(s*(.12+.76*u+.03*u),-.36-.14*np.sin(u*2.4)+.26*u**4,-.12);quill_(f,'tan' if i%2 else 'cream',p,q,.055,.004)
+    for i in range(8):
+        u=i/7;p=(s*(.04+.68*u),.05,-.05);q=(s*(.05+.72*u),-.17+.06*u,-.05);quill_(f,'tand' if i%2 else 'tan',p,q,.058,.005)
+    f.paint('spot',np.maximum(np.abs(((f.y*11+np.abs(f.x)*3)%1)-.5)-.13,f.y+.17),['cream','tan'])
+Q('owl',2,A40,ob,.0115)(lambda f:owing(f,-1));Q('owl',3,A40,ob,.0115)(lambda f:owing(f,1))
+# ---------- the last tree in the orchard ----------
+tb=dict(bark='#6b4a36',barkd='#3c2822',barkl='#8e6a4a',gum='#8c2430',mouth='#1c0e14',teeth='#dccfa8',dark='#140e16',leaf='#7c8a30',leafl='#a8a83c',leafd='#4c5a28',gold='#c88c2c',apple='#c02c38',appled='#7c1c2c',white='#f0e8d0',iris='#141018',moss='#6c7c34')
+@Q('tree',0,A40,tb,.0215)
+def _(f):
+    a=np.arctan2(f.x,f.z);tw=a+f.y*.9
+    f.add('bark',f.cloth([(1.95,.62),(1.6,.5),(1.2,.47),(.7,.56),(.25,.78),(.0,1.0)],solid=True,folds=0,sz=1),.02);f.g['bark']+=(.045*np.sin(tw*8)+.022*np.sin(tw*17+2))*np.clip(1.2-f.y*.2,0,1)
+    f.paint('barkd',np.sin(tw*8)-.72+.3*np.sin(f.y*9),['bark'])
+    for i in range(9): # roots that have come up to walk on
+        b=i/9*6.283+.2;d=np.array([np.sin(b),0,np.cos(b)]);n=np.array([d[2],0,-d[0]]);f.add('bark',f.chain([d*.55+[0,.45,0],d*.85+[0,.24,0]+n*.06,d*1.12+[0,.12,0]-n*.05,d*1.38+[0,-.06,0]+n*.12*(-1)**i],[.2,.15,.1,.03],.06),.08)
+        f.add('bark',f.chain([d*.95+[0,.15,0],d*1.12+n*.24*(-1)**i+[0,.02,0]],[.08,.02],.03),.04)
+    f.paint('moss',f.ell((-.55,.55,-.1),(.3,.4,.4))+.05*np.sin(f.y*30)*np.sin(a*20),['bark'])
+    # a mouth split across the trunk, much too far
+    P_=[(-.44,.78,.34),(-.27,.62,.54),(0,.55,.62),(.27,.62,.54),(.44,.8,.34)];f.add('bark',f.chain([(x*1.02,y+.16,z-.04) for x,y,z in P_],[.06,.09,.1,.09,.06],.03),.05);f.add('bark',f.chain([(x,y-.2,z-.02) for x,y,z in P_],[.06,.1,.11,.1,.06],.03),.05)
+    f.cut('bark',f.chain(P_,[.05,.13,.16,.13,.05],.03),.03);f.add('mouth',f.chain([(x*.9,y,z-.17) for x,y,z in P_],[.07,.14,.17,.14,.07],.03),.004);f.add('gum',f.chain([(0,.5,.36),(.03,.47,.56),(.05,.36,.68),(.04,.2,.7)],[.1,.1,.085,.03],.03,flat=(.75,1.2,1)),.01)
+    for i in range(11):
+        u=(i+.5)/11*2-1;x=u*.4;z=.63-.3*u*u;y=.56+.2*u*u;h=.17*(1-.5*u*u)*(1 if i%3 else .65);f.add('teeth',f.cone((x,y+.15,z-.02),(x*.97,y+.15-h,z+.02),.036,.006),.004)
+        if abs(u)>.15:f.add('teeth',f.cone((x*1.02,y-.15,z-.03),(x,y-.15+h*.9,z+.02),.034,.006),.004)
+    for s in S: # knotholes, with something in them
+        f.add('bark',f.tor((s*.24,1.19,.45),.13,.055,(1.45,0,s*.2)),.04);f.cut('bark',f.ell((s*.24,1.19,.5),(.11,.12,.1)),.02);f.add('dark',f.ell((s*.24,1.19,.42),(.12,.125,.08)),.004);f.add('bark',f.chain([(s*.06,1.27,.56),(s*.25,1.38,.52),(s*.42,1.44,.36)],[.055,.075,.03],.03),.04)
+        for i in range(3):f.add('barkd',f.chain([(s*(.2+.05*i),1.06,.53),(s*(.21+.05*i),.95-.03*i,.555)],[.014,.004],.01),.004)
+    f.add('bark',f.chain([(0,1.2,.5),(.02,1.02,.6),(-.02,.93,.66)],[.07,.075,.045],.03),.05)
+    for x,y,z,r in((.5,1.0,.05,.15),(.52,.86,.1,.12),(-.45,1.35,-.15,.13)):f.add('gold',np.maximum(f.ell((x,y,z),(r,r*.4,r)),y-f.y-.01),.006)
+@Q('tree',1,A40,tb,.0225)
+def _(f):
+    for x,y,z in((.75,.45,.2),(-.75,.5,.15),(.1,.55,.7),(0,.5,-.65),(-.2,1.2,0),(.45,1.0,-.2)):f.add('bark',f.chain([(0,-.15,0),(x*.45,y*.35,z*.45),(x*.9,y*.8,z*.9)],[.32,.17,.07],.08),.08)
+    L=[(0,.8,0,.72),(.8,.5,.2,.52),(-.8,.55,.15,.53),(.1,.5,.72,.44),(0,.45,-.7,.52),(-.22,1.3,0,.44),(.47,1.12,-.2,.4)]
+    for x,y,z,r in L:f.add('leafd',f.ell((x,y,z),(r*.8,r*.55,r*.8)),.02)
+    rng=np.random.RandomState(5);n=0
+    for x,y,z,r in L:
+        for i in range(int(46*r)+4): # every leaf hangs off a round clump and points down and out
+            u=1-1.45*(i+.5)/(46*r+4);b=i*2.4+x*7;q=np.sqrt(max(0,1-u*u));d=np.array([np.sin(b)*q,u*.72,np.cos(b)*q]);p=np.array([x,y,z])+d*r*.86
+            if any(np.linalg.norm((p-[X,Y,Z])/[1,.75,1])<R*.72 for X,Y,Z,R in L if (X,Y,Z)!=(x,y,z)):continue
+            t=np.array([d[0],.1-.55*(1-u*.5),d[2]]);t/=np.linalg.norm(t);l=.24+.1*rng.rand();c='gold' if rng.rand()<.1 else ('leafl' if u>.35 and rng.rand()<.75 else 'leaf' if u>-.25 or rng.rand()<.4 else 'leafd')
+            o=np.cross(t,[0,1,0]);o/=np.linalg.norm(o)+1e-6;n+=1;f.add(c,f.chain([p-t*.06,p+t*l*.45,p+t*l],[.06,.105,.012],.03),.008)
+    # the fruit. Some of it is looking
+    for i in range(14):
+        b=i*2.4;y=.22+(i%5)*.24;R=1.16-.2*y;p=np.array([np.sin(b)*R,y,np.cos(b)*R]);d=np.array([np.sin(b),0,np.cos(b)]);f.add('apple',f.ell(p,(.165,.155,.165)),.005);f.cut('apple',f.ell(p+[0,.16,0],(.05,.05,.05)),.03);f.add('barkd',f.cone(p+[0,.1,0],p+[.02,.22,0],.014,.012),.004)
+        if i%2:f.add('white',f.ell(p+d*.1,(.092,.085,.092)),.004);f.add('iris',f.ell(p+d*.175-[0,.01,0],(.036,.045,.036)),.003);f.add('appled',f.chain([p+d*.15+np.array([d[2],0,-d[0]])*k*.085+[0,.055-.05*abs(k),0] for k in(-1,0,1)],[.022,.032,.022],.01),.006)
+        else:f.paint('appled',f.ell(p+d*.13+[.03,-.05,0],(.07,.05,.07)),['apple'])
+def tarm(f,s):
+    P_=[(0,.02,0),(s*.28,.16,.02),(s*.55,.06,.1),(s*.85,.2,.16),(s*1.1,.12,.24)];f.add('bark',f.chain(P_,[.19,.15,.125,.1,.09],.05),.03);f.shade(1-.3*ss(.4,.95,np.sin(np.arctan2(f.y-.1,f.z)*5+f.x*11)),['bark'])
+    f.add('bark',f.ell((s*.56,.07,.1),(.13,.13,.12)),.05);f.add('bark',f.cone((s*.6,.1,.08),(s*.72,.34,.0),.05,.008),.03);f.add('leafl',f.chain([(s*.72,.33,.0),(s*.8,.36,.03),(s*.86,.27,.04)],[.02,.06,.006],.02),.006)
+    for i in range(4):y=.17-i*.09;f.add('bark',f.chain([(s*1.1,.12,.24),(s*(1.27+.03*(i%2)),y+.03,.32),(s*1.32,y-.03,.46),(s*1.26,y-.09,.64)],[.07,.055,.04,.006],.02),.025)
+    f.add('bark',f.chain([(s*1.05,.1,.24),(s*1.0,-.1,.32),(s*1.04,-.16,.45)],[.06,.045,.006],.02),.025)
+Q('tree',2,A40,tb,.0135)(lambda f:tarm(f,-1));Q('tree',3,A40,tb,.0135)(lambda f:tarm(f,1))
+# ---------- the snowman: they rolled up whatever was lying there ----------
+yb=dict(snow='#e8f0f2',snowb='#b8d0e0',dirt='#8c8474',coal='#22242c',wood='#4e3a2e',carrot='#d8742c',scarf='#8c2436',scarfd='#5e1628',bone='#d8ccac',dark='#1c2234',mouth='#241420',teeth='#e4d8b8',coat='#3c4c64',skin='#7894a8',hat='#2a2630',band='#8c2436',ice='#a0d4e4',hair='#4a4038')
+@Q('yeti',0,A40,yb,.0195)
+def _(f):
+    f.add('snow',f.ell((0,.68,0),(.93,.8,.92)),.05);f.add('snow',f.ell((0,1.72,.0),(.62,.62,.58)),.07);n=.03*np.sin(f.x*7+1)*np.sin(f.y*8)*np.sin(f.z*7+2)+.014*np.sin(f.x*19)*np.sin(f.y*17+f.z*15);f.g['snow']+=n
+    for i in range(16):b=i*.4+.1;f.add('snow',f.ell((np.sin(b)*.86,.0+.04*(i%3),np.cos(b)*.85),(.2,.14,.2)),.08)
+    # the seam where it was rolled, and everything it picked up
+    f.shade(1-.2*ss(.08,.0,np.abs(f.y-1.24)),['snow']);f.paint('dirt',np.abs(f.y-.42-.16*np.sin(np.arctan2(f.x,f.z)*2+1))-.035-.03*np.sin(f.x*26)*np.sin(f.z*24),['snow']);f.paint('snowb',f.y-.14-.04*np.sin(np.arctan2(f.x,f.z)*9),['snow'])
+    rng=np.random.RandomState(6)
+    for i in range(12):
+        b=rng.rand()*6.28;y=.25+rng.rand()*.85;r=.93*np.sqrt(max(.05,1-((y-.68)/.8)**2));p=np.array([np.sin(b)*r,y,np.cos(b)*r])
+        if np.cos(b)>.55 and .3<y<1.1:continue
+        if i%3==0:f.add('wood',f.chain([p*[.9,1,.9],p*[1.2,1.04,1.2],p*[1.32,1.16,1.32]],[.032,.024,.008],.02),.01)
+        elif i%3==1:f.add('coal',f.ell(p,(.07,.055,.07)),.01)
+        else:f.add('bone',f.cone(p+[-.09,.03,0],p+[.09,-.03,.02],.026,.026),.005);[f.add('bone',f.ell(p+[k*.1,-k*.035,.01],(.045,.045,.04)),.01) for k in S]
+    # the belly has split, and there he is
+    X0,Y0,Z0=f.x,f.y,f.z;f.x=(X0-.02)/1.42+.02;f.y=(Y0-.98)/1.42+.7;f.z=(Z0-.84)/1.25+.9
+    f.cut('snow',f.chain([(-.16,1.02,.86),(.02,.8,.95),(-.04,.5,.95),(.1,.3,.86)],[.09,.25,.23,.07],.05)+.025*np.sin(f.x*31)*np.sin(f.y*27),.03);f.add('dark',f.ell((0,.68,.56),(.34,.44,.18)),.004)
+    f.add('coat',f.ell((.02,.42,.66),(.22,.16,.12)),.02)
+    for i in range(3):f.add('bone',f.chain([(-.2,.6-i*.075,.68),(-.06,.55-i*.075,.79),(.02,.56-i*.075,.8)],[.02,.024,.02],.01),.006);f.add('bone',f.chain([(.24,.6-i*.075,.68),(.12,.55-i*.075,.79),(.04,.56-i*.075,.8)],[.02,.024,.02],.01),.006)
+    h=(.02,.84,.72);f.add('skin',f.ell(h,(.125,.145,.12)),.02);f.add('skin',f.ell((.02,.74,.76),(.085,.08,.08)),.04);f.add('skin',f.chain([(.02,.86,.84),(.02,.82,.87)],[.02,.024],.01),.015)
+    for s in S:f.cut('skin',f.ell((.02+s*.05,.865,.845),(.034,.03,.04)),.01);f.add('mouth',f.ell((.02+s*.05,.865,.805),(.034,.032,.02)),.003)
+    f.add('mouth',f.ell((.02,.745,.835),(.04,.034,.02)),.004);f.add('hair',f.ell((.02,.935,.68),(.13,.07,.12)),.02)
+    f.add('coat',f.chain([(.2,.5,.7),(.32,.62,.86),(.28,.72,.95)],[.06,.05,.045],.02),.02);f.add('skin',f.ell((.27,.77,.985),(.045,.05,.03)),.01);[f.add('skin',f.cone((.24+i*.022,.8,.99),(.225+i*.03,.88,1.0),.013,.01),.004) for i in range(4)]
+    f.x,f.y,f.z=X0,Y0,Z0
+    for i,y in enumerate((1.98,1.8,1.62)):f.add('coal',f.ell((.02*(-1)**i,y,.575-.04*abs(i-1)),(.07,.065,.05)),.006)
+    f.add('scarf',f.tor((0,2.24,.0),.4,.12,sc=(1,.96)),.03);f.add('scarf',f.chain([(.2,2.2,.4),(.27,1.9,.6),(.25,1.5,.66)],[.11,.12,.13],.03,flat=(1,1,2.4)),.03);f.paint('scarfd',np.abs(((f.y*5.5+np.abs(f.x)*1.2)%1)-.5)-.14,['scarf'])
+@Q('yeti',1,A40,yb,.013)
+def _(f):
+    f.add('snow',f.ell((0,.32,0),(.43,.42,.41)),.03);f.g['snow']+=.018*np.sin(f.x*11+1)*np.sin(f.y*12)*np.sin(f.z*11)
+    # whoever put the face on did not stop at two
+    Y0=f.y;f.y=Y0-.1
+    for x,y,r in((-.17,.44,.085),(.15,.41,.07),(.29,.52,.045),(-.04,.58,.04)):z=.41*np.sqrt(max(0,1-(x/.43)**2-((y-.32)/.42)**2));f.cut('snow',f.ell((x,y,z+.02),(r*1.25,r*1.2,r)),.03);f.add('coal',f.ell((x,y,z-.02),(r,r*.95,r*.7)),.004);f.add('bone',f.ell((x+.012,y-.006,z+r*.55-.02),(.013,.013,.01)),.002)
+    f.add('carrot',f.chain([(0,.33,.36),(.03,.3,.56),(.0,.24,.72),(.03,.14,.8)],[.068,.052,.034,.008],.02),.006);f.shade(1-.3*ss(.5,.9,np.sin(f.z*60)),['carrot'])
+    P_=[(-.32,.27,.27),(-.2,.13,.37),(0,.06,.4),(.2,.13,.37),(.33,.3,.25)];f.cut('snow',f.chain(P_,[.03,.075,.095,.075,.03],.02),.015);f.add('mouth',f.chain([(x*.94,y,z-.075) for x,y,z in P_],[.04,.08,.1,.08,.04],.02),.003)
+    for i in range(12):
+        u=(i+.5)/12*2-1;x=u*.27;z=.405-.12*u*u;y=.06+.2*u*u;w=1-.4*abs(u);f.add('teeth',f.box((x,y+.055*w,z),(.019,.034*w,.02),rot=(0,0,u*.2),rd=.008),.002);f.add('teeth',f.box((x,y-.05*w,z-.008),(.018,.03*w,.02),rot=(0,0,.12*(-1)**i),rd=.008),.002)
+    f.y=Y0
+    for s in S:
+        f.add('wood',f.chain([(s*.2,.62,-.02),(s*.3,.82,-.05),(s*.4,1.02,-.0)],[.034,.026,.008],.02),.015);f.add('wood',f.chain([(s*.29,.8,-.05),(s*.22,.98,.04)],[.022,.006],.01),.01);f.add('wood',f.chain([(s*.33,.88,-.04),(s*.5,.92,-.1)],[.018,.005],.01),.01)
+    for i in range(7):b=i*.75-2.2;f.add('ice',f.cone((np.sin(b)*.34,.08,np.cos(b)*.3-.02),(np.sin(b)*.36,-.1-.03*(i%3),np.cos(b)*.32-.02),.035,.004),.015)
+def yarm(f,s):
+    P_=[(0,0,0),(s*.24,-.28,.03),(s*.3,-.55,.1),(s*.33,-.74,.2)];f.add('snow',f.chain(P_,[.2,.17,.15,.2],.06),.04);f.g['snow']+=.015*np.sin(f.x*17)*np.sin(f.y*15)*np.sin(f.z*16)
+    for i in range(4):f.add('wood',f.chain([(s*(.2+.08*i),-.78,.28),(s*(.17+.1*i),-.9,.37),(s*(.18+.095*i),-1.0,.47)],[.034,.028,.006],.02),.01)
+    f.add('wood',f.chain([(s*.18,-.7,.3),(s*.08,-.76,.42),(s*.12,-.86,.5)],[.032,.026,.006],.02),.01)
+    for i in range(4):f.add('ice',f.cone((s*(.12+.06*i),-.32-.09*i,.02),(s*(.13+.06*i),-.5-.08*i,.01),.032,.003),.015)
+    f.add('coal',f.ell((s*.4,-.45,.16),(.04,.04,.04)),.006)
+Q('yeti',2,A40,yb,.012)(lambda f:yarm(f,-1));Q('yeti',3,A40,yb,.012)(lambda f:yarm(f,1))
+# ---------- the stag: it has been dead since the summer and it is still walking ----------
+gb=dict(hide='#6c4c34',hided='#40291f',mane='#4c3226',bone='#dccfaa',boned='#a08c68',dark='#1a1014',antler='#c4b08a',antlerd='#8a7452',leaf='#c05a24',leafg='#d8962c',moss='#5c6a34',hoof='#1e181a',flesh='#6c2430')
+@Q('stag',0,A40,gb,.0145)
+def _(f):
+    f.add('hide',f.ell((0,.24,.42),(.31,.4,.36)),.05);f.add('hide',f.ell((0,.2,-.58),(.3,.34,.32)),.05);f.add('hide',f.chain([(0,.4,.45),(0,.4,.0),(0,.38,-.55)],[.23,.2,.22],.05),.08);f.add('hide',f.ell((0,.06,-.1),(.24,.2,.5)),.08)
+    for s in S:f.add('hide',f.ell((s*.2,.08,.42),(.15,.28,.18)),.06);f.add('hide',f.ell((s*.2,.08,-.6),(.16,.29,.2)),.06)
+    f.add('hide',f.chain([(0,.4,.6),(0,.62,.72)],[.24,.19],.05),.08)
+    # the flanks have gone. What is lit inside is not a heart
+    for s in S:f.cut('hide',f.ell((s*.32,.14,-.06),(.24,.23,.32))+.02*np.sin(f.z*29)*np.sin(f.y*25),.02)
+    f.cut('hide',f.ell((0,.13,.05),(.24,.23,.25)),.02);f.paint('flesh',f.ell((0,.14,-.04),(.36,.262,.355)),['hide'])
+    for i in range(6):
+        z=.2-i*.095
+        for s in S:f.add('bone',f.chain([(s*.05,.43,z-.02),(s*.22,.35,z),(s*.285,.15,z+.02),(s*.2,-.06,z+.05)],[.026,.026,.024,.014],.02),.008)
+    for i in range(13):z=.55-i*.1;f.add('bone',f.cone((0,.58+.02*np.sin(i*.6),z),(0,.68-.004*i,z-.035),.032,.012),.012)
+    rng=np.random.RandomState(3)
+    for i in range(34): # the mane
+        b=rng.rand()*6.28;t=rng.rand();p=np.array([np.sin(b)*(.27-.06*t),.2+.45*t+.1*np.cos(b)*-1*.2,.46+.24*t+np.cos(b)*.2]);d=np.array([np.sin(b)*.09,-.2-.08*rng.rand(),.03+np.cos(b)*.09]);f.add('mane' if i%3 else 'hided',f.chain([p,p+d*.5+[np.sin(b)*.02,0,0],p+d],[.05,.042,.005],.02),.012)
+    for i in range(12):b=i*.52;p=np.array([np.sin(b)*.22,.05,-.1+np.cos(b)*.45]);f.add('mane',f.chain([p+[0,-.08,0],p+[0,-.25-.05*(i%3),.02]],[.04,.005],.02),.02)
+    f.add('mane',f.chain([(0,.34,-.85),(0,.22,-.95),(0,.04,-.93)],[.06,.06,.01],.03),.03)
+    for i in range(15):b=i*2.4;p=np.array([np.sin(b)*.2,.56-.04*(i%3),.05-.62*(i/15)+.1]);f.add('leaf' if i%3 else 'leafg',f.chain([p,p+[np.sin(b)*.08,.03,np.cos(b)*.08],p+[np.sin(b)*.16,-.03,np.cos(b)*.15]],[.02,.05,.006],.02,flat=(1,1.6,1)),.005)
+    f.paint('moss',.52-f.y+.06*np.sin(f.x*23)*np.sin(f.z*19)+(f.z>.3)*9,['hide'])
+@Q('stag',1,A40,gb,.0135)
+def _(f):
+    f.add('hide',f.chain([(0,-.4,-.3),(0,-.2,-.18),(0,.04,-.03)],[.21,.17,.125],.05),.03);rng=np.random.RandomState(9)
+    for i in range(20):b=rng.rand()*6.28;t=rng.rand();p=np.array([np.sin(b)*(.18-.05*t),-.34+.34*t,-.26+.2*t+np.cos(b)*.15]);f.add('mane' if i%3 else 'hided',f.chain([p,p+[np.sin(b)*.05,-.09,np.cos(b)*.05],p+[np.sin(b)*.06,-.2,np.cos(b)*.07]],[.045,.038,.005],.02),.012)
+    # a real skull: brain case, long nose, sockets, teeth, and the jaw hanging a little
+    f.add('bone',f.ell((0,.2,.05),(.155,.145,.17)),.02);f.add('bone',f.chain([(0,.2,.15),(0,.13,.36),(0,.06,.56)],[.125,.082,.062],.04),.05);f.add('bone',f.ell((0,.05,.57),(.066,.04,.055)),.02)
+    for s in S:
+        f.add('bone',f.chain([(s*.06,.3,.18),(s*.14,.28,.2),(s*.16,.2,.27)],[.035,.034,.026],.02),.02);f.add('bone',f.chain([(s*.14,.14,.12),(s*.13,.12,.26),(s*.085,.09,.36)],[.026,.028,.03],.02),.02);f.cut('bone',f.ell((s*.14,.225,.255),(.062,.06,.075)),.015);f.add('dark',f.ell((s*.095,.225,.23),(.066,.062,.07)),.003)
+        f.cut('bone',f.ell((s*.028,.095,.6),(.02,.028,.05)),.008);f.paint('dark',f.chain([(s*.04,.12,.42),(s*.03,.1,.56)],[.007,.012],.01),['bone'])
+        f.add('boned',f.chain([(s*.115,.06,.08),(s*.1,-.045,.18),(s*.055,-.06,.38),(s*.02,-.05,.54)],[.032,.036,.026,.024],.02),.01)
+        for i in range(6):z=.24+i*.045;f.add('bone',f.box((s*(.078-.006*i),.038-.006*i,z),(.012,.022,.016),rd=.005),.002);f.add('boned',f.box((s*(.074-.007*i),-.02+.0*i,z),(.011,.02,.015),rd=.005),.002)
+        f.add('hided',f.chain([(s*.13,.24,.02),(s*.27,.27,-.03),(s*.36,.2,-.02)],[.04,.055,.008],.03,flat=(1,1,1.8)),.012)
+        # antlers
+        M=[(s*.08,.3,.04),(s*.26,.46,-.08),(s*.5,.68,-.16),(s*.64,1.0,-.14),(s*.62,1.34,-.04),(s*.7,1.62,.04)];f.add('antler',f.chain(M,[.055,.05,.046,.04,.03,.006],.02),.02);f.add('antlerd',f.tor((s*.095,.315,.03),.05,.022,(0,0,s*-.7)),.01)
+        for b,m,q,r in(((s*.14,.36,.0),(s*.2,.46,.16),(s*.16,.62,.3),.036),((s*.36,.55,-.12),(s*.42,.62,.08),(s*.4,.82,.22),.034),((s*.52,.7,-.16),(s*.8,.78,-.2),(s*.98,1.02,-.14),.036),((s*.63,.95,-.14),(s*.86,1.12,-.1),(s*1.0,1.4,-.0),.032),((s*.62,1.2,-.09),(s*.5,1.36,-.0),(s*.44,1.58,.06),.026),((s*.8,.79,-.2),(s*1.0,.76,-.1),(s*1.12,.86,.02),.026)):f.add('antler',f.chain([b,m,q],[r,r*.8,.005],.02),.014)
+        for i,p in enumerate(((s*.98,1.0,-.14),(s*.44,1.52,.05),(s*.98,1.34,-.02),(s*.66,1.1,-.12),(s*.4,.8,.2),(s*1.08,.85,-.0),(s*.52,.72,-.18))):
+            for k in(0,1):b=i*2.1+k*2.6;p=np.array(p);f.add('leaf' if (i+k)%3 else 'leafg',f.chain([p,p+[np.sin(b)*.05,-.04,np.cos(b)*.05],p+[np.sin(b)*.09,-.15,np.cos(b)*.09]],[.014,.045,.005],.02),.005)
+        f.add('moss',f.chain([(s*.5,.66,-.16),(s*.5,.5,-.15),(s*.52,.36,-.13)],[.03,.018,.004],.01),.008)
+    f.shade(1-.25*ss(.3,.9,np.sin(f.x*45)*np.sin(f.y*38)),['antler'])
+def slegs(f,b):
+    k=-1 if b else 1;f.add('hide',f.chain([(0,.0,0),(0,-.2,.03*k),(0,-.38,-.045 if b else .02)],[.13,.105,.055],.04),.03);f.add('hided',f.chain([(0,-.36,-.045 if b else .02),(0,-.54,.0),(0,-.72,.01)],[.052,.04,.04],.02),.02);f.add('hided',f.ell((0,-.4,-.045 if b else .025),(.055,.06,.06)),.02)
+    for s in S:f.add('hoof',f.cone((s*.026,-.72,.02),(s*.034,-.785,.06),.036,.036),.004)
+    f.add('hided',f.ell((0,-.69,-.02),(.045,.03,.04)),.01);f.paint('bone',f.ell((.05,-.5,.03),(.045,.09,.05)),['hided'])
+for i in(2,3):Q('stag',i,A40,gb,.0085)(lambda f:slegs(f,0))
+for i in(4,5):Q('stag',i,A40,gb,.0085)(lambda f:slegs(f,1))
+# ---------- the crab: they say the faces on their backs are the drowned ----------
+cb=dict(shell='#7c4a40',shelld='#4c2a2a',shelll='#a06c54',pale='#c8a888',barn='#d8ccb4',barnd='#6a5c50',weed='#4c6a3c',ink='#120e14',tip='#2a1c20',red='#a03a34',eye='#e8d8b0')
+@Q('crab',0,A40,cb,.0165)
+def _(f):
+    f.add('shell',f.ell((0,.24,-.02),(.98,.44,.7)),.03);f.add('shell',f.ell((0,.3,.22),(.8,.34,.5)),.1);f.add('pale',f.ell((0,.05,.06),(.82,.3,.62)),.03);f.paint('red',np.abs(f.y-.1-.02*np.sin(np.arctan2(f.x,f.z)*14))-.03,['shell'])
+    for i in range(17): # a crown of spines along the edge
+        b=-2.6+i*.325;p=np.array([np.sin(b)*.93,.24,-.02+np.cos(b)*.66]);f.add('shell',f.cone(p,p+[np.sin(b)*.13,.05+.03*(i%2),np.cos(b)*.13],.075,.008),.05)
+    # a face in the shell, looking up at whoever is above it: brow, shut eyes, nose, a mouth pulled down
+    T=lambda x,z:np.array([x,.24+.44*np.sqrt(max(.02,1-(x/.98)**2-((z+.02)/.72)**2))+.02,z])
+    c=lambda P,r,k=.02:f.chain([T(*p) for p in P],r,k)
+    for s in S:
+        f.add('shelll',c([(s*.06,-.12),(s*.26,-.24),(s*.5,-.16)],[.055,.075,.03]),.05);f.add('shell',f.ell(T(s*.27,-.02)-[0,.01,0],(.16,.06,.1)),.03);f.cut('shell',c([(s*.13,-.0),(s*.27,.04),(s*.42,-.02)],[.018,.026,.014]),.015);f.paint('shelld',c([(s*.13,-.0),(s*.27,.04),(s*.42,-.02)],[.03,.04,.026]),['shell','shelll'])
+        f.add('shelll',f.ell(T(s*.36,.18)-[0,.02,0],(.13,.06,.1)),.05);f.paint('shelld',c([(s*.16,.16),(s*.25,.3)],[.012,.01]),['shell','shelll'])
+    f.add('shelll',c([(0,-.12),(0,.06),(0,.16)],[.045,.055,.08]),.04);f.cut('shell',c([(-.2,.42),(-.1,.33),(0,.31),(.1,.33),(.2,.42)],[.02,.04,.045,.04,.02]),.02);f.paint('ink',c([(-.2,.42),(-.1,.33),(0,.31),(.1,.33),(.2,.42)],[.026,.045,.05,.045,.026]),['shell','shelll'])
+    rng=np.random.RandomState(7)
+    for i in range(26): # barnacles
+        b=i*2.4;r=.5+.42*rng.rand();x,z=np.sin(b)*r*.92,np.cos(b)*r*.66-.08
+        if abs(x)<.45 and z>-.3:continue
+        p=T(x,z);r=.04+.035*rng.rand();f.add('barn',f.cone(p-[0,.03,0],p+[0,.035,0],r,r*.7),.012);f.cut('barn',f.ell(p+[0,.05+r*.7,0],(r*.45,r*.6,r*.45)),.008);f.paint('barnd',f.ell(p+[0,.04+r*.6,0],(r*.5,r*.5,r*.5)),['barn'])
+    for x,z,l in((-.62,-.42,.5),(.55,-.48,.42),(.8,-.05,.4),(-.85,.05,.44)):p=T(x,z);d=np.array([x,0,z])/np.hypot(x,z);[f.add('weed',f.chain([p,p+d*.18+[k*.05,.02,0],p+d*l*.8+[k*.09,-.3,.02]],[.035,.04,.008],.02,flat=(1,1.4,1)),.01) for k in(-1,0,1)]
+    for s in S: # eyes on stalks, and what it chews with
+        f.add('shell',f.chain([(s*.18,.34,.62),(s*.22,.56,.72),(s*.24,.7,.74)],[.06,.042,.045],.02),.03);f.add('eye',f.ell((s*.24,.76,.75),(.078,.085,.078)),.006);f.add('ink',f.ell((s*.24,.765,.805),(.028,.062,.034)),.003);f.add('shelld',f.ell((s*.24,.815,.74),(.085,.05,.082)),.01)
+        for i in range(3):f.add('pale',f.chain([(s*(.07+.09*i),.2,.68),(s*(.08+.1*i),.06,.79),(s*(.03+.07*i),-.08,.76)],[.05,.045,.012],.02),.01)
+    f.add('ink',f.ell((0,.1,.64),(.24,.12,.08)),.01)
+def cclaw(f,s):
+    big=1.12 if s>0 else .95
+    f.add('shell',f.chain([(0,0,0),(s*.16,.04,.2),(s*.22,.02,.42)],[.12,.11,.12],.04),.03);c=(s*.24,.05,.68);f.add('shell',f.ell(c,(.23*big,.2*big,.3)),.05)
+    f.add('shell',f.chain([(s*.33,.05,.8),(s*.4,.07,1.05),(s*.3,.06,1.32)],[.15*big,.11*big,.02],.04),.05);f.add('shelll',f.chain([(s*.12,.08,.84),(s*.04,.1,1.06),(s*.14,.08,1.27)],[.1*big,.08*big,.016],.04),.03)
+    f.paint('tip',1.12-f.z,['shell','shelll'])
+    for i in range(5):z=.9+i*.075;f.add('pale',f.cone((s*(.33-.012*i),.06,z),(s*(.255-.0*i),.06,z+.01),.035,.01),.008);f.add('pale',f.cone((s*(.1+.0*i),.09,z),(s*(.165),.09,z+.01),.03,.01),.008)
+    for i in range(7):b=i*.9;p=np.array(c)+[np.sin(b)*.15,.17,np.cos(b)*.2];f.add('shelll',f.cone(p-[0,.05,0],p+[0,.05,0],.04,.008),.02)
+    f.add('barn',f.cone((s*.3,.22,.6),(s*.31,.28,.6),.05,.035),.01);f.paint('pale',f.y+.04,['shell'])
+Q('crab',1,A40,cb,.0115)(lambda f:cclaw(f,-1));Q('crab',2,A40,cb,.0115)(lambda f:cclaw(f,1))
+def cleg(f,s):
+    f.add('shell',f.chain([(0,0,0),(s*.24,.17,0),(s*.4,.08,0)],[.085,.075,.055],.02),.02);f.add('shell',f.chain([(s*.4,.08,0),(s*.52,-.2,0),(s*.56,-.44,0)],[.052,.045,.008],.02),.012);f.paint('tip',f.y+.26,['shell']);f.add('shelll',f.ell((s*.4,.09,0),(.06,.06,.06)),.02);[f.add('shelll',f.cone((s*(.1+.09*i),.12+.03*i,0),(s*(.09+.09*i),.21+.02*i,0),.03,.005),.012) for i in range(3)]
+for i in(3,4,5):Q('crab',i,A40,cb,.0095)(lambda f:cleg(f,-1))
+for i in(6,7,8):Q('crab',i,A40,cb,.0095)(lambda f:cleg(f,1))
+# ---------- the big cap: the oldest thing in the wood ----------
+bg=dict(stem='#c4ccc0',stemd='#8a9c94',cap='#2c6468',capd='#1c4450',capl='#4c8c84',gill='#a8bcb0',gilld='#5c746e',wart='#dce8d8',ink='#141c22',eye='#e8f0c8',mouth='#26303a',teeth='#c8b890',moss='#5c7a4c',root='#6a5a4c',small='#b05a3c')
+@Q('bigcap',0,A40,bg,.0165)
+def _(f):
+    a=np.arctan2(f.x,f.z);f.add('stem',f.cloth([(1.65,.42),(1.3,.5),(.8,.64),(.3,.8),(0,.76)],solid=True),.02);f.g['stem']+=(.022*np.sin(a*13+f.y*2)+.012*np.sin(a*29))*np.clip(f.z*-1+1.05,.3,1);f.shade(1-.25*ss(.2,1,np.sin(a*13+f.y*2)),['stem'])
+    # skin hanging in a collar, and roots for toes
+    for i in range(22):b=i/22*6.283;f.add('stemd',f.chain([(np.sin(b)*.5,1.4,np.cos(b)*.5),(np.sin(b)*.68,1.24,np.cos(b)*.68),(np.sin(b)*.72,1.06-.08*(i%3),np.cos(b)*.72)],[.07,.075,.02],.03),.03) if np.cos(b)<.72 else None
+    for i in range(15):b=i/15*6.283;f.add('root',f.chain([(np.sin(b)*.7,.1,np.cos(b)*.7),(np.sin(b)*.82,.02,np.cos(b)*.82)],[.08,.03],.03),.04)
+    # the face: a very old man who has been woken
+    for s in S:
+        f.cut('stem',f.ell((s*.21,.98,.6),(.15,.11,.14)),.05);f.add('ink',f.ell((s*.21,.97,.47),(.13,.09,.09)),.006);f.add('eye',f.ell((s*.2,.965,.53),(.052,.042,.045)),.004);f.add('ink',f.ell((s*.19,.965,.575),(.017,.026,.012)),.002)
+        f.add('stem',f.chain([(s*.05,1.08,.6),(s*.22,1.15,.6),(s*.42,1.05,.46)],[.07,.095,.05],.03),.05);f.add('moss',f.chain([(s*.07,1.12,.665),(s*.22,1.19,.665),(s*.42,1.1,.52),(s*.5,.98,.5)],[.03,.05,.035,.01],.02),.012)
+        for i in range(2):f.add('stem',f.chain([(s*.1,.86-.05*i,.62),(s*.24,.82-.07*i,.64),(s*.38,.86-.05*i,.55)],[.03,.04,.02],.02),.03)
+        f.add('stem',f.chain([(s*.18,.78,.62),(s*.36,.6,.6),(s*.32,.38,.66)],[.08,.1,.05],.04),.06)
+    f.add('stem',f.chain([(0,1.08,.6),(.01,.9,.72),(-.01,.76,.76)],[.07,.09,.12],.03),.04)
+    f.cut('stem',f.chain([(-.26,.46,.68),(0,.56,.76),(.26,.44,.68)],[.05,.095,.05],.04),.03);f.add('mouth',f.chain([(-.25,.46,.6),(0,.555,.66),(.25,.44,.6)],[.05,.1,.05],.04),.004)
+    for x,h in((-.15,.1),(-.05,.07),(.07,.11),(.17,.06)):f.add('teeth',f.box((x,.5-.02*abs(x)*10*.3,.72-abs(x)*.25),(.032,h*.55,.022),rot=(0,0,x*.6),rd=.012),.004)
+    for i in range(13):x=-.3+i*.05;f.add('moss' if i%3 else 'stemd',f.chain([(x,.36-.05*np.cos(x*5),.72-abs(x)*.2),(x*1.1,.2,.8-abs(x)*.2),(x*.9,.02+.12*abs(x),.82-abs(x)*.25)],[.045,.04,.006],.02),.012)
+    for x,y,z,r in((.62,.45,-.25,.16),(.68,.62,-.1,.12),(-.6,.7,-.25,.14)):f.add('small',np.maximum(f.ell((x,y,z),(r,r*.45,r)),y-f.y-.01),.006);f.add('gill',f.ell((x,y-.01,z),(r*.9,r*.2,r*.9)),.004)
+@Q('bigcap',1,A40,bg,.0195)
+def _(f):
+    # lifted at the front, so the face can see and be seen
+    a=np.arctan2(f.x,f.z);r=np.hypot(f.x,f.z);R=1.36+.05*np.sin(a*5+1)+.03*np.sin(a*11);fr=np.exp(-(a/.75)**2);lift=.5*fr*ss(.35,1.35,r)-.1*(1-fr)*ss(.7,1.4,r)+.03*np.sin(a*7)*ss(.8,1.3,r)
+    Y=f.y-lift;top=.9*np.sqrt(np.clip(1-(r/R)**2,0,1))**1.1-.02;f.add('cap',np.maximum(np.maximum(Y-top,-(Y+.02))*.62,(r-R)*.7),.02);f.g['cap']+=.012*np.sin(f.x*14)*np.sin(f.z*15)
+    g=np.maximum(np.abs(Y+.09)-.1*np.clip(1.4-r,0.25,1),r-R+.07)*.6;f.add('gill',g,.01);f.g['gill']+=.022*np.sin(a*46)*np.clip(r,.2,1);f.paint('gilld',np.sin(a*46)-.45,['gill']);f.paint('gilld',r-.5,['gill'])
+    f.paint('capd',np.maximum(Y-.16+.05*np.sin(a*9),-1),['cap']);f.paint('capl',np.maximum(.72+.05*np.sin(a*6)-Y,-1),['cap'])
+    rng=np.random.RandomState(4)
+    for i in range(34):
+        b=i*2.4;q=.16+1.02*np.sqrt((i+.5)/34);fq=np.exp(-((((b+np.pi)%(2*np.pi))-np.pi)/.75)**2);l=.5*fq*float(ss(.35,1.35,np.array(q)))-.1*(1-fq)*float(ss(.7,1.4,np.array(q)));y=.9*np.sqrt(max(.02,1-(q/1.36)**2))**1.1+l;k=.05+.07*rng.rand();f.add('wart',f.ell((np.sin(b)*q,y-.005,np.cos(b)*q),(k*1.15,k*.6,k)),.02)
+    # what runs off the edge
+    for i in range(20):
+        b=.75+i*.25;q=1.3
+        if b>5.5:continue
+        f.add('capd',f.chain([(np.sin(b)*q,-.02,np.cos(b)*q),(np.sin(b)*q*1.0,-.1-.05*(i%3),np.cos(b)*q)],[.055,.018],.02),.03)
+    for x,z,h in((.75,-.55,.3),(-.85,-.35,.34),(-.62,-.72,.2),(.95,.0,.22)): # younger ones growing on it
+        y=.9*np.sqrt(max(.02,1-(np.hypot(x,z)/1.36)**2));f.add('gill',f.chain([(x,y-.08,z),(x*1.04,y+h*.7,z*1.04)],[.05,.036],.02),.02);f.add('small',np.maximum(f.ell((x*1.05,y+h*.7,z*1.05),(.17,.15,.17)),y+h*.7-.02-f.y),.01);f.add('wart',f.ell((x*1.05+.04,y+h*.7+.12,z*1.05+.05),(.035,.02,.035)),.006)
+def bcarm(f,s):
+    f.add('stem',f.chain([(0,0,0),(s*.14,-.22,.04),(s*.16,-.44,.08)],[.15,.12,.13],.04),.03);f.shade(1-.3*ss(.2,.9,np.sin(f.y*48)),['stem']);f.add('stemd',f.ell((s*.17,-.52,.1),(.17,.14,.16)),.04)
+    for i in range(4):f.add('stem',f.chain([(s*(.07+.07*i),-.58,.13),(s*(.05+.09*i),-.68,.2),(s*(.07+.08*i),-.78,.2)],[.055,.05,.03],.02),.015)
+    f.add('small',np.maximum(f.ell((s*.12,.05,-.02),(.17,.08,.15)),.03-f.y),.01)
+Q('bigcap',2,A40,bg,.0115)(lambda f:bcarm(f,-1));Q('bigcap',3,A40,bg,.0115)(lambda f:bcarm(f,1))
+# ---------- the eel that ate the meadow ----------
+eb=dict(skin='#3c5a52',skind='#22383a',skinl='#6a8a68',belly='#c4c89c',fin='#7a3c3c',finr='#4c2428',mouth='#5a1828',gum='#a84c50',teeth='#ece4c8',ink='#0e1014',gill='#2a1a20')
+def spine(t):return np.array([np.sin(t*5)*.22+.0*t,.0+t*1.95,np.cos(t*5)*.16-.1])
+@Q('eel',0,A40,eb,.0155)
+def _(f):
+    T=np.linspace(0,1,15);P_=[spine(t) for t in T];f.add('skin',f.chain(P_,[.46-.2*t+.03*np.sin(t*12) for t in T],.05),.03);f.g['skin']+=.012*np.sin(f.y*34)
+    f.add('belly',f.chain([p+[0,0,.12] for p in P_[1:]],[.36-.16*t for t in T[1:]],.05),.02);f.g['belly']+=.014*np.sin(f.y*46);f.shade(1-.25*ss(.2,.9,np.sin(f.y*46)),['belly'])
+    f.paint('skind',np.sin(f.y*9+2*np.sin(f.x*6)+f.z*4)-.35,['skin']);n=np.sin(f.x*21+1)*np.sin(f.y*19)*np.sin(f.z*20);f.paint('skinl',.52-n,['skin'])
+    # a torn fin all down the back
+    for i in range(13):
+        t=.06+i*.072;p=spine(t);q=p+[0,.14,-.52+.12*t+.06*(i%2)];f.add('fin',f.chain([p+[0,-.06,-.25],p+[0,.06,-.38],q],[.06,.045,.01],.02,flat=(2,1,1)),.05);f.add('finr',f.cone(p+[0,0,-.25],q+[0,.03,-.02],.022,.008),.004)
+    for i in range(6):b=i*1.05;f.add('skind',f.chain([(np.sin(b)*.36,.0,np.cos(b)*.3-.05),(np.sin(b)*.5,-.12,np.cos(b)*.45-.05)],[.16,.08],.04),.06)
+    for s in S:
+        for i in range(4):y=1.5-i*.1;p=spine(y/1.95);f.cut('skin',f.chain([p+[s*.2,.05,.16],p+[s*.31,-.02,.02]],[.02,.02],.01),.01);f.paint('gill',f.chain([p+[s*.2,.05,.16],p+[s*.31,-.02,.02]],[.034,.034],.01),['skin'])
+    # it did not chew
+    p=spine(.42);f.add('belly',f.ell(p+[0,0,.2],(.3,.24,.22)),.08)
+@Q('eel',1,A40,eb,.0115)
+def _(f):
+    f.add('skin',f.chain([(0,-.12,-.18),(0,.06,.0),(0,.14,.3),(0,.12,.66)],[.29,.33,.255,.12],.06),.04);f.add('skin',f.ell((0,.1,.76),(.15,.1,.1)),.04)
+    f.add('skind',f.chain([(0,-.13,-.05),(0,-.2,.24),(0,-.24,.56),(0,-.2,.74)],[.24,.2,.13,.07],.05),.02)
+    # jaws that go back too far
+    f.cut('skin',f.box((0,-.05,.5),(.4,.055,.42),rot=(.06,0,0),rd=.04),.03);f.cut('skind',f.box((0,-.05,.5),(.4,.055,.42),rot=(.06,0,0),rd=.04),.03);f.add('mouth',f.chain([(0,-.06,.0),(0,-.06,.3),(0,-.06,.62)],[.2,.175,.09],.04),.004);f.add('gum',f.chain([(0,-.12,.12),(0,-.12,.4),(.02,-.09,.62)],[.09,.075,.04],.03),.01)
+    for s in S:
+        for i in range(9):
+            u=i/8;x=s*(.23-.13*u);z=.12+.6*u;l=.12+.07*(i%3==1);f.add('teeth',f.cone((x,.03,z),(x*1.04,.03-l,z+.025),.024,.003),.004);f.add('teeth',f.cone((x*.93,-.15,z-.02),(x*.98,-.15+l*.9,z+.02),.022,.003),.004)
+        f.add('skin',f.chain([(s*.12,.32,.22),(s*.25,.35,.36),(s*.28,.27,.52)],[.05,.07,.02],.02),.04);f.add('ink',f.ell((s*.27,.2,.42),(.095,.095,.095)),.006);f.add('ink',f.ell((s*.335,.2,.485),(.02,.05,.022)),.002)
+        f.add('skinl',f.chain([(s*.09,.15,.78),(s*.17,.24,.84),(s*.22,.12,.88)],[.026,.02,.004],.02),.01);f.add('skinl',f.chain([(s*.08,-.27,.6),(s*.12,-.37,.68),(s*.18,-.39,.62)],[.03,.02,.004],.02),.012);f.paint('gill',f.ell((s*.06,.14,.85),(.02,.018,.03)),['skin'])
+        for i in range(4):f.add('fin',f.chain([(s*.26,.08-.07*i,-.05),(s*.4,.14-.1*i,-.2),(s*.5,.16-.13*i,-.34)],[.05,.035,.005],.02),.03)
+    f.paint('skind',np.sin(f.z*12+2*np.sin(f.x*8))-.45,['skin']);f.paint('skinl',.5-np.sin(f.x*24+1)*np.sin(f.y*22)*np.sin(f.z*23),['skin'])
+    for i in range(6):f.add('fin',f.chain([(0,.36-.03*i,.1-.08*i),(0,.5-.02*i,-.02-.09*i)],[.04,.006],.02,flat=(1.8,1,1)),.03)
+def efin(f,s):
+    f.add('skin',f.chain([(0,0,0),(s*.12,.02,-.02)],[.12,.08],.03),.02)
+    for i in range(6):
+        b=1.0-i*.42;q=np.array([s*(.14+.42*np.cos(b)),.3*np.sin(b),-.05]);f.add('finr',f.chain([(s*.06,0,-.02),(q*.5+[s*.04,.02,0]),q*1.06],[.032,.022,.005],.02),.006)
+        if i<5:b2=b-.21;q2=np.array([s*(.12+.33*np.cos(b2)),.235*np.sin(b2),-.05]);f.add('fin',f.chain([(s*.05,0,-.03),q2],[.05,.075],.02,flat=(1,1,4)),.01)
+Q('eel',2,A40,eb,.0095)(lambda f:efin(f,-1));Q('eel',3,A40,eb,.0095)(lambda f:efin(f,1))
+# ---------- the eye in the garden ----------
+lb=dict(petal='#a8485c',petald='#6c2840',petall='#d8788a',leaf='#4c6638',leafd='#2e4430',vein='#8ca458',stem='#54603c',white='#ecdcd0',red='#b8303c',ink='#0e0a12',thorn='#dccba4',lid='#8c3a4c',lash='#2a1420',pod='#6c2840')
+@Q('bloom',0,A40,lb,.0175)
+def _(f):
+    for i in range(9): # leaves with saw edges, folded along the middle
+        b=i/9*6.283+.15;d=np.array([np.sin(b),0,np.cos(b)]);n=np.array([d[2],0,-d[0]]);L=1.02 if i%2 else .86;P_=[d*.12+[0,.12,0],d*L*.5+[0,.24,0],d*L*.8+[0,.13,0],d*L+[0,-.04,0]]
+        u=f.x*d[0]+f.z*d[2];v=f.x*n[0]+f.z*n[2];w=.25*np.sqrt(np.clip((u-.05)/(L-.05),0,1))*np.clip((L+.05-u)/(L*.55),0,1)**.8+.012;h=np.interp(u,[.12,L*.5,L*.8,L],[.12,.24,.13,-.04]);w=w*(1+.16*np.abs(((u*13)%1)-.5)*2)
+        f.add('leaf' if i%2 else 'leafd',np.maximum(np.maximum((np.abs(v)-w)*.7,np.abs(f.y-h-.35*np.abs(v))*.8-.022),np.maximum(.1-u,u-L)),.01)
+        f.add('vein',f.chain(P_[1:],[.022,.018,.006],.02),.012)
+        for k in(-1,1):
+            for q in(.38,.56,.72):p=d*L*q;f.add('vein',f.chain([p+[0,np.interp(L*q,[.12,L*.5,L*.8],[.12,.24,.13]),0],p+d*.08+n*k*.1+[0,np.interp(L*q,[.12,L*.5,L*.8],[.12,.24,.13])+.03,0]],[.012,.005],.01),.006)
+    T=np.linspace(0,1,9);P_=[np.array([np.sin(t*4.4)*.13,.05+t*1.32,.03*np.sin(t*7)]) for t in T];f.add('stem',f.chain(P_,[.27-.1*t for t in T],.05),.04);a=np.arctan2(f.x,f.z);f.g['stem']+=.022*np.sin(a*3+f.y*11);f.shade(1-.3*ss(.2,.9,np.sin(a*3+f.y*11)),['stem'])
+    for i in range(16):t=.1+i*.055;p=np.array([np.sin(t*4.4)*.13,.05+t*1.32,0]);b=i*2.4;r=.25-.09*t;f.add('thorn',f.chain([p+[np.sin(b)*r,0,np.cos(b)*r],p+[np.sin(b)*(r+.07),.02,np.cos(b)*(r+.07)],p+[np.sin(b)*(r+.13),.08,np.cos(b)*(r+.13)]],[.04,.026,.003],.01),.012)
+    for b,y in((1.2,.62),(-1.9,.85)):d=np.array([np.sin(b),0,np.cos(b)]);f.add('stem',f.chain([d*.15+[0,y-.1,0],d*.36+[0,y+.06,0]],[.05,.035],.02),.03);f.add('white',f.ell(d*.44+[0,y+.1,0],(.1,.1,.1)),.005);f.add('ink',f.ell(d*.53+[0,y+.1,0],(.032,.045,.032)),.003);f.add('lid',f.ell(d*.42+[0,y+.15,0],(.108,.075,.108)),.01)
+@Q('bloom',1,A40,lb,.0155)
+def _(f):
+    c=np.array([0,.2,0]);a=np.arctan2(f.x,f.y-.2)
+    for ring,(n,R0,R1,z0,z1,m) in enumerate(((11,.34,.98,-.1,.02,'petald'),(10,.32,.8,-.02,.16,'petal'))):
+        for i in range(n):
+            b=(i+.5*ring)/n*6.283;d=np.array([np.sin(b),np.cos(b),0]);v=np.array([d[1],-d[0],0]);X=f.x*d[0]+(f.y-.2)*d[1];Yv=f.x*v[0]+(f.y-.2)*v[1];q=np.clip((X-R0)/(R1-R0),0,1);w=(.13+.12*np.sin(np.clip(q*1.25,0,1)*2.7))*np.clip((1.04-q)*5,0,1)**.5+.0;Z=z0+(z1-z0)*q**2+.1*np.sin(q*3)-.9*Yv*Yv*(1-q)
+            f.add(m,np.maximum(np.maximum((np.abs(Yv)-w)*.75,np.abs(f.z-Z)*.8-.03),np.maximum(R0-.1-X,X-R1)),.012);f.paint('petall' if ring else 'petal',np.maximum(np.maximum(np.abs(Yv)-.018*(1.1-q),np.abs(f.z-Z)-.07),np.maximum(R0-X,X-R1*.86)),[m])
+    f.add('lid',f.ell((0,.2,-.04),(.5,.5,.2)),.02);f.add('stem',f.chain([(0,-.3,-.05),(0,-.02,-.14),(0,.2,-.16)],[.17,.23,.26],.05),.05)
+    f.add('white',f.ell((0,.2,.12),(.425,.425,.4)),.004)
+    for i in range(13): # veins, all heading for the middle
+        b=i/13*6.283+.2;P_=[]
+        for k in range(4):r=(.4-.06*k);z=.12+.4*np.sqrt(max(0,1-(r/.425)**2));b2=b+.13*np.sin(i*3+k*2.2);P_.append((np.sin(b2)*r,.2+np.cos(b2)*r,z))
+        f.paint('red',f.chain(P_,[.016,.012,.009,.004],.01),['white'])
+    f.add('ink',f.ell((0,.2,.535),(.058,.165,.05)),.003)
+    # lids, not quite shut, and lashes that bite
+    for up in(1,-1):
+        P_=[(np.sin(k)*.45,.2+up*(.17+.27*np.cos(k)),.16+.25*np.cos(k)) for k in np.linspace(-1.5,1.5,9)];f.add('lid',f.chain(P_,[.05,.075,.09,.1,.105,.1,.09,.075,.05],.03),.02)
+        for i,k in enumerate(np.linspace(-1.25,1.25,11)):p=np.array([np.sin(k)*.45,.2+up*(.17+.27*np.cos(k)),.2+.25*np.cos(k)]);f.add('thorn' if up<0 else 'lash',f.chain([p,p+[np.sin(k)*.03,-up*.06,.1],p+[np.sin(k)*.06,(-up*.13 if up<0 else .06),.17]],[.026,.02,.003],.01),.008)
+def barm(f,s):
+    P_=[(0,0,0),(s*.3,.16,.03),(s*.62,.1,.1),(s*.92,.22,.18),(s*1.12,.12,.28)];f.add('stem',f.chain(P_,[.1,.085,.075,.065,.06],.04),.03)
+    for i in range(8):x=.12+i*.125;f.add('thorn',f.chain([(s*x,.12+.03*np.sin(i),.05+.1*x),(s*(x+.03),.22*(1 if i%2 else -.35)+.06,.05+.12*x)],[.032,.004],.01),.012)
+    h=np.array([s*1.17,.08,.33]) # a trap at the end
+    for up in(1,-1):
+        f.add('pod',f.ell(h+[s*.04,up*.07,.03],(.17,.07,.17),(up*-.35,0,0)),.012);[f.add('thorn',f.chain([h+[np.sin(k)*.15+s*.04,up*.05,.03+np.cos(k)*.15],h+[np.sin(k)*.18+s*.04,-up*.03,.05+np.cos(k)*.19]],[.018,.003],.01),.005) for k in np.linspace(-1.5,1.5,7)]
+    f.add('red',f.ell(h+[s*.04,0,.03],(.13,.05,.13)),.004);f.add('leaf',f.chain([(s*.5,.14,.08),(s*.52,.02,.2),(s*.56,-.1,.26)],[.03,.09,.008],.02,flat=(1,1.5,1)),.01)
+Q('bloom',2,A40,lb,.0125)(lambda f:barm(f,-1));Q('bloom',3,A40,lb,.0125)(lambda f:barm(f,1))

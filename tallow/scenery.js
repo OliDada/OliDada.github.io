@@ -5,7 +5,13 @@ const hs=(a,b=0,c=0)=>{const v=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;
 const lumpG=(r,k=.14,n=9,s=1,cut=0)=>{const b=new T.SphereGeometry(r,n,Math.max(3,n*.7|0),0,TAU,0,cut?2.1:Math.PI),p=b.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),q=1+(hs(Math.round(x/r*40)+s,Math.round(y/r*40),Math.round(z/r*40))-.5)*2*k;p.setXYZ(i,x*q,y*q,z*q)}b.computeVertexNormals();return b};
 const shadeOf=(cs,d)=>cs[d<.05?0:d<.62?1:2];
 // L: lumps [x,y,z,r]; cs: dark, middle, light; n: tufts per lump
-function foliage(g,L,cs,n=9,fl=.8,size=.32){const ms=cs.map(c=>mat(c));L.forEach(([x,y,z,r],j)=>{mesh(lumpG(r,.1,7,j+3),ms[j%2?1:0],x,y,z,g).scale.y=fl;for(let i=0;i<n;i++){const u=1-(i+.5)/n*1.55,a=i*2.4+j,w=Math.sqrt(Math.max(0,1-u*u)),X=x+Math.sin(a)*w*r*.86,Y=y+u*r*.86*fl,Z=z+Math.cos(a)*w*r*.86;if(L.some((q,k)=>k!=j&&Math.hypot(X-q[0],(Y-q[1])/fl,Z-q[2])<q[3]*.72))continue;const o=mesh(lumpG(r*size*(.8+hs(i,j)*.5),.16,5,i,1),shadeOf(ms,.45*Math.sin(a)*w*.6+u*.85+.3*Math.cos(a)*w*.6),X,Y,Z,g);o.scale.y=.8;o.rotation.y=i}})}
+// Leaves lie over each other like tiles, tips down and a little out, so the edge of a bush is ragged and never a line
+const leafG=(l,w)=>{const P=[0,0,0, w,l*.45,0, 0,l*.5,l*.2, 0,0,0, 0,l*.5,l*.2, -w,l*.45,0, 0,l*.5,l*.2, w,l*.45,0, 0,l,0, 0,l*.5,l*.2, 0,l,0, -w,l*.45,0],b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(P,3));b.computeVertexNormals();return b};
+const LM_=new T.Matrix4(),LN_=new T.Vector3(),LD_=new T.Vector3(),LX_=new T.Vector3();
+function foliage(g,L,cs,n=9,fl=.8,size=.32){const ms=cs.map(c=>mat(c));L.forEach(([x,y,z,r],j)=>{mesh(lumpG(r*.94,.1,7,j+3),ms[0],x,y,z,g).scale.y=fl;const N_=Math.round(8+n*r*3.4),s=clamp(r*.62,.2,.44);
+ for(let i=0;i<N_;i++){const u=1-(i+.4)/N_*1.6,a=i*2.4+j+hs(i,j)*.5,w=Math.sqrt(Math.max(0,1-u*u)),X=Math.sin(a)*w,Z=Math.cos(a)*w,px=x+X*r*.9,py=y+u*r*.9*fl,pz=z+Z*r*.9;if(L.some((q,k)=>k!=j&&Math.hypot(px-q[0],(py-q[1])/fl,pz-q[2])<q[3]*.8))continue;
+  LN_.set(X,u/fl,Z).normalize();const t=hs(j,i,2)*1.6-.8;LD_.set(X*.6+Z*t,-1+u*.5,Z*.6-X*t);LD_.addScaledVector(LN_,-LD_.dot(LN_)).normalize().addScaledVector(LN_,.42).normalize();LX_.crossVectors(LD_,LN_).normalize();LN_.crossVectors(LX_,LD_);
+  const o=mesh(leafG(s*(.85+hs(i,j)*.45),s*.4),shadeOf(ms,.4*X*.6+u*.8+.3*Z*.6+(hs(i,j,4)-.5)*.35),0,0,0,g);LM_.makeBasis(LX_,LD_,LN_);o.quaternion.setFromRotationMatrix(LM_);o.position.set(px-LD_.x*s*.45,py-LD_.y*s*.45,pz-LD_.z*s*.45)}})}
 const trunkB=(g,c,h,r,x=0,z=0)=>{const m=mat(c);mesh(lathe([r*1.9,0],[r*1.2,h*.12],[r,h*.4],[r*.8,h]),m,x,0,z,g);for(let i=0;i<4;i++){const a=i*1.57+.5,q=mesh(cone0(r*.5,r*2.6),m,x+Math.sin(a)*r*1.3,r*.35,z+Math.cos(a)*r*1.3,g);q.rotation.set(Math.cos(a)*1.25,0,-Math.sin(a)*1.25)}return m};
 const cone0=(r,h,n=5)=>new T.ConeGeometry(r,h,n);
 const limb=(g,m,x,y,z,l,rx,rz,r)=>{const o=mesh(cyl(r*.55,r,l,6),m,x,y,z,g);o.rotation.set(rx,0,rz);return o};
@@ -36,7 +42,7 @@ const wellB=(st,ro)=>grp(g=>{const m=mat(st);for(let r=0;r<3;r++)for(let i=0;i<9
 // ---------- things in the way ----------
 const G3=['#a4a4a4','#d8d8d8','#ffffff'];
 // low growth that sits along an edge, and the big rounded shrub that fills a square
-const clumpB=()=>grp(g=>foliage(g,[[0,.14,0,.54],[.42,.07,.2,.42],[-.4,.1,-.2,.44]],G3,6,.8,.37));
+const clumpB=()=>grp(g=>foliage(g,[[0,.12,0,.5],[.4,.03,.18,.38],[-.36,.06,-.2,.4]],G3,9,.86));
 const shrubB=()=>grp(g=>{foliage(g,[[0,.48,0,.56],[.3,.4,.26,.42],[-.3,.42,.2,.42],[.26,.44,-.3,.4],[-.24,.46,-.28,.42],[.02,.92,0,.42]],G3,9,.92);[[.5,.62,.32],[-.12,.72,.62],[.3,1.12,.25],[-.35,1.0,.3],[.62,.35,-.05],[.12,.34,.66]].forEach(([x,y,z],i)=>glo(g,ball(.05,5),i%3?'#f0e2c4':'#f9c84a',x,y,z))});
 const softB=()=>grp(g=>{const m=mat('#fff'),d=mat('#d0d0d4');for(const[x,y,z,r,k]of[[0,.02,0,.55,0],[.42,-.02,.2,.42,1],[-.4,0,-.2,.45,0],[.12,.12,-.2,.38,1]])mesh(lumpG(r,.07,7,r*9),k?d:m,x,y,z,g).scale.y=.72});
 const rockB=(c,top,em)=>grp(g=>{const m=mat(c[0]),d=mat(c[1]),l=mat(c[2]);[[0,.34,0,.6,m,1.0],[.34,.22,.3,.38,d,.9],[-.36,.26,.22,.36,l,.9],[.2,.3,-.36,.36,d,.9],[-.1,.74,-.05,.4,l,.85]].forEach(([x,y,z,r,q,s],i)=>{const o=mesh(lumpG(r,.2,6,i*7+2),q,x,y,z,g);o.scale.y=s;o.rotation.y=i});if(top){const t=mat(top);for(const[x,y,z,r]of[[-.1,.98,-.05,.33],[.3,.5,.26,.24],[-.38,.5,.2,.22],[.12,.86,.2,.2]])mesh(lumpG(r,.12,7,r*9),t,x,y,z,g).scale.y=.42}if(em)for(let i=0;i<9;i++){const a=i*2.4;glo(g,ball(.045,5),i%2?'#f07838':'#ffb03c',Math.sin(a)*.5,.15+(i%4)*.16,Math.cos(a)*.5)}});

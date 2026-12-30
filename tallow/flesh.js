@@ -33,7 +33,7 @@ function sculpted(k){const s=SCULPT[k],g=new T.Group();g.sc=s;g.hide=[];g.t0=0;
  const a=g.arm=new T.Group();a.rotation.order='YXZ';a.position.y=1.06;g.add(a);g.sl=[-1,1].map(s=>{const m=new T.Group();m.side=s;g.add(m);return m});
  const sl=g.slash=new T.Mesh(new T.RingGeometry(.01,.02,3),FXM('#fff'));sl.visible=false;a.add(sl);X.glow?.(g,h);return g}
 // what is not in the sculpture: the colour of the hands, where a hat sits, and what glows
-const SC_={wick:{},hazel:{hand:'#b98468'},barley:{hand:'#a8845a'},corbin:{hand:'#c08c6a'},agnes:{hand:'#c8a08a'},tinder:{hand:'#cc9470'},motley:{hand:'#ded6c6'},forty:{hand:'#d8ccb4',glow(g,h){for(const s of[-1,1])glo(h,ball(.017,7),'#ffd968',s*.094,.1,.142)}},vane:{hand:'#c89478'},digby:{hand:'#c88e74'},bramble:{hand:'#a88a68'},pell:{hand:'#d8b078'}};
+const SC_={wick:{},hazel:{hand:'#b98468'},barley:{hand:'#a8845a'},corbin:{hand:'#c08c6a'},agnes:{hand:'#c8a08a'},tinder:{hand:'#40363a'},motley:{hand:'#ded6c6'},forty:{hand:'#d8ccb4',glow(g,h){for(const s of[-1,1])glo(h,ball(.017,7),'#ffd968',s*.094,.1,.142)}},vane:{hand:'#c89478'},digby:{hand:'#a3a890'},bramble:{hand:'#a88a68'},pell:{hand:'#d8b078'}};
 // ---------- bending ----------
 const _u=new T.Vector3(0,1,0),_a=new T.Vector3(),_b=new T.Vector3(),fv=()=>new T.Vector3(),fS=fv(),fH=fv(),fE=fv(),fW=fv(),fD=fv(),fP=fv(),fX=fv(),fY=fv(),fZ=fv(),fM=new T.Matrix4();
 function bendLeg(l){const m=l.fm,r=m.rest,P=m.geometry.attributes.position,N=m.geometry.attributes.normal,p=P.array,n=N.array,A=r.P,B=r.N;const k=l.kn,f=l.ft||0;if(l.lk!=null&&Math.abs(l.lk-k)+Math.abs(l.lf-f)<.002)return;l.lk=k;l.lf=f;const Y=-.43,Z=-.79;
