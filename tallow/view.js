@@ -22,7 +22,7 @@ const FLY=[NAIL,KNIFE,STONE_,PAGE,OILP,ARROW,WOOL,SPIKE,BEAD,BUG,WING],cA=new T.
 function comet(x,y,z,vx,vz,r,c,t,n=4){const l=Math.hypot(vx,vz)||1,ux=vx/l,uz=vz/l,dk='#'+cA.set(c).multiplyScalar(.5).getHexString(),w=1+Math.sin(t*26+x*3)*.08;for(let i=n;i>0;i--){const k=1-i/(n+1.2),j=Math.sin(t*22+i*1.7+z)*.07*i*r*2;im(orbM,x-ux*i*r*.78+uz*j,y+i*.02,z-uz*i*r*.78-ux*j,0,r*k*w,r*k*w,r*k*w,i>n/2?dk:c)}im(orbM,x,y,z,0,r*w,r*w,r*w,c);const q=r*.62;im(orbM,x+BK_.x*q+ux*r*.12,y+BK_.y*q,z+BK_.z*q+uz*r*.12,0,r*.62,r*.62,r*.62,'#fff6dc')}
 function drawShots(t){orbM.count=waveM.count=0;for(const m of FLY)for(const q of m)q.count=0;drawSpec(t);
  for(const s of shots){const f=Math.atan2(s.vx,s.vz),r=s.r;im(shadeM,s.x,.03,s.z,0,r*.8,1,r*.8,'#ffffff');
-  if(s.arrow)put(ARROW,s.x,.9,s.z,f,1.15,0,t*9,norm1);else if(s.wool)put(WOOL,s.x,r+.05+Math.abs(Math.sin(t*7+s.x+s.z))*.18,s.z,f,r*1.05,t*9,0,cA.set('#e8e0d0'));
+  if(s.lk)lookShot(s,t,f);else if(s.arrow)put(ARROW,s.x,.9,s.z,f,1.15,0,t*9,norm1);else if(s.wool)put(WOOL,s.x,r+.05+Math.abs(Math.sin(t*7+s.x+s.z))*.18,s.z,f,r*1.05,t*9,0,cA.set('#e8e0d0'));
   else if(s.c=='#c0e8ff')put(SPIKE,s.x,.9,s.z,f,r*.95,0,t*8,cA.set(s.c));else if(s.c=='#c0cacc')put(SPIKE,s.x,.9,s.z,t*13,r*.8,0,0,cA.set('#b9c0c4'));
   else comet(s.x,.9,s.z,s.vx,s.vz,r*1.05,s.c,t,4)}
  for(const s of mine){if(s.lid!=null)continue;const c=s.c,r=s.r,vx=Math.sin(s.f),vz=Math.cos(s.f);
@@ -145,7 +145,7 @@ function draw(dt,t){
  oc.clearRect(0,0,RW,RH);for(const e of E)if(e.hp>0&&!e.b.boss&&e.k!='dummy'&&(e.seen-=dt)>0){const[x,y]=scr(e.x,2*e.s+.2+e.y,e.z),w=e.champ?22:14;oc.fillStyle='#0b0a14';oc.fillRect(x-w/2-1|0,y|0,w+2,4);oc.fillStyle=e.champ?'#f9ad3a':'#d8ccae';oc.fillRect(x-w/2|0,(y|0)+1,Math.ceil(w*e.hp/e.mx),2)}
  for(const n of nums){n.t+=dt;const[x,y]=scr(n.x,n.y,n.z);const u=Math.min(1,n.t*1.5);digits(n.v,x+(n.dx||(n.dx=rnd(9,-9)))*u,y-22*u*(1.7-u)+4,n.t<.05?'#ffffff':n.c,n.big?(n.t<.1?3:2):n.t<.06?2:1)}nums=nums.filter(n=>n.t<(n.big?.75:.55));
  if(!cere)for(const s of stuff)if((s.life||s.price)&&!s.gone&&!s.hid&&Math.abs(s.x-me.x)<26&&Math.abs(s.z-me.z)<26){const[x,y]=scr(s.x,.1,s.z);priceTag(x,y+11,s.life||s.price,!!s.life,s.life||P.gold>=s.price)}
- const rc=el.getBoundingClientRect();for(const w of words){w.t+=dt;const[x,y]=scr(w.x,2.6,w.z);w.o.style.transform=`translate(${x*rc.width/RW|0}px,${(y-w.t*22)*rc.height/RH|0}px) translate(-50%,-100%)`;if(w.t>1){w.o.remove();w.dead=1}}if(bub){const[x,y]=scr(me.x,2.75+me.y,me.z);bub.o.style.transform=`translate(${clamp(x*rc.width/RW,90,innerWidth-90)|0}px,${y*rc.height/RH|0}px) translate(-50%,-100%)`;bub.o.style.visibility=sayT>-.3?'hidden':'';if(sayT<=-.3&&(bub.t-=dt)<0){bub.o.remove();bub=null}}for(let i=words.length;i--;)if(words[i].dead)words.splice(i,1)}
+ const rc=el.getBoundingClientRect();for(const w of words){w.t+=dt;const[x,y]=scr(w.x,2.6,w.z);w.o.style.transform=`translate(${x*rc.width/RW|0}px,${(y-w.t*22)*rc.height/RH|0}px) translate(-50%,-100%)`;if(w.t>1){w.o.remove();w.dead=1}}if(bub){const q_=bub.e||me,[x,y]=scr(q_.x,(bub.e?3.3:2.75)+q_.y,q_.z);bub.o.style.transform=`translate(${clamp(x*rc.width/RW,90,innerWidth-90)|0}px,${y*rc.height/RH|0}px) translate(-50%,-100%)`;bub.o.style.visibility=sayT>-.3?'hidden':'';if(sayT<=-.3&&(bub.t-=dt)<0){bub.o.remove();bub=null}}for(let i=words.length;i--;)if(words[i].dead)words.splice(i,1)}
 const potQ=[];
 
 // gates come up out of the ground when a fight begins and sink back when it is over, and so does what blocks the road on
