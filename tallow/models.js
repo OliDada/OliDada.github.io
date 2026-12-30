@@ -71,5 +71,6 @@ const K_={
 };
 // put one creature on screen
 const mB=new T.Matrix4(),mP=new T.Matrix4(),mR=new T.Matrix4(),eu=new T.Euler();
-function pose(k,x,y,z,ry,sx,sy,sz,lean,roll,c,an){D.position.set(x,y+up(x,z,y),z);D.rotation.set(lean,ry,roll,'YXZ');D.scale.set(sx,sy,sz);D.updateMatrix();mB.copy(D.matrix);for(const p of K_[k]){if(an[p.r]===false||p.r[0]=='h'&&p.r[1]>1&&!an[p.r])continue;mP.multiplyMatrices(mB,p.p);const a=an[p.r];if(a){mR.makeRotationFromEuler(eu.set(a[0],a[1]||0,a[2]||0));mP.multiply(mR)}for(const q of p.m){const i=q.count;if(i>=q.instanceMatrix.count)continue;q.setMatrixAt(i,mP);q.setColorAt(i,c);q.count=i+1}}}
+const toadH_=new T.Matrix4();
+function pose(k,x,y,z,ry,sx,sy,sz,lean,roll,c,an){D.position.set(x,y+up(x,z,y),z);D.rotation.set(lean,ry,roll,'YXZ');D.scale.set(sx,sy,sz);D.updateMatrix();mB.copy(D.matrix);for(const p of K_[k]){if(an[p.r]===false||p.r[0]=='h'&&p.r[1]>1&&!an[p.r])continue;mP.multiplyMatrices(mB,p.p);const a=an[p.r];if(a){mR.makeRotationFromEuler(eu.set(a[0],a[1]||0,a[2]||0));mP.multiply(mR)}if(k=='btoad'&&p.r=='h')toadH_.copy(mP);for(const q of p.m){const i=q.count;if(i>=q.instanceMatrix.count)continue;q.setMatrixAt(i,mP);q.setColorAt(i,c);q.count=i+1}}}
 const eachPart=f=>{for(const k in K_)for(const p of K_[k])for(const q of p.m)f(q)};

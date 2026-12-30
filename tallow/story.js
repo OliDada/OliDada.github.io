@@ -69,4 +69,4 @@ function gearHit(e,cr,direct){if(!direct)return;if(has('eel')&&++hitN%5==0){let 
 const gearMult=()=>(has('medal')?1+Math.min(.45,.03*(me.skT>0?me.sk_:0)):1)*(has('skates')?1+(me.gl_||0)*.3:1);
 function gearStep(dt){if(has('skates')){const v=Math.hypot(me.vx,me.vz),f=Math.atan2(me.vx,me.vz);if(v>3&&Math.abs(wrap(f-(me.glF??f)))<.6)me.gl_=Math.min(1,(me.gl_||0)+dt*.7);else me.gl_=Math.max(0,(me.gl_||0)-dt*2.5);me.glF=f;if(me.gl_>.6&&Math.random()<dt*20)spray(me.x,.06,me.z,'#e4f4fa',1,1.4,.1,.6)}
  for(const s of snares){s.t-=dt;if(s.t<0)continue;for(const e of foes(s.x,s.z,.8))if(!e.b.boss&&!e.b.air){s.t=-1;smite(e,1.6,0,0,0,0,{lift:3});e.froz=Math.max(e.froz||0,2);SND.clank();ring(s.x,s.z,.2,1.3,.2,'#e0d8c8');break}}snares=snares.filter(s=>s.t>0)}
-const drawSnares=()=>{for(const s of snares)im(haloM,s.x,.03,s.z,.4,.75*Math.min(1,s.t),1,.75*Math.min(1,s.t),'#8fb04a')};
+let drawSnares=()=>{for(const s of snares)im(haloM,s.x,.03,s.z,.4,.75*Math.min(1,s.t),1,.75*Math.min(1,s.t),'#8fb04a')};

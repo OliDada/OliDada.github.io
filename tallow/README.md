@@ -39,6 +39,7 @@ one new piece of gear on the road (`GIFT`).
 | `view.js`, `ui.js` | Hero animation (`SWING`, `heroPose`), projectiles (`drawShots`), each frame; HUD, map, menus, hero picker |
 | `worlds.js` | Every place by name (`WORLD`), which road leads where (`NEXT`, `UNL`, `exitsOf`), signs, and the rule each newer place has (`ruleStep`) |
 | `beasts.js` | Who lives in the newer places: 14 enemies and seven bosses |
+| `marks.js` | What being trapped, frozen, burnt, dizzy or stuck looks like |
 | `story.js` | Openings and endings (`TALE`), omens (`OMENS`), what a win opens, and what the newest gear does |
 | `more-foes.js` | Nine more enemies with their thinking (`AI`), and the second boss of every region |
 | `growth.js` | The Shift special of each hero (`SPEC`), the choice of three every third level (`BOON`), and the man who sells gear for life after a boss (`dealer`) |
@@ -149,6 +150,20 @@ In `SC_` (flesh.js) a person can have `fs` (how big the hands are) and `keep` (t
 **Designing a person**: one idea you can say in one word (a candle, a goose, a weathercock), one big shape, two or three flat colours, one strong face. Nothing hung on it, no patches, no texture. The family people should be the plainest possible picture of their family.
 
 **Capes** are `bendCloth` in `flesh.js`: a chain that hangs from the shoulders. A `cloak` in a sculpture can be anything that should hang and trail (Hazel's is the two ends of a scarf). Keep hems nearly straight, rags look like spikes from the front.
+
+## What it is about: the candle (chosen, not built yet)
+The village has one great candle. While it burns, everything is awake: snowmen, scarecrows, weathercocks, nutcrackers. It is burning
+down. The custom is that somebody walks to the end of the road and lights a new one, or they all go back to being things.
+
+- The further along the road, the nearer the candle, and the longer things have been awake. That is why it gets stranger. A boss is a thing that has been awake far too long.
+- Gear wakes up when somebody wears it. That is why it grows onto you.
+- Some of them are people: Corbin, Abel, Agnes, Digby and Motley. The rest truly are what they look like, never a person in a costume.
+- Forty-One is the forty-first sheep, who stood up on two legs one day and left. Tallow is the town that makes the candles and keeps them.
+- The end, in two parts. First whoever got there last time (your last win, `chair.js`) will not let go. Then the candle itself gets up: huge, wax, with a flame for a head. It is its own health bar, so it gets shorter as you hurt it, the floor fills with wax, and it gets faster. Then you light a new one, and it starts over on Buttercup Hill.
+- Say very little of this in words. Nothing Icelandic. This replaces the lost things and the count.
+
+## Caught, frozen, burning, dizzy, stuck
+`marks.js` draws these on the body: a steel trap that snaps shut, ice that grows and breaks, flames, stars, wax round the feet. A new state gets a thing you can see there, never only a tint or a circle on the ground. A limb that comes out of a body needs `hand:` (a point on the body), or it stays behind when the body moves.
 
 ## The one in the chair (being tried out)
 `chair.js`, only in the boss room for now. Whoever wins sits down, and the next last boss is them. A sitter is a hero, what they wear, a spell, and how many pieces they have lost. `chAs(G, fn)` swaps the sitter in for the hero while `fn` runs, so `dress` and `heroPose` draw them with their real gear and real swings. What they carry becomes attacks, never strength: `WAYS` (weapon, every weapon needs one), `KINS` (the family they have most of), `SAYS` (spell), `TURNS` (Shift, gone with the boots). `chLift` is every windup: the real swing, held long enough to read. Losing to them takes a piece, in the order of `chOrder`. The boss room remembers who sat last under `tallow-chair`. To make it the real ending: put `chair` in a region's `boss`, save the sitter in `META`, and give the first journey somebody to find there.

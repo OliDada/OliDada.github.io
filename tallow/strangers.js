@@ -124,7 +124,9 @@ PG('dball_',2,g=>{mesh(ball(1,18),W2_,0,0,0,g);for(let i=0;i<34;i++){const a=i*2
 // ---- the Drowned Meadow: whatever is behind you goes in as well. Try a beehive
 ground('btoad',r=>{flood(r,6,'lily_',.75);setThings(r,'bhive',5,{rad:.5,R0:3.6,R1:6.6,ways:3.4,c:['#d8a848','#a87830','#e8c868']})});
 const gulp=function*(e,t){word(e.x,e.z,'In you go');e.want=1;tone(300,90,t,.25,'sawtooth');noise(t,900,.25,300);e.hold=1;for(let q=0;q<t;q+=.02){yield .02;const f=toMe(e);e.f=f;const d=Math.hypot(me.x-e.x,me.z-e.z);if(!me.leap&&d>e.r+.4)move(me,-Math.sin(f)*.068,-Math.cos(f)*.068,.36);if(Math.random()<.6){const a=f+rnd(.7,-.7),D=rnd(8,3);const s=spray(e.x+Math.sin(a)*D,.4,e.z+Math.cos(a)*D,'#c8f0ff',1,1,.13,1)}if(d<e.r+.95){hurt(e.d*1.3);shove(f,20);SND.pot();break}}e.hold=0;e.want=-1;fan(e,mad(e)?11:7,.2,8,{c:'#7cc8d8',r:.34});SND.slam();yield .3;opening(e,1.9,'Out of puff');yield 1.9};
-const lick=(e,n)=>limbOut(e,n,{look:'tong',on:'bhive',w:'A mouthful of bees',t:3.7,v:26,len:10.5,h0:1.2});
+// inside her mouth, wherever her head is at the moment
+const gu_=new T.Vector3(),gullet=e=>{gu_.set(0,-.02,.42).applyMatrix4(toadH_);if(Math.hypot(gu_.x-e.x,gu_.z-e.z)>4)return[e.x,1.2,e.z];return[gu_.x,gu_.y-hgt(gu_.x,gu_.z),gu_.z]};
+const lick=(e,n)=>limbOut(e,n,{look:'tong',on:'bhive',w:'A mouthful of bees',t:3.7,v:26,len:10.5,h0:1.2,hand:gullet});
 DU('btoad',function*(e){yield*leaps(e,3);yield*lick(e,3);yield*stalk(e,.8);yield*gulp(e,2.2);yield*rainOn(e,7,'#7cc8d8');yield*lick(e,3)},'Bigger',function*(e){for(let i=0;i<7;i++){e.s*=1.035;e.sq=.3;SND.pot();yield .1}if(lake)lake.want=1},
  function*(e){yield*leaps(e,4);yield*lick(e,4);yield*gulp(e,2.8);yield*dive_(e,2);yield*lick(e,4);yield*rainOn(e,11,'#7cc8d8')});
 // ---- Shearing Day: he cannot walk past a high striker
