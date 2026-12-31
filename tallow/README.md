@@ -199,3 +199,7 @@ Every flame that stands somewhere is one material, `FLAME` in render.js: a drawi
 `choice.js`. Every free find is `trio(x, z, options)`: three pieces on pedestals, one to keep. One suits the family you have most of, one fits a place with room, one is anything. `s.tri` ties them together and is saved. About five pieces a region, the smith included. `purse:1` on a chest means gold and a potion, no gear. Under the counter: once per region.
 The table at the end of `choice.js` keeps the weapons in reach of each other: from afar you hit one enemy harder, up close you hit a crowd.
 `body.fg` is set while a fight is on. What you wear, the twist and most of the text hide.
+
+## Camps and landmarks
+`camps.js`. `CAMP_[region]` says what the camp is made of (`tent`, `barrel`; the shapes are in `H` and `B`) and what flies off when it breaks. In the code they are still `tent` and `barrel`; `look_` picks the shape. `L` has the landmarks. A place in `PLACES` with `big:1` is always part of its region and always the third on the way, with the treasure. `RIM_`: a lit edge on creatures where the ground is dark. `COAT_`: a colour over an enemy, by region.
+A changed ground plan needs a new `P.v` (gear.js, save.js), or saved journeys grow back wrong.
