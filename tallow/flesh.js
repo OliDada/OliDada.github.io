@@ -56,6 +56,7 @@ function bendArm(m,S_,E_,W_,th){const r=m.rest,P=m.geometry.attributes.position,
   n[i]=ax*a+(v*bx_+w*dx)*b+(v*cx+w*ex)*c;n[i+1]=ay*a+(v*by+w*dy)*b+(v*cy+w*ey)*c;n[i+2]=az*a+(v*bz+w*dz)*b+(v*cz+w*ez)*c}P.needsUpdate=N.needsUpdate=true}
 const elbow=(S_,W_,s,out)=>{fD.subVectors(W_,S_);const d=Math.max(.12,fD.length()),k=Math.max(1,d/.616),a=.3*k,b=.32*k,x=(a*a-b*b+d*d)/(2*d),h=Math.sqrt(Math.max(0,a*a-x*x));fD.normalize();fP.set(s*.62,-1,-.45);fP.addScaledVector(fD,-fP.dot(fD));if(fP.lengthSq()<1e-4)fP.set(s,0,0);fP.normalize();return out.copy(S_).addScaledVector(fD,x).addScaledVector(fP,h)};
 // everything about one person, after the game has said where legs, arms, head and cape should be
+const BOOK_=[[-.06,-.1,.56],[.66,-.09,.56]]; // where the hands go under an open book (turns.js)
 function flesh(g,dt=0,up=g.upA){if(!g.sc)return;worn_(g);const t=performance.now()/1000,L=g.legs;
  L.forEach((l,i)=>{const a=l.rotation.x,v=dt?clamp((a-l.th)/dt,-14,14):0;l.th=a;const want=l.kw!=null?l.kw:.1+clamp(-v*.11,0,1.15)+Math.max(0,-a-.55)*1.75;l.kn=dt?l.kn+(want-l.kn)*Math.min(1,dt*(l.kw!=null?45:22)):.1+Math.max(0,-a-.55)*1.75;l.ft=-clamp((a+l.kn)*.55,-.5,.6);if(l.fm.visible)bendLeg(l)});
  if(g.tunic.visible)bendTrunk(g.tunic,L[0].rotation.x,L[1].rotation.x,Math.sin(t*2.1)*.025);if(g.cloth&&g.cape.parent)bendCloth(g,g.cloth,t);
