@@ -222,6 +222,8 @@ The Counting House's people (`keeper`, `clerk`, `scales`) and the Last Page (`WO
 
 `turns.js`: how the big moves look. Hazel's three blows (`thr`: the line a thrust leaves in the air; the shaft slides through her hands in `heroPose`) and her leap after the spear (`hzT`), Barley as loose straw (`sw_`), Abel's ewe and the flock that runs round him while he spins, the Candlestaff's flames, gob and whole candle (`gobs`, `cands`), Forty-One's punches (`jabs`) and the ram he turns into (`fram`), the fishing line (`reels`), the mount that runs on into a fight without you (`freeR`, drawn by `ridePose` with nobody on it), the wooden cross Pell hangs people from (`pup`, `PEG`: where the strings sit), Sister Agnes' window (`win_`, `drawHoly`), what comes up out of a chest (`fromBox`, `drawBoxed`), what you hold in front of you to block (`held_`), and the barrow, the basket and the sledge. Sculpted parts: `sculpting/w_rides.py`, packed in `rides.js`. Camps are pitched off the path (`offPath`). At a crossroads the road that was left out last time is always there the next (`META.miss`).
 
+`arenas.js` also closes the ground behind those tall things (`BACK`, read by `free` in world.js), because nobody could be seen there. Doors and exits keep their way through.
+
 `arenas.js`: what stands round the other bosses (`ARENA`, one line each), how far the view moves back, and the light. Shapes: `sculpting/w_arena.py`, packed in `arena-shapes.js`.
 In the boss room it is the last entry.
 

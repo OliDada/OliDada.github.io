@@ -6,7 +6,7 @@ const THEMES=[
   stone:['#8a8878','#7e7c6e','#96937f','#75735f'],floor:'grass',gr:['#5f7f34','#587830','#688a3a','#86a24a','#44602a'],path:['#a8855a','#8f6e48'],moss:.8,wall:'hedge',leaf:['#2f4a28','#3f6030','#56783a','#7f9c3c'],bud:['#f0e2c4','#f9c84a'],top:'leaf',cap:'#4c6c32',soil:['#7d5a3e','#6a4a34','#8f6a48'],fr:'#5f7f34',win:0,
   sky:'#7f9c3c',ground:['#4c6c32','#5a7c38','#6e8f42','#a8b45c'],flow:0,scale:.085,dep:4,hemi:['#e4ecd8','#6a7a4a',1.75],sun:['#fff0cc',2.1],torch:[1,1,1],scen:[['trees',3],['poplar',.8],['cottage',.35],['cottage2',.35],['mill',.07],['bale',.8]],decor:['flower','bush','flower','stump'],post:'gatep',lights:0,amb:'birds'},
  {k:'amber',n:'The Amber Wood',tag:'The birds stopped a while ago',mist:'#dcb888',boss:['owl','stag'],foes:['shroom','stump','stump','arch','crow','spit','brute'],
-  stone:['#7a6e60','#6e6256','#867a6a','#625648'],floor:'grass',gr:['#7a5a34','#6e4e2e','#8a663a','#c87a2c','#5a3e26'],path:['#5e4632','#4c3828'],moss:.5,wall:'trunk',leaf:['#7a3a1c','#a8501e','#c8782a','#e0a040'],bud:['#5e3a24','#3e2a1e'],top:'crown',cap:'#8a4a20',soil:['#5a4230','#4a3426','#6a4e38'],fr:'#8a663a',win:0,
+  stone:['#7a6e60','#6e6256','#867a6a','#625648'],floor:'grass',gr:['#b48c6e','#a67e62','#c49c7c','#d98a3a','#8a6248'],path:['#7c5a40','#6a4a34'],moss:.5,wall:'trunk',leaf:['#7a3a1c','#a8501e','#c8782a','#e0a040'],bud:['#5e3a24','#3e2a1e'],top:'crown',cap:'#8a4a20',soil:['#5a4230','#4a3426','#6a4e38'],fr:'#b48c6e',win:0,
   sky:'#5a3a24',ground:['#5a3a22','#7a4e28','#9a6428','#c8822e'],flow:0,scale:.12,dep:4,hemi:['#e0c8a8','#5a4030',1.45],sun:['#ffcf90',1.7],torch:[1,1,1],scen:[['amber',5],['stone',.4]],decor:['stump','shroom','leaves','bush'],post:'gatep',lights:0,amb:'wood'},
  {k:'marsh',n:'The Low Marsh',tag:'There used to be a village here. There still is, under it',mist:'#8aa598',boss:['crab','ferry'],foes:['slime','toad','toad','mud','arch','hood','ghost'],
   stone:['#5a6a62','#50605a','#64746a','#46564f'],floor:'grass',gr:['#46573c','#3d4d36','#506242','#6f7f4c','#2e3c2e'],path:['#6a5a48','#574a3c'],moss:.6,wall:'plank',leaf:['#3a3a34','#55524a','#6a655a','#4a5a3c'],bud:['#2a2c28','#3c4a34'],top:'stake',cap:'#5c564a',soil:['#4a4236','#3c372e','#574e40'],fr:'#46573c',win:0,
@@ -109,7 +109,9 @@ let LAND=-4;
 // ---------- floor plan ----------
 // SX: where the first clearing stands. LANE: the road in, WAYOUT: the road on
 const EDGE=22,LANE=33,WAYOUT=7,ENDW=24,ROADL=WAYOUT+LANE,MELD=11,SX=50,N=240,WH=2.5;let G=new Uint8Array(N*N),M=new Uint8Array(N*N),KEEP=new Uint8Array(N*N),TALL=new Uint8Array(N*N),links=[],rooms=[],torches=[],level=null,start=null,bossR=null,TH=THEMES[0];
-const ix=(x,z)=>z*N+x,open=(x,z)=>x>=0&&z>=0&&x<N&&z<N&&G[z*N+x]==1,free=(x,z)=>open(Math.floor(x),Math.floor(z));
+const ix=(x,z)=>z*N+x,open=(x,z)=>x>=0&&z>=0&&x<N&&z<N&&G[z*N+x]==1,free=(x,z)=>open(Math.floor(x),Math.floor(z))&&!(BACK&&BACK[ix(Math.floor(x),Math.floor(z))]);
+// the strip behind the tall things round a big fight, where nobody could be seen (arenas.js)
+let BACK=null;
 const inRoom=(r,x,z,m=0)=>x>r.x+m&&z>r.z+m&&x<r.x+r.w-m&&z<r.z+r.d-m;
 const fly=(x,z)=>{const v=G[ix(Math.floor(x),Math.floor(z))];const r=arena();return v==1||(v!=3&&r&&inRoom(r,x,z))};
 function bfs(x,z,max=60){const d=new Int16Array(N*N).fill(-1);if(!open(x,z))return d;const q=[ix(x,z)];d[q[0]]=0;for(let h=0;h<q.length;h++){const i=q[h],v=d[i]+1;if(v>max)break;for(const o of[1,-1,N,-N])if(G[i+o]==1&&d[i+o]<0){d[i+o]=v;q.push(i+o)}}return d}

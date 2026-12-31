@@ -10,6 +10,9 @@ const ARENA={
  tree:{p:[['arch',4.2],['antler',3.4,'#8a6a50']],n:5,big:.8},champ:{p:[['wheel',4.6],['bust',3.2]],n:3,big:.84},lampmoth:{p:[['shroom',4.8],['shroom',3.4]],n:7,big:.84},btoad:{p:[['wreck',3.6],['eye',3]],n:5,big:.86},strong:{p:[['wheel',4.4],['bust',3]],n:5,big:.84},mill:{p:[['stack',4.0],['stack',3.2]],n:5,big:.84},bigcap:{p:[['shroom',4.6],['shroom',3.2]],n:7,big:.82},yeti:{p:[['spire',4.0,'#80bcf4'],['spire',3,'#98ccf8']],n:7,big:.8},captain:{p:[['wreck',4.6],['wreck',3.6]],n:5,big:.8},jack:{p:[['arch',4.0],['wheel',3.8]],n:5,big:.86},clog:{p:[['stack',4.0],['spire',3.2,'#a08a8a']],n:7,big:.84},hornet:{p:[['arch',4],['antler',3.2,'#8a6a50']],n:5,big:.84},mouth:{p:[['wreck',4.4],['antler',3.4]],n:5,big:.8},
  grafter:{p:[['eye',4.2],['arch',3.6]],n:5,big:.86}};
 for(const k in ARENAS){GIANT[k]=ARENAS[k];const m=new T.InstancedMesh(gMesh(k),VPL,10);m.count=0;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;for(let j=0;j<10;j++)m.setColorAt(j,norm1);S.add(m);PROP['g_'+k]=[m];LIVE_.push('g_'+k)}
+// the great caps are too big for one colour: darker towards the rim, and spotted
+{const B=gMesh('shroom'),P_=B.attributes.position,C=B.attributes.color;for(let i=0;i<P_.count;i++){const y=P_.getY(i);if(y<1.62||C.getZ(i)<C.getX(i)*1.4)continue;const k=.58+.75*clamp((y-1.66)/.66,0,1);C.setXYZ(i,C.getX(i)*k,C.getY(i)*k,C.getZ(i)*k)}C.needsUpdate=true;
+ const S_=bake(grp(g=>{const a=mat('#cfe6f2'),b=mat('#8ab8d8');for(let i=0;i<19;i++){const q=i*2.4,r=.8*Math.sqrt((i+.4)/19),h=1.72+.62*Math.sqrt(Math.max(0,1-(r/.86)**2)),s=.05+.055*((i*7)%5)/4,m=mesh(ball(s*(1.15-r*.45),7),i%3?a:b,Math.sin(q)*r,h,Math.cos(q)*r,g);m.scale.y=.45;m.rotation.set(Math.cos(q)*r*1.05,0,-Math.sin(q)*r*1.05)}}),10);PROP.g_shroom.push(...S_)}
 // true where something of that shape and size would neither stand in a way out (or in) nor hide it. The view comes in at 30 degrees from the
 // front, so whatever is h high hides 1.73 h of the ground behind it
 const inView=(r,k,x,z,s)=>{const g=PROP[k][0].geometry;if(!g.boundingBox)g.computeBoundingBox();const B=g.boundingBox,h=B.max.y*s*1.73,w=Math.max(B.max.x,-B.min.x)*s*.85+1,L=[];
@@ -17,7 +20,19 @@ const inView=(r,k,x,z,s)=>{const g=PROP[k][0].geometry;if(!g.boundingBox)g.compu
  return L.every(p=>{const a=x-p[0],b=z-p[1],k=(a+b)*.707;return Math.abs(a-b)*.707>w||k<-w-.6||k>w+h})};
 const AR={r:null,L:[],k:0,h:0,z0:0},arenaSet=r=>{AR.r=r;AR.L=[];AR.k=AR.h=0;const A_=r&&ARENA[r.kind];if(!A_||!A_.p||TH.k=='wax')return;const x=r.cx+.5,z=r.cz+.5,a0=Math.PI*1.25;const W_=k=>({arch:1.25,wreck:1.3,wheel:1.3}[k]||.72);for(let i=0,j=0;j<A_.n&&i<62;i++){const s=i%2?1:-1,q=Math.ceil(i/2)*.062*s,a=a0+q,[k,S0,c]=A_.p[j%A_.p.length],S_=S0*.68,R=11.4+.9*(j%2),X=x+Math.sin(a)*R,Z=z+Math.cos(a)*R;if(!awayFromWays(r,X,Z,3.6+W_(k))||!inView(r,'g_'+k,X,Z,S_*1.06)||AR.L.some(o=>Math.hypot(o.x-X,o.z-Z)<(W_(k)*S_+o.w)*.92))continue;const s_=S_*(.94+.12*hs(j,3));for(let i=stuff.length;i--;){const o=stuff[i];if(!o.use&&!o.bait&&o.t!='gate'&&Math.hypot(o.x-X,o.z-Z)<1.5+(o.r||0))stuff.splice(i,1)}
   AR.L.push({k:'g_'+k,x:X,z:Z,y:hgt(X,Z)-.06,s:s_,w:W_(k)*S_,f:Math.atan2(x-X,z-Z)+(hs(j,5)-.5)*.4,c:c?new T.Color(c):null});if(k!='arch')stuff.push({t:'ga_',x:X,z:Z,r:s_*({spire:.42,wreck:.5,bust:.5,books:.4,keep:.42}[k]||.2),keep:1});else for(const u of[-1,1]){const f=AR.L[AR.L.length-1].f;stuff.push({t:'ga_',x:X+Math.cos(f)*u*.95*s_,z:Z-Math.sin(f)*u*.95*s_,r:.3*s_,keep:1})}j++}};
-{const f0=furnish;furnish=function(){f0();arenaSet(bossR)};
+// Nobody gets to stand behind them: neither you nor the boss could be seen there. Closed is all the ground further from the middle than they
+// are, from the first of them to the last, except the way to a door or an exit
+const backSet=()=>{BACK=null;const r=AR.r;if(!r||!AR.L.length)return;const X=r.cx+.5,Z=r.cz+.5,W=[];
+ for(const q of r.exits||[])for(let u=-5;u<8;u++)W.push(posF(q.F,u,0));for(const d of r.doors||[])if(d.c)W.push([d.c[1][0]+.5,d.c[1][1]+.5]);
+ const L=AR.L.map(o=>({a:Math.atan2(o.x-X,o.z-Z),R:Math.hypot(o.x-X,o.z-Z),w:o.w})).sort((p,q)=>p.a-q.a),B=new Uint8Array(N*N);let any=0;
+ // the ones at the back all lie between -pi and 0 in this angle, so no pair goes over the seam
+ const lim=a=>{let m=99;for(let i=0;i<L.length;i++){const o=L[i],h=(o.w+.5)/o.R;if(Math.abs(a-o.a)<h)m=Math.min(m,o.R-.5-o.w*.35);const p=L[i+1];if(p&&p.a-o.a<.75&&a>o.a&&a<p.a)m=Math.min(m,Math.min(o.R,p.R)-.3)}return m};
+ for(let z=r.z;z<r.z+r.d;z++)for(let x=r.x;x<r.x+r.w;x++){const i=ix(x,z);if(G[i]!=1)continue;const dx=x+.5-X,dz=z+.5-Z;if(Math.hypot(dx,dz)<lim(Math.atan2(dx,dz)))continue;
+  if(W.some(([a,b])=>{const q=clamp(((x+.5-X)*(a-X)+(z+.5-Z)*(b-Z))/((a-X)**2+(b-Z)**2||1),0,1);return Math.hypot(x+.5-X-(a-X)*q,z+.5-Z-(b-Z)*q)<2.6}))continue;B[i]=any=1}
+ if(any)BACK=B};
+// whoever is put there all the same, by a jump or a dive, slides back out in front
+{const s0=step;step=function(dt){s0(dt);if(!BACK||!AR.r||AR.r!=bossR)return;const X=AR.r.cx+.5,Z=AR.r.cz+.5;for(const o of[me,...E]){if(o!=me&&(o.hp<=0||o.hide)||o==me&&(me.leap||me.fall>0||me.dead))continue;const x=Math.floor(o.x),z=Math.floor(o.z);if(x<0||z<0||x>=N||z>=N||!BACK[ix(x,z)])continue;const d=Math.hypot(o.x-X,o.z-Z)||1,q=Math.min(.5,dt*13);o.x-=(o.x-X)/d*q;o.z-=(o.z-Z)/d*q}}};
+{const f0=furnish;furnish=function(){BACK=null;f0();arenaSet(bossR);backSet()};
  const c0=camPull;let q=0;camPull=()=>{const e=bossR&&cur==bossR&&bossR.lock&&!bossR.clear&&TH.k!='wax'&&ARENA[bossR.kind]&&E.find(e=>e.b.boss&&e.hp>0);q+=((e?1:0)-q)*.05;if(q<.01||!bossR)return c0();const X=e?e.x:me.x,Z=e?e.z:me.z;return[clamp(X-me.x,-10,10)*.2*q-1.6*q,clamp(Z-me.z,-10,10)*.2*q-1.6*q]};
  const d0=drawItems;drawItems=function(dt,t){d0(dt,t);if(AR.r&&AR.r==bossR)for(const o of AR.L)if(Math.abs(o.x-cv.x)<34&&Math.abs(o.z-cv.z)<34)put(PROP[o.k],o.x,o.y,o.z,o.f,o.s,0,0,o.c);
   const A_=bossR&&ARENA[bossR.kind],on=A_&&TH.k!='wax'&&TH.k!='yard'&&cur==bossR&&bossR.lock&&!bossR.clear&&!MN.st&&playing,e=on&&E.find(e=>e.b.boss&&e.hp>0),two=e&&e.half;if(on&&!AR.z0){AR.z0=zoomT;zoomT=Math.min(zoomT,(A_.big||.9)*.9*(innerWidth<innerHeight?.92:1))}if(!on&&AR.z0){zoomT=AR.z0;AR.z0=0}
