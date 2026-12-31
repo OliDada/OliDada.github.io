@@ -62,25 +62,33 @@ SWING.hymn=['read','read','sing'];
  let wk=0;const ds=drawSpec;drawSpec=function(t){ds(t);const on=me.whirl&&P.gear.weapon[0]=='crook'&&!me.dead;wk+=((on?1:0)-wk)*.16;if(wk<.06)return;for(let i=0;i<5;i++){const a=t*7.5+i*TAU/5,R=2.35+Math.sin(i*2.3)*.3,x=me.x+Math.sin(a)*R,z=me.z+Math.cos(a)*R,g=Math.sin(t*22+i*1.7),s=.82*wk;pose('sheep',x,Math.abs(g)*.22,z,a+Math.PI/2,s,s,s,.12,0,ewC,{ll:[g],lr:[-g],al:[-g*.9],ar:[g*.9],h:[.4]});if(Math.random()<.16)spray(x,.08,z,TH.soil[2],1,2.4,.13,.8)}}}
 // ---------- Forty-One ----------
 // a punch is an arm as long as it needs to be: out, and back. The third comes up from the ground. Hold the right button and there are a lot of them.
-// Shift goes through the fence: it is there for a moment, and then it is in pieces, and he is on the other side of everybody
+// Riding and on Shift he is what he used to be: a ram, in his coat (fram: models.js)
 PROP.punch_=bake(grp(g=>{const f=mat('#3a2c34'),l=mat('#54404a'),k=mat('#e0aa44'),d=mat('#a87428'),s=mat('#e8ecf0');const a=mesh(cyl(.2,.13,1,10),f,0,0,.5,g);a.rotation.x=1.57;for(let i=0;i<8;i++){const q=i*.79,c=mesh(cone(.085,.24,5),i%2?l:f,Math.sin(q)*.18,Math.cos(q)*.18,.93,g);c.rotation.set(1.57,0,0)}
   const h=mesh(ball(.3,12),k,0,0,1.18,g);h.scale.set(1.1,.95,.9);for(let i=0;i<4;i++){mesh(ball(.11,8),k,-.21+i*.14,.05,1.4,g);const c=mesh(cone(.06,.13,6),s,-.21+i*.14,.06,1.54,g);c.rotation.x=1.57;mesh(ball(.09,7),d,-.21+i*.14,-.12,1.37,g)}const t=mesh(cap(.075,.18),d,.3,-.03,1.2,g);t.rotation.set(1.3,0,.3)}),16);
-PROP.plank_=bake(grp(g=>{bx(mat('#a5825a'),0,0,0,.2,1.15,.07,g);bx(mat('#7a5c3c'),0,.62,0,.13,.14,.07,g);for(const y of[-.3,.25])mesh(ball(.03,5),iron,0,y,.05,g)}),40);LIVE_.push('punch_','plank_');
-let jabs=[],planks=[],storm=0;{const g0=RM.fists.go;RM.fists.go=function(...a){storm=1;try{return g0.apply(this,a)}finally{storm=0}}}
-const snap_=(x,z,f,n,v)=>{for(let i=0;i<n;i++){const o=(i/(n-1||1)-.5)*2.6;planks.push({x:x+Math.cos(f)*o,z:z-Math.sin(f)*o,y:.6,vx:Math.sin(f+o*.5)*v*rnd(1.2,.6),vz:Math.cos(f+o*.5)*v*rnd(1.2,.6),vy:rnd(8,4),a:f,r:rnd(9,-9),q:rnd(6),t:0})}if(planks.length>40)planks.splice(0,planks.length-40)};
+LIVE_.push('punch_');
+let jabs=[],storm=0;{const g0=RM.fists.go;RM.fists.go=function(...a){storm=1;try{return g0.apply(this,a)}finally{storm=0}}}
 {const s0=shape;shape=function(k,s,f,size,m,fin,sd){if(k!='fists'||has('+point'))return s0(k,s,f,size,m,fin,sd);const fx=Math.sin(f),fz=Math.cos(f),r=(fin?2.1:1.75)*size,big=fin?1:0;jabs.push({s,f:f+rnd(.07,-.07),sd:(sd||1)*(storm?rnd(2.4,.4):1),t:0,T:big?.28:storm?.24:.17,L:r*(big?1.1:1.3),big,y:storm?rnd(.5,-.35):rnd(.16,-.16)});if(jabs.length>14)jabs.shift();
   sweep(s,f,r,fin?1:.8,sd,m*(fin?1.5:1),fin?9:2.5,{len:.02,lift:fin?6.5:1.2,big:fin});const x=s.x+fx*r,z=s.z+fz*r;
   if(fin){slashFx({x:s.x+fx*.35,z:s.z+fz*.35},f,r*.95,'#fff3d6',{roll:Math.PI/2,d:1,h:1.2});cracks(x,z,1.1);ring(x,z,.2,1.5,.2,'#fff3d6');spray(x,.1,z,TH.soil[2],10,6,.17,1.5);if(s==me){SND.heavy();shake(.28)}}else if(foes(x,z,1).length)burst(x,1,z,fx,fz,'#fff3d6',4,6)};
  IT.fists.d='Fast, long punches. The third comes up from the ground';
- const g0=SPEC.forty.go;SPEC.forty.go=(f,d)=>{g0(f,d);const x=me.x+Math.sin(f)*1.1,z=me.z+Math.cos(f)*1.1;snap_(x,z,f,8,9);SND.wood();SND.wood();spray(x,.5,z,'#a5825a',16,7,.14,1.3);if(me.ram)me.ram.fen=1};
- const st=specStep;specStep=function(dt){const r=me.ram;st(dt);if(r&&r.fen&&!me.ram){snap_(me.x+Math.sin(r.f),me.z+Math.cos(r.f),r.f,10,7);SND.wood();shake(.3)}
-  for(const j of jabs)j.t+=dt;jabs=jabs.filter(j=>j.t<j.T);for(const p of planks){p.t+=dt;if(p.y>.06||p.vy>0){p.vy-=24*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.q+=p.r*dt;if(p.y<=.06){p.y=.06;if(p.vy<-4){p.vy*=-.3;p.vx*=.5;p.vz*=.5;p.r*=.4}else p.vy=0}}}planks=planks.filter(p=>p.t<2.4)};
+ SPEC.forty.n='Head down';SPEC.forty.d='He drops to all fours and charges, carries everyone along, and ends in a crash';
+ const g0=SPEC.forty.go;SPEC.forty.go=(f,d)=>{g0(f,d);const x=me.x-Math.sin(f)*.6,z=me.z-Math.cos(f)*.6;spray(x,.1,z,TH.soil[2],18,7,.22,1.5);puff(me.x,me.z,TH.soil[1],10);if(me.ram)me.ram.fen=1};
+ const st=specStep;specStep=function(dt){const r=me.ram;st(dt);if(r&&r.fen&&!me.ram){const x=me.x+Math.sin(r.f)*1.3,z=me.z+Math.cos(r.f)*1.3;cracks(x,z,1.7);spray(x,.1,z,TH.soil[2],26,8,.26,1.7);shake(.35);ramT=.22}ramT=Math.max(0,ramT-dt);
+  for(const j of jabs)j.t+=dt;jabs=jabs.filter(j=>j.t<j.T);};
  const ds=drawSpec;drawSpec=function(t){ds(t);
   for(const j of jabs){const u=j.t/j.T,e=u<.35?1-Math.pow(1-u/.35,3):1-Math.pow((u-.35)/.65,2)*.8,X=Math.sin(j.f),Z=Math.cos(j.f),o=j.sd*.24,L=Math.max(.35,j.L*e)/1.5,b=j.big?1.45:1.05,x=j.s.x+Z*o+X*.1,z=j.s.z-X*o+Z*.1;put(PROP.punch_,x,(j.big?.5+.55*e:1.12)+j.y+(j.s.y||0),z,j.f-j.sd*.1,[b,b,L*(j.big?.95:1)],j.big?-.75*e:0,0);
    if(u<.5&&!j.big)for(const q of[-.2,.2])im(orbM,x+X*j.L*.75+Z*q,1.15+j.y,z+Z*j.L*.75-X*q,j.f,.03,.03,.42*(1-u),'#fff3d6')}
-  for(const p of planks){const k=Math.min(1,(2.4-p.t)*4),fl=p.y<=.07;put(PROP.plank_,p.x,p.y,p.z,p.a+(fl?p.q:0),k,fl?1.57:p.q,0)}
   // a charge pushes something in front of it: a bow wave, and dust to both sides
-  const r=me.ram;if(r){const X=Math.sin(r.f),Z=Math.cos(r.f),L=r.lance?2.3:1.15,w=r.lance?.62:1.05,c=r.lance?'#fff3d6':'#f0e2c4';for(const s of[-1,1])for(let i=0;i<4;i++){const u=i/4;im(orbM,me.x+X*(L-u*2.1)+Z*s*w*Math.pow(u+.12,.7),1-.45*u,me.z+Z*(L-u*2.1)-X*s*w*Math.pow(u+.12,.7),r.f-s*.32,.075*(1-u*.6),.13*(1-u*.4),.52,i?c:'#ffffff')}spray(me.x-X*.4,.1,me.z-Z*.4,TH.soil?.[2]||'#c8b49a',2,3.4,.2,1)}}}
+  const r=me.ram;if(r){const X=Math.sin(r.f),Z=Math.cos(r.f),L=r.lance?2.3:r.fen?2.0:1.15,w=r.lance?.62:1.05,c=r.lance?'#fff3d6':'#f0e2c4';for(const s of[-1,1])for(let i=0;i<4;i++){const u=i/4;im(orbM,me.x+X*(L-u*2.1)+Z*s*w*Math.pow(u+.12,.7),1-.45*u,me.z+Z*(L-u*2.1)-X*s*w*Math.pow(u+.12,.7),r.f-s*.32,.075*(1-u*.6),.13*(1-u*.4),.52,i?c:'#ffffff')}spray(me.x-X*.4,.1,me.z-Z*.4,TH.soil?.[2]||'#c8b49a',2,3.4,.2,1)}}}
+let ramT=0;
+{const run=(x,y,z,f,p,k,t,o={})=>{// a gallop: the front pair lands, then the back pair, and the back rolls between them
+   const A_=Math.sin(p),B_=Math.sin(p-.55),C_=Math.sin(p+2.4),D_=Math.sin(p+1.9),h=o.air?.12:Math.max(0,Math.sin(p+1.1))*.2*k,rk=o.air?-.2:Math.sin(p+.4)*.13*k,br=Math.sin(t*2.2)*.02*(1-k),ch=o.ch||0;
+   pose('fram',x,y+h,z,f,1.12,1.12+br,1.12,rk+ch*.1,-(o.b||0)*.6,norm1,{ll:[o.air?-.9:A_*1.0*k],lr:[o.air?-.7:B_*1.0*k],al:[o.air?.9:C_*.95*k],ar:[o.air?.7:D_*.95*k],h:[ch?.62*ch:.1*k-rk*.9+Math.sin(t*1.4)*.05*(1-k),Math.sin(t*.8)*.16*(1-k),0]})};
+ const on=()=>is('forty')&&!A.crea,r0=ridePose;let gp=0;
+ ridePose=function(dt,t){const q=me.ride;if(!q||!on())return r0(dt,t);const s=Math.hypot(me.vx,me.vz);hg.visible=false;run(me.x,me.y,me.z,me.f,q.r*1.25,Math.min(1,s/7),t,{air:!!me.leap,b:me.bank||0})};
+ const p0=heroPose;heroPose=function(dt,t){p0(dt,t);if(!on()||me.ride||me.dead||cere||!(me.ram||ramT>0))return;gp+=dt*21;hg.visible=false};
+ const ds=drawSpec;drawSpec=function(t){ds(t);if(!on()||me.ride||me.dead||cere||!(me.ram||ramT>0))return;run(me.x,me.y||0,me.z,me.ram?me.ram.f:me.f,gp,me.ram?1:.2,t,{ch:me.ram?1:ramT/.22})}}
+RIDE.forty.d='Down on all fours, where he is a ram again and at his fastest';
 // ---------- the fishing rod ----------
 // a line you can see, from the tip of the rod to whoever is on it, and a proper hook. It goes out slack and comes back tight
 PROP.hook_=bake(grp(g=>{const m=mat('#e0aa44');const o=mesh(new T.TorusGeometry(.2,.05,6,14,4.3),m,0,-.12,0,g);o.rotation.z=2.7;mesh(cone(.07,.2,6),m,-.2,.02,0,g);mesh(cyl(.045,.045,.26,7),m,.17,.12,0,g);mesh(ball(.13,9),mat('#c8323c'),.17,.36,0,g);mesh(ball(.09,8),mat('#f0e8d8'),.17,.47,0,g)}),12);LIVE_.push('hook_');
@@ -168,7 +176,7 @@ function drawStraw(t){const W=sw_;if(!W)return;const T_=W.t,X=Math.sin(W.f),Z=Ma
   const f0=clamp(T_/(.16+p.d*.1),0,1),g0=p.h*(1-f0*f0)+.05,R0=p.r+p.o*f0,u=stay?0:clamp((T_-.13-p.d*.13)/.32,0,1),v=u*u*(3-2*u),q=stay?0:clamp((T_-.5-p.d*.1)/.15,0,1),e=Math.sin(u*Math.PI),r1=(p.o*.55)*(1-q)+p.r*q;
   x=(W.x+Math.sin(p.a)*R0)*(1-v)+(W.X+Math.sin(p.a+3*q)*r1)*v+Z*p.n*e*.6;z=(W.z+Math.cos(p.a)*R0)*(1-v)+(W.Z+Math.cos(p.a+3*q)*r1)*v-X*p.n*e*.6;y=g0+e*p.l*(1+Math.sin(T_*30+p.q)*.35)+q*(p.h-.05);ry=u>0&&u<1?W.f+Math.sin(T_*26+p.q)*.5:p.q+f0*3+q*6;rx=(1-f0)*2+e*Math.sin(T_*22+p.q)*.6+q*1.4;
   if(done&&!stay)return;if(stay)s*=clamp((1.5-T_)*2.4,0,1);if(s>.02)put(PROP.straw_,x,y,z,ry,s,rx)})}
-{const c0=clearSpec;const e0=enter;enter=function(w){swGone();thr=[];hzT=pup=freeR=null;gobs=[];cands=[];jabs=[];planks=[];reels=[];return e0(w)};const y0=yClear;yClear=()=>{y0();swGone();thr=[];hzT=pup=freeR=null;gobs=[];cands=[];jabs=[];planks=[];reels=[]}}
+{const c0=clearSpec;const e0=enter;enter=function(w){swGone();thr=[];hzT=pup=freeR=null;gobs=[];cands=[];jabs=[];reels=[];return e0(w)};const y0=yClear;yClear=()=>{y0();swGone();thr=[];hzT=pup=freeR=null;gobs=[];cands=[];jabs=[];reels=[]}}
 // ---------- Sister Agnes ----------
 // a church window with the light coming through it, lying on the ground. Eight candles come up round it, and it is out when they are
 const win_=canvas(176,176,(g,w)=>{const m=w/2,LEAD='#2a2230',pick_=(a,i)=>a[((i%a.length)+a.length)%a.length],RED=['#c8323c','#a82c38','#d8504a'],BLU=['#2f6aa8','#4a8ac8','#27577a'],GLD=['#f9c84a','#ffe27a','#e0a030'],GRN=['#4e8a5a','#6eaa62'],WHT=['#fff3d6','#f0e2c4'];g.clearRect(0,0,w,w);
