@@ -192,4 +192,4 @@ Every flame is one material, `FLAME` in render.js: a drawing that always faces t
 - `fire(x,y,z,size,group,col)`: a candle below size .45, a torch above it. `blaze(x,y,z,halfwidth,height,group)`: wide, for wood, coals and bowls. `flameM(kind,halfwidth,height,col)` is the mesh itself (kind 3 is a ball of fire).
 - `col`: 0 fire, 1 violet, 2 green, 3 cold.
 - `bake` keeps flames apart from the rest of a thing (`bakeFl`). They live on layer 1, so a camera that should see them needs `layers.enable(1)`.
-- `fires.js`: standing flames on burning ground (`zones`, `pools`, `ponds`), and `puff_` for breath. Beams of fire, and the oven's, are the older blobs in beams.js (`flameOn`), on purpose. The colour a ball is given says how old they are.
+- `fires.js`: `puff_` for breath. Burning ground has no standing flames, it is painted on the floor by liquids.js. Beams of fire, and the oven's, are the older blobs in beams.js (`flameOn`), on purpose. The colour a ball is given says how old they are.
