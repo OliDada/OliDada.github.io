@@ -21,7 +21,12 @@ const orbM=IM(ball(1,10),1500),waveM=IM(moon_(),40,new T.MeshBasicMaterial({side
  BUG=bake(grp(g=>{const b=mesh(ball(.5,8),mat('#fff'),0,0,0,g);b.scale.z=1.5;mesh(cyl(.5,.5,.22,8),mat('#4a3426'),0,0,-.15,g).rotation.x=1.57;mesh(ball(.3,8),mat('#4a3426'),0,.05,.75,g)}),120),WING=bake(grp(g=>{const w=mesh(ball(1,8),mat('#fff'),.8,0,-.1,g);w.scale.set(.9,.08,.62)}),240);
 const FLY=[NAIL,KNIFE,STONE_,PAGE,OILP,ARROW,WOOL,SPIKE,BEAD,BUG,WING],cA=new T.Color(),cW=new T.Color('#fff6dc'),hx_=c=>'#'+cA.set(c).getHexString();
 // a burning drop: bright heart, coloured body, a tail that narrows behind it
-function comet(x,y,z,vx,vz,r,c,t,n=4){const l=Math.hypot(vx,vz)||1,ux=vx/l,uz=vz/l,dk='#'+cA.set(c).multiplyScalar(.5).getHexString(),w=1+Math.sin(t*26+x*3)*.08;for(let i=n;i>0;i--){const k=1-i/(n+1.2),j=Math.sin(t*22+i*1.7+z)*.07*i*r*2;im(orbM,x-ux*i*r*.78+uz*j,y+i*.02,z-uz*i*r*.78-ux*j,0,r*k*w,r*k*w,r*k*w,i>n/2?dk:c)}im(orbM,x,y,z,0,r*w,r*w,r*w,c);const q=r*.62;im(orbM,x+BK_.x*q+ux*r*.12,y+BK_.y*q,z+BK_.z*q+uz*r*.12,0,r*.62,r*.62,r*.62,'#fff6dc')}
+// what most things spit or throw: a drop, round in front, drawn out into one smooth tail. What burns is a flame with sparks behind it (flm_: turns.js)
+const HOT_=new Set(['#f9ad3a','#f07838','#e87a24','#e8742c','#ffb03c']);
+function comet(x,y,z,vx,vz,r,c,t,n=4){const l=Math.hypot(vx,vz)||1,ux=vx/l,uz=vz/l,f=Math.atan2(ux,uz),hot=HOT_.has(c)&&PROP.flm_&&r<.5,w=1+Math.sin(t*26+x*3)*.06,m=hot?5:7,st=hot?.8:.5,dk='#'+cA.set(c).multiplyScalar(.62).getHexString();
+ for(let i=m;i>0;i--){const k=Math.pow(1-i/(m+.6),.85)*(hot?.62:.94),j=Math.sin(t*19+i*.9+z)*.05*i*r;im(orbM,x-ux*i*r*st+uz*j,y-(hot?.1:0),z-uz*i*r*st-ux*j,f,r*k,r*k,r*k*1.25,hot?i<2?'#ffd868':i<4?'#f9ad3a':'#e8742c':i>m-3?dk:c)}
+ if(hot){put(PROP.flm_,x,y+.04,z,f,[r*3.1,r*3.1*w,r*3.1],0,0,norm1);return}
+ im(orbM,x,y,z,f,r*w,r*(2-w),r*1.08,c);const q=r*.7;cA.set(c).lerp(cW,.62);im(orbM,x+BK_.x*q+ux*r*.2,y+BK_.y*q,z+BK_.z*q+uz*r*.2,f,r*.36,r*.36,r*.42,'#'+cA.getHexString())}
 function drawShots(t){orbM.count=waveM.count=0;for(const m of FLY)for(const q of m)q.count=0;drawSpec(t);
  for(const s of shots){const f=Math.atan2(s.vx,s.vz),r=s.r;im(shadeM,s.x,.03,s.z,0,r*.8,1,r*.8,'#ffffff');
   if(s.lk)lookShot(s,t,f);else if(s.arrow)put(ARROW,s.x,.9,s.z,f,1.15,0,t*9,norm1);else if(s.wool)put(WOOL,s.x,r+.05+Math.abs(Math.sin(t*7+s.x+s.z))*.18,s.z,f,r*1.05,t*9,0,cA.set('#e8e0d0'));
@@ -31,7 +36,7 @@ function drawShots(t){orbM.count=waveM.count=0;for(const m of FLY)for(const q of
   if(s.look){im(shadeM,s.x,.03,s.z,0,r*.7,1,r*.7,'#ffffff');const trail=(n,w,y)=>{const pl=c=='#fff3d6',cc=pl?'#cfc4d8':c;for(let i=1;i<=n;i++){const q=w*(1-i/(n+1));im(orbM,s.x-vx*i*.24,y,s.z-vz*i*.24,s.f,q,q,q*2.2,cc)}};
    if(s.look=='arrow'){const b=s.big;trail(b?9:6,b?.15:.075,.9);put(ARROW,s.x,.9,s.z,s.f,b?2.2:1.55,0,t*9,cA.set(b?'#ffd968':'#d8f0f4'));if(b)im(orbM,s.x+vx*.9,.9,s.z+vz*.9,0,.14,.14,.14,'#fff6dc')}
    if(s.look=='nail'){trail(2,.06,.85);put(NAIL,s.x,.85,s.z,s.f,.85,0,0,norm1)}if(s.look=='knife'){trail(2,.05,.95);put(KNIFE,s.x,.95,s.z,s.f,1.15,t*-26,0,norm1)}
-   if(s.look=='stone'){if(s.bn<5)trail(3+(5-s.bn),.05+(5-s.bn)*.02,.8);put(STONE_,s.x,.8,s.z,t*9,r*1.15,t*14,0,norm1)}
+   if(s.look=='stone'){trail(4+(5-(s.bn??5)),.075+(5-(s.bn??5))*.02,.8);put(STONE_,s.x,.8,s.z,t*9,r*1.4,t*14,0,norm1)}
    if(s.look=='page'){const u=s.s||0;put(PAGE,s.x,1.15+Math.sin(t*7+u)*.18,s.z,s.f,[.8*(.72+.28*Math.sin(t*19+u)),.8,.8],Math.sin(t*9+u)*.25,Math.sin(t*6+u)*.35,norm1);if(Math.random()<.12)spray(s.x,1.1,s.z,'#fff2a8',1,.4,.07,.5,emb)}
    if(s.look=='wave'){im(waveM,s.x,.75,s.z,s.f,r*1.7,1,r*1.7,c=='#fff3d6'?'#a8b8ff':c);im(waveM,s.x+vx*.14,.8,s.z+vz*.14,s.f,r*1.6,1,r*1.45,'#ffffff')}
    if(c!='#fff3d6'&&s.look!='page'&&Math.random()<.35)spray(s.x,.9,s.z,c,1,.6,.09,.8,emb)}

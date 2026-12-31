@@ -13,7 +13,6 @@ function yTry(k){if(MN.lock||MN.st!='pick'||MN.air)return;wakeSnd();const n=yNea
  if(k=='spec'){me.lcd=0;me.mp=100;if(n)me.f=Math.atan2(n.x-me.x,n.z-me.z);yCast()}if(k=='att')yDo.att=1.25;if(k=='rm')yDo.rm=1.3;if(k=='ride'){if(me.ride)dismount();else{MN.rd=1;mount()}}}
 const yCast=()=>{const p=panel;panel=false;try{special()}finally{panel=p}};
 function yKey(k,e){if(MN.lock||MN.air)return false;if(k=='shift'){if(!e.repeat){if(me.ride)dismount();else{me.lcd=Math.min(me.lcd,0);me.mp=100;yCast()}yBusy=2.4}return true}
- if(k=='r'){if(!e.repeat)yTry('ride');return true}
  if(k==' '){if(!e.repeat){const p=panel;panel=false;try{cast('dash')}finally{panel=p}yBusy=1.2}return true}return false}
 function yardStep(dt){time+=dt;const act=K.att||K.rmb||K.pw||Math.hypot(...moveS)>.1;if(act){yBusy=Math.max(yBusy,1.8)}yBusy-=dt;me.mp=Math.min(100,me.mp+dt*40);me.lcd=Math.min(me.lcd,.7);me.rcd=Math.min(me.rcd||0,.6);me.hp=A.hpm;me.inv=0;
  const held=K.att,tw=K.tw;if(yAt&&(yAt.t-=dt)>0){aim.x=yAt.x;aim.z=yAt.z;yIn=time}else yAt=null;

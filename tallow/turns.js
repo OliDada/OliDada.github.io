@@ -51,15 +51,87 @@ SWING.hymn=['read','read','sing'];
 {const d0=drawShots;drawShots=function(t){d0(t);for(const s of mine)if(s.look=='page'&&s.t>0){const H=s.hs_=s.hs_||[];if(!H.length||Math.hypot(H[0][0]-s.x,H[0][1]-s.z)>.3){H.unshift([s.x,s.z,s.f]);if(H.length>4)H.pop()}for(const i of[1,2,3])if(H[i])im(orbM,H[i][0],1.12+Math.sin(t*7+(s.s||0)-i*.4)*.16,H[i][1],H[i][2],.05,.05,.17-.04*i,i<2?'#fff3d6':'#d8ccae')}}}
 // the shaft runs forward through her hands and back again
 {const p0=heroPose;heroPose=function(dt,t){p0(dt,t);if(P.gear.weapon[0]!='lance'||!hg.wps?.[0])return;const h=thr.find(h=>h.s==me),u=h?h.t/h.T:1,e=u<.28?1-Math.pow(1-u/.28,2):1-Math.pow((u-.28)/.72,2);hg.wps[0].position.z=h&&!pairOf(P.gear.weapon)?(h.big?.62:.5)*Math.max(0,e):0}}
-// ---------- Wick ----------
+// ---------- Abel ----------
 // the third blow of the crook pulls everyone in close, and then a ewe comes past him and butts them all away.
 // While he spins, the flock runs round with him
 {const s0=shape;shape=function(k,s,f,size,m,fin,sd){if(k!='crook'||s!=me||me.whirl||pairOf(P.gear.weapon))return s0(k,s,f,size,m,fin,sd);const n=me.comb%3,c=tintOf(),fx=Math.sin(f),fz=Math.cos(f);
-  if(n<2){me.vx+=fx*5;me.vz+=fz*5;const r=2.5*size;slashFx(s,f,r,'#fff3d6',{d:sd,roll:sd*.2,h:1.6});slashFx(s,f,r*.74,c=='#fff3d6'?'#d8b078':c,{d:sd,roll:sd*.2,h:1.35,y:.8});sweep(s,f,r,1.5,sd,m,4.5);spray(s.x+fx*1.2,.08,s.z+fz*1.2,TH.gr[2],5,4,.12,.7);return}
+  if(n<2){me.vx+=fx*5;me.vz+=fz*5;const r=2.5*size;slashFx(s,f,r,'#fff3d6',{d:sd,roll:sd*.2,h:1.6});slashFx(s,f,r*.74,c=='#fff3d6'?'#d8b078':c,{d:sd,roll:sd*.2,h:1.35,y:.8});sweep(s,f,r,1.5,sd,m,4.5);spray(s.x+fx*1.2,.08,s.z+fz*1.2,TH.gr?.[2]||TH.soil[2],5,4,.12,.7);return}
   slashFx(s,f,3.1*size,'#fff3d6',{d:sd,h:3.1,v:.62});slashFx(s,f,2.3*size,c=='#fff3d6'?'#d8b078':c,{d:sd,h:3.1,v:.55,y:.7});sweep(s,f,3.1*size,3.1,sd,m*.8,0,{pull:1,len:.13,big:1});shake(.2);
   later.push({t:.13,fn:()=>{const F=me.f;SND.jump?.(2);tone(420,360,.22,.12,'sawtooth');spray(me.x-Math.sin(F),.1,me.z-Math.cos(F),TH.soil[2],8,4,.16,1);runners.push({x:me.x-Math.sin(F)*1.5+Math.cos(F)*.7,z:me.z-Math.cos(F)*1.5-Math.sin(F)*.7,f:F,t:.62,w:0,h:new Set(),ph:rnd(6),m:m*.75,wd:1.25*size,wk:1})}})};
  IT.crook.d='Two wide sweeps. The third hooks everyone in close, and a ewe butts them away again';RM.crook.d='Hold to spin through a crowd, with the flock running round you';
  let wk=0;const ds=drawSpec;drawSpec=function(t){ds(t);const on=me.whirl&&P.gear.weapon[0]=='crook'&&!me.dead;wk+=((on?1:0)-wk)*.16;if(wk<.06)return;for(let i=0;i<5;i++){const a=t*7.5+i*TAU/5,R=2.35+Math.sin(i*2.3)*.3,x=me.x+Math.sin(a)*R,z=me.z+Math.cos(a)*R,g=Math.sin(t*22+i*1.7),s=.82*wk;pose('sheep',x,Math.abs(g)*.22,z,a+Math.PI/2,s,s,s,.12,0,ewC,{ll:[g],lr:[-g],al:[-g*.9],ar:[g*.9],h:[.4]});if(Math.random()<.16)spray(x,.08,z,TH.soil[2],1,2.4,.13,.8)}}}
+// ---------- Forty-One ----------
+// a punch is an arm as long as it needs to be: out, and back. The third comes up from the ground. Hold the right button and there are a lot of them.
+// Shift goes through the fence: it is there for a moment, and then it is in pieces, and he is on the other side of everybody
+PROP.punch_=bake(grp(g=>{const f=mat('#3a2c34'),l=mat('#54404a'),k=mat('#e0aa44'),d=mat('#a87428'),s=mat('#e8ecf0');const a=mesh(cyl(.2,.13,1,10),f,0,0,.5,g);a.rotation.x=1.57;for(let i=0;i<8;i++){const q=i*.79,c=mesh(cone(.085,.24,5),i%2?l:f,Math.sin(q)*.18,Math.cos(q)*.18,.93,g);c.rotation.set(1.57,0,0)}
+  const h=mesh(ball(.3,12),k,0,0,1.18,g);h.scale.set(1.1,.95,.9);for(let i=0;i<4;i++){mesh(ball(.11,8),k,-.21+i*.14,.05,1.4,g);const c=mesh(cone(.06,.13,6),s,-.21+i*.14,.06,1.54,g);c.rotation.x=1.57;mesh(ball(.09,7),d,-.21+i*.14,-.12,1.37,g)}const t=mesh(cap(.075,.18),d,.3,-.03,1.2,g);t.rotation.set(1.3,0,.3)}),16);
+PROP.plank_=bake(grp(g=>{bx(mat('#a5825a'),0,0,0,.2,1.15,.07,g);bx(mat('#7a5c3c'),0,.62,0,.13,.14,.07,g);for(const y of[-.3,.25])mesh(ball(.03,5),iron,0,y,.05,g)}),40);LIVE_.push('punch_','plank_');
+let jabs=[],planks=[],storm=0;{const g0=RM.fists.go;RM.fists.go=function(...a){storm=1;try{return g0.apply(this,a)}finally{storm=0}}}
+const snap_=(x,z,f,n,v)=>{for(let i=0;i<n;i++){const o=(i/(n-1||1)-.5)*2.6;planks.push({x:x+Math.cos(f)*o,z:z-Math.sin(f)*o,y:.6,vx:Math.sin(f+o*.5)*v*rnd(1.2,.6),vz:Math.cos(f+o*.5)*v*rnd(1.2,.6),vy:rnd(8,4),a:f,r:rnd(9,-9),q:rnd(6),t:0})}if(planks.length>40)planks.splice(0,planks.length-40)};
+{const s0=shape;shape=function(k,s,f,size,m,fin,sd){if(k!='fists'||has('+point'))return s0(k,s,f,size,m,fin,sd);const fx=Math.sin(f),fz=Math.cos(f),r=(fin?2.1:1.75)*size,big=fin?1:0;jabs.push({s,f:f+rnd(.07,-.07),sd:(sd||1)*(storm?rnd(2.4,.4):1),t:0,T:big?.28:storm?.24:.17,L:r*(big?1.1:1.3),big,y:storm?rnd(.5,-.35):rnd(.16,-.16)});if(jabs.length>14)jabs.shift();
+  sweep(s,f,r,fin?1:.8,sd,m*(fin?1.5:1),fin?9:2.5,{len:.02,lift:fin?6.5:1.2,big:fin});const x=s.x+fx*r,z=s.z+fz*r;
+  if(fin){slashFx({x:s.x+fx*.35,z:s.z+fz*.35},f,r*.95,'#fff3d6',{roll:Math.PI/2,d:1,h:1.2});cracks(x,z,1.1);ring(x,z,.2,1.5,.2,'#fff3d6');spray(x,.1,z,TH.soil[2],10,6,.17,1.5);if(s==me){SND.heavy();shake(.28)}}else if(foes(x,z,1).length)burst(x,1,z,fx,fz,'#fff3d6',4,6)};
+ IT.fists.d='Fast, long punches. The third comes up from the ground';
+ const g0=SPEC.forty.go;SPEC.forty.go=(f,d)=>{g0(f,d);const x=me.x+Math.sin(f)*1.1,z=me.z+Math.cos(f)*1.1;snap_(x,z,f,8,9);SND.wood();SND.wood();spray(x,.5,z,'#a5825a',16,7,.14,1.3);if(me.ram)me.ram.fen=1};
+ const st=specStep;specStep=function(dt){const r=me.ram;st(dt);if(r&&r.fen&&!me.ram){snap_(me.x+Math.sin(r.f),me.z+Math.cos(r.f),r.f,10,7);SND.wood();shake(.3)}
+  for(const j of jabs)j.t+=dt;jabs=jabs.filter(j=>j.t<j.T);for(const p of planks){p.t+=dt;if(p.y>.06||p.vy>0){p.vy-=24*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.q+=p.r*dt;if(p.y<=.06){p.y=.06;if(p.vy<-4){p.vy*=-.3;p.vx*=.5;p.vz*=.5;p.r*=.4}else p.vy=0}}}planks=planks.filter(p=>p.t<2.4)};
+ const ds=drawSpec;drawSpec=function(t){ds(t);
+  for(const j of jabs){const u=j.t/j.T,e=u<.35?1-Math.pow(1-u/.35,3):1-Math.pow((u-.35)/.65,2)*.8,X=Math.sin(j.f),Z=Math.cos(j.f),o=j.sd*.24,L=Math.max(.35,j.L*e)/1.5,b=j.big?1.45:1.05,x=j.s.x+Z*o+X*.1,z=j.s.z-X*o+Z*.1;put(PROP.punch_,x,(j.big?.5+.55*e:1.12)+j.y+(j.s.y||0),z,j.f-j.sd*.1,[b,b,L*(j.big?.95:1)],j.big?-.75*e:0,0);
+   if(u<.5&&!j.big)for(const q of[-.2,.2])im(orbM,x+X*j.L*.75+Z*q,1.15+j.y,z+Z*j.L*.75-X*q,j.f,.03,.03,.42*(1-u),'#fff3d6')}
+  for(const p of planks){const k=Math.min(1,(2.4-p.t)*4),fl=p.y<=.07;put(PROP.plank_,p.x,p.y,p.z,p.a+(fl?p.q:0),k,fl?1.57:p.q,0)}
+  // a charge pushes something in front of it: a bow wave, and dust to both sides
+  const r=me.ram;if(r){const X=Math.sin(r.f),Z=Math.cos(r.f),L=r.lance?2.3:1.15,w=r.lance?.62:1.05,c=r.lance?'#fff3d6':'#f0e2c4';for(const s of[-1,1])for(let i=0;i<4;i++){const u=i/4;im(orbM,me.x+X*(L-u*2.1)+Z*s*w*Math.pow(u+.12,.7),1-.45*u,me.z+Z*(L-u*2.1)-X*s*w*Math.pow(u+.12,.7),r.f-s*.32,.075*(1-u*.6),.13*(1-u*.4),.52,i?c:'#ffffff')}spray(me.x-X*.4,.1,me.z-Z*.4,TH.soil?.[2]||'#c8b49a',2,3.4,.2,1)}}}
+// ---------- the fishing rod ----------
+// a line you can see, from the tip of the rod to whoever is on it, and a proper hook. It goes out slack and comes back tight
+PROP.hook_=bake(grp(g=>{const m=mat('#e0aa44');const o=mesh(new T.TorusGeometry(.2,.05,6,14,4.3),m,0,-.12,0,g);o.rotation.z=2.7;mesh(cone(.07,.2,6),m,-.2,.02,0,g);mesh(cyl(.045,.045,.26,7),m,.17,.12,0,g);mesh(ball(.13,9),mat('#c8323c'),.17,.36,0,g);mesh(ball(.09,8),mat('#f0e8d8'),.17,.47,0,g)}),12);LIVE_.push('hook_');
+let reels=[];
+{const pull_=(s,f,e,L)=>{reels.push({s,f,e,x:s.x+Math.sin(f)*L,z:s.z+Math.cos(f)*L,t:0});if(reels.length>12)reels.shift()},s0=shape;
+ shape=function(k,s,f,size,...q){if(k=='rod2'){const L=7.4*size;let b=null;for(const e of foes(s.x,s.z,L)){const d=Math.hypot(e.x-s.x,e.z-s.z),a=Math.abs(wrap(Math.atan2(e.x-s.x,e.z-s.z)-f)),v=d*.12+a*2.4;if(a<.5+.5/Math.max(1,d)&&(!b||v<b[1]))b=[e,v]}pull_(s,f,b&&b[0],L*.85)}return s0(k,s,f,size,...q)};
+ const g0=RM.rod2.go;RM.rod2.go=function(f,...q){for(const e of foes(me.x,me.z,9.5).filter(e=>inFront(e.x,e.z,.95)&&e.k!='dummy').slice(0,9))pull_(me,f,e,1);return g0.call(this,f,...q)};
+ const st=specStep;specStep=function(dt){st(dt);for(const r of reels){r.t+=dt;if(r.e&&r.e.hp>0){r.x=r.e.x;r.z=r.e.z}else if(!r.e&&r.t>.16){r.x+=(r.s.x-r.x)*dt*9;r.z+=(r.s.z-r.z)*dt*9}}reels=reels.filter(r=>r.t<.42)};
+ const ds=drawSpec;drawSpec=function(t){ds(t);for(const r of reels){const u=Math.min(1,r.t/.08),sl=r.t<.16?1:Math.max(0,1-(r.t-.16)*9),ax=r.s.x+Math.sin(r.f)*1.9,az=r.s.z+Math.cos(r.f)*1.9,ay=1.75,X=ax+(r.x-ax)*u,Z=az+(r.z-az)*u,Y=.85+(r.e?.lift||0),n=8;let x=ax,y=ay,z=az;for(let i=1;i<=n;i++){const v=i/n,nx=ax+(X-ax)*v,nz=az+(Z-az)*v,ny=ay+(Y-ay)*v+Math.sin(v*Math.PI)*(sl*.9-.12),dx=nx-x,dy=ny-y,dz=nz-z,h=Math.hypot(dx,dz);im(orbM,(x+nx)/2,(y+ny)/2,(z+nz)/2,Math.atan2(dx,dz),.045,.045,Math.hypot(h,dy)*.85,'#ffffff',-Math.atan2(dy,h));x=nx;y=ny;z=nz}put(PROP.hook_,X,Y,Z,r.f+1.57,1.5,0,sl*.5)}}}
+// ---------- the Candlestaff ----------
+// flames that look like flames, a gob of wax that lands in a burning puddle, and on the right button the whole candle
+{const flm=(a,b,c)=>bake(grp(g=>{const tear=(r,L,z,q,x=0,y=0,s=0)=>{const P_=[];for(let i=0;i<=9;i++){const u=i/9;P_.push([Math.max(0,r*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(1-u,1.6))),.8)),u*L])}const o=mesh(lathe(...P_),new T.MeshBasicMaterial({color:q}),x,y,z,g);o.rotation.set(-1.57,0,s)};
+  tear(.36,1.5,.12,a);tear(.17,.95,-.25,a,.2,.12,.2);tear(.15,.8,-.3,a,-.2,-.06,-.22);tear(.33,1.0,.3,b);tear(.22,.55,.38,c)}),90);
+ PROP.flm_=bake(grp(g=>{fire(0,-.3,0,1.15,g)}),90);PROP.flmb_=flm('#5a9ae0','#9cd8ff','#ffffff');
+ PROP.gob_=bake(grp(g=>{const w=mat('#f2e0ae'),d=mat('#d8b878');mesh(ball(.34,14),w,0,0,0,g).scale.set(1,.9,1.2);mesh(ball(.2,10),d,.08,-.08,-.36,g);mesh(ball(.12,8),w,-.06,.04,-.6,g);for(const[x,y,h]of[[0,.3,.62],[.17,.2,.4],[-.17,.22,.44]]){glo(g,cone(h*.26,h,8),'#e8742c',x,y+h*.4,0);glo(g,cone(h*.17,h*.66,8),'#ffd868',x,y+h*.27,.05)}}),12);
+ PROP.cand_=bake(grp(g=>{const w=mat('#f2e0ae'),l=mat('#fff3d0'),d=mat('#cfa868');mesh(cyl(.33,.37,1.25,16),w,0,0,0,g);mesh(cyl(.27,.3,.08,16),l,0,.64,0,g);for(let i=0;i<9;i++){const a=i*.7,h=.24+.2*((i*5)%4)/2;mesh(cap(.075,h),i%3?l:d,Math.sin(a)*.32,.55-h/2,Math.cos(a)*.32,g)}mesh(cyl(.4,.42,.1,16),d,0,-.6,0,g);mesh(cyl(.025,.03,.2,6),mat('#2a201e'),0,.76,0,g);glo(g,cone(.21,.74,10),'#e8742c',0,1.12,0);glo(g,cone(.15,.5,9),'#ffd868',0,1.02,.08);glo(g,ball(.15,8),'#f9ad3a',0,.84,0)}),8);
+ for(const k of['flm_','flmb_','gob_','cand_'])LIVE_.push(k)}
+let gobs=[],cands=[];
+{const s0=shape;shape=function(k,s,f,size,m,fin,sd){if(k!='staff')return s0(k,s,f,size,m,fin,sd);const fx=Math.sin(f),fz=Math.cos(f),c=has('frost')?'#c0f0ff':'#f9ad3a',mine_=s==me,ho=has('+vespers');
+  if(fin&&mine_&&!ho){const a=aimPt(),D_=far(f,clamp(Math.hypot(a.x-s.x,a.z-s.z),2.4,7.5));gobs.push({X:s.x+fx*.8,Z:s.z+fz*.8,x:s.x+fx*D_,z:s.z+fz*D_,f,t:0,d:.2+D_*.034,m:m*2.1,r:1.9*size});SND.throw();tone(260,150,.16,.2,'sine');kick(-fx,-fz,.12);spray(s.x+fx*.8,1.3,s.z+fz*.8,'#f2e0ae',8,3,.14,1.2);return}
+  for(const o of fin?[-.24,0,.24]:[0])bolt(s.x+fx*.9,s.z+fz*.9,f+o+rnd(.04,-.04),m,{look:'flame',r:(fin?.32:.28)*size,v:ho?13:16,...(ho?{home:8,t:1.5}:{}),c});burst(s.x+fx*.9,1.1,s.z+fz*.9,fx,fz,c,5,5);if(mine_)kick(-fx,-fz,.07);SND.fire()};
+ IT.staff.d='Tongues of flame. Every third is a gob of hot wax that lands in a burning puddle';RM.staff.d='A whole lit candle, thrown end over end. It bursts';
+ RM.staff.go=f=>{const x=me.x+Math.sin(f),z=me.z+Math.cos(f);bolt(x,z,f,strong(3),{look:'candle',v:11.5,t:1.3,r:.6*wide(),c:'#f07838',boom:2.7,big:1,kb:8,burn:1});const b=mine[mine.length-1];if(b?.look=='candle')cands.push(b);SND.throw();SND.fire();kick(-Math.sin(f),-Math.cos(f),.2);shake(.25)};
+ const st=specStep;specStep=function(dt){st(dt);
+  for(const b of gobs){b.t+=dt;if(b.t<b.d)continue;b.done=1;area(b.x,b.z,b.r,b.m,5,1);for(const e of foes(b.x,b.z,b.r))e.burn=Math.max(e.burn||0,2);zone(b.x,b.z,b.r*.55,2.4,'fire');spill(b.x,b.z,'wax',.9);spray(b.x,.2,b.z,'#f2e0ae',22,6,.2,1.3);spray(b.x,.5,b.z,'#f9ad3a',12,5,.13,1.6,emb);ring(b.x,b.z,.3,b.r*1.2,.22,'#fff3d6');SND.pot?.();SND.fire();shake(.22)}gobs=gobs.filter(b=>!b.done);
+  cands=cands.filter(b=>{b.x_=b.x;if(mine.includes(b))return true;spill(b.x,b.z,'wax',1.5);spray(b.x,.6,b.z,'#f2e0ae',34,8,.24,1.5);for(let i=0;i<5;i++)zone(b.x+Math.sin(i*1.26)*1.2,b.z+Math.cos(i*1.26)*1.2,.7,2.6,'fire');return false})};
+ const ds=drawSpec;drawSpec=function(t){ds(t);
+  for(const b of gobs){const u=Math.min(1,b.t/b.d),x=b.X+(b.x-b.X)*u,z=b.Z+(b.z-b.Z)*u,y=1.3*(1-u)+5*b.d*u*(1-u)*2+.2;im(shadeM,x,.03,z,0,.4,1,.4,'#ffffff');put(PROP.gob_,x,y,z,b.f,1.25,(u-.4)*1.1,0);if(Math.random()<.7)spray(x,y,z,pick(['#f2e0ae','#f9ad3a']),1,.6,.12,.3)}
+  for(const s of mine)if(s.look=='flame'){const u=s.s=s.s||rnd(9),w=1+Math.sin(t*31+u)*.12,r=s.r/.28;put(s.c=='#c0f0ff'?PROP.flmb_:PROP.flm_,s.x,.98,s.z,s.f,s.c=='#c0f0ff'?[r*(2-w)*.95,r*(2-w)*.95,r*w*1.05]:[r,r*w,r],0,0,norm1);if(s.c!='#c0f0ff')for(let i=1;i<6;i++){const q=.2*r*(1-i/6.5);im(orbM,s.x-Math.sin(s.f)*i*.27,.86+Math.sin(t*23+u-i)*.05,s.z-Math.cos(s.f)*i*.27,s.f,q,q,q*1.9,i<2?'#ffd868':i<4?'#f9ad3a':'#e8742c')}}else if(s.look=='candle'){put(PROP.cand_,s.x,1.15,s.z,s.f,1.15*s.r/.6,t*13,0);if(Math.random()<.9)spray(s.x-Math.sin(s.f)*.4,1.3,s.z-Math.cos(s.f)*.4,pick(['#f9ad3a','#e8742c','#ffd868']),2,1.6,.17,1,emb);if(Math.random()<.4)spray(s.x,.9,s.z,'#f2e0ae',1,1.5,.13,.5)}}}
+// ---------- into a fight ----------
+// whoever arrives riding jumps off, and the ride goes on without them, straight into the first one it finds. Barley and Forty-One are
+// their own ride, so they go in themselves. A ride that finds nobody yet waits a moment for them
+let freeR=null;
+{const RD_={legs:[0,1].map(()=>({rotation:{x:0}})),position:{set(){}},rotation:{set(){}},scale:{set(){},setScalar(){}},head:{rotation:{}},arm:{rotation:{set(){}},position:{}},cape:{rotation:{}},visible:true,up:0,sz:1};
+ const self_=()=>!A.crea&&(is('barley')||is('forty')),mark_=(x,z,f)=>foes(x,z,17).filter(e=>e.k!='dummy').sort((a,b)=>{const q=e=>Math.hypot(e.x-x,e.z-z)+3*Math.abs(wrap(Math.atan2(e.x-x,e.z-z)-f));return q(a)-q(b)})[0];
+ const letGo=(v,lk)=>{if(v<4.5||freeR||me.dead||cere||MN.st||!playing||P.yard||(me.lsT||0)>time)return;const e=mark_(me.x,me.z,me.f);if(!e&&!lk)return;const f=e?Math.atan2(e.x-me.x,e.z-me.z):me.f;
+   if(self_()){if(!e||Math.hypot(e.x-me.x,e.z-me.z)>9)return;me.lsT=time+6;me.inv=Math.max(me.inv,.5);me.ram={f,t:.34,v:21,h:new Set(),m:1.3/A.spc,lance:1};SND.heavy();shake(.2);return}
+   me.lsT=time+6;freeR={x:me.x+Math.sin(f)*.5,z:me.z+Math.cos(f)*.5,f,t:0,r:0,v:e?13:3,w:e?0:1.6,h:new Set(),y:0,vy:0};SND.jump?.(3)};
+ const d0=dismount;dismount=function(){const q=me.ride,v=Math.hypot(me.vx,me.vz);d0();if(q)letGo(v,0)};
+ const l0=lock;lock=function(r){const q=me.ride,v=Math.hypot(me.vx,me.vz);l0(r);if(q&&!freeR)letGo(v,1)};
+ const st=specStep;specStep=function(dt){st(dt);const q=freeR;if(!q)return;if(me.dead||cere){freeR=null;return}q.t+=dt;const e=mark_(q.x,q.z,q.f);
+  if(q.w>0){q.w-=dt;if(e)q.w=0;else{q.v=Math.max(0,q.v-dt*4);if(q.w<=0){puff(q.x,q.z,'#c8b49a',12);freeR=null;return}}if(q.w<=0)q.t=0}
+  if(!(q.w>0)){if(e&&!q.h.size&&q.t<.8)q.f=turn(q.f,Math.atan2(e.x-q.x,e.z-q.z),dt*5);q.v+=(17-q.v)*Math.min(1,dt*9)}
+  const X=Math.sin(q.f),Z=Math.cos(q.f),nx=q.x+X*q.v*dt,nz=q.z+Z*q.v*dt;q.r+=q.v*dt;if(q.y>0||q.vy>0){q.vy-=26*dt;q.y=Math.max(0,q.y+q.vy*dt);if(!q.y)q.vy=0}
+  const end=!free(nx+X*.5,nz+Z*.5);if(!end){q.x=nx;q.z=nz}
+  for(const o of foes(q.x+X*.5,q.z+Z*.5,1))if(!q.h.has(o)){q.h.add(o);smite(o,o.b.boss?1:1.5,X,Z,13,1,{lift:7,big:1});SND.hit(1.4);shake(.32);stop=Math.max(stop,.04);burst(o.x,.9,o.z,X,Z,'#fff3d6',9,9);if(q.y<=0)q.vy=4.5}
+  smashAt(q.x,q.z,.6);if(Math.random()<dt*40)spray(q.x-X*.5,.08,q.z-Z*.5,TH.soil?.[2]||'#8a889a',2,2.6,.18,1);if((q.st=(q.st||0)+q.v*dt)>rideOf().st*1.9){q.st=0;rideOf().snd()}
+  if(end&&q.w<=0||q.t>1.15&&q.w<=0){if(end){SND.wood();SND.land(4);shake(.25);spray(q.x+X*.5,.7,q.z+Z*.5,TH.leaf?.[2]||'#8a889a',14,4.5,.18,1.2)}puff(q.x,q.z,'#c8b49a',16);freeR=null}};
+ const r0=ridePose;ridePose=function(dt,t){r0(dt,t);const q=freeR;if(!q||cere)return;const k={};for(const n of['x','z','y','f','vx','vz','ride','bank','leap'])k[n]=me[n];const g=hg;try{hg=RD_;Object.assign(me,{x:q.x,z:q.z,y:q.y,f:q.f,vx:Math.sin(q.f)*q.v,vz:Math.cos(q.f)*q.v,ride:{t:1,r:q.r,st:0,bo:0},bank:0,leap:null});r0(dt,t)}finally{hg=g;Object.assign(me,k)}}}
+// a held breath: what cannot move cannot brace itself either (finds.js)
+{const s0=smite;smite=function(e,m,...q){return s0(e,me.hold>0?m*1.75:m,...q)}}
 // ---------- Pell ----------
 // what he used to hang from comes down over him, and this time it is the others who are tied to it. Three tugs, and then it lets go
 PROP.cross_=bake(grp(g=>{const w=mat('#8a5a34'),d=mat('#5a3820'),l=mat('#b8844e'),b=mat('#e0aa44');bx(w,0,0,0,.34,.2,4.2,g);bx(l,0,.11,0,.2,.05,4.0,g);for(const[z,W]of[[1.25,3.4],[-1.1,2.3]]){bx(w,0,.2,z,W,.2,.32,g);bx(l,0,.31,z,W-.14,.05,.18,g);bx(d,0,.12,z,.46,.42,.44,g);for(const x of[-1,1]){bx(d,x*(W/2-.05),.2,z,.14,.26,.38,g);const o=mesh(new T.TorusGeometry(.1,.035,6,12),b,x*(W/2-.22),.02,z,g)}}for(const z of[-2.1,2.1])bx(d,0,0,z,.4,.26,.14,g)}),2);LIVE_.push('cross_');
@@ -96,7 +168,7 @@ function drawStraw(t){const W=sw_;if(!W)return;const T_=W.t,X=Math.sin(W.f),Z=Ma
   const f0=clamp(T_/(.16+p.d*.1),0,1),g0=p.h*(1-f0*f0)+.05,R0=p.r+p.o*f0,u=stay?0:clamp((T_-.13-p.d*.13)/.32,0,1),v=u*u*(3-2*u),q=stay?0:clamp((T_-.5-p.d*.1)/.15,0,1),e=Math.sin(u*Math.PI),r1=(p.o*.55)*(1-q)+p.r*q;
   x=(W.x+Math.sin(p.a)*R0)*(1-v)+(W.X+Math.sin(p.a+3*q)*r1)*v+Z*p.n*e*.6;z=(W.z+Math.cos(p.a)*R0)*(1-v)+(W.Z+Math.cos(p.a+3*q)*r1)*v-X*p.n*e*.6;y=g0+e*p.l*(1+Math.sin(T_*30+p.q)*.35)+q*(p.h-.05);ry=u>0&&u<1?W.f+Math.sin(T_*26+p.q)*.5:p.q+f0*3+q*6;rx=(1-f0)*2+e*Math.sin(T_*22+p.q)*.6+q*1.4;
   if(done&&!stay)return;if(stay)s*=clamp((1.5-T_)*2.4,0,1);if(s>.02)put(PROP.straw_,x,y,z,ry,s,rx)})}
-{const c0=clearSpec;const e0=enter;enter=function(w){swGone();thr=[];hzT=pup=null;return e0(w)};const y0=yClear;yClear=()=>{y0();swGone();thr=[];hzT=pup=null}}
+{const c0=clearSpec;const e0=enter;enter=function(w){swGone();thr=[];hzT=pup=freeR=null;gobs=[];cands=[];jabs=[];planks=[];reels=[];return e0(w)};const y0=yClear;yClear=()=>{y0();swGone();thr=[];hzT=pup=freeR=null;gobs=[];cands=[];jabs=[];planks=[];reels=[]}}
 // ---------- Sister Agnes ----------
 // a church window with the light coming through it, lying on the ground. Eight candles come up round it, and it is out when they are
 const win_=canvas(176,176,(g,w)=>{const m=w/2,LEAD='#2a2230',pick_=(a,i)=>a[((i%a.length)+a.length)%a.length],RED=['#c8323c','#a82c38','#d8504a'],BLU=['#2f6aa8','#4a8ac8','#27577a'],GLD=['#f9c84a','#ffe27a','#e0a030'],GRN=['#4e8a5a','#6eaa62'],WHT=['#fff3d6','#f0e2c4'];g.clearRect(0,0,w,w);
