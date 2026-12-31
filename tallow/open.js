@@ -84,11 +84,11 @@ function lift_(F){const H=F.H;for(const o of level.children){const p=o.geometry?
 // ---------- what stands in the camps ----------
 // a pond stops short of a path
 const dryPath=()=>{const C=rooms.path;if(!C)return;for(const p of ponds){const n=Math.ceil(p.r)+1,X=Math.floor(p.x),Z=Math.floor(p.z);for(let z=Z-n;z<=Z+n;z++)for(let x=X-n;x<=X+n;x++)if(C[ix(x,z)])p.r=Math.min(p.r,Math.hypot(clamp(p.x,x,x+1)-p.x,clamp(p.z,z,z+1)-p.z)/1.26-.08)}ponds=ponds.filter(p=>p.r>.75)};
-{const f0=furnish;furnish=function(){f0();const F=rooms.fld;if(!F)return;let box=mix([0,18+P.floor*6,18+P.floor*6,-1,-1]);for(const r of rooms){if(!r.open)continue;r.clear=false;const X=r.cx+.5,Z=r.cz+.5,a=rnd(TAU),at=(q,d)=>[X+Math.sin(a+q)*d,Z+Math.cos(a+q)*d],R=r.type=='elite'?5.6:4.2;
+{const f0=furnish;furnish=function(){f0();const F=rooms.fld;if(!F)return;let box=mix([0,0,18+P.floor*6,-1,-1]);for(const r of rooms){if(!r.open)continue;r.clear=false;const X=r.cx+.5,Z=r.cz+.5,a=rnd(TAU),at=(q,d)=>[X+Math.sin(a+q)*d,Z+Math.cos(a+q)*d],R=r.type=='elite'?5.6:4.2;
    if(r.type!='treasure'){const[x,z]=at(0,1.9);stuff.push({t:'camp',x,z,r:.75,fire:1})}
    for(const q of r.type=='elite'?[1.5,2.6,4.2]:r.type=='treasure'?[2.4]:[1.7,3.4]){const[x,z]=at(q,R);stuff.push({t:'tent',x,z,r:.95,ry:Math.atan2(X-x,Z-z)})}
    if(r.type=='elite'){const[x,z]=at(5.4,R);stuff.push({t:'flag',x,z,r:.2,ry:.785})}
-   const p=r.type=='fight'?box.pop():-1;if(p>=0){const[x,z]=at(Math.PI,2);stuff.push({t:'chest',x,z,r:.6,ry:0,use:'chest',price:p,far:1})}
+   const p=r.type=='fight'?box.pop():-1;if(p>=0){const[x,z]=at(Math.PI,2);stuff.push({t:'chest',x,z,r:.6,ry:0,use:'chest',price:p,far:1,purse:!p})}
    for(let i=0;i<3+rnd(3);i++){const[x,z]=at(rnd(TAU),R+rnd(.6,-.4));if(!stuff.some(s=>Math.hypot(s.x-x,s.z-z)<(s.r||.4)+.6))stuff.push({t:'barrel',x,z,r:.42,ry:rnd(6)})}}
   for(let i=0,g=0;i<16&&g<400;g++){const w=pick(F.W),x=w.x+rnd(w.w-4,4),z=w.z+rnd(w.d-4,4);if(roomy(x,z,.8)&&KEEP[ix(x|0,z|0)]<2&&!rooms.some(r=>r.open&&inRoom(r,x,z))){i++;stuff.push({t:'barrel',x,z,r:.42,ry:rnd(6)});if(Math.random()<.5&&roomy(x+1,z+.3,.5))stuff.push({t:'barrel',x:x+1,z:z+.3,r:.42,ry:rnd(6)})}}};
  const m0=makePonds;makePonds=function(){m0();dryPath();const F=rooms.fld;if(!F)return;const kd=RULE()=='ice'?'ice':'water',pool=(x,z,n,s,R)=>{for(let i=0;i<n;i++){const a=i*2.4+rnd(.5),d=i?R*Math.sqrt(i/n)*rnd(1.1,.8):0;ponds.push({x:x+Math.sin(a)*d*1.25,z:z+Math.cos(a)*d,r:rnd(s,s*.75),k:kd,s:rnd(9),fire:0,ash:0})}};

@@ -194,3 +194,8 @@ Every flame that stands somewhere is one material, `FLAME` in render.js: a drawi
 - `bake` keeps flames apart from the rest of a thing (`bakeFl`). They live on layer 1, so a camera that should see them needs `layers.enable(1)`.
 - Fire that is breathed is `flameOn` in beams.js: the oven, the ghost, and Tinder (`fires.js`).
 - Burning ground is painted flat by liquids.js. No standing flames there.
+
+## Finding gear
+`choice.js`. Every free find is `trio(x, z, options)`: three pieces on pedestals, one to keep. One suits the family you have most of, one fits a place with room, one is anything. `s.tri` ties them together and is saved. About five pieces a region, the smith included. `purse:1` on a chest means gold and a potion, no gear. Under the counter: once per region.
+The table at the end of `choice.js` keeps the weapons in reach of each other: from afar you hit one enemy harder, up close you hit a crowd.
+`body.fg` is set while a fight is on. What you wear, the twist and most of the text hide.

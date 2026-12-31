@@ -286,3 +286,8 @@ body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;backg
 #tale div{display:flex;gap:14px;align-items:center}#tale .go{margin:0;font-size:22px;padding:9px 34px 13px}#tale .go.alt{font-size:17px;background:none;box-shadow:none;color:#a898b0;padding:8px 14px}
 @media(max-height:480px){#tale p{margin-top:10px;font-size:17px;min-height:0}#tale canvas{width:min(92vw,calc(58vh*1.7778))}#tale .go{font-size:17px;padding:5px 26px 8px}}
 @media(prefers-reduced-motion:reduce){#tale,#tale canvas{animation:none}}
+
+/* while a fight is on, what you wear and what a place is like get out of the way, and so does the box about something on the ground */
+#kit,#tw,#near{transition:opacity .25s}body.fg :is(#kit,#tw){opacity:0;pointer-events:none}
+body.fg #near{padding:6px 10px;opacity:.85}body.fg #near :is(p,img,.pics,.chip,.pw,.fam,.vs,.link,.fl){display:none!important}body.fg #near b{font-size:17px}body.fg #near button{padding:0;min-height:0}
+body.fg #say{font-size:30px;top:7%}body.fg #say small{font-size:16px;margin-top:3px}
