@@ -196,10 +196,14 @@ Every flame that stands somewhere is one material, `FLAME` in render.js: a drawi
 - Burning ground is painted flat by liquids.js. No standing flames there.
 
 ## Finding gear
-`choice.js`. Every free find is `trio(x, z, options)`: three pieces on pedestals, one to keep. One suits the family you have most of, one fits a place with room, one is anything. `s.tri` ties them together and is saved. About five pieces a region, the smith included. `purse:1` on a chest means gold and a potion, no gear. Under the counter: once per region.
+`choice.js`. Every free find is `trio(x, z, options)`: three pieces on pedestals, one to keep. One suits the family you have most of, one fits a place with room, one is anything. `s.tri` ties them together and is saved. Four a region are free (two treasures, the ones who guard something, the boss). The rest is bought. `purse:1` on a chest means gold and a potion, no gear. Under the counter: once per region.
 The table at the end of `choice.js` keeps the weapons in reach of each other: from afar you hit one enemy harder, up close you hit a crowd.
 `body.fg` is set while a fight is on. What you wear, the twist and most of the text hide.
 
 ## Camps and landmarks
 `camps.js`. `CAMP_[region]` says what the camp is made of (`tent`, `barrel`; the shapes are in `H` and `B`) and what flies off when it breaks. In the code they are still `tent` and `barrel`; `look_` picks the shape. `L` has the landmarks. A place in `PLACES` with `big:1` is always part of its region and always the third on the way, with the treasure. `RIM_`: a lit edge on creatures where the ground is dark. `COAT_`: a colour over an enemy, by region.
 A changed ground plan needs a new `P.v` (gear.js, save.js), or saved journeys grow back wrong.
+
+## Groups
+`fights.js`. `wave` makes one of three groups: a mixed handful, a crowd of small ones (`'s:rat'`), or one big one with a few small ones (`'A:brute'`). `spawn` reads the mark. The big one thinks with `AI.alpha`: swipe, leap, charge, and at half life it calls for help.
+Tricks, by region: crows steal gold and run, the garden's eyes only move when you look away, what dies in the last Buttercup Hill gets up again unless you hit it once more, a candle monk's light protects those near him, choristers can only be hit while they dive, the burnt leave fire, drowned sheep leave water, a clerk's stamp stops your dodge, whoever is crossed out steps behind you.

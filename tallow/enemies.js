@@ -54,7 +54,7 @@ function foeStep(dt){const c=ix(Math.floor(me.x),Math.floor(me.z));if(c!=cellK||
   else if(t=='bomb'){go();if(d<b.re){e.wind=b.w;tone(500,1400,b.w,.08,'square')}}
   else if(AI[t]){[mx,mz]=AI[t](e,dt,{dx,dz,d,ux,uz,see,f:Math.atan2(dx,dz),path:()=>{go();return[mx,mz]}});if(e.jump||e.wt_>0||e.asleep||t=='grab'){e.run=0;e.lean*=.9;if(!e.asleep&&!e.jump&&t!='cut'&&t!='pounce')face(Math.atan2(dx,dz),6);continue}}
   else{ // melee, guard and slam: only a few may attack at once, the rest circle
-   const lim=2+(P.floor>2)+(P.floor>4);if(d<b.re+e.r*.4){if(e.cd<0&&see&&tokens<lim){tokens++;e.wind=b.w;if(t=='slam'){const r=b.slam*(e.champ?1.2:1);mark(e.x+ux*1.3,e.z+uz*1.3,r,b.w,e.d,{cue:'none'});}}else if(d<b.re*.75){mx=-ux*.5+uz*.6*e.orb;mz=-uz*.5-ux*.6*e.orb}}
+   const lim=2+(P.floor>2)+(P.floor>4)+swarm_;if(d<b.re+e.r*.4){if(e.cd<0&&see&&tokens<lim){tokens++;e.wind=b.w;if(t=='slam'){const r=b.slam*(e.champ?1.2:1);mark(e.x+ux*1.3,e.z+uz*1.3,r,b.w,e.d,{cue:'none'});}}else if(d<b.re*.75){mx=-ux*.5+uz*.6*e.orb;mz=-uz*.5-ux*.6*e.orb}}
    else if(tokens>=lim&&d<4&&t!='slam'){mx=uz*.7*e.orb+ux*.15;mz=-ux*.7*e.orb+uz*.15}else go()}
   if(!(e.air>0)&&e.wind<=0&&!(e.dv>0))face(t=='guard'||(!mx&&!mz)||t=='swoop'?Math.atan2(dx,dz):Math.atan2(mx,mz),t=='guard'?3.2:10);
   if(e.rage>0){e.rage-=dt;if(Math.random()<dt*7)spray(e.x,e.s,e.z,'#f9ad3a',1,1,.1,1.4,emb)}const sp=(e.chill>0?.6:1)*(e.rage>0?1.55:1)*e.sp*(b.air||b.wet?1:wade(e));e.run=Math.min(1,Math.hypot(mx,mz));e.arm+=(0-e.arm)*Math.min(1,e.wind>0?0:dt*7);const f=b.air?flit:move;f(e,(mx*sp+e.vx)*dt,(mz*sp+e.vz)*dt,e.r)}
