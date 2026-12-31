@@ -92,36 +92,34 @@ const fl=new T.PointLight('#ff9a4a',0,12,1.2);S.add(fl);
 // ---------- small builders ----------
 const wood=mat('#7d4e3a'),woodD=mat('#5e3831'),iron=mat('#444056'),gold=mat('#c8902e'),wax=mat('#ead8ac'),bone=mat('#d8ccae'),moss=mat('#4a682e');
 // ---------- fire ----------
-// Every flame in the game is this one. It is a drawing that always faces you, made anew about eight times a second, in three colours: tongues that
-// climb, narrow and break off, pale at the heart and red where it goes out. It gives its own colour and answers to no light.
-// kind 0: a candle, calm. 1: a torch, or anything that burns by itself. 2: wide, for wood and coals and ground. 3: a ball of it, thrown or breathed
+// Every flame that stands somewhere is this one. It is a drawing that always faces you: soft blobs that rise, run together, pinch off
+// and go out, pale at the heart and red at the edge. It gives its own colour and answers to no light.
+// kind 0: a candle, calm. 1: a torch, or anything that burns by itself. 2: wide, for wood and coals
 // col 0: fire, 1: violet, 2: green, 3: cold
-const flT={value:0},FLAME=new T.ShaderMaterial({uniforms:{t:flT},side:T.DoubleSide,vertexShader:`attribute vec4 fq;attribute vec3 fk;varying vec2 p;varying vec3 k;varying float asp;varying float old;void main(){old=0.;vec4 c=vec4(position,1.);float a=length(modelMatrix[0].xyz),b=length(modelMatrix[1].xyz),id=fk.z;
+const flT={value:0},FLAME=new T.ShaderMaterial({uniforms:{t:flT},side:T.DoubleSide,vertexShader:`attribute vec4 fq;attribute vec3 fk;varying vec2 p;varying vec3 k;varying float asp;void main(){vec4 c=vec4(position,1.);float a=length(modelMatrix[0].xyz),b=length(modelMatrix[1].xyz),id=fk.z;
 #ifdef USE_INSTANCING
  a*=length(instanceMatrix[0].xyz);b*=length(instanceMatrix[1].xyz);c=instanceMatrix*c;id+=float(gl_InstanceID)*.371;
 #endif
-#ifdef USE_INSTANCING_COLOR
- old=1.-instanceColor.r;
-#endif
- vec4 v=modelViewMatrix*c;p=vec2(fq.x,fq.y);k=vec3(fk.xy,fract(id)*17.);asp=fq.z*a/max(.001,fq.w*b);v.xy+=vec2(fq.x*fq.z*a,(fq.y-(fk.x>2.5?.5:.0))*fq.w*b*.94);v.z+=fk.x>2.5?.1:.32*min(1.,fq.z*a*2.);gl_Position=projectionMatrix*v;}`,
- fragmentShader:`varying vec2 p;varying vec3 k;varying float asp;varying float old;uniform float t;float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}float n(vec2 q){vec2 i=floor(q),g=fract(q);g=g*g*(3.-2.*g);return mix(mix(h(i),h(i+vec2(1,0)),g.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),g.x),g.y);}
- // a wide fire: three tongues that rise by turns and lean, out of one low bed. Drawn three times, one inside the other
- bool wd(float x,float y,float T,float s){if(y<.0||y>1.)return false;if(y<.26*sqrt(max(0.,1.-x*x)))return true;for(int i=0;i<3;i++){float I=float(i)-1.,A=n(vec2(T*1.9+I*7.,s+I*3.)),H=(i==1?.66:.4)+.34*A,Y=y/H;if(Y>=1.)continue;float L=(n(vec2(T*1.3+I*4.,s*2.))-.5)*1.1+I*-.12,X=x-I*.5-L*Y*Y*.6,w=.5*pow(1.-Y,.72)*(1.-.35*smoothstep(.35,.8,Y));if(abs(X)<w)return true;}return false;}
- void main(){float T=floor(t*8.5)/8.5,s=k.z,x=p.x,y=p.y,f=0.,q=0.;
-  if(k.x<.5){float H=.86+.12*n(vec2(T*4.,s));y/=H;x-=(n(vec2(T*2.2,s+3.))-.5)*.85*y*y;if(y>1.)discard;float w=1.3*sqrt(y+.01)*pow(1.-y,.95);f=1.-abs(x)/max(w,.01);if(f<0.)discard;q=f*.8+.55-y*.8;}
-  else if(k.x<1.5){float a=n(vec2(x*1.5+s,y*1.9-T*2.6));x+=(n(vec2(y*1.4-T*1.8,s))-.5)*1.1*y;float w=.88*pow(y+.015,.3)*pow(max(0.,1.-y),.62);f=1.-abs(x)/max(w,.02)+(a-.5)*1.1*y-y*.12;if(f<.1)discard;q=f*.95+.28-y*.75;}
-  else if(k.x<2.5){if(!wd(x,y,T,s))discard;q=wd(x/.68,y/.52,T,s)?1.:wd(x/.9,y/.86,T,s)?.5:0.;}
-  else{vec2 c=vec2(x,y*2.-1.);float r=length(c),a=n(vec2(c.x*1.7+s,c.y*1.3+s*2.-T*2.6));f=1.-r+(a-.5)*(.7+.7*old)-old*.15;if(f<.2||r>1.)discard;q=.98-old*1.25+(f-.5)*.5;}
-  int i=q>.72?1:q>.2?2:3;vec3 c;
-  if(k.y<.5)c=i==1?vec3(1.,.686,.138):i==2?vec3(.947,.418,.042):vec3(.527,.069,.014);
+ vec4 v=modelViewMatrix*c;p=vec2(fq.x,fq.y);k=vec3(fk.xy,fract(id)*17.);asp=fq.z*a/max(.001,fq.w*b);v.xy+=vec2(fq.x*fq.z*a,fq.y*fq.w*b*.94);v.z+=.32*min(1.,fq.z*a*2.);gl_Position=projectionMatrix*v;}`,
+ fragmentShader:`varying vec2 p;varying vec3 k;varying float asp;uniform float t;float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}float n(vec2 q){vec2 i=floor(q),g=fract(q);g=g*g*(3.-2.*g);return mix(mix(h(i),h(i+vec2(1,0)),g.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),g.x),g.y);}
+ // soft blobs that rise, run together, pinch off and go out. d: how far outside the fire a spot is
+ float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+ void main(){float T=floor(t*11.)/11.,s=k.z,d,q=0.,y=p.y,u;vec2 P=vec2(p.x*asp,y);
+  if(k.x<.5){u=clamp((y-.2)/.66,0.,1.);float w=(n(vec2(T*2.,s))-.5)*.34;d=length(vec2(P.x-w*u*u,min(0.,y-.2)))-.185*pow(1.-u,.8)*(1.+.25*u);if(d>0.)discard;q=-d*7.+.28-u*.75;}
+  else{float W=k.x>1.5?1.:0.,S=mix(1.,.74,W);d=length(vec2(P.x*mix(1.,.62,W),(y-.17)*1.12))-mix(.185,.17,W);
+   for(int i=0;i<8;i++){float I=float(i),v=T*(.85+.12*W)+I*.125+s,a=fract(v),g=h(vec2(floor(v),I+s)),x0=(g-.5)*mix(.16,.5,W);
+    vec2 c=vec2(x0*(1.-.65*a)+sin(a*5.+g*6.3+T*1.5)*.075*a*(1.+W*.4),.17+a*(.66+.14*g));float r=.165*S*pow(1.-a,.75)*(.8+.45*g)+.012;d=sm(d,length((P-c)*vec2(1.,.72))-r,.075);}
+   if(d>0.)discard;q=-d*mix(6.4,7.4,W)+.3-y*.62;}
+  int i=q>.72?1:q>.3?2:q>.13?3:4;vec3 c;
+  if(k.y<.5)c=i==1?vec3(1.,.686,.138):i==2?vec3(.947,.418,.042):i==3?vec3(.807,.195,.018):vec3(.527,.069,.014);
   else if(k.y<1.5)c=i==0?vec3(.86,.72,1.):i==1?vec3(.62,.36,.93):i==2?vec3(.202,.216,.604):i==3?vec3(.2,.07,.47):vec3(.076,.012,.058);
   else if(k.y<2.5)c=i==0?vec3(.93,1.,.55):i==1?vec3(.445,.552,.107):i==2?vec3(.212,.333,.045):i==3?vec3(.0908,.178,.0232):vec3(.045,.102,.034);
   else c=i==0?vec3(.89,1.,.9):i==1?vec3(.527,.604,.604):i==2?vec3(.202,.578,.413):i==3?vec3(.0423,.352,.279):vec3(.0137,.195,.191);
   gl_FragColor=vec4(c/1.12,.5);}`});
-const flameM=(kind,hw,h,col=0,seed=Math.random())=>{const g=new T.BufferGeometry(),P=[],q=[],k=[];for(const[x,y]of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){P.push(0,0,0);q.push(x,y,hw,h);k.push(kind,col,seed)}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(P,3));g.setAttribute('fq',new T.Float32BufferAttribute(q,4));g.setAttribute('fk',new T.Float32BufferAttribute(k,3));g.boundingBox=new T.Box3(new T.Vector3(-hw*.7,kind==3?-h/2:0,-hw*.7),new T.Vector3(hw*.7,kind==3?h/2:h*.85,hw*.7));const m=new T.Mesh(g,FLAME);m.layers.set(1);m.frustumCulled=false;return m};
+const flameM=(kind,hw,h,col=0,seed=Math.random())=>{const g=new T.BufferGeometry(),P=[],q=[],k=[];for(const[x,y]of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){P.push(0,0,0);q.push(x,y,hw,h);k.push(kind,col,seed)}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(P,3));g.setAttribute('fq',new T.Float32BufferAttribute(q,4));g.setAttribute('fk',new T.Float32BufferAttribute(k,3));g.boundingBox=new T.Box3(new T.Vector3(-hw*.7,0,-hw*.7),new T.Vector3(hw*.7,h*.85,hw*.7));const m=new T.Mesh(g,FLAME);m.layers.set(1);m.frustumCulled=false;return m};
 // s: how big. Small ones are candles
 const fire=(x,y,z,s,p,col=0)=>{const f=new T.Group();f.position.set(x,y-.02,z);f.add(s<.45?flameM(0,.4*s,1.15*s,col):flameM(1,.5*s,1.35*s,col));p.add(f);return f},
- blaze=(x,y,z,hw,h,p,col=0)=>{const m=flameM(2,hw,h,col);m.position.set(x,y,z);p.add(m);return m};
+ blaze=(x,y,z,hw,h,p,col=0)=>{const m=flameM(2,hw*1.45,h*1.08,col);m.position.set(x,y,z);p.add(m);return m};
 const vm=grain(new T.MeshToonMaterial({vertexColors:true,gradientMap:ramp,side:T.DoubleSide})),vg=new T.MeshBasicMaterial({vertexColors:true});
 function bake(g,cap){g.updateMatrixWorld(true);const out=[[],[]],fl_=[];g.traverse(o=>{if(!o.isMesh||o==g.slash)return;if(o.material==FLAME){fl_.push(o);return}const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(o.matrixWorld);out[o.material.isMeshBasicMaterial?1:0].push([q,o.material.color,q.attributes.color])});
  return out.map((L,k)=>{if(!L.length)return null;const P=[],N=[],C=[];for(const[q,c,k_]of L){const p=q.attributes.position,n=q.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));k_?C.push(c.r*k_.getX(i),c.g*k_.getY(i),c.b*k_.getZ(i)):C.push(c.r,c.g,c.b)}}

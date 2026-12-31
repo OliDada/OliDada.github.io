@@ -188,8 +188,9 @@ Whoever does it stays there to look after it, which is why somebody has to be ch
 `chair.js`, only in the boss room for now. Whoever wins sits down, and the next last boss is them. A sitter is a hero, what they wear, a spell, and how many pieces they have lost. `chAs(G, fn)` swaps the sitter in for the hero while `fn` runs, so `dress` and `heroPose` draw them with their real gear and real swings. What they carry becomes attacks, never strength: `WAYS` (weapon, every weapon needs one), `KINS` (the family they have most of), `SAYS` (spell), `TURNS` (Shift, gone with the boots). `chLift` is every windup: the real swing, held long enough to read. Losing to them takes a piece, in the order of `chOrder`. The boss room remembers who sat last under `tallow-chair`. To make it the real ending: put `chair` in a region's `boss`, save the sitter in `META`, and give the first journey somebody to find there.
 
 ## Fire
-Every flame is one material, `FLAME` in render.js: a drawing that always faces the camera and is made anew about eight times a second, in three colours. Keep it that plain: big tongues, no specks. Never build a flame out of shapes.
-- `fire(x,y,z,size,group,col)`: a candle below size .45, a torch above it. `blaze(x,y,z,halfwidth,height,group)`: wide, for wood, coals and bowls. `flameM(kind,halfwidth,height,col)` is the mesh itself (kind 3 is a ball of fire).
+Every flame that stands somewhere is one material, `FLAME` in render.js: a drawing that always faces the camera, made of soft blobs that rise, run together, pinch off and go out. Never build a flame out of shapes, and never let two of them overlap: make one wide one.
+- `fire(x,y,z,size,group,col)`: a candle below size .45, a torch above it. `blaze(x,y,z,halfwidth,height,group)`: wide, for wood, coals and bowls. `flameM(kind,halfwidth,height,col)` is the mesh itself.
 - `col`: 0 fire, 1 violet, 2 green, 3 cold.
 - `bake` keeps flames apart from the rest of a thing (`bakeFl`). They live on layer 1, so a camera that should see them needs `layers.enable(1)`.
-- `fires.js`: `puff_` for breath. Burning ground has no standing flames, it is painted on the floor by liquids.js. Beams of fire, and the oven's, are the older blobs in beams.js (`flameOn`), on purpose. The colour a ball is given says how old they are.
+- Fire that is breathed is `flameOn` in beams.js: the oven, the ghost, and Tinder (`fires.js`).
+- Burning ground is painted flat by liquids.js. No standing flames there.
