@@ -8,14 +8,12 @@ Hill gone wrong. There is no checklist: the boss is on the map from the start. W
 straight into the next region, with no loading and nothing hidden. Roads leave up-right (`'N'`) or down-right (`'E'`),
 never left. The tone: worn, dark medieval, grown-up proportions. Nothing cute. It starts pleasant and ends badly.
 
-**The story.** Things go missing along this road, and somebody is keeping count. Each hero has lost something of their
-own (`TALE`), gets it back, and finds one too many. The sheep are only Abel's.
+**The story.** At the end of the road stands a great candle. While it burns, everything is awake. It burns down, so every year the
+village chooses somebody to take a new one there. Whoever does it stays to look after it. So at the end you meet whoever won last time.
 
-**What a win changes** (`progress`, `opened`). First: a seventh region, the Counting House, and forks, where the player
-picks a road; a sign shows the region, its rule and its gear. Regions 1 to 5 each have a second version. Second win: two more of
-those. Third: the last, and champions in ordinary fights. Three wins at the Counting House: an eighth region and the
-real ending. Every win adds a dark candle to the first clearing (`vigils`): lit, it is an omen, a harder rule for more reward. After the first win a journey starts in either version of region 1, by chance. And each hero's first win puts
-one new piece of gear on the road (`GIFT`).
+**How long it is** (`progress`, `exitsOf` in `ending.js`). Five regions and the End of the Road at first. After a win Buttercup Hill gone
+wrong comes before it, later the Counting House or the Last Page as well. Every win also opens other versions of regions, a dark candle
+(an omen, `OMENS`) and one new piece of gear for that character (`GIFT`).
 
 | File | What it is |
 | --- | --- |
@@ -207,3 +205,8 @@ A changed ground plan needs a new `P.v` (gear.js, save.js), or saved journeys gr
 ## Groups
 `fights.js`. `wave` makes one of three groups: a mixed handful, a crowd of small ones (`'s:rat'`), or one big one with a few small ones (`'A:brute'`). `spawn` reads the mark. The big one thinks with `AI.alpha`: swipe, leap, charge, and at half life it calls for help.
 Tricks, by region: crows steal gold and run, the garden's eyes only move when you look away, what dies in the last Buttercup Hill gets up again unless you hit it once more, a candle monk's light protects those near him, choristers can only be hit while they dive, the burnt leave fire, drowned sheep leave water, a clerk's stamp stops your dodge, whoever is crossed out steps behind you.
+
+## The end of the road
+`ending.js`. `WORLD.wax` is short (`short:1` in `plan`: two fights, one with a big one, the smith, the end). `META.sit` is who won last, with everything they wore; `META.sitLost` counts how often they beat you there, and each time they have one piece less. Before anybody has won it is a stranger, nearly all wax. They fight as in `chair.js`; `chCol` and `chK` say how much wax they are.
+Then `bossDown` brings out the great candle (`KS.cand`, `CN` holds how tall it is, its flame, its face and how dark the world is). It is drawn by itself, not as a creature. When it is beaten: dark, the new candle, `use` lights it, `ended()` tells three pictures (`endTold` in `telling.js`), then the last screen (`STAY`, one line for each character: a new hero needs one).
+In the boss room it is the last entry.

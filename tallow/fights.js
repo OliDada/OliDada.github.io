@@ -37,7 +37,7 @@ let swarm_=0;const risers=[];
   for(const e of E){if(e.hp<=0||e.idle)continue;
    if(e.k=='crow'&&e.bit&&!e.loot&&me.hurtT>.18&&P.gold>0&&Math.hypot(e.x-me.x,e.z-me.z)<1.6){e.loot=Math.min(P.gold,5+4*P.floor);P.gold-=e.loot;e.b={...e.b,ai:'flee'};e.dv=0;e.wind=0;e.sp=4.6;word(e.x,e.z,'Thief');SND.coin();for(let i=0;i<5;i++)spray(e.x,.9,e.z,'#ffd04a',1,3,.14);build(1)}
    // his candle keeps the others lit, and who is lit is hard to put out
-   else if(e.k=='candle'&&!e.al&&!e.sm&&(TH.k=='tallow'||TH.k=='below')&&!(e.froz>0)){for(const o of E)if(o!=e&&o.hp>0&&!o.b.boss&&o.k!='candle'&&!o.idle&&Math.hypot(o.x-e.x,o.z-e.z)<6)o.lit_=time+.25}
+   else if(e.k=='candle'&&!e.al&&!e.sm&&(TH.k=='tallow'||TH.k=='below'||TH.k=='wax')&&!(e.froz>0)){for(const o of E)if(o!=e&&o.hp>0&&!o.b.boss&&o.k!='candle'&&!o.idle&&Math.hypot(o.x-e.x,o.z-e.z)<6)o.lit_=time+.25}
    // a chorister is hardly there, except when it comes for you
    else if(e.k=='ghost'){if(e.wind>0||e.dv>0)e.solid=time+1.1;e.shut=e.solid>time||e.stun>0||e.froz>0?0:' '}}
   // what died here gets up again, unless you see to it

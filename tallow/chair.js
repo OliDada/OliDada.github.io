@@ -4,7 +4,7 @@
 // What a sitter carries becomes attacks: WAYS for each weapon, KINS for the family they have most of, SAYS for the spell,
 // TURNS for their Shift. Strength does not come along: life and damage are the boss's own (KS.chair).
 KS.chair={m:'you',s:1.25,hp:1900,d:10.5,sp:4.4,r:.62,boss:1,n:'The one in the chair',tag:'',c:'#5a5068'};FULL.chair='soot';
-let sitter=null,chG=null,chFly=[],chSeat=null;
+const TH_wax_=()=>typeof TH!='undefined'&&TH.k=='wax';let sitter=null,chG=null,chFly=[],chSeat=null;
 const chHero=s=>HEROES.find(h=>h.id==s.h)||HEROES[0];
 // ---------- who sits there ----------
 // what goes missing first. The first weapon is never lost
@@ -25,7 +25,7 @@ const chAs=(G,fn)=>{const H=HERO,g0=P.gear,s0=P.spell,h0=P.hp,a0=A,hg0=hg,b0=bro
 const chDull=new T.Color('#2c2636');
 function chBody(e){const G={s:chLeft(sitter),g:null,me:{...me,sw:0,comb:0,ride:null,leap:null,ram:0,chg:0,whirl:0,guard:0,dash:0,inv:0,hurtT:0,dead:0,fall:0,gone:0,slow:0,mo:0,bank:0,big:0,bgS:0,sq:0,gp:0,vx:0,vz:0,hp:100},ap:{...ap}};chAs(G,()=>{stats();dress()});
  // nobody who sits there keeps all of their colour. It gets its own paint, so that it can flash without you flashing too
- const g=G.g;worn_(g);const M_=new Map();g.traverse(o=>{if(!o.isMesh||!o.material||o.material.isShaderMaterial)return;if(o.rest){for(const c of o.cs)c.lerp(chDull,.16);paint_(o)}const m=o.material;if(!M_.has(m)){const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;if(!o.rest&&c.color&&!m.isMeshBasicMaterial)c.color.lerp(chDull,.16);M_.set(m,c)}o.material=M_.get(m)});G.mats=[...M_.values()].filter(m=>m.emissive);return G}
+ const g=G.g;worn_(g);const M_=new Map();g.traverse(o=>{if(!o.isMesh||!o.material||o.material.isShaderMaterial)return;if(o.rest){for(const c of o.cs)c.lerp(chCol,chK);paint_(o)}const m=o.material;if(!M_.has(m)){const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;if(!o.rest&&c.color&&!m.isMeshBasicMaterial)c.color.lerp(chCol,chK);M_.set(m,c)}o.material=M_.get(m)});G.mats=[...M_.values()].filter(m=>m.emissive);return G}
 {const y0=poseYou;poseYou=function(e,dt,t){if(e.k!='chair')return y0(e,dt,t);if(!chG||chG.of!=e){if(youG){S.remove(youG);shed(youG)}chG=chBody(e);chG.of=e;youG=chG.g;youG.of=e;S.add(youG)}
  const G=chG,m=G.me,w=e.sw||null;m.x=e.x;m.z=e.z;m.y=e.y||0;m.f=e.f;m.hp=100;const v=(e.run||0)*(e.mv?7:4);m.vx=Math.sin(e.f)*v;m.vz=Math.cos(e.f)*v;m.sq=e.sq||0;m.sw=w?Math.max(.001,w.L-w.t):0;m.swL=w?w.L:.3;m.wu=w?w.wu:.3;m.comb=w?w.c:0;m.leap=e.arc?{t:e.arc.t}:null;m.whirl=e.spin_?1:0;m.dead=e.hp<=0?(m.dead||0)+dt:0;
  chAs(G,()=>heroPose(dt,t));const g=G.g,k=1.26*Math.min(1,e.age*4+.4);g.scale.multiplyScalar(k);g.visible=!e.hide;
@@ -46,7 +46,7 @@ const throw_=(e,f,v,m,o={})=>{const s={x:e.x+Math.sin(f)*.8,z:e.z+Math.cos(f)*.8
 {const i0=itemStep;itemStep=function(dt){i0(dt);for(const s of chFly){s.a+=dt;if(s.seek&&s.a<s.seek){const v=Math.hypot(s.vx,s.vz),f=turn(Math.atan2(s.vx,s.vz),Math.atan2(me.x-s.x,me.z-s.z),dt*(s.k||1.7));s.vx=Math.sin(f)*v;s.vz=Math.cos(f)*v}
    if(s.back){const f=Math.atan2(s.e.x-s.x,s.e.z-s.z);if(s.a>s.back){const v=Math.min(15,(s.a-s.back)*26);s.vx=Math.sin(f)*v;s.vz=Math.cos(f)*v;if(Math.hypot(s.e.x-s.x,s.e.z-s.z)<.7)s.t=0}else{const q=Math.exp(-dt*2.2);s.vx*=q;s.vz*=q}}
    if(s.grow)s.r=Math.min(1,s.r+dt*s.grow);if(s.pop&&s.a>s.pop&&s.t>0){s.t=0;for(let i=0;i<s.n;i++)throw_({x:s.x,z:s.z,d:s.d},i/s.n*TAU,s.pv||7,.8,{lk:s.lk,r:.2,t:.9,c:s.c});burst(s.x,.9,s.z,0,1,s.c,7,6);SND.wood()}}chFly=chFly.filter(s=>s.t>0&&shots.includes(s));
-  for(const e of E)if(e.k=='chair'){if(!e.st0){e.st0=1;e.sit=1;e.shut='In the chair';e.hold=1;if(chSeat){e.x=chSeat.x+.12;e.z=chSeat.z+.12}e.f=Math.PI/4}if(e.sw){e.sw.t+=dt;if(e.sw.t>=e.sw.L)e.sw=null}if(e.sit>0&&e.up_)e.sit-=dt*1.5}}}
+  for(const e of E)if(e.k=='chair'){if(!e.st0){e.st0=1;e.sit=1;e.shut=chShut;e.hold=1;if(chSeat){e.x=chSeat.x+.12;e.z=chSeat.z+.12}e.f=Math.PI/4}if(e.sw){e.sw.t+=dt;if(e.sw.t>=e.sw.L)e.sw=null}if(e.sit>0&&e.up_)e.sit-=dt*1.5}}}
 const lookShot=(s,t,f)=>{const r=s.r;if(s.lk=='arrow')put(ARROW,s.x,.9,s.z,f,s.big?2.2:1.5,0,t*9,cA.set(s.c));else if(s.lk=='nail')put(NAIL,s.x,.85,s.z,f,1.1,0,0,norm1);else if(s.lk=='knife')put(KNIFE,s.x,.95,s.z,f,1.3,t*-22,0,norm1);else if(s.lk=='stone')put(STONE_,s.x,.8,s.z,t*9,r*1.25,t*14,0,norm1);else if(s.lk=='page')put(PAGE,s.x,1.1+Math.sin(t*7+s.a)*.15,s.z,f,[.9*(.72+.28*Math.sin(t*19)),.9,.9],Math.sin(t*9)*.25,0,norm1);else if(s.lk=='snow')put(WOOL,s.x,r+.05,s.z,f,r*1.05,t*9,0,cA.set('#eef6fa'));else if(s.lk=='lid')put(PROP.lid_,s.x,.8,s.z,t*16,1.15,0,0,norm1);else if(s.lk=='crow')pose('crow',s.x,1,s.z,f,.8,.8,.8,.1,0,norm,{al:[0,0,-Math.sin(t*22+s.x)*.8],ar:[0,0,Math.sin(t*22+s.x)*.8]});else if(s.lk=='wave'){im(waveM,s.x,.75,s.z,f,r*1.7,1,r*1.7,s.c);im(waveM,s.x+Math.sin(f)*.14,.8,s.z+Math.cos(f)*.14,f,r*1.6,1,r*1.45,'#ffffff')}};
 PROP.lid_=bake(grp(g=>{const l=mesh(lathe([0,.16],[.3,.12],[.52,0],[.54,-.06],[0,-.04]),mat('#a8b2be'),0,0,0,g);mesh(cyl(.09,.07,.14),mat('#c8923a'),0,.22,0,g)}),2);
 const reach_=e=>Math.hypot(me.x-e.x,me.z-e.z);
@@ -112,10 +112,10 @@ const chHas=s=>({w:s.g.weapon.map(k=>WAYS[k]).filter(Boolean),k:KINS[chFam(s)],s
 const chSay=(e,k)=>{const L=chHero(sitter).lines[k];if(!L)return;const s=pick(L),o=document.createElement('div');bub?.o.remove();o.className='bub';o.textContent=s;$('labels').append(o);bub={o,t:1.6+s.length*.055,e};const v=chHero(sitter).voice*.7,n=Math.min(9,s.split(' ').length+1);for(let i=0;i<n;i++)tone(v*rnd(1.25,.85),v*rnd(1.1,.75),.1,.085,'sawtooth',i*.12)};
 const part_=function*(e,f){if(!f)return;e.sw=null;e.hold=0;e.want=0;yield*f(e);Object.assign(e,{hold:0,chase:0,bite:0,mv:null,aimL:null,spin_:0,shut:0,sw:null})};
 const chRest=function*(e,t){e.sw=null;opening(e,t,'Out of breath');yield t};
-duel('chair',function*(e){const s=chLeft(sitter),H=chHas(s);[e.x,e.z]=chSeat?[chSeat.x+.12,chSeat.z+.12]:[e.x,e.z];e.f=Math.PI/4;e.sit=1;e.hold=1;e.inv=0;e.shut='In the chair';
+duel('chair',function*(e){const s=chLeft(sitter),H=chHas(s);[e.x,e.z]=chSeat?[chSeat.x+.12,chSeat.z+.12]:[e.x,e.z];e.f=Math.PI/4;e.sit=1;e.hold=1;e.inv=0;e.shut=chShut;
   for(let q=0;q<1.2;q+=.05)yield .05;chSay(e,'start');yield 1.5;e.up_=1;SND.wood();yield .75;e.shut=0;e.hold=0;[e.x,e.z]=near1(e.x+.9,e.z+.9);e.sq=.4;
   for(let n=0;;n++){yield*stalk(e,.5);const w=H.w[n%H.w.length];yield*part_(e,w);yield .25;yield*part_(e,n%2?H.s||H.k:H.k||H.s);yield .2;if(H.t&&n%2==0)yield*part_(e,H.t);else yield*part_(e,H.w[(n+1)%H.w.length]);if(!winded(e))yield*chRest(e,2.4)}},
- turning('I am not getting up again',function*(e){chSay(e,'boss');yield .5},function*(e){const H=chHas(chLeft(sitter)),n=e.rn=(e.rn||0)+1,w=H.w[n%H.w.length];
+ turning(TH_wax_()?'I said I would stay':'I am not getting up again',function*(e){chSay(e,'boss');yield .5},function*(e){const H=chHas(chLeft(sitter)),n=e.rn=(e.rn||0)+1,w=H.w[n%H.w.length];
   yield*part_(e,H.t);yield*part_(e,w);yield*part_(e,H.k);yield*chRest(e,1.8);yield*part_(e,H.s);yield*part_(e,H.w[(n+1)%H.w.length]);if(!H.s||!H.k)yield*echo(e,16);yield*chRest(e,2.4)}));
 // ---------- the chair is empty ----------
 let chDone=null;
