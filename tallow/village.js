@@ -119,13 +119,14 @@ const vAt=(u,v)=>[VC[0]+.5+(u-v)*.7071,VC[1]+.5+(-u-v)*.7071], // u to the right
   {const[x,z]=vAt(VTOWER[0],VTOWER[1]);fix(PROP.vtower,x,0,z,VTOWER[2],.98);solid(x,z,1.7)}
   // trees between the houses, and a wood behind them
   const tr=DRESS.yard.tree&&new T.Color(DRESS.yard.tree);for(const[u,v,q]of[[-6.6,14.2,.95],[-3.4,15.4,1.1],[-.4,14.8,.9],[2.6,15.6,1.15],[5.6,14.4,.9],[-16.4,-1.6,.8],[17,-7.4,.85],[-9.8,13.6,1],[16.6,8.2,1.05],[14.2,9.6,.9]]){const[x,z]=vAt(u,v);if(Math.abs(x-VC[0])<3.4&&z<VC[1])continue;fix(SCEN.trees,x,0,z,u*7,q,0,0,tr||norm1);solid(x,z,.7)}
-  for(const[u,v,ry]of VSTALL){const[x,z]=vAt(u,v);solid(x,z,1.35)}
+  for(const[u,v,ry]of VSTALL){const[x,z]=vAt(u,v);solid(x,z,1.35)}solid(CST[0],CST[1],1.0);
   for(let i=fixed.length;i--;){const f=fixed[i];if(f[0]!=PROP.leaf&&!f[0].hs_&&f[2]>-1){const k=Math.hypot(f[1]-VC[0]-.5,f[3]-VC[1]-.5);if(f[0]!=PROP['vh0']&&!Object.keys(SCEN).some(q=>q.startsWith('vh')&&SCEN[q]==f[0])&&(k<11.5||f[0]==PROP.flower&&hs(f[1],f[3],6)<.55))fixed.splice(i,1)}}fixAt=-9};
  const f0=furnish;furnish=function(){if(!P.yard)return f0();for(const s of stuff)s.g&&S.remove(s.g);stuff.length=0;ponds=[]}}
 // where they all stand: rings round the stage, thinner to the sides, and two rows along the way to the gate
-const muster=()=>{folk_=[];let k=0;const cx=VC[0]+.5,cz=VC[1]+.5,cnt=Array(VK).fill(0),add=(x,z,f)=>{let i=Math.floor(hs(k,1)*VK);for(let g=0;g<VK&&cnt[i]>8;g++)i=(i+1)%VK;if(cnt[i]>8)return;cnt[i]++;folk_.push({i,x,z,f,ph:hs(k,2)*9,s:hs(k,5)>.84?.68:.9+hs(k,3)*.14,k:k++})};
+const muster=()=>{folk_=[];let k=0;const cx=VC[0]+.5,cz=VC[1]+.5,cnt=Array(VK).fill(0),add=(x,z,f)=>{let i=Math.floor(hs(k,1)*VK);for(let g=0;g<VK&&cnt[i]>8;g++)i=(i+1)%VK;if(cnt[i]>8||Math.hypot(x-CST[0],z-CST[1])<2.5)return;cnt[i]++;folk_.push({i,x,z,f,ph:hs(k,2)*9,s:hs(k,5)>.84?.68:.9+hs(k,3)*.14,k:k++})};
  for(let r=0;r<4;r++){const R=6.6+r*1.25,n=Math.floor(R*4.2);for(let j=0;j<n;j++){const a=(j+.5*(r%2)+.4*hs(j,r))/n*TAU,x=Math.sin(a)*R,z=Math.cos(a)*R,u=(x-z)*.7071,v=(-x-z)*.7071;if(Math.abs(x)<2.6&&z<0||v>2.5&&r<2||v>1&&r>1||hs(j,r,9)>(r<2?.9:.62)||v<-5&&Math.abs(u)<2.2)continue;if(G[ix(Math.floor(cx+x),Math.floor(cz+z))]!=1)continue;add(cx+x,cz+z,Math.atan2(-x,-z)+(hs(j,r,4)-.5)*.5)}}
- for(let j=0;j<6;j++)for(const s of[-1,1])if(hs(j,s+3)<.93)add(cx+s*(2.5+hs(j,s+2)*.5),cz-7.6-j*1.62,s*-1.57+.5*s)};
+ for(let j=0;j<6;j++)for(const s of[-1,1])if(hs(j,s+3)<.93)add(cx+s*(2.5+hs(j,s+2)*.5),cz-7.6-j*1.62,s*-1.57+.5*s);
+ const i=folk_[0]?.i||0;folk_.push({i:(i+3)%VK,x:CST[0]+.1,z:CST[1]-1.85,f:1.3,ph:2,s:1,k:k++})};
 const cheer=(t=1.6,loud=1)=>{VL.ch=Math.max(VL.ch,t);if(!loud)return;noise(.9*loud,1800,.16*loud,900,'bandpass');for(let i=0;i<5;i++)tone(rnd(420,230),rnd(520,300),.22,.035*loud,'sawtooth',i*.05)};
 // ---------- those you have met, standing round the stage. And those who are still only things ----------
 const slotOf=i=>{const O=ORDER().filter(open_h),j=O.indexOf(i),n=O.length,A_=[];for(let q=0;q<8;q++)A_.push([-1.02-q*.2,5.35],[1.34+q*.17,5.35]);A_.sort((a,b)=>Math.abs(Math.abs(a[0])-1.5)-Math.abs(Math.abs(b[0])-1.5));const a=A_[j%A_.length];return vAt(Math.sin(a[0])*a[1],Math.cos(a[0])*a[1])};
@@ -133,7 +134,7 @@ gather=function(){noCrew();const L=ORDER().filter(open_h),keep=HERO,sv=P.gear;fo
   const[x,z]=slotOf(i);g.position.set(x,0,z);g.rotation.y=.785+(hs(i,4)-.5)*.5;g.ph=i*1.7;g.hi=i;g.s0=g.scale.x*1.02;S.add(g);crew.push(g)}HERO=keep;P.gear=sv};
 {const d0=drawItems;drawItems=function(dt,t){d0(dt,t);const here=inVil(),old=!here&&seam&&seam.old.TH.k=='yard';if(!here&&!old){if(folk_.length&&VL.on){folk_=[];VL.on=0;noCrew()}return}VL.on=1;const ox=old?seam.dx:0,oz=old?seam.dz:0;if(cere)return;
  VL.ch=Math.max(0,VL.ch-dt);const loud=Math.min(1,VL.ch*1.4),cx=VC[0]+.5+ox,cz=VC[1]+.5+oz,A_=(k,u,v,y,ry,s=1,rx=0,rz=0,c=null)=>{const[x,z]=vAt(u,v);put(PROP[k],x+ox,y,z+oz,ry,s,rx,rz,c)};
- put(PROP.vstage,cx,.02,cz);{const[bx_,bz_]=vAt(0,2.95);put(PROP.vback,bx_+ox,0,bz_+oz,.785)}put(PROP.vgate,cx,0,VG-.9+oz,0,1.12);
+ put(PROP.vstage,cx,.02,cz);{const[bx_,bz_]=vAt(0,2.95);put(PROP.vback,bx_+ox,0,bz_+oz,.785)}put(PROP.vgate,cx,0,VG-.9+oz,0,1.12);stallOn(ox,oz,t);
  for(const[u,v,ry,c,k]of VSTALL){A_('vstall',u,v,0,ry,1.15,0,0,cA.set(c).lerp(WHITE_,.15));A_(k?'vloaf':'vware',u,v,0,ry,1.15)}for(const[u,v,ry]of VBENCH)A_('vbench',u,v,0,ry);
  for(const[a,b]of[[[-9.6,-2.6],[-9.2,4.4]],[[-9.2,4.4],[-4.6,9.0]],[[10.6,-3.4],[11,4.2]]]){const[p,q]=[vAt(...a),vAt(...b)];put(PROP.vbunt,(p[0]+q[0])/2+ox,4.3,(p[1]+q[1])/2+oz,-Math.atan2(q[1]-p[1],q[0]-p[0]),[Math.hypot(q[0]-p[0],q[1]-p[1])/8,1,1]);for(const e of[p,q])put(PROP.vpole,e[0]+ox,0,e[1]+oz)}
  for(const s of[-1,1])for(let i=0;i<3;i++)put(PROP.vtub,cx+s*3.7,0,cz-8.4-i*3.6,i);for(const[u,v]of[[-7.4,7.4],[-11,3.2],[-10.4,-2.9],[11.8,2.8],[11.4,-2.0],[11.2,-6.4]])A_('vtub',u,v,0,u);

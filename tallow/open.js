@@ -84,11 +84,11 @@ function lift_(F){const H=F.H;for(const o of level.children){const p=o.geometry?
 // ---------- what stands in the camps ----------
 // a pond stops short of a path
 const dryPath=()=>{const C=rooms.path;if(!C)return;for(const p of ponds){const n=Math.ceil(p.r)+1,X=Math.floor(p.x),Z=Math.floor(p.z);for(let z=Z-n;z<=Z+n;z++)for(let x=X-n;x<=X+n;x++)if(C[ix(x,z)])p.r=Math.min(p.r,Math.hypot(clamp(p.x,x,x+1)-p.x,clamp(p.z,z,z+1)-p.z)/1.26-.08)}ponds=ponds.filter(p=>p.r>.75)};
-{const f0=furnish;furnish=function(){f0();const F=rooms.fld;if(!F)return;let box=mix([0,0,-1,-1,-1]);for(const r of rooms){if(!r.open)continue;r.clear=false;const X=r.cx+.5,Z=r.cz+.5,a=rnd(TAU),at=(q,d)=>[X+Math.sin(a+q)*d,Z+Math.cos(a+q)*d],R=r.type=='elite'?5.6:4.2;
+{const f0=furnish;furnish=function(){f0();const F=rooms.fld;if(!F)return;let box=mix([boxP(),0,-1,-1]);for(const r of rooms){if(!r.open)continue;r.clear=false;const X=r.cx+.5,Z=r.cz+.5,a=rnd(TAU),at=(q,d)=>[X+Math.sin(a+q)*d,Z+Math.cos(a+q)*d],R=r.type=='elite'?5.6:4.2;
    if(r.type!='treasure'){const[x,z]=at(0,1.9);stuff.push({t:'camp',x,z,r:.75,fire:1})}
    for(const q of r.type=='elite'?[1.5,2.6,4.2]:r.type=='treasure'?[2.4]:[1.7,3.4]){const[x,z]=at(q,R);stuff.push({t:'tent',x,z,r:.95,ry:Math.atan2(X-x,Z-z)})}
    if(r.type=='elite'){const[x,z]=at(5.4,R);stuff.push({t:'flag',x,z,r:.2,ry:.785})}
-   const p=r.type=='fight'?box.pop():-1;if(p>=0){const[x,z]=at(Math.PI,2);stuff.push({t:'chest',x,z,r:.6,ry:0,use:'chest',price:p,far:1,purse:!p})}
+   const p=r.type=='fight'?box.pop():-1;if(p>=0){const[x,z]=at(Math.PI,2);stuff.push({t:'chest',x,z,r:.6,ry:0,use:'chest',price:p,far:1})}
    for(let i=0;i<3+rnd(3);i++){const[x,z]=at(rnd(TAU),R+rnd(.6,-.4));if(!stuff.some(s=>Math.hypot(s.x-x,s.z-z)<(s.r||.4)+.6))stuff.push({t:'barrel',x,z,r:.42,ry:rnd(6)})}}
   for(let i=0,g=0;i<16&&g<400;g++){const w=pick(F.W),x=w.x+rnd(w.w-4,4),z=w.z+rnd(w.d-4,4);if(roomy(x,z,.8)&&KEEP[ix(x|0,z|0)]<2&&!rooms.some(r=>r.open&&inRoom(r,x,z))){i++;stuff.push({t:'barrel',x,z,r:.42,ry:rnd(6)});if(Math.random()<.5&&roomy(x+1,z+.3,.5))stuff.push({t:'barrel',x:x+1,z:z+.3,r:.42,ry:rnd(6)})}}};
  const m0=makePonds;makePonds=function(){m0();dryPath();const F=rooms.fld;if(!F)return;const kd=RULE()=='ice'?'ice':'water',pool=(x,z,n,s,R)=>{for(let i=0;i<n;i++){const a=i*2.4+rnd(.5),d=i?R*Math.sqrt(i/n)*rnd(1.1,.8):0;ponds.push({x:x+Math.sin(a)*d*1.25,z:z+Math.cos(a)*d,r:rnd(s,s*.75),k:kd,s:rnd(9),fire:0,ash:0})}};
@@ -122,7 +122,7 @@ function dusk(dt){const F=rooms.fld,w=F&&!seam&&!bossR.clear?clamp((late()-90)/2
   if(r&&!r.open){if(r.wild&&!r.seen)say(r.spec.n);r0(dt);if(cur?.lock&&!cur.clear||r==bossR)return}
   else if(r&&r!=cur){cur=r;if(!r.seen){r.seen=true;later.push({t:.1,fn:saveRun});if(!r.in.seen){r.in.seen=true;say(r.in.spec.n)}}tip('');drawMap()}
   for(const q of rooms){if(!q.open)continue;const d=Math.hypot(q.cx-me.x,q.cz-me.z);if(!q.spot&&d<20&&q.in.seen){q.spot=1;drawMap()}if(q.clear)continue;
-   if(!q.up){if(d<30){q.up=1;const n=BUD.fight(P.floor)*(omen('company')?1.33:1);pitch(q,q.type=='elite'?wave(q,n*1.55):wave(q,n*(q.type=='treasure'?.7:rnd(1.05,.75))),q.type=='elite'?1:0)}}
+   if(!q.up){if(d<30){q.up=1;const n=BUD.fight(P.floor)*crowdK();pitch(q,q.type=='elite'?wave(q,n*1.55):wave(q,n*(q.type=='treasure'?.7:rnd(1.05,.75))),q.type=='elite'?1:0)}}
    else if(!campOf(q).length){over_(q);if(q.type=='treasure')say('Nobody is guarding it now')}
    else if(d<26&&!panel&&Math.random()<dt*5&&q.type!='treasure'){const s=stuff.find(s=>s.fire&&inRoom(q,s.x,s.z));if(s)spray(s.x+rnd(.2,-.2),1+rnd(1.5),s.z,pick(['#8a889a','#a9a8b2','#6e6b80']),1,.5,.34,6,emb)}}
   if(!bossR.clear)prowl(dt);{const n=E.some(e=>awake(e)&&Math.hypot(e.x-me.x,e.z-me.z)<12);fightM=n?2.5:fightM-dt;const on=fightM>0;if(on!=F.mus){F.mus=on;tallowMusic_('fight',on)}}};

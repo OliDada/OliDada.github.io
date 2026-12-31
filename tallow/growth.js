@@ -1,6 +1,6 @@
 // Tallow: the special each hero has on Shift (SPEC), what you choose from when you level up (BOON), and the man
 // who trades in life after a boss.
-const LIVE_=['vigil','vflame']; // props drawn only where they are
+const LIVE_=[]; // props drawn only where they are
 // ---------- specials ----------
 // mp: mana it takes, cd: seconds until it is ready again. go(f, d): f is where you aim, d how far away that is.
 // A.spc is how strong your specials are, and grows with levels and choices
@@ -49,7 +49,7 @@ let offer=[];
 function openBoon(){const L=mix(Object.keys(BOON).filter(k=>!BOON[k].ok||BOON[k].ok())).slice(0,3),lk=boon('luck')+(has('wish')?1:0);offer=L.map(k=>{const u=Math.random()*100,q=BOON[k].flat?2:u<8+lk*4?3:u<34+lk*8?2:0,b=BOON[k],m=[1,0,1.6,2.4][q];return{k,q,v:b.whole?[1,0,2,3][q]*(k=='leech'?b.v:1)*(b.flat?.5:1):Math.round(b.v*m)}});
  const top=Math.max(...offer.map(o=>o.q));SND.found(top);open_('boon',`<h2>Level ${P.lvl-P.lvl%3}</h2><p class="lead">Choose one. It stays with you for the rest of the journey.</p><div class="picks">${offer.map((o,i)=>`<button class="pk q${o.q}" data-b="${i}"><span class="chip q${o.q}">${RAR[o.q].n}</span>${boonPic(o.k)}<b>${BOON[o.k].n}</b><span>${BOON[o.k].d(o.v)}</span>${mode=='mouse'?`<kbd>${i+1}</kbd>`:''}</button>`).join('')}</div>`);
  const T0=performance.now();$('boon').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>performance.now()-T0>350&&takeBoon(+b.dataset.b));if(mode=='pad')$('boon').querySelector('[data-b]').focus({preventScroll:true})}
-function takeBoon(i){const o=offer[i];if(!o)return;offer=[];P.picks--;P.boon=P.boon||{};const h=A.hpm;if(o.k=='kin')(P.kin=P.kin||[]).push(topFam());else P.boon[o.k]=(P.boon[o.k]||0)+o.v;if(o.k=='flask'){P.flk=(P.flk||0)+1;P.pot=Math.min(potM(),P.pot+2)}shut();mouse=0;redo();if(o.k=='vigor')me.hp=Math.min(A.hpm,me.hp+o.v);SND.lvl();ring(me.x,me.z,.3,3+o.q,.45,RAR[o.q].c);spray(me.x,1.2,me.z,RAR[o.q].c,18+o.q*10,6,.13,1.5,emb);word(me.x,me.z,BOON[o.k].n);me.inv=Math.max(me.inv,.6);shake(.15+.1*o.q);saveRun()}
+function takeBoon(i){const o=offer[i];if(!o)return;offer=[];if(is_c('cracked')&&!P.pk2){P.pk2=1}else{P.pk2=0;P.picks--}P.boon=P.boon||{};const h=A.hpm;if(o.k=='kin')(P.kin=P.kin||[]).push(topFam());else P.boon[o.k]=(P.boon[o.k]||0)+o.v;if(o.k=='flask'){P.flk=(P.flk||0)+1;P.pot=Math.min(potM(),P.pot+2)}shut();mouse=0;redo();if(o.k=='vigor')me.hp=Math.min(A.hpm,me.hp+o.v);SND.lvl();ring(me.x,me.z,.3,3+o.q,.45,RAR[o.q].c);spray(me.x,1.2,me.z,RAR[o.q].c,18+o.q*10,6,.13,1.5,emb);word(me.x,me.z,BOON[o.k].n);me.inv=Math.max(me.inv,.6);shake(.15+.1*o.q);saveRun()}
 addEventListener('keydown',e=>{if($('boon')&&!$('boon').hidden&&/^[123]$/.test(e.key)){e.preventDefault();$('boon').querySelector(`[data-b="${e.key-1}"]`)?.click()}});
 // waits for a quiet moment, so a fight is never interrupted
 let calmT=0,pickT=0;const growStep=dt=>{const calm=!(cur&&cur.lock&&!cur.clear)&&!me.dead&&!me.leap&&!me.ram&&!(me.gone>0)&&!cere,near_f=rooms.fld&&E.some(e=>awake(e)&&Math.hypot(e.x-me.x,e.z-me.z)<9);pickT=P.picks>0?pickT+dt:0;calmT=calm&&(!near_f||pickT>20)?calmT+dt:0;if(P.picks>0&&calmT>.75&&mistW>=0){calmT=0;openBoon()}};

@@ -6,11 +6,11 @@
 <title>Tallow</title>
 <meta name="description" content="Things go missing on this road, and somebody is keeping count.">
 <link rel="icon" href="/favicon.ico">
-<link rel="stylesheet" href="style.css?v=68">
+<link rel="stylesheet" href="style.css?v=69">
 </head>
 <body>
 <div id="view"></div><div id="labels"></div>
-<div id="place" class="t"><b id="ttl">Tallow</b><span id="sub"></span><span id="lv"></span><div id="purse"><i></i><span id="gold">0</span></div></div><div id="tw" class="t"></div>
+<div id="place" class="t"><b id="ttl">Tallow</b><span id="sub"></span><span id="lv"></span><div id="purse"><i></i><span id="gold">0</span><span id="cdh" hidden></span></div></div><div id="tw" class="t"></div>
 <div id="kit"></div>
 <canvas id="map" width="240" height="154"></canvas><i id="dot"></i>
 <div id="foe" class="t" hidden><span></span><i><u></u></i></div>
@@ -21,46 +21,46 @@
 <div id="bar" class="t"><div id="xp"><u></u><b id="lvb">1</b></div><div class="orb" id="hp"><canvas width="52" height="52"></canvas><span></span></div><div id="sk"></div><div class="orb" id="mp"><canvas width="52" height="52"></canvas><span></span></div></div>
 <nav id="menu"><button id="bagb">Gear</button><button id="pauseb">Pause</button></nav>
 <div id="card" hidden></div><div id="toast" class="t" hidden></div>
-<div class="over" id="title"></div><div class="over" id="gear" hidden></div><div class="over" id="smithy" hidden></div><div class="over" id="pause" hidden></div><div class="over" id="boon" hidden></div><div class="over" id="end" hidden></div>
+<div class="over" id="title"></div><div class="over" id="gear" hidden></div><div class="over" id="smithy" hidden></div><div class="over" id="pause" hidden></div><div class="over" id="boon" hidden></div><div class="over" id="cndl" hidden></div><div class="over" id="end" hidden></div>
 <script src="lib/three.min.js"></script>
-<script src="render.js?v=68"></script>
-<script src="sound.js?v=68"></script>
-<script src="heroes.js?v=68"></script>
-<script src="sculpts.js?v=68"></script><script>/[?&]new\b/.test(location.search)&&document.write('<script src="sculpts-new.js?v=68"><\/script>')</script><script src="flesh.js?v=68"></script><script src="models.js?v=68"></script>
-<script src="save.js?v=68"></script>
-<script src="gear.js?v=68"></script>
-<script src="families.js?v=68"></script>
-<script src="scenery.js?v=68"></script>
-<script src="world.js?v=68"></script>
-<script src="edges.js?v=68"></script>
-<script src="effects.js?v=68"></script>
-<script src="liquids.js?v=68"></script>
-<script src="combat.js?v=68"></script>
-<script src="enemies.js?v=68"></script>
-<script src="bosses.js?v=68"></script>
-<script src="more-foes.js?v=68"></script>
-<script src="puzzles.js?v=68"></script>
-<script src="growth.js?v=68"></script>
-<script src="secrets.js?v=68"></script>
-<script src="worlds.js?v=68"></script>
-<script src="beasts.js?v=68"></script>
-<script src="creatures.js?v=68"></script><script src="whole.js?v=68"></script><script src="grips.js?v=68"></script>
-<script src="story.js?v=68"></script>
-<script src="moves.js?v=68"></script>
-<script src="road.js?v=68"></script>
-<script src="play.js?v=68"></script>
-<script src="view.js?v=68"></script>
-<script src="icons.js?v=68"></script>
-<script src="gearui.js?v=68"></script>
-<script src="folk.js?v=68"></script>
-<script src="body.js?v=68"></script>
-<script src="finds.js?v=68"></script>
-<script src="fabled.js?v=68"></script>
-<script src="trove.js?v=68"></script>
-<script src="smithui.js?v=68"></script><script src="open.js?v=68"></script>
-<script src="places.js?v=68"></script><script src="lands.js?v=68"></script><script src="camps.js?v=68"></script><script src="rise.js?v=68"></script><script src="wilds.js?v=68"></script><script src="kin.js?v=68"></script>
-<script src="skillpics.js?v=68"></script><script src="latecomers.js?v=68"></script><script src="waxman.js?v=68"></script><script>/[?&]new\b/.test(location.search)&&document.write('<script src="looks-new.js?v=68"><\/script>')</script><script src="steeds.js?v=68"></script><script src="duels.js?v=68"></script><script src="rivals.js?v=68"></script><script src="strangers.js?v=68"></script><script src="menu.js?v=68"></script>
-<script src="tricks.js?v=68"></script><script src="beams.js?v=68"></script><script src="fires.js?v=68"></script><script src="marks.js?v=68"></script><script src="trials.js?v=68"></script><script src="chair.js?v=68"></script><script src="yard.js?v=68"></script><script src="village.js?v=68"></script><script src="telling.js?v=68"></script><script src="dev.js?v=68"></script><script src="fights.js?v=68"></script><script src="choice.js?v=68"></script><script src="ending.js?v=68"></script><script src="ui.js?v=68"></script>
-<script type="module" src="music.js?v=68"></script>
+<script src="render.js?v=69"></script>
+<script src="sound.js?v=69"></script>
+<script src="heroes.js?v=69"></script>
+<script src="sculpts.js?v=69"></script><script>/[?&]new\b/.test(location.search)&&document.write('<script src="sculpts-new.js?v=69"><\/script>')</script><script src="flesh.js?v=69"></script><script src="models.js?v=69"></script>
+<script src="save.js?v=69"></script>
+<script src="gear.js?v=69"></script>
+<script src="families.js?v=69"></script>
+<script src="scenery.js?v=69"></script>
+<script src="world.js?v=69"></script>
+<script src="edges.js?v=69"></script>
+<script src="effects.js?v=69"></script>
+<script src="liquids.js?v=69"></script>
+<script src="combat.js?v=69"></script>
+<script src="enemies.js?v=69"></script>
+<script src="bosses.js?v=69"></script>
+<script src="more-foes.js?v=69"></script>
+<script src="puzzles.js?v=69"></script>
+<script src="growth.js?v=69"></script>
+<script src="secrets.js?v=69"></script>
+<script src="worlds.js?v=69"></script>
+<script src="beasts.js?v=69"></script>
+<script src="creatures.js?v=69"></script><script src="whole.js?v=69"></script><script src="grips.js?v=69"></script>
+<script src="story.js?v=69"></script>
+<script src="moves.js?v=69"></script>
+<script src="road.js?v=69"></script>
+<script src="play.js?v=69"></script>
+<script src="view.js?v=69"></script>
+<script src="icons.js?v=69"></script>
+<script src="gearui.js?v=69"></script>
+<script src="folk.js?v=69"></script>
+<script src="body.js?v=69"></script>
+<script src="finds.js?v=69"></script>
+<script src="fabled.js?v=69"></script>
+<script src="trove.js?v=69"></script>
+<script src="smithui.js?v=69"></script><script src="open.js?v=69"></script>
+<script src="places.js?v=69"></script><script src="lands.js?v=69"></script><script src="camps.js?v=69"></script><script src="rise.js?v=69"></script><script src="wilds.js?v=69"></script><script src="kin.js?v=69"></script>
+<script src="skillpics.js?v=69"></script><script src="spells.js?v=69"></script><script src="latecomers.js?v=69"></script><script src="waxman.js?v=69"></script><script>/[?&]new\b/.test(location.search)&&document.write('<script src="looks-new.js?v=69"><\/script>')</script><script src="steeds.js?v=69"></script><script src="duels.js?v=69"></script><script src="rivals.js?v=69"></script><script src="strangers.js?v=69"></script><script src="menu.js?v=69"></script>
+<script src="tricks.js?v=69"></script><script src="beams.js?v=69"></script><script src="fires.js?v=69"></script><script src="marks.js?v=69"></script><script src="trials.js?v=69"></script><script src="chair.js?v=69"></script><script src="yard.js?v=69"></script><script src="candles.js?v=69"></script><script src="village.js?v=69"></script><script src="telling.js?v=69"></script><script src="dev.js?v=69"></script><script src="fights.js?v=69"></script><script src="choice.js?v=69"></script><script src="ending.js?v=69"></script><script src="ui.js?v=69"></script>
+<script type="module" src="music.js?v=69"></script>
 </body>
 </html>

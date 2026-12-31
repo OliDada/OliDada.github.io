@@ -5,7 +5,7 @@
 const bookB=(g,x,y,z,w,h,d,c,ry=0)=>{const q=new T.Group();q.position.set(x,y,z);q.rotation.y=ry;g.add(q);bx(mat(c),0,0,0,w,h,d,q);bx(mat('#e0d8c0'),.02,0,.012,w*.96,h*.7,d,q)};
 Object.assign(SCEN,{
  charred:bake(grp(g=>{g.add(bareB('#1c1618'));for(const[x,y,z]of[[.05,.7,.16],[-.05,1.2,.12],[.3,1.6,.1],[-.3,1.55,.12]])glo(g,ball(.06,5),'#f07838',x,y,z)}),150),
- snowtree:bake(grp(g=>{g.add(bareB('#4c4a54'));for(const[x,y,z,r]of[[.55,2.05,0,.2],[-.6,1.95,.08,.22],[.05,2.3,.2,.2],[.95,2.4,0,.15],[0,.05,0,.5]]){const o=mesh(ball(r,8),mat('#e4eef0'),x,y,z,g);o.scale.y=.42}}),130),
+ snowtree:bake(grp(g=>{g.add(bareB('#4c4a54'));for(const[x,y,z,r]of[[.5,1.98,0,.2],[-.56,1.9,.05,.22],[.04,2.18,.14,.2],[.85,2.28,0,.15],[0,.05,0,.5]]){const o=mesh(ball(r,8),mat('#e4eef0'),x,y,z,g);o.scale.y=.42}}),130),
  floe:bake(grp(g=>{for(const[x,z,r,a]of[[0,0,1.1,0],[1.3,.5,.6,1],[-.9,.9,.5,2]]){const o=mesh(cyl(r,r*.92,.3,6),mat('#c8e0e8'),x,.12,z,g);o.rotation.y=a}}),70),
  townday:bake(cottB({w:1.7,d:1.5,h:1.5,rh:.95,wall:'#ecdcb8',trim:'#7a5038',roof:['#a85a48','#98503e','#b86a54'],shut:'#4a7a78',over:1}),120),townday2:bake(cottB({w:2.0,d:1.4,h:1.05,rh:.9,wall:'#e0cca4',trim:'#7a5038',roof:['#a85a48','#98503e','#b86a54'],shut:'#6e8f42',wing:1}),120),
  fruit:bake(grp(g=>{g.add(appleB(['#7a6a24','#a08c34','#c8b04c'],'#5a4034'));for(let i=0;i<11;i++){const a=i*2.4,y=.95+(i%4)*.3,r=1.02-Math.abs(y-1.3)*.55,o=mesh(ball(.15,9),mat('#c8323c'),Math.sin(a)*r,y,Math.cos(a)*r,g);if(i%3==0){mesh(ball(.075,7),mat('#f0e8d8'),Math.sin(a)*(r+.1),y+.02,Math.cos(a)*(r+.1),g);mesh(ball(.035,5),ink,Math.sin(a)*(r+.165),y+.02,Math.cos(a)*(r+.165),g)}}}),150),
@@ -60,7 +60,7 @@ const UNL={meadow:1,burnt:1,frozen:2,day:2,orchard:3},NEXT={1:['amber','burnt'],
 let exitsOf=f=>seeded(P.seed*11+f*53,()=>{if(f>=P.limit)return{E:'end'};const o=mix(NEXT[f].filter(k=>!UNL[k]||P.un>=UNL[k]));return o.length>1?{E:o[0],N:o[1]}:{[Math.random()<.5?'E':'N']:o[0]}});
 // after the first win a journey begins in either version of the first region. The coin is tossed once, so choosing a hero does not change it
 let coin=Math.random();try{coin=+localStorage.getItem('tallow-coin')||coin}catch(e){}
-const progress=()=>{const w=META.wins||0;return{un:Math.min(3,w),limit:w<1?6:(META.deep||0)<3?7:8,om:(META.om||[]).filter(k=>OMENS.findIndex(o=>o.k==k)<w),first:firstOf()}};
+const progress=()=>{const w=META.wins||0;return{un:Math.min(3,w),limit:w<1?6:(META.deep||0)<3?7:8,first:firstOf()}};
 // a sign by each road, when there are two. Stand by it to read what is down there
 const gearOf=key=>IDS.filter(k=>P.pool.includes(k)&&homeOf(k)==key);
 function signs(){if(bossR.exits.length<2)return;for(const q of bossR.exits){const[a,b]=posF(q.F,-1.7,q.dir=='E'?-2.6:2.6),[x,z]=near1(a,b);stuff.push({t:'sign',x,z,r:.25,ry:q.dir=='E'?-.1:1.35,use:'sign',key:q.key})}say('The road splits','You can only take one')}

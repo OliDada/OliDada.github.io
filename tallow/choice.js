@@ -1,5 +1,7 @@
-// Tallow: finding gear. Every real find is three pieces side by side, and you may keep one. The other two go back on the road.
-// Less to pick up, and each time a decision. trio(x, z, options) sets them out; the options are the same as addPed's
+// Tallow: finding gear. A chest, a hard fight or an offering gives one piece (one_), and it leans towards what suits you.
+// Only a boss lays out three on one table, of which you may keep one (trio). The other two go back on the road.
+// The options are the same as addPed's
+function one_(x,z,o={}){const n=famCount(worn()),best=Object.keys(n).sort((a,b)=>n[b]-n[a])[0],full=t=>P.gear[t].length>1,u=Math.random(),w=u<.38?k=>IT[k].f==best&&!full(IT[k].t):u<.72?k=>!P.gear[IT[k].t].length||!full(IT[k].t)&&mate(k):()=>1,q=P.pool.some(k=>IT[k].q>=(o.min||0)&&w(k)),k=pull(o.luck||0,o.min||0,q?w:()=>1);if(!k){for(let i=0;i<8;i++)drop('gold',x,z);return[]}const[a,b]=near1(x,z);return[addPed(a,b,0,{ids:[k]})]}
 const TRI_=[-2.15,0,2.15];
 function trio(x,z,o={}){const n=famCount(worn()),best=Object.keys(n).sort((a,b)=>n[b]-n[a])[0],full=t=>P.gear[t].length>1,got=[],id=Math.round(x*64)*4096+Math.round(z*64);
  // one that suits what you are becoming, one for a place that still has room, one of anything. Never three for the same place
@@ -8,6 +10,10 @@ function trio(x,z,o={}){const n=famCount(worn()),best=Object.keys(n).sort((a,b)=
  if(!got.length){for(let i=0;i<8;i++)drop('gold',x,z);return[]}
  return mix(got).map((k,i)=>{const d=TRI_[got.length==1?1:i],[a,b]=near1(x+d*.7071,z-d*.7071),s=addPed(a,b,0,{ids:[k]});s.tri=id;s.x=a;s.z=b;return s})}
 // one is taken: the others are gone, and may turn up again later
-function triTaken(s){const id=s.tri;if(!id)return;s.tri=0;for(const o of stuff)if(o.tri==id&&o!=s&&o.use){puff(o.x,o.z,'#e8dcc0');for(const k of o.ids||[])if(!P.pool.includes(k))P.pool.push(k);if(o.g)S.remove(o.g);o.g=null;o.use=null;o.ids=null;o.tri=0;o.gone=1}shownNear=0}
+function triTaken(s){const id=s.tri;if(!id)return;s.tri=0;const L=stuff.filter(o=>o.tri==id&&o!=s&&o.use);if(is_c('red')&&L.length>1&&!L.some(o=>o.t2)){for(const o of L)o.t2=1;return}for(const o of stuff)if(o.tri==id&&o!=s&&o.use){puff(o.x,o.z,'#e8dcc0');for(const k of o.ids||[])if(!P.pool.includes(k))P.pool.push(k);if(o.g)S.remove(o.g);o.g=null;o.use=null;o.ids=null;o.tri=0;o.gone=1}shownNear=0}
 // how strong each weapon is next to the others. Measured: ten seconds of holding the button, at one enemy and at five
 for(const[k,f]of Object.entries({staff:1.35,cage:1.35,sling:1.5,lance:1.35,hymn:1.2,blunder:1.12,knives:1.12,rod2:1.25,lid:1.3,bow:1.2,umb:1.12,bell:1.05,pan:1.05,scythe:.92,maul:.95}))IT[k].k*=f;
+// the table they lie on, and what it says over it. One cloth under all three, so that it reads as one thing
+PROP.table3=bake(grp(g=>{const w=mat('#6a4a34'),c=mat('#8c2a34'),t=mat('#e0b050');bx(w,0,.07,0,6.3,.14,1.75,g);bx(c,0,.155,0,5.9,.05,1.35,g);for(const z of[-.6,.6])bx(t,0,.187,z,5.9,.02,.07,g);for(const x of[-2.88,2.88])bx(t,x,.187,0,.07,.02,1.27,g);for(const x of[-3.02,3.02])for(const z of[-.74,.74]){mesh(cyl(.1,.13,.5,8),w,x,.25,z,g);mesh(ball(.12,8),t,x,.56,z,g)}}),3);LIVE_.push('table3');
+{const el_=document.createElement('div');el_.id='take1';el_.textContent='Take one';el_.hidden=true;document.body.appendChild(el_);const d0=drawItems;drawItems=function(dt,t){d0(dt,t);const m=new Map();for(const s of stuff)if(s.tri&&!s.gone&&s.use){m.has(s.tri)||m.set(s.tri,[]);m.get(s.tri).push(s)}let show=null;for(const L of m.values()){if(L.length<2)continue;const x=L.reduce((a,s)=>a+s.x,0)/L.length,z=L.reduce((a,s)=>a+s.z,0)/L.length;if(Math.hypot(x-me.x,z-me.z)>26)continue;if(L.length>1&&L.every(s=>Math.abs((s.x-x)*.7071+(s.z-z)*.7071)<.3))put(PROP.table3,x,0,z,.785,1,0,0,norm1);if(Math.hypot(x-me.x,z-me.z)<13)show=[x,z,is_c('red')&&L.length>2]}
+  const on=show&&!panel&&!cere&&playing&&!me.dead;el_.hidden=!on;if(on){el_.textContent=show[2]?'Take two':'Take one';const[a,b]=scr(show[0],3.5,show[1]),r=el.getBoundingClientRect();el_.style.transform=`translate(-50%,-50%) translate(${Math.round(r.left+a*r.width/RW)}px,${Math.round(r.top+b*r.height/RH)}px)`}}}

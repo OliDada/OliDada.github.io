@@ -12,8 +12,8 @@ never left. The tone: worn, dark medieval, grown-up proportions. Nothing cute. I
 village chooses somebody to take a new one there. Whoever does it stays to look after it. So at the end you meet whoever won last time.
 
 **How long it is** (`progress`, `exitsOf` in `ending.js`). Five regions and the End of the Road at first. After a win Buttercup Hill gone
-wrong comes before it, later the Counting House or the Last Page as well. Every win also opens other versions of regions, a dark candle
-(an omen, `OMENS`) and one new piece of gear for that character (`GIFT`).
+wrong comes before it, later the Counting House or the Last Page as well. Every win also opens other versions of regions, a new candle
+(`CDL` in `candles.js`) and one new piece of gear for that character (`GIFT`).
 
 | File | What it is |
 | --- | --- |
@@ -39,7 +39,7 @@ wrong comes before it, later the Counting House or the Last Page as well. Every 
 | `beasts.js` | Who lives in the newer places: 14 enemies and seven bosses |
 | `village.js`, `telling.js` | Where the journey starts, and the story in three pictures |
 | `marks.js` | What being trapped, frozen, burnt, dizzy or stuck looks like |
-| `story.js` | Openings and endings (`TALE`), omens (`OMENS`), what a win opens, and what the newest gear does |
+| `story.js` | Openings and endings (`TALE`), what a win opens, and what the newest gear does |
 | `more-foes.js` | Nine more enemies with their thinking (`AI`), and the second boss of every region |
 | `growth.js` | The Shift special of each hero (`SPEC`), the choice of three every third level (`BOON`), and the man who sells gear for life after a boss (`dealer`) |
 | `secrets.js` | The clearing hidden behind thin growth in every region, the twist some regions have (`TWIST`), the stone that makes a region harder and richer (`risk`), price tags |
@@ -47,7 +47,7 @@ wrong comes before it, later the Counting House or the Last Page as well. Every 
 | `moves.js` | How it feels to move and break things: momentum, leaping gaps (`jumpTo`, `hop`), what each hero rides between fights (`RIDE`), the big versions of the Shift specials (`boost`), the bow being drawn, everything that breaks (`smash`, `BRK`) |
 | `folk.js` | The four who arrive with four pieces of Storm, Grave, Wild or Fool: Vane, Digby, Bramble, Pell. Everything but their bodies is in this one file |
 | `body.js` | How each hero is built (`BOD`), how gear changes the body under it (`CHG`, drawn by `PART`), and what six of one family turns you into (`CREA`) |
-| `finds.js` | Spells (`SPELL`), which take the right button away from the weapon, and what the second batch of gear does |
+| `finds.js`, `spells.js` | Spells (`SPELL`). They have a button of their own (R), work once, and fill up again as you defeat enemies (`need`). `SPD` has their drawings. Also what the second batch of gear does |
 | `skillpics.js` | The drawings on the skill buttons (`SKD`, and `RDD` for rides), and the gold |
 | `fabled.js` | The shape of every fabled piece (`FAB`), and what those and the newer pieces add to your body (`PART`, `CHG`) |
 | `trove.js` | Four weapons, bracing (`set_`, `heavyNow`), what the third batch of pieces does, the list of fabled pieces you could make (`ready_`) |
@@ -91,8 +91,9 @@ file, raise its `?v=` number in `index.html`.
 - **Hitting fast does not freeze a crowd**: after three interruptions in a row an enemy steadies itself (`e.po`, `e.set_` in `smite`) and swings anyway.
 - **Phones** work upright and sideways. The sideways layout is the last part of `style.css`; check it at 844 by 390 and at 667 by 331.
 - **Life** comes only from gear, choices, potions, shrines and some traits. Killing or clearing gives none by itself.
+- **Armour**: there is no armour number. What you wear on your body gives life instead of damage (`lifeOf` in `gear.js`).
 - **Balance**: damage comes from gear rarity (`pow` in `RAR`), and `easeK` in `enemies.js` eases enemy life in later regions to match. There are no item levels.
-- **New spell**: an entry in `SPELL`. It has the same shape as a weapon's move in `RM`.
+- **New spell**: an entry in `SPELL`. It has the same shape as a weapon's move in `RM`. It also needs `need` and a drawing in `SPD`.
 - **Regions grow from a seed**, so shuffle with `mix()` and never by sorting on a random number.
 - **New boss**: a model, a line in `KS`, a generator in `BOSS`, and `boss:` in its theme. Leaps use `e.arc`, never steps.
 - **Attacks**: three in a row, the third is the big one (`fin`). Blows land as the swing passes (`soon`), not all at once.
@@ -102,7 +103,7 @@ file, raise its `?v=` number in `index.html`.
 - **Difficulty**: `hpK` and `dK` in `enemies.js`, `BUD` in `play.js`, boss life in `spawn`, levels in `need`.
 - **New version of a region**: an entry in `WORLD` made with `rel(original, {...})`, its name in `NEXT` and `UNL`, a line for
   each hero in `TALE`, some gear in `HOME`. A new `rule:` goes in `ruleStep`.
-- **New omen**: a line in `OMENS`, then ask `omen('name')` where it matters.
+- **New candle**: a line in `CDL` and a shape in `CDM` (`candles.js`), then ask `is_c('name')` where it matters. The candle is chosen at the stall in the village, `P.cdl` is the one you carry. `nt` in `render.js` is the night of the black one.
 - **Roads**: positions along one are `(u, o)`: `posF`, `uoF` and `cellF` turn them into the world and back, for either direction.
 - **How a place is dressed**: `DRESS` in `world.js` says what stands in the way (`lump`), what lies along the edges (`edge`), and the
   colours of bushes and bridges. Everything beyond the clearings is sown with room around it (`RAD`), so nothing grows into a house.
@@ -195,7 +196,7 @@ Every flame that stands somewhere is one material, `FLAME` in render.js: a drawi
 - Burning ground is painted flat by liquids.js. No standing flames there.
 
 ## Finding gear
-`choice.js`. Every free find is `trio(x, z, options)`: three pieces on pedestals, one to keep. One suits the family you have most of, one fits a place with room, one is anything. `s.tri` ties them together and is saved. Four a region are free (two treasures, the ones who guard something, the boss). The rest is bought. `purse:1` on a chest means gold and a potion, no gear. Under the counter: once per region.
+`choice.js`. What you find in chests and from elites is one piece, `one_`. Bosses leave `trio(x, z, options)`: three pieces on pedestals, one to keep. One suits the family you have most of, one fits a place with room, one is anything. `s.tri` ties them together and is saved. Four a region are free (two treasures, the ones who guard something, the boss). The rest is bought. `purse:1` on a chest means gold and a potion, no gear. Under the counter: once per region.
 The table at the end of `choice.js` keeps the weapons in reach of each other: from afar you hit one enemy harder, up close you hit a crowd.
 `body.fg` is set while a fight is on. What you wear, the twist and most of the text hide.
 

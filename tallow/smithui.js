@@ -9,7 +9,7 @@ const LOCK='............|....####....|...##..##...|...#....#...|...#....#...|.##
 // ---------- the smith ----------
 // first what can be made, with anything that becomes something new on top. Then the bag
 // a piece nobody has seen, and dearer each time you ask in the same region. This is where late gold goes
-const under=()=>Math.round((50+28*P.floor)*Math.pow(1.5,P.un_?.[0]==P.floor?P.un_[1]:0)*(omen('dear')?1.5:1));
+const under=()=>Math.round((50+28*P.floor)*Math.pow(1.5,P.un_?.[0]==P.floor?P.un_[1]:0)*priceK());
 function smithy(msg){const B=P.bag.slice(),done=t=>P.gear[t].length>1,J=B.map((i,j)=>({i,j})),
  // everything two single pieces can become: with what you wear, and two from the bag. Two from the bag that make nothing special are only listed where what you wear cannot be joined
  mk_=J.filter(q=>P.gear[q.i.t].length==1&&q.i.ids.length==1).map(q=>({...q,w:P.gear[q.i.t],c:cost(q.i),pr:pairOf([...P.gear[q.i.t],...q.i.ids])})).concat(J.flatMap(q=>J.filter(p=>p.j<q.j&&p.i.t==q.i.t&&p.i.ids.length==1&&q.i.ids.length==1).map(p=>({...q,o:p,w:p.i.ids,c:joinC([...p.i.ids,...q.i.ids]),pr:pairOf([...p.i.ids,...q.i.ids])}))).filter(q=>q.pr||P.gear[q.i.t].length!=1)).sort((a,b)=>!!b.pr-!!a.pr||!!a.o-!!b.o||tier(b.i.ids)-tier(a.i.ids)),fin=SL.filter(done),num=q=>{const a=numbers(),b=tryOn({t:q.i.t,ids:[...q.w,...q.i.ids]}),d=b.dmg*b.rate-a.dmg*a.rate;return Math.abs(d)>=1?`<span class="${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.round(Math.abs(d))} damage a second${q.pr&&d<0?', before what the pair does':''}</span>`:''};
