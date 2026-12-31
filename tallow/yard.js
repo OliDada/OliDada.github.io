@@ -20,11 +20,13 @@ function yardStep(dt){time+=dt;const act=K.att||K.rmb||K.pw||Math.hypot(...moveS
  if(yDo.att>0){yDo.att-=dt;K.att=1;if(mode!='mouse')me.f=yAt?Math.atan2(yAt.x-me.x,yAt.z-me.z):me.f}if(yDo.rm>0){yDo.rm-=dt;K.tw=yDo.rm>.25?1:0}
  // left alone, whoever it is turns round and looks at you
  if(yBusy<=0&&mode=='mouse'){const a=.785+(MN.mx-.5)*1.3;aim.x=me.x+Math.sin(a)*3;aim.z=me.z+Math.cos(a)*3}
+ // marks on the boards do not stay for ever: there is nobody here to walk away from them
+ {const n=spills.length;for(const s of spills)s.yt=(s.yt||0)+dt;spills=spills.filter(s=>s.yt<3.2);if(spills.length!=n)lqDirty=true}
  if(me.ride)MN.rd=0;const p=panel;panel=false;try{heroStep(dt);foeStep(dt);restStep(dt);findStep(dt)}finally{panel=p}K.att=held;K.tw=tw&&yDo.rm>0?1:0;drops=[];if(yBusy<=0&&!me.ride&&mode!='mouse')me.f=turn(me.f,.785,dt*4);
  // nobody walks off
  const X=me.x-start.cx-.5,Z=me.z-start.cz-.5,d=Math.hypot(X,Z);if(d>VR-.35&&!me.leap){me.x-=X/d*(d-VR+.35);me.z-=Z/d*(d-VR+.35)}
  if(yBusy<=0&&d>.6&&!me.ride&&!me.leap&&!(me.gone>0)){move(me,-X*Math.min(1,dt*1.6),-Z*Math.min(1,dt*1.6),.36)}
 }
-const yClear=()=>{me.ride=null;MN.rd=0;yDo.att=yDo.rm=0;yAt=null;yBusy=0;specP=null;clearSpec();mine=[];waves=[];balls=[];lobs=[];zones=[];soon=[];later=[];boomQ=[];holes=[];fence=[];stars=[];grabs=[];runners=[];me.hold=0;me.whirl=0;me.chg=0;me.dash=0;me.gone=0;me.ram=null;me.leap=null;me.sw=0;me.vx=me.vz=0;K.tw=0;decoys.forEach(d=>S.remove(d.g));decoys=[];pals=[];drops=[];for(const e of E)if(e.k=='dummy')e.hp=e.mx};
+let yClear=()=>{me.ride=null;MN.rd=0;yDo.att=yDo.rm=0;yAt=null;yBusy=0;specP=null;clearSpec();mine=[];waves=[];balls=[];lobs=[];zones=[];soon=[];later=[];boomQ=[];holes=[];fence=[];stars=[];grabs=[];runners=[];me.hold=0;me.whirl=0;me.chg=0;me.dash=0;me.gone=0;me.ram=null;me.leap=null;me.sw=0;me.vx=me.vz=0;K.tw=0;decoys.forEach(d=>S.remove(d.g));decoys=[];pals=[];drops=[];for(const e of E)if(e.k=='dummy')e.hp=e.mx};
 
 {const h0=hurt;hurt=function(...a){if(!P?.yard)return h0(...a)}}

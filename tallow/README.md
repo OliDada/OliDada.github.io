@@ -219,5 +219,7 @@ The road ends there: `exitsOf` gives no way on. The ending is played by the game
 
 The Counting House's people (`keeper`, `clerk`, `scales`) and the Last Page (`WORLD.last`) are still in `worlds.js` and `beasts.js`, but no road leads to them.
 
+`turns.js`: how the big moves look. Hazel's three blows (`thr`: spears that shoot out and come back) and her leap after the spear (`hzT`), Barley as loose straw (`sw_`), Sister Agnes' window (`win_`, `drawHoly`), what comes up out of a chest (`fromBox`, `drawBoxed`), what you hold in front of you to block (`held_`), and the barrow, the basket and the sledge. Sculpted parts: `sculpting/w_rides.py`, packed in `rides.js`. Camps are pitched off the path (`offPath`). At a crossroads the road that was left out last time is always there the next (`META.miss`).
+
 `arenas.js`: what stands round the other bosses (`ARENA`, one line each), how far the view moves back, and the light. Shapes: `sculpting/w_arena.py`, packed in `arena-shapes.js`.
 In the boss room it is the last entry.

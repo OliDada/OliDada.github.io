@@ -31,7 +31,7 @@ function specStep(dt){
  if(flame){const F=flame;F.t-=dt;F.f=turn(F.f,Math.atan2(aimPt().x-me.x,aimPt().z-me.z),dt*5);me.f=F.f;if((F.n-=dt)<0){F.n=.1;kick(-Math.sin(F.f),-Math.cos(F.f),.04);for(const e of foes(me.x,me.z,5)){const a=wrap(Math.atan2(e.x-me.x,e.z-me.z)-F.f);if(Math.abs(a)<.6){smite(e,.34*A.spc,Math.sin(F.f),Math.cos(F.f),1.5,0);e.burn=3}}const r=rnd(4.8,1.6),a=F.f+rnd(.45,-.45);zone(me.x+Math.sin(a)*r,me.z+Math.cos(a)*r,.8,2.6,'fire');smashAt(me.x+Math.sin(F.f)*2.5,me.z+Math.cos(F.f)*2.5,1.4)}if(F.t<=0||me.dead)flame=null}}
 function drawSpec(t){for(const r of runners)if(r.w<=0){const s=(r.big?2.1:.95)*Math.min(1,r.t*5,(1.15-r.t)*8+.2),g=Math.sin(t*20+r.ph);pose('sheep',r.x,Math.abs(g)*.18,r.z,r.f,s,s,s,.15,0,ewC,{ll:[g],lr:[-g],al:[-g*.9],ar:[g*.9],h:[.5]})}
  for(const a of rain)if(a.t<a.T){const k=a.t/a.T;im(shadeM,a.x,.03,a.z,0,.25,1,.25,'#ffffff');put(ARROW,a.x-k*1.4,.4+k*8,a.z-k*1.4,.785,a.big?4.6:1.5,1.4,0,cA.set(a.big?'#ffd968':'#d8f0f4'))}for(const p of props_)put(ARROW,p.x,(p.big?1.5:.42)*Math.min(1,p.t*4),p.z,p.f,p.big?4.2:1.1,1.25,0,norm1);
- for(const h of holy){const k=Math.min(1,h.t*2,(6-h.t)*4);im(holyM,h.x,.035,h.z,0,h.r*k,1,h.r*k,'#ffe27a');im(holyM,h.x,.034,h.z,0,h.r*.86*k,1,h.r*.86*k,'#d8ccae');im(haloM,h.x,.033,h.z,t*.3,h.r*.5*k,1,h.r*.5*k,'#ffe27a');im(pilM,h.x,0,h.z,0,h.r*.98*k,1.5+Math.sin(t*3)*.15,h.r*.98*k,'#c89a3a')}}
+ drawHoly(t)}
 let specP=null;const clearSpec=()=>{if(specP!=P.seed){specP=P.seed;me.lcd=0}me.leap=null;runners=[];rain=[];holy=[];props_=[];flame=null;hands=[];strung=[];me.gone=0;me.ram=null};
 // ---------- choices: one of three, every third level ----------
 // v: how much a common one gives. Rare gives 1.6 times that, legendary 2.4. They add up. The drawings are in icons.js
