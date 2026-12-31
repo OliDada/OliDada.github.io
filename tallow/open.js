@@ -1,7 +1,7 @@
 // Tallow: open regions. Big places to wander in, joined to small clearings whose gates shut, by bridges and paths.
 // A camp is a "room" too (r.open, r.in: the place it lies in). Camps come early in the list of rooms, so whoever
 // looks for the room you stand in finds the camp before the place round it.
-// Which regions are open: OPEN (the Counting House is a house, and stays one). Journeys from before version 10 keep
+// Which regions are open: OPEN (the Rendering House is a house, and stays one). Journeys from before version 10 keep
 // the old ground plan. The places themselves are in places.js.
 const OPEN=new Set(['hill','meadow','amber','burnt','marsh','frozen','tallow','day','garden','orchard','home','last']),isOpen=()=>P.v>=10&&OPEN.has(TH.k),
 // what counts as in here for things that fly, bounce or have lost their footing

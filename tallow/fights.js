@@ -45,7 +45,7 @@ let swarm_=0;const risers=[];
 {const b0=breakAt;breakAt=function(x,z,r){b0(x,z,r);for(let i=risers.length;i--;){const o=risers[i];if(o.t>o.T-.25||Math.hypot(o.x-x,o.z-z)>r+.5)continue;risers.splice(i,1);SND.pot2(3);spray(o.x,.3,o.z,'#8c2030',18,5,.16);spray(o.x,.3,o.z,'#d8ccae',10,5,.14);drop('gold',o.x,o.z)}}}
 {const s0=slay;slay=function(e,dx,dz,kb){const was=e.dead;s0(e,dx,dz,kb);if(was||!e.dead||me.dead)return;
   if(e.loot)for(let i=0,n=Math.min(14,Math.ceil(e.loot*1.4/3));i<n;i++)drop('gold',e.x,e.z);
-  if(TH.k=='home'&&(e.k=='wsheep'||e.k=='shorn')&&!e.rose&&!e.al&&!e.sm&&risers.length<5&&free(e.x,e.z))risers.push({x:e.x,z:e.z,k:e.k,t:3,T:3,camp:e.camp,f:e.f});
+  if(TH.k=='count'&&(e.k=='wsheep'||e.k=='shorn')&&!e.rose&&!e.al&&!e.sm&&risers.length<5&&free(e.x,e.z))risers.push({x:e.x,z:e.z,k:e.k,t:3,T:3,camp:e.camp,f:e.f});
   if(e.k=='cinder'&&free(e.x,e.z))later.push({t:.25,fn:()=>{zone(e.x,e.z,e.al?2.2:1.35,3.4,'fire');SND.fire()}});
   if(e.k=='dsheep'&&!e.sm&&free(e.x,e.z)&&ponds.length<90)ponds.push({x:e.x,z:e.z,r:e.al?1.9:1.15,k:'water',s:rnd(9),fire:0,ash:0})}}
 {const s0=smite;smite=function(e,m,dx,dz,kb,direct=1,o={}){if(!e.b.boss&&!e.dead){if(e.k=='ghost'&&e.shut){m*=.15;kb*=.2;if(direct&&!(e.thT>time)){e.thT=time+.5;word(e.x,e.z,'Not there')}}

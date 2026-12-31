@@ -10,7 +10,6 @@ CAMP_.wax=CAMP_.tallow;PROP.T_wax=PROP.T_tallow;PROP.B_wax=PROP.B_tallow;RIM_.wa
 SCEN.waxlump=SCEN.waxlump||PROP.waxlump||bake(grp(g=>{const w=mat('#e6cc98'),l=mat('#f8e8c0'),d=mat('#b8905a');mesh(lathe([.62,0],[.52,.3],[.4,.75],[.3,1.05],[.12,1.15]),w,0,0,0,g);mesh(lathe([.4,0],[.34,.3],[.24,.6],[.1,.7]),l,.42,0,.24,g);mesh(lathe([.36,0],[.3,.2],[.18,.42],[0,.46]),d,-.42,0,.22,g);for(let i=0;i<6;i++){const a=i*1.05;mesh(cap(.075,.4),l,Math.sin(a)*.4,.5,Math.cos(a)*.4,g)}const p=mesh(ball(.72,10),d,0,0,.05,g);p.scale.y=.12}),220);
 PROP.waxlump=SCEN.waxlump;DECOR.push('waxlump');
 // how long a journey is, and what the last part of it is
-NEXT[6]=['count']; // the Last Page is not on the road any more. It is still in WORLD (worlds.js) for something hidden
 // the road ends there
 {const x0=exitsOf;exitsOf=f=>{if(f>=P.limit)return{};if(f!=P.limit-1||P.route[P.limit-1]&&P.route[P.limit-1]!='wax')return x0(f);const o=x0(f);return{[Object.keys(o)[0]]:'wax'}}}
 // ---------- who was chosen last time ----------

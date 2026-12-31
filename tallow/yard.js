@@ -1,6 +1,6 @@
 // Tallow: trying somebody out before you choose them. It happens on the stage in the village (village.js), on three straw
 // men, with everything they own. P.yard is set while you do, and nothing you do there is kept.
-const YSEED=4242,YARD_MEN=[[3.1,.9],[2.5,-2.3],[-2.9,1.6]];
+const DRM={on:0},YSEED=4242,YARD_MEN=[[3.1,.9],[2.5,-2.3],[-2.9,1.6]];
 const yardRun=()=>Object.assign(fresh(),{yard:1,seed:YSEED,floor:1,route:['yard'],ins:['E'],om:[],un:0});
 const yardMen=()=>{E=[];start.dum=[];for(const[x,z]of YARD_MEN)spawn('dummy',start.cx+.5+x,start.cz+.5+z)};
 // fades to a colour, does something nobody should see, and comes back

@@ -165,7 +165,7 @@ DU('herd',function*(e){yield*oldAct(e,'flock');yield*blink(e,5);yield*oldAct(e,'
 ground('you',r=>{setThings(r,'bstone',4,{});decal(r,[[['#4a2028','#38161c'],74,100],[['#4a2028','#38161c'],0,26]])});
 const parry=e=>{const t=time;return()=>{if(!(me.pdT>t)||Math.hypot(me.x-e.x,me.z-e.z)>5)return 0;Object.assign(e,{mv:null,want:0});opening(e,3,'You knew that one');return 3}};
 // he goes where you have just been
-const echo=function*(e,n){const H=[];word(e.x,e.z,pick(['I remember this','And then you went']));for(let q=0;q<n;q++){H.push([me.x,me.z,me.f]);if(q>5&&q%3==0){const[x,z,f]=H[q-6];mark(x,z,1.15,.34,e.d*.85,{c:e.b.c,cue:'shade'});slashFx({x,z},f,2,e.k=='entry'?'#1a1820':'#c8323c',{d:q%2?1:-1,h:1.3});SND.swing()}yield .12}};
+const echo=function*(e,n){const H=[];word(e.x,e.z,pick(['I remember this','And then you went']));for(let q=0;q<n;q++){H.push([me.x,me.z,me.f]);if(q>5&&q%3==0){const[x,z,f]=H[q-6];mark(x,z,1.15,.34,e.d*.85,{c:e.b.c,cue:'shade'});slashFx({x,z},f,2,e.k=='entry'?'#1a1820':'#a8c4ff',{d:q%2?1:-1,h:1.3});SND.swing()}yield .12}};
 DU('you',function*(e){yield*oldAct(e,'combo',parry(e));if(!winded(e))yield*oldAct(e,'throw');yield*oldAct(e,'leap');yield*stalk(e,.6);yield*oldAct(e,'combo',parry(e));yield*oldAct(e,'spin');opening(e,2,'Out of breath');yield 2},'You left it open',0,
  function*(e){yield*echo(e,26);yield*oldAct(e,'combo',parry(e));yield*oldAct(e,'leap');yield*oldAct(e,'count');yield*oldAct(e,'combo',parry(e));yield*oldAct(e,'spin');yield*echo(e,20);opening(e,2.2,'Out of breath');yield 2.2});
 // ---- The Counting House: the Man with the Ledger. The jars are not empty

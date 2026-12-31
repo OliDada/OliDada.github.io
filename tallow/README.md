@@ -1,18 +1,18 @@
 # Tallow
 
-An isometric pixel-art roguelike for olid.is: Binding of Isaac's gear, worn, on a journey through six regions, then seven, then eight. Serve the
+An isometric pixel-art roguelike for olid.is: Binding of Isaac's gear, worn, on a journey through six regions, and seven after the first win. Serve the
 repository root (the music lives in `/music/`) and open `/tallow/`. No build step. three.js and the fonts are local copies.
 
-You walk from Buttercup Hill through the Amber Wood, the Low Marsh, Tallow and the Watching Garden, back to Buttercup
-Hill gone wrong. There is no checklist: the boss is on the map from the start. When it dies a road opens and leads
+You walk from Buttercup Hill through the Amber Wood, the Low Marsh, Tallow and the Watching Garden, dream you are back in the
+village, and go through the house where the candles are made. There is no checklist: the boss is on the map from the start. When it dies a road opens and leads
 straight into the next region, with no loading and nothing hidden. Roads leave up-right (`'N'`) or down-right (`'E'`),
 never left. The tone: worn, dark medieval, grown-up proportions. Nothing cute. It starts pleasant and ends badly.
 
 **The story.** At the end of the road stands a great candle. While it burns, everything is awake. It burns down, so every year the
 village chooses somebody to take a new one there. Whoever does it stays to look after it. So at the end you meet whoever won last time.
 
-**How long it is** (`progress`, `exitsOf` in `ending.js`). Five regions and the End of the Road at first. After a win Buttercup Hill gone
-wrong comes before it, later the Counting House or the Last Page as well. Every win also opens other versions of regions, a new candle
+**How long it is** (`progress`, `exitsOf` in `ending.js`). Five regions and the End of the Road at first. After a win
+the Rendering House comes before it, with the dream on the road there. Every win also opens other versions of regions, a new candle
 (`CDL` in `candles.js`) and one new piece of gear for that character (`GIFT`).
 
 | File | What it is |
@@ -52,7 +52,7 @@ wrong comes before it, later the Counting House or the Last Page as well. Every 
 | `fabled.js` | The shape of every fabled piece (`FAB`), and what those and the newer pieces add to your body (`PART`, `CHG`) |
 | `trove.js` | Four weapons, bracing (`set_`, `heavyNow`), what the third batch of pieces does, the list of fabled pieces you could make (`ready_`) |
 | `smithui.js` | Comparing gear with what you wear (`cmp_`), the smith's screen, the icons on the map (`MAPI`) |
-| `open.js` | Open regions (`OPEN`, all but the Counting House): the ground plan (`mixPlan`), heights of the ground (`HV`, `hgt`, `heights`), banks and ramps, camps, wanderers, the hour getting late |
+| `open.js` | Open regions (`OPEN`, all but the Rendering House): the ground plan (`mixPlan`), heights of the ground (`HV`, `hgt`, `heights`), banks and ramps, camps, wanderers, the hour getting late |
 | `rise.js` | The country round the clearings. `RISE` has one line per region: rock colours, how the rock is drawn (`ROCKS`), how much of the back edge has a hill behind it (`hilly`), what stands in the low country. One height map (`riseField`, `riseAt`) that never hides ground you can stand on. The hidden clearing is a cave in the hill (`riseOpen`). In town there are no hills: it is a house with a boarded door instead (`frontBuild`). The village has neither |
 | `places.js` | The big places of each region (`PLACES`, three or four are drawn per journey), the recipes that fill them (`COOK`), their props, and the smith's yard |
 - `lands.js`: the third version of regions 1 to 5 (Shearing Day, the Hollow Wood, the Salt Flats, Tallow Below, the Glasshouse) and their rules: bells, bouncing mushrooms, the tide, wax, glass. `wilds.js`: who lives there. A crossroads shows two of the three.
@@ -206,12 +206,18 @@ A changed ground plan needs a new `P.v` (gear.js, save.js), or saved journeys gr
 
 ## Groups
 `fights.js`. `wave` makes one of three groups: a mixed handful, a crowd of small ones (`'s:rat'`), or one big one with a few small ones (`'A:brute'`). `spawn` reads the mark. The big one thinks with `AI.alpha`: swipe, leap, charge, and at half life it calls for help.
-Tricks, by region: crows steal gold and run, the garden's eyes only move when you look away, what dies in the last Buttercup Hill gets up again unless you hit it once more, a candle monk's light protects those near him, choristers can only be hit while they dive, the burnt leave fire, drowned sheep leave water, a clerk's stamp stops your dodge, whoever is crossed out steps behind you.
+Tricks, by region: crows steal gold and run, the garden's eyes only move when you look away, sheep that die in the Rendering House get up again unless you hit it once more, a candle monk's light protects those near him, choristers can only be hit while they dive, the burnt leave fire, drowned sheep leave water, a clerk's stamp stops your dodge, whoever is crossed out steps behind you.
 
 ## The end of the road
 `ending.js`. `WORLD.wax` is short (`short:1` in `plan`: two fights, one with a big one, the smith, the end). `META.sit` is who won last, with everything they wore; `META.sitLost` counts how often they beat you there, and each time they have one piece less. Before anybody has won it is a stranger, nearly all wax. They fight as in `chair.js`; `chCol` and `chK` say how much wax they are.
 `finale.js` has the rest. At first it is an ordinary candle, a very big one. When whoever sat there lets go, the wax runs off (`CN.mt`) and there is somebody in it (`KS.cand`). It is rooted at the back of the floor and brings its hands down: `hTo(hand, x, y, z)` says where a hand should be, and the arms follow (`arm_`). At half its life it gets up and crawls. When the wax is gone it is dark, and then the fire stands up (`KS.ember`). Models: `sculpting/w_giant.py`, packed in `giant.js`.
 The light: `nt` is what the night takes away and `np` a pool of light on the ground (x, z, how wide, how warm). `LTF` sets them here, `AR` in `arenas.js` for the other big fights.
 The road ends there: `exitsOf` gives no way on. The ending is played by the game itself in three acts (`finLight`, `finVillage`, `finYears`), each a list of `[when, what]` for `act_`. A new hero needs a line in `STAY`.
+`works.js`: the Rendering House (`WORLD.count`, the key is from when it was the Counting House). Its props, walls, people and rule: `LINE` is the rail across each room with the row of sacks that comes along it (`lineRun`). The boss is the Chandler (`chand`); lure him into a vat and it goes over him. The Good Shepherd lives here now too, since this is where the sheep went.
+
+`dream.js`: the dream (`DRM`). A third of the way down the road to the Rendering House the road is put aside as it is (`DRM.k`), the village is built again in the dark, and you fight yourself there. Afterwards everything is put back and you are on the same spot. `WORLD.home` is only that square now. `P.drm`: 1 begun, 2 over.
+
+The Counting House's people (`keeper`, `clerk`, `scales`) and the Last Page (`WORLD.last`) are still in `worlds.js` and `beasts.js`, but no road leads to them.
+
 `arenas.js`: what stands round the other bosses (`ARENA`, one line each), how far the view moves back, and the light. Shapes: `sculpting/w_arena.py`, packed in `arena-shapes.js`.
 In the boss room it is the last entry.

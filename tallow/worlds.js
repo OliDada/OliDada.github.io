@@ -60,7 +60,7 @@ const UNL={meadow:1,burnt:1,frozen:2,day:2,orchard:3},NEXT={1:['amber','burnt'],
 let exitsOf=f=>seeded(P.seed*11+f*53,()=>{if(f>=P.limit)return{E:'end'};const o=mix(NEXT[f].filter(k=>!UNL[k]||P.un>=UNL[k]));return o.length>1?{E:o[0],N:o[1]}:{[Math.random()<.5?'E':'N']:o[0]}});
 // after the first win a journey begins in either version of the first region. The coin is tossed once, so choosing a hero does not change it
 let coin=Math.random();try{coin=+localStorage.getItem('tallow-coin')||coin}catch(e){}
-const progress=()=>{const w=META.wins||0;return{un:Math.min(3,w),limit:w<1?6:(META.deep||0)<3?7:8,first:firstOf()}};
+const progress=()=>{const w=META.wins||0;return{un:Math.min(3,w),limit:w<1?6:7,first:firstOf()}};
 // a sign by each road, when there are two. Stand by it to read what is down there
 const gearOf=key=>IDS.filter(k=>P.pool.includes(k)&&homeOf(k)==key);
 function signs(){if(bossR.exits.length<2)return;for(const q of bossR.exits){const[a,b]=posF(q.F,-1.7,q.dir=='E'?-2.6:2.6),[x,z]=near1(a,b);stuff.push({t:'sign',x,z,r:.25,ry:q.dir=='E'?-.1:1.35,use:'sign',key:q.key})}say('The road splits','You can only take one')}

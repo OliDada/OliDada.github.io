@@ -3,7 +3,7 @@ from com import *
 from kit import *
 from w_giant import drip,TAU_
 COL=dict(bark='#6a4a34',barkd='#3e2a22',moss='#7f8c3c',bell='#d8982e',bone='#e4dccc',boned='#b0a08a',wood='#5a4638',iron='#3a3848',rope='#a08a60',brick='#7a4a40',brickd='#4a2c2c',glow='#ff9a34',hot='#ffe27a',petal='#8a3a5a',petall='#c86a80',stem='#4a5a3a',white='#efe6d8',iris='#e8b03a',ink='#1e1420',stone='#b0a890',stoned='#7c7466',red='#a83040',page='#e8dcc0',cover='#6a3040',cover2='#3a4a6a',gold='#d8982e',cap='#4a5a9a',capl='#8ab8d8',gill='#c8e8d8',lamp='#fff0a8',skull='#e4dccc')
-T=dict(arch=2600,antler=1700,wreck=2200,stack=1900,eye=1900,crook=1700,bust=2600,books=1700,shroom=1900,wheel=2600)
+T=dict(arch=2600,antler=1700,wreck=2200,stack=1900,eye=1900,crook=1700,bust=2600,books=1700,shroom=1900,wheel=2600,vat=2600)
 def arch():
     # two trees that have grown into a church window
     f=F((-1.25,-.03,-.5),(1.25,2.95,.5),.0235)
@@ -67,6 +67,18 @@ def books():
         h=.13+.05*np.sin(i*2.7)**2;w=.5-.02*i+.06*np.sin(i*3.1);d=.38-.01*i;r=(0,np.sin(i*1.9)*.45,0);o=(np.sin(i*2.3)*.07,y+h,np.cos(i*1.7)*.05);f.add('page',f.box(o,(w-.03,h*.72,d-.03),r,.01),.002);f.add(c,f.box((o[0],y+h*.16,o[2]),(w,h*.17,d),r,.012),.002);f.add(c,f.box((o[0],y+h*1.84,o[2]),(w,h*.17,d),r,.012),.002)
         a=r[1];q=np.array([-np.cos(a)*w,0,np.sin(a)*w]);f.add(c,f.box((o[0]+q[0],o[1],o[2]+q[2]),(.035,h,d),r,.03),.002);y+=2*h
     f.shade(1-.0*f.x);return f
+def vat():
+    # a cauldron taller than a man, with a hook over it and somebody's sack on the hook
+    f=F((-.95,-.03,-.85),(.95,2.95,.85),.0225);f.add('brick',f.cloth([(.5,.6),(.3,.66),(0,.72)],solid=True),.03);f.cut('brick',f.ell((0,.24,.7),(.24,.24,.24)),.02);f.add('glow',f.ell((0,.22,.52),(.22,.2,.08)),.004);f.add('hot',f.ell((0,.15,.57),(.14,.1,.06)),.004)
+    for i in range(3):f.add('iron',f.cone((-.13+i*.13,.05,.68),(-.13+i*.13,.44,.67),.018,.018),.004)
+    f.add('iron',f.cloth([(1.42,.68),(1.3,.62),(1.0,.68),(.7,.66),(.48,.5)],solid=True),.04);f.add('iron',f.tor((0,1.42,0),.67,.055),.03);f.cut('iron',f.cone((0,1.36,0),(0,1.6,0),.58,.58),.02);f.add('page',f.ell((0,1.34,0),(.6,.06,.6)),.01)
+    for a,r,k in((.4,.3,.09),(2.2,.38,.12),(4.0,.25,.08),(5.2,.44,.07)):f.add('page',f.ell((np.sin(a)*r,1.38,np.cos(a)*r),(k,k*.7,k)),.03)
+    for a in(.5,1.4,-.4):f.add('page',f.chain([(np.sin(a)*.68,1.44,np.cos(a)*.68),(np.sin(a)*.73,1.2,np.cos(a)*.73),(np.sin(a)*.72,.95+.15*np.sin(a*5),np.cos(a)*.72)],[.05,.045,.055],.03),.03)
+    for s in S:f.add('wood',f.chain([(s*.84,0,-.2),(s*.8,1.5,-.2),(s*.74,2.75,-.2)],[.085,.075,.07],.03),.03);f.add('wood',f.cone((s*.76,2.2,-.2),(s*.36,2.7,-.2),.045,.045),.03)
+    f.add('wood',f.cone((-.9,2.74,-.2),(.9,2.74,-.2),.075,.075),.03);f.add('iron',f.cone((.1,2.72,-.05),(.1,2.5,.02),.02,.02),.004);f.add('iron',f.tor((.1,2.44,.02),.065,.022),.01)
+    f.add('rope',f.chain([(.1,2.34,.02),(.1,2.12,.02),(.11,1.85,.02),(.1,1.62,.02)],[.05,.12,.17,.1],.05),.04)
+    for y,r in((2.2,.115),(1.98,.16),(1.76,.17)):f.add('barkd',f.tor((.1,y,.02),r,.018),.006)
+    t=np.arctan2(f.x,f.z);r=np.floor(f.y/.13);b=np.minimum(np.abs((f.y/.13)%1-.5)*-1+.5,np.abs(((t*4.1+r*.5)%1)-.5)*-1+.5);f.paint('brickd',b-.09,['brick']);return f
 def shroom():
     f=F((-.95,-.03,-.95),(.95,2.55,.95),.0235);f.add('gill',f.chain([(.1,0,0),(-.05,.6,.03),(.02,1.3,0),(0,1.75,0)],[.24,.15,.13,.17],.06),.06);d=f.ell((0,1.72,0),(.86,.62,.86));d=np.maximum(d,1.68+.05*np.sin(np.arctan2(f.x,f.z)*7)-f.y);f.add('cap',d,.02);f.add('gill',f.ell((0,1.7,0),(.78,.06,.78)),.01)
     for a,r,y in((.3,.4,2.2),(1.6,.55,2.05),(2.8,.35,2.24),(4.0,.58,2.03),(5.2,.48,2.13),(.9,.72,1.87),(3.4,.74,1.86)):f.add('lamp',f.ell((np.sin(a)*r,y,np.cos(a)*r),(.1,.055,.1)),.004)
@@ -82,4 +94,4 @@ def wheel():
     f.add('iron',f.cone((0,1.62,-.36),(0,1.62,.36),.07,.07),.01)
     for i in range(8):a=i*TAU_/8+.39;x,y=np.sin(a)*1.05,1.62+np.cos(a)*1.05;f.add('iron',f.cone((x,y,-.17),(x,y,.17),.02,.02),.004);f.add('cover2' if i%2 else 'gold',f.box((x,y-.17,0),(.11,.075,.14),rd=.04),.006);f.add('lamp',f.ell((np.sin(a+.39)*1.05,1.62+np.cos(a+.39)*1.05,.2),(.04,.04,.03)),.003)
     return f
-P=['arch','antler','wreck','stack','eye','crook','bust','books','shroom','wheel']
+P=['arch','antler','wreck','stack','eye','crook','bust','books','shroom','wheel','vat']
