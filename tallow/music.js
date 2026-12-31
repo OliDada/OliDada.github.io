@@ -26,7 +26,9 @@ const store = {
     set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* blocked */ } },
 };
 // what the menu asked for before this file had loaded
-const music = createPlayer({ volume: LOUD });
+let vol = window.tallowVol_ ?? 1, hush = false; // the slider in the settings, and whether a menu is open
+const level = () => music.setVolume(LOUD * vol * (hush ? 0.4 : 1));
+const music = createPlayer({ volume: LOUD * vol });
 const songs = {};
 let on = store.get(MUTE_KEY) !== "1", gestured = false, want = 1, playing = null, fighting = false, busy = false;
 
@@ -64,9 +66,10 @@ const api = {
     // v: true for the last fight of the road, "last" or "flame" for its parts
     boss(v) { want = v === true ? "boss2" : v || (P?.floor > 3 ? "boss2" : "boss"); apply(); },
     // title, village, prologue, out, dawn, years, lost
-    song(k) { want = k; music.setVolume(LOUD); if (k === "out") { load("dawn"); load("years"); } apply(); },
+    song(k) { want = k; hush = false; level(); if (k === "out") { load("dawn"); load("years"); } apply(); },
     async fight(v) { if (v === fighting) return; fighting = v; const s = music.song; if (s) music.setMix({ muted: parts(s) }); },
-    quiet(v) { music.setVolume(v ? LOUD * 0.4 : LOUD); },
+    quiet(v) { hush = !!v; level(); },
+    volume(v) { vol = v; level(); },
     toggle(v = !on) { on = v; gestured = true; store.set(MUTE_KEY, on ? null : "1"); apply(); report(); },
 };
 window.tallowMusic = api;

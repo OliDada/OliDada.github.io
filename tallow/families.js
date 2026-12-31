@@ -27,8 +27,8 @@ const PAIRS={
  steeple:['umb','lance','The Steeple','When it opens, lightning strikes everyone in front of you'],flambe:['pan','oil','The Fry-Up','Every smack throws burning fat, and the ground keeps burning'],light:['lamp','iris','The Lighthouse','A beam goes round and round you and burns whoever it finds'],
  hedge:['mossc','thorn','The Hedge','While you stand still, thorns fly at whoever is close'],jack:['clogs','spring','Jack-in-the-Box','You come down in a burst of eight clogs'],undertaker:['mole','dirt','The Undertaker','Where you come up out of the ground, hands come up with you'],folly:['kite','rod','The Folly','Lightning comes down on enemies whether you stand still or not']};
 const pairOf=ids=>{if(ids.length<2)return null;for(const k in PAIRS)if(ids.includes(PAIRS[k][0])&&ids.includes(PAIRS[k][1]))return k;return null};
-let known=[];try{known=JSON.parse(localStorage.getItem('tallow-pairs')||'[]').filter(k=>PAIRS[k])}catch(e){}
-const learn=k=>{if(!known.includes(k)){known.push(k);if(known.length>=3)unlock('motley');try{localStorage.setItem('tallow-pairs',JSON.stringify(known))}catch(e){}}};
+let known=[];try{known=JSON.parse(STO('tallow-pairs')||'[]').filter(k=>PAIRS[k])}catch(e){}
+const learn=k=>{if(!known.includes(k)){known.push(k);if(known.length>=3)unlock('motley');STO('tallow-pairs',JSON.stringify(known))}};
 // something that would pair with what you wear or carry
 const mate=k=>loose().some(w=>w!=k&&pairOf([w,k]));
 // ---------- what the families do ----------

@@ -1,7 +1,9 @@
 // Tallow: what the game remembers in this browser. Two things: the journey you are on (tallow-run), and everything
 // that outlasts it (tallow-meta): who you have unlocked, records, and which boss you met last in each region.
 // A region is grown from a seed, so a saved journey rebuilds the same map and then marks what you have done in it.
-const STO=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+// STO.bad: the browser would not write. STO.mem: what it refused, so that it can still go in a file. STO.first: what was there when the game began. STO.after: the second copy (settings.js).
+// An app around the game can bring its own place to keep things: window.tallowDisk, with the same three functions as localStorage
+const STO=(k,v)=>{try{const D=window.tallowDisk||localStorage;if(v===undefined)return D.getItem(k);v===null?D.removeItem(k):D.setItem(k,v);STO.bad=0;STO.after?.()}catch(e){if(v!==undefined){STO.bad=1;STO.mem[k]=v}return null}};STO.mem={};STO.first=STO('tallow-meta');
 const META=(()=>{let m={};try{m=JSON.parse(STO('tallow-meta')||'{}')}catch(e){}return{un:[],runs:0,wins:0,best:1,last:{},won:[],...m}})(),saveMeta=()=>saveMeta.off?.()||STO('tallow-meta',JSON.stringify(META));
 // run f with chance fixed by a number, so it comes out the same every time
 const seeded=(s,f)=>{const o=Math.random;let a=s>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{Math.random=o}};

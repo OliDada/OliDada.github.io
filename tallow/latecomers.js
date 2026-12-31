@@ -12,7 +12,7 @@ HEROES.push(
 Object.assign(TALE,{
  isak:{lead:'He went out on the lake on the last cold day of the year. He knew the sound it made, and he took one more step.',end:['The last block','He cuts it square and stands it by the door. There is a lamp frozen in the middle, still lit. It will take years.'],end7:['The bill','The man in the ledger never paid for the ice. Isak leaves him a block of it. It is about the size of a man.'],end8:['Under','He lies down on the white and puts his ear to it. Somebody is knocking from the other side. He knows that knock. It is his.']},
  marit:{lead:'She shut the gate and counted them, and there was one too many. She has been trying to work out which.',end:['All in','Twenty-nine through the gate, and one, and her. She counts again to be sure. It comes out right.'],end7:['Struck off','She finds the page and reads it to them. They eat it. They eat the next one. She holds the book open for them.'],end8:['South','They go up all at once, the way they do. She has run along under them every year. This year she does not come down.']}});
-try{HERO=clamp(+localStorage.getItem('tallow-hero')||0,0,HEROES.length-1)}catch(e){}
+try{HERO=clamp(+STO('tallow-hero')||0,0,HEROES.length-1)}catch(e){}
 Object.assign(FOLK,{isak:1,marit:1});Object.assign(GIFT,{isak:'globe',marit:'falcon'});
 Object.assign(BOD,{isak:{w:.98,h:1.04,hd:1.16,ar:.95,l:.02},marit:{w:1.04,h:.94,hd:1.12,l:0,ar:1}});
 Object.assign(SC_,{isak:{hand:'#edf3f5',hat:.24},marit:{hand:'#f0eadc',hat:.24,keep:1}});

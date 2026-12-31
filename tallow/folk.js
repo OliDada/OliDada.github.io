@@ -19,7 +19,7 @@ Object.assign(TALE,{
  digby:{lead:'He was paid for forty holes and dug forty-one. In the morning they were all empty but the one.',end:['Filled in','He puts everyone back where they go. One hole left over. It is just his size, and he always did like that spot.'],end7:['Wages','The man with the ledger owes him for forty-one. He counts it out slowly. He asks where Digby has been sleeping.'],end8:['Level ground','He pats it flat, and leans the shovel on the wall, and wonders who will do his. It has been done. It is good work.']},
  bramble:{lead:'She went in after a hare when she was six. The wood was kind about it.',end:['Home by dark','There is a house with a lamp in it and somebody at the door. They are holding a little girl by the hand.'],end7:['Cuttings','She plants something in his floor and tells it to take its time. It does not take its time.'],end8:['The hare','They never found her, and they never stopped putting the lamp out. She blows it out for them, gently, and goes back to the trees.']},
  pell:{lead:'The show went on for years. One evening there was no hand in him, and it went on all the same.',end:['Curtain','They clap. He bows. He looks up, to see who is making him do it.'],end7:['Cut','The strings all go to one desk. He bites through every one. He does not fall down. He is so surprised.'],end8:['The hand','It was his father\'s. It was warm. He remembers now. He sits down by himself, for the first time, and lets his arms be.']}});
-try{HERO=clamp(+localStorage.getItem('tallow-hero')||0,0,HEROES.length-1)}catch(e){}
+try{HERO=clamp(+STO('tallow-hero')||0,0,HEROES.length-1)}catch(e){}
 // the ones you do not start with
 const FOLK={vane:1,digby:1,bramble:1,pell:1};
 // ---------- Shift ----------

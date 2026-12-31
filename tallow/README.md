@@ -66,6 +66,7 @@ the Rendering House comes before it, with the dream on the road there. Every win
 | `icons.js` | A drawing for each level-up choice (`DRAW`) |
 | `gearui.js` | The gear screen (figure, bag, comparison) and the mouse pointers |
 | `save.js` | The saved journey, unlocked heroes and records, and the lighter drawing modes (`QL`) |
+| `settings.js` | The settings screen, chosen keys, and looking after saves |
 | `music.js` | Plays the songs. They are Studio files, `/music/songs/tallow-*.json`. Parts named "Battle ..." only play in a fight. The scores are in `scoring/`: `score.py` writes every song, `orchestra.py` has the instruments |
 | `sound.js` | Synthesised sound effects and the air of each region |
 
@@ -223,3 +224,9 @@ The Counting House's people (`keeper`, `clerk`, `scales`) and the Last Page (`WO
 
 `arenas.js`: what stands round the other bosses (`ARENA`, one line each), how far the view moves back, and the light. Shapes: `sculpting/w_arena.py`, packed in `arena-shapes.js`.
 In the boss room it is the last entry.
+
+## Settings and saves
+
+`settings.js`. One screen, from the title and from the pause menu, kept in `tallow-set`. The game only knows the keys it was made with: `trKey` turns a chosen key into one of those before anything else hears it, so a new keydown listener that reads a game key should use `trKey` too. Labels come from `KEYS.mouse` and `movK`, never typed in.
+
+All saving goes through `STO` (save.js). An app around the game can set `window.tallowDisk` (getItem, setItem, removeItem) before the scripts load, and everything goes there. In a browser every save is also copied to IndexedDB (`tallow`), and put back at the start if `tallow-meta` is missing or broken. Clearing all data for the site empties both, so a file is the only copy that is safe from that. A new key that should follow the player to another computer has to be in `KEPT`. Loaded files are checked: known keys only, and nothing that looks like markup.
