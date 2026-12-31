@@ -54,6 +54,21 @@ The key is the track name. Every setting is optional.
 | `gain` | `1` | The track's fader level, 0–1.5 (separate from `volume`, which is part of the sound) |
 | `color` | | Track color in the Studio |
 
+More for a synth, all off unless a song asks for them. The Studio keeps them but has no knobs for them yet:
+
+| Setting | Meaning |
+|---|---|
+| `wave: "string"`, `bright` | A plucked string (harp, guitar, harpsichord). `bright` 0–1 is how sharp the pluck is |
+| `ring` | `[ratio, amount, fade, rest]`: a second tone inside the first. Bells, celesta, brass |
+| `body` | `[[hz, dB, q], …]`: the box the sound is made in. `"low"` or `"high"` instead of `q` makes a shelf |
+| `breath` | 0–1, air on a flute or hair on a string |
+| `touch` | 0–1, louder notes are brighter |
+| `vibratoDelay` | Seconds before the vibrato comes in |
+| `human` | Seconds a note may be late, so a section doesn't sound like a machine |
+| `drop`, `dropTime` | The pitch starts this much higher and falls (drums) |
+
+`fx.hall` (seconds) swaps the reverb for a bigger, darker room.
+
 **Drum** (`"type": "drum"`): `kind` (`kick`, `snare`, `clap`, `hat`, `openhat`, `tom`, `perc`), `volume`, `pan`, `pitch` (0.5–2×), `decay` (length multiplier), `reverb`, `delay`, `gain`, `color`.
 
 ## Patterns

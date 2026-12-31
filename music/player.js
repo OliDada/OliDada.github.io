@@ -155,6 +155,76 @@ function noiseBuffer(ctx) {
     return noiseBuffers.get(ctx);
 }
 
+const halls = new WeakMap();
+// a bigger room: a short wait, then a tail that loses its brightness as it dies away (fx.hall, in seconds)
+function hall(ctx, seconds) {
+    if (!halls.has(ctx)) halls.set(ctx, new Map());
+    const known = halls.get(ctx);
+    const key = Math.round(seconds * 10);
+    if (!known.has(key)) {
+        const rate = ctx.sampleRate;
+        const len = Math.floor(rate * seconds);
+        const pre = Math.floor(rate * 0.022);
+        const buf = ctx.createBuffer(2, len, rate);
+        for (let c = 0; c < 2; c++) {
+            const d = buf.getChannelData(c);
+            let low = 0;
+            let sum = 0;
+            for (let i = pre; i < len; i++) {
+                const q = (i - pre) / (len - pre);
+                const open = 0.75 * (1 - q) ** 2 + 0.06;
+                low += open * (Math.random() * 2 - 1 - low);
+                d[i] = low * Math.exp(-5.2 * q) * Math.min(1, (i - pre) / (rate * 0.012));
+                sum += d[i] * d[i];
+            }
+            for (let k = 1; k < 7; k++) d[pre + Math.floor(rate * (0.007 * k + 0.004 * ((k * 7 + c * 3) % 5)))] += (k % 2 ? 1 : -1) * 0.5 / k;
+            const g = 6.5 / Math.sqrt(sum);
+            for (let i = 0; i < len; i++) d[i] *= g;
+        }
+        known.set(key, buf);
+    }
+    return known.get(key);
+}
+
+// a plucked string, worked out once for every pitch: a burst of noise that goes round and round and gets softer
+const strings = new WeakMap();
+function pluckedString(ctx, midi, bright) {
+    if (!strings.has(ctx)) strings.set(ctx, new Map());
+    const known = strings.get(ctx);
+    const key = midi + ":" + bright;
+    if (!known.has(key)) {
+        const rate = ctx.sampleRate;
+        const freq = 440 * 2 ** ((midi - 69) / 12);
+        const len = Math.floor(rate * Math.min(3.2, 1.1 + 260 / freq));
+        const buf = ctx.createBuffer(1, len, rate);
+        const d = buf.getChannelData(0);
+        // the loop is a whole number of samples; what is left over is put right by playing it a hair faster
+        const n = Math.max(2, Math.floor(rate / freq - 0.5)) - 1;
+        buf.tune = freq / (rate / (n + 1.5));
+        const line = new Float32Array(n + 1);
+        let low = 0;
+        for (let i = 0; i <= n; i++) { low += (0.25 + 0.7 * bright) * (Math.random() * 2 - 1 - low); line[i] = low; }
+        // where along the string it is plucked takes some of the overtones away
+        const at = Math.max(1, Math.floor(n * 0.18));
+        const src = Float32Array.from(line, (v, i) => v - 0.7 * line[(i + at) % (n + 1)]);
+        const keep = 0.9965 - 0.0022 * Math.max(0, (freq - 200) / 800);
+        let last = 0;
+        let peak = 0;
+        for (let i = 0, k = 0; i < len; i++) {
+            const a = src[k];
+            const y = keep * (0.5 * a + 0.5 * last);
+            last = a;
+            d[i] = a;
+            src[k] = y;
+            k = (k + 1) % (n + 1);
+            peak = Math.max(peak, Math.abs(a));
+        }
+        for (let i = 0; i < len; i++) d[i] = (d[i] / peak) * Math.min(1, (len - i) / (rate * 0.1));
+        known.set(key, buf);
+    }
+    return known.get(key);
+}
+
 const impulses = new WeakMap();
 function impulse(ctx) {
     if (!impulses.has(ctx)) {
@@ -203,7 +273,18 @@ function createEngine(ctx, out) {
         let ch = channels.get(name);
         if (!ch) {
             ch = { gain: ctx.createGain(), pan: ctx.createStereoPanner(), rev: ctx.createGain(), del: ctx.createGain() };
-            ch.gain.connect(ch.pan).connect(input);
+            // body: the box the sound is made in. A few resonances, once per track
+            let head = ch.gain;
+            for (const [f, g, q = 1] of inst.body ?? []) {
+                const b = ctx.createBiquadFilter();
+                b.type = q === "low" ? "lowshelf" : q === "high" ? "highshelf" : "peaking";
+                b.frequency.value = f;
+                b.gain.value = g;
+                if (typeof q === "number") b.Q.value = q;
+                head.connect(b);
+                head = b;
+            }
+            head.connect(ch.pan).connect(input);
             ch.pan.connect(ch.rev).connect(reverbIn);
             ch.pan.connect(ch.del).connect(delayIn);
             ch.gain.gain.value = level(name, inst);
@@ -224,6 +305,8 @@ function createEngine(ctx, out) {
         input,
         channel,
         setFx(song) {
+            const want = song.fx.hall ? hall(ctx, song.fx.hall) : impulse(ctx);
+            if (convolver.buffer !== want) convolver.buffer = want;
             delay.delayTime.value = Math.min(4, song.fx.delaySteps * stepSeconds(song));
             feedback.gain.value = Math.min(0.9, song.fx.delayFeedback);
         },
@@ -247,6 +330,8 @@ function envelope(param, inst, peak, t, end) {
 }
 
 function playSynth(ctx, out, inst, midi, t, duration, velocity) {
+    // people are never quite on time, or quite in tune
+    if (inst.human) { t += Math.random() * inst.human; velocity *= 1 - Math.random() * 0.12; }
     const freq = noteToFreq(midi) * 2 ** inst.octave;
     const end = t + Math.max(duration, inst.attack);
     const stopAt = end + inst.release * 2 + 0.05;
@@ -267,10 +352,29 @@ function playSynth(ctx, out, inst, midi, t, duration, velocity) {
         } else {
             lp.frequency.value = base;
         }
+        // louder is brighter
+        if (inst.touch) lp.frequency.value = base * (1 - inst.touch + inst.touch * velocity);
         lp.connect(amp);
         head = lp;
     }
     amp.connect(out);
+
+    // breath: air over the edge of a flute, hair on a string
+    if (inst.breath > 0) {
+        const air = ctx.createBufferSource();
+        air.buffer = noiseBuffer(ctx);
+        air.loop = true;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = Math.min(9000, freq * 2.5);
+        bp.Q.value = 0.9;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(inst.breath * 1.8, t);
+        g.gain.setTargetAtTime(inst.breath * 0.45, t + inst.attack, 0.07);
+        air.connect(bp).connect(g).connect(amp);
+        air.start(t, Math.random());
+        air.stop(stopAt);
+    }
 
     let lfo = null;
     if (inst.vibrato > 0) {
@@ -280,6 +384,8 @@ function playSynth(ctx, out, inst, midi, t, duration, velocity) {
         depth.gain.value = inst.vibrato;
         lfo.connect(depth);
         lfo.depth = depth;
+        // the shake comes in after the note has settled
+        if (inst.vibratoDelay) { depth.gain.setValueAtTime(0, t); depth.gain.setTargetAtTime(inst.vibrato, t + inst.vibratoDelay, 0.18); }
         lfo.start(t);
         lfo.stop(stopAt);
     }
@@ -287,7 +393,13 @@ function playSynth(ctx, out, inst, midi, t, duration, velocity) {
     for (let i = 0; i < voices; i++) {
         const offset = voices === 1 ? 0 : (i / (voices - 1) - 0.5) * inst.spread;
         let src;
-        if (inst.wave === "noise") {
+        if (inst.wave === "string") {
+            src = ctx.createBufferSource();
+            src.buffer = pluckedString(ctx, midi + 12 * inst.octave, inst.bright ?? 0.6);
+            src.playbackRate.value = src.buffer.tune;
+            src.detune.value = inst.detune + offset;
+            src.connect(head);
+        } else if (inst.wave === "noise") {
             src = ctx.createBufferSource();
             src.buffer = noiseBuffer(ctx);
             src.loop = true;
@@ -302,6 +414,21 @@ function playSynth(ctx, out, inst, midi, t, duration, velocity) {
             src.frequency.value = freq;
             src.detune.value = inst.detune + offset;
             if (lfo) lfo.depth.connect(src.detune);
+            // drop: a skin that starts tight and slackens (drums)
+            if (inst.drop) { src.frequency.setValueAtTime(freq * (1 + inst.drop), t); src.frequency.setTargetAtTime(freq, t, inst.dropTime ?? 0.03); }
+            // ring: a second tone inside the first. Bells, struck bars, brass
+            if (inst.ring) {
+                const [ratio, index, fade = 0.4, hold = 0] = inst.ring;
+                const mod = ctx.createOscillator();
+                mod.frequency.value = freq * ratio;
+                const g = ctx.createGain();
+                const top = freq * ratio * index * (0.55 + 0.45 * velocity);
+                g.gain.setValueAtTime(top, t);
+                g.gain.setTargetAtTime(top * hold, t, fade / 3);
+                mod.connect(g).connect(src.frequency);
+                mod.start(t);
+                mod.stop(stopAt);
+            }
             src.connect(head);
         }
         src.start(t);

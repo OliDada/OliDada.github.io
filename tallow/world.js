@@ -124,7 +124,9 @@ function shapeOf(r){const{w,d,k}=r,m=r.m=new Uint8Array(w*d),fx=Math.random()<.5
   if(k=='round')v=Math.abs((x-cw)/(cw+.7))**2.6+Math.abs((z-cd)/(cd+.7))**2.6<=1;if(k=='cut')v=c>=Math.round(Math.min(w,d)*.17);if(k=='ell')v=!(X>w*.52&&Z<d*.45)&&c>0;if(k=='cross')v=(Math.abs(x-cw)<w*.24||Math.abs(z-cd)<d*.24)||(Math.abs(x-cw)<w*.34&&Math.abs(z-cd)<d*.34);
   if(k=='bend')v=X<w*.62&&Z<d*.62||X>w*.36&&Z>d*.36;if(k=='blob')v=E_(X,Z,w*.33,d*.36,w*.35,d*.38)||E_(X,Z,w*.66,d*.62,w*.35,d*.39)||E_(X,Z,w*.5,d*.5,w*.3,d*.34);
   if(Math.abs(x-cw)<3&&Math.abs(z-cd)<3)v=1;m[z*w+x]=v?1:0}}
-const mk=(type,size)=>{let[w,d,k]=type=='smith'&&P.v>=10?[21,16,'round']:FIX[type]||SIZES[size];return{type,w,d,k,ln:[],size}};
+// big fights get a big floor
+const BIGF={wax:[35,33,'round']},bossF=()=>BIGF[TH.k]||[27,25,'cut'];
+const mk=(type,size)=>{let[w,d,k]=type=='smith'&&P.v>=10?[21,16,'round']:type=='boss'?bossF():FIX[type]||SIZES[size];return{type,w,d,k,ln:[],size}};
 const lap=(r,x,z,w,d,m)=>x<r.x+r.w+m&&x+w>r.x-m&&z<r.z+r.d+m&&z+d>r.z-m;
 // a straight join between two clearings: where it runs, how wide, and what it is made of
 const WAY=[['mouth',5,[2,3],[5,5,7]],['path',3,[4,7],[3,3,5]],['bridge',3,[6,9],[3]]];
@@ -139,7 +141,7 @@ function plan(f,io){const E_=io.out.includes('E'),N_=io.out.includes('N'),x0=io.
     // the boss stands furthest along every way that leads on, so nothing you leave behind is in the way of what comes
     if(b.type=='boss'&&(E_&&L.some(r=>r.x+r.w>b.x+b.w-3)||N_&&L.some(r=>r.z<b.z+3)))continue;
     const c=corr(a,b,dx,m,h);if(L.some(r=>r!=a&&lap(r,c.x,c.z,c.w,c.d,2))||links.some(q=>lap(q.c,c.x,c.z,c.w,c.d,2)))continue;links.push({a,b,dx,dz,m,h,gap,k:W[0],c});a.ln.push(b);b.ln.push(a);b.dep=a.dep+1;L.push(b);return true}return false};
-  st.dep=0;const FW={E:[1,0],N:[0,-1]},side={E:[[0,1],[0,-1]],N:[[1,0],[-1,0]]},E1=[FW[io.in],...io.out.flatMap(d=>[FW[d],FW[d]]),...side[io.in],...side[io.out[0]]],E2=[...io.out.map(d=>FW[d]),[1,0],[0,-1],[0,1]],n=TH.short?2:4+Math.min(2,f>>1);let ok=true;
+  st.dep=0;const FW={E:[1,0],N:[0,-1]},side={E:[[0,1],[0,-1]],N:[[1,0],[-1,0]]},E1=[FW[io.in],...io.out.flatMap(d=>[FW[d],FW[d]]),...side[io.in],...(side[io.out[0]]||[])],E2=[...io.out.map(d=>FW[d]),[1,0],[0,-1],[0,1]],n=TH.short?2:4+Math.min(2,f>>1);let ok=true;
   for(let i=0;i<n&&ok;i++)ok=attach(mk('fight',bag[i]),i?(i%3?[L[L.length-1]]:L.slice(1)):[st],i?E1:[FW[io.in],...side[io.in]]);if(!ok)continue;
   const fights=()=>L.filter(r=>r.type=='fight'||r.type=='elite');ok=attach(mk('elite',pick(['cross','field','ell','bend'])),fights().slice(1),E1);const sp=TH.short?['smith']:['treasure','smith','shrine'];if(f>1&&!TH.short)sp.push(PUZZLES?'puzzle':'shrine');for(const t of sp)ok=ok&&attach(mk(t),fights(),[[1,0],[-1,0],[0,1],[0,-1]]);const far1=r=>(E_?r.x+r.w:0)-(N_?r.z:0);if(!ok||!attach(mk('boss'),fights().sort((a,b)=>far1(b)-far1(a)).slice(0,4),E2))continue;
   // now and then two neighbours get a second way between them, so it is not always there and back

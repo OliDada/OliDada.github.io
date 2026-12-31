@@ -66,7 +66,7 @@ wrong comes before it, later the Counting House or the Last Page as well. Every 
 | `icons.js` | A drawing for each level-up choice (`DRAW`) |
 | `gearui.js` | The gear screen (figure, bag, comparison) and the mouse pointers |
 | `save.js` | The saved journey, unlocked heroes and records, and the lighter drawing modes (`QL`) |
-| `music.js` | Plays the songs. They are Studio files, `/music/songs/tallow-*.json`. Parts named "Battle ..." only play in a fight |
+| `music.js` | Plays the songs. They are Studio files, `/music/songs/tallow-*.json`. Parts named "Battle ..." only play in a fight. The scores are in `scoring/`: `score.py` writes every song, `orchestra.py` has the instruments |
 | `sound.js` | Synthesised sound effects and the air of each region |
 
 The scripts are plain (not modules) and share one scope, so `index.html` must load them in order. When you change a
@@ -210,5 +210,8 @@ Tricks, by region: crows steal gold and run, the garden's eyes only move when yo
 
 ## The end of the road
 `ending.js`. `WORLD.wax` is short (`short:1` in `plan`: two fights, one with a big one, the smith, the end). `META.sit` is who won last, with everything they wore; `META.sitLost` counts how often they beat you there, and each time they have one piece less. Before anybody has won it is a stranger, nearly all wax. They fight as in `chair.js`; `chCol` and `chK` say how much wax they are.
-Then `bossDown` brings out the great candle (`KS.cand`, `CN` holds how tall it is, its flame, its face and how dark the world is). It is drawn by itself, not as a creature. When it is beaten: dark, the new candle, `use` lights it, `ended()` tells three pictures (`endTold` in `telling.js`), then the last screen (`STAY`, one line for each character: a new hero needs one).
+`finale.js` has the rest. At first it is an ordinary candle, a very big one. When whoever sat there lets go, the wax runs off (`CN.mt`) and there is somebody in it (`KS.cand`). It is rooted at the back of the floor and brings its hands down: `hTo(hand, x, y, z)` says where a hand should be, and the arms follow (`arm_`). At half its life it gets up and crawls. When the wax is gone it is dark, and then the fire stands up (`KS.ember`). Models: `sculpting/w_giant.py`, packed in `giant.js`.
+The light: `nt` is what the night takes away and `np` a pool of light on the ground (x, z, how wide, how warm). `LTF` sets them here, `AR` in `arenas.js` for the other big fights.
+The road ends there: `exitsOf` gives no way on. The ending is played by the game itself in three acts (`finLight`, `finVillage`, `finYears`), each a list of `[when, what]` for `act_`. A new hero needs a line in `STAY`.
+`arenas.js`: what stands round the other bosses (`ARENA`, one line each), how far the view moves back, and the light. Shapes: `sculpting/w_arena.py`, packed in `arena-shapes.js`.
 In the boss room it is the last entry.

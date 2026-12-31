@@ -50,9 +50,10 @@ const JOB=k=>{const a=KS[k].ai;return KS[k].root||a=='shoot'||a=='arch'||a=='tur
 function wave(r,n){let b=n;const L=[];const kinds=TH.foes;let g=0;while(b>0&&L.length<18&&g++<80){const have=new Set(L.map(JOB)),want=kinds.filter(k=>!have.has(JOB(k))&&KS[k].$<=b+.6),k=want.length&&Math.random()<.7?pick(want):pick(kinds);if(KS[k].$<=b+.6||L.length<2){for(let i=0;i<(KS[k].pack||1);i++)L.push(k);b-=KS[k].$*(KS[k].pack||1)}}return L}
 const roomy=(x,z,q)=>free(x-q,z-q)&&free(x+q,z+q)&&free(x-q,z+q)&&free(x+q,z-q);
 const place=r=>{for(let i=0;i<60;i++){const x=r.x+1.3+Math.random()*(r.w-2.6),z=r.z+1.3+Math.random()*(r.d-2.6);const d=Math.hypot(x-me.x,z-me.z);if(roomy(x,z,.7)&&d>4.2&&d<12-i*-.12)return[x,z]}return[r.cx+.5,r.cz+.5]};
-const tallowMusic_=(f,...a)=>window.tallowMusic?.[f](...a);
+// in the village there is a dance, and before you have picked anybody the title has its own piece
+const tallowMusic_=(f,...a)=>{if(f=='region'&&TH.k=='yard'){f='song';a=[MN.st=='title'?'title':'village']}if(f=='song')window.tallowSong_=a[0];else if(f=='region'||f=='boss')window.tallowSong_=null;window.tallowMusic?.[f]?.(...a)};
 const clearGold=()=>twist=='crowd'?6:0;
-function lock(r){r.lock=true;dismount();me.ward=boon('ward');if(r.type=='boss')tallowMusic_('boss',P.floor>=6);else tallowMusic_('fight',true);gateCells(r,1);SND.gate();pals.forEach(p=>{p.x=me.x;p.z=me.z});broP.x=me.x;broP.z=me.z;if(r.type=='boss'){const b=r.boss=spawn(bossR.kind,r.cx+.5,r.cz+.5-(r.d>16?3:0));if(!free(b.x,b.z))b.z=r.cz+.5;SND.roar();shake(.6);say(b.b.n,b.b.tag);later.push({t:1.6,fn:()=>speak('boss',1,9)});talkT=Math.min(talkT,1);return}
+function lock(r){r.lock=true;dismount();me.ward=boon('ward');if(r.type=='boss')tallowMusic_('boss');else tallowMusic_('fight',true);gateCells(r,1);SND.gate();pals.forEach(p=>{p.x=me.x;p.z=me.z});broP.x=me.x;broP.z=me.z;if(r.type=='boss'){const b=r.boss=spawn(bossR.kind,r.cx+.5,r.cz+.5-(r.d>16?3:0));if(!free(b.x,b.z))b.z=r.cz+.5;SND.roar();shake(.6);say(b.b.n,b.b.tag);later.push({t:1.6,fn:()=>speak('boss',1,9)});talkT=Math.min(talkT,1);return}
  speak('fight',.3,12);
  const n=BUD[r.type](P.floor)*clamp(Math.sqrt(r.area/170),.75,1.5)*(twist=='crowd'?1.5:1)*crowdK();if(has('bunting'))for(let i=0;i<2;i++)pals.push({x:me.x+rnd(1,-1),z:me.z+rnd(1,-1),t:16,cd:.3,f:0,ph:rnd(9),s:.01});r.waves=r.type=='elite'?[wave(r,n),wave(r,n*.7)]:Math.random()<.35?[wave(r,n*.65),wave(r,n*.65)]:[wave(r,n)];r.wt=.35}
 // feet off the ground: over a clearing is not in it

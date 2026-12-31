@@ -1,0 +1,133 @@
+{
+ "format": "olid-song",
+ "version": 1,
+ "author": "olid.is",
+ "game": "tallow",
+ "title": "Very Quiet",
+ "bpm": 50,
+ "stepsPerBeat": 4,
+ "swing": 0,
+ "key": "D",
+ "scale": "minor",
+ "volume": 1.189,
+ "loopFrom": 0,
+ "fx": {
+  "delaySteps": 3,
+  "delayFeedback": 0.28,
+  "hall": 5.5
+ },
+ "arrangement": ["dark"],
+ "instruments": {
+  "Glass": {
+   "type": "synth",
+   "wave": "sine",
+   "volume": 0.07,
+   "attack": 1.1,
+   "decay": 1,
+   "sustain": 0.8,
+   "release": 2,
+   "ring": [3, 0.25, 2, 0.5],
+   "unison": 2,
+   "spread": 12,
+   "vibrato": 5,
+   "vibratoRate": 3.2,
+   "reverb": 0.6,
+   "delay": 0.1,
+   "role": "pad",
+   "preset": "Glass",
+   "color": "#9b87ff"
+  },
+  "Air": {
+   "type": "synth",
+   "wave": "noise",
+   "volume": 0.05,
+   "attack": 1.6,
+   "decay": 1,
+   "sustain": 0.8,
+   "release": 2.4,
+   "filter": 2600,
+   "reverb": 0.6,
+   "role": "pad",
+   "preset": "Air",
+   "color": "#4fd1c5"
+  },
+  "Bell": {
+   "type": "synth",
+   "wave": "sine",
+   "volume": 0.12,
+   "attack": 0.002,
+   "decay": 5,
+   "sustain": 0,
+   "release": 4,
+   "octave": -1,
+   "ring": [2.41, 2.6, 2.4, 0.03],
+   "unison": 2,
+   "spread": 7,
+   "reverb": 0.55,
+   "role": "keys",
+   "preset": "Toll",
+   "color": "#ff7aa8"
+  },
+  "Box": {
+   "type": "synth",
+   "wave": "sine",
+   "volume": 0.1,
+   "attack": 0.001,
+   "decay": 1.3,
+   "sustain": 0,
+   "release": 1,
+   "octave": 1,
+   "ring": [6.27, 0.5, 0.08, 0],
+   "reverb": 0.42,
+   "delay": 0.1,
+   "human": 0.018,
+   "role": "keys",
+   "preset": "Box",
+   "color": "#ffb547"
+  },
+  "Low": {
+   "type": "synth",
+   "wave": "sawtooth",
+   "volume": 0.09,
+   "attack": 2,
+   "decay": 0.3,
+   "sustain": 0.8,
+   "release": 2,
+   "octave": -1,
+   "filter": 900,
+   "unison": 2,
+   "spread": 8,
+   "reverb": 0.24,
+   "body": [
+    [95, 4, 1.2]
+   ],
+   "human": 0.01,
+   "role": "bass",
+   "preset": "Bow",
+   "color": "#6fb6ff"
+  }
+ },
+ "patterns": {
+  "dark": {
+   "steps": 64,
+   "chords": [0, 0, 5, 5],
+   "tracks": {
+    "Low": [
+     [0, "D2", 60, 0.78]
+    ],
+    "Air": [
+     [0, "D5", 30, 0.69],[32, "C5", 30, 0.68]
+    ],
+    "Glass": [
+     [8, "A4", 20, 0.59],[40, "F4", 20, 0.59]
+    ],
+    "Bell": [
+     [0, "D3", 10, 0.7]
+    ],
+    "Box": [
+     [20, "A4", 3.0, 0.53],[24, "A#4", 1.0, 0.56],[26, "A4", 8.0, 0.48],[52, "F4", 8.0, 0.48]
+    ]
+   }
+  }
+ }
+}

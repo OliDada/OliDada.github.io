@@ -20,7 +20,16 @@
     { "file": "tallow-7-carried-over.json", "title": "Carried Over", "game": "tallow", "gameTitle": "Tallow" },
     { "file": "tallow-8-the-last-name.json", "title": "The Last Name", "game": "tallow", "gameTitle": "Tallow" },
     { "file": "tallow-boss.json", "title": "Bigger Than You Remember", "game": "tallow", "gameTitle": "Tallow" },
-    { "file": "tallow-the-last-one.json", "title": "He Has Found All of Them", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-the-last-one.json", "title": "It Has Been Listening", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-what-was-burning.json", "title": "What Was Burning", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-boss-2.json", "title": "Everybody Who Voted for Him", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-title.json", "title": "At the End of the Road", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-village.json", "title": "They Chose You", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-prologue.json", "title": "As Long as It Burns", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-very-quiet.json", "title": "Very Quiet", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-dawn.json", "title": "And Then It Was Light", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-a-year.json", "title": "A Year Is Not Very Long", "game": "tallow", "gameTitle": "Tallow" },
+    { "file": "tallow-they-will-ask-again.json", "title": "They Will Ask Again", "game": "tallow", "gameTitle": "Tallow" },
     { "file": "demo-harbor.json", "title": "Harbor Demo", "gameTitle": "Example" }
   ],
   "slots": [
