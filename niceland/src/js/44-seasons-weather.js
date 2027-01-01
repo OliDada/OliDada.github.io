@@ -59,7 +59,7 @@ function dateStr() {
 const SPS = {
   winter: { cover: 0.62, line: 0, g: [1.08, 0.9, 0.78], ice: 1, leaf: 0, lup: 0 },
   spring: { cover: 0, line: 430, g: [1.12, 0.97, 0.8], ice: 0, leaf: 1, lup: 0 },
-  summer: { cover: 0, line: 980, g: [0.88, 1.1, 0.9], ice: 0, leaf: 2, lup: 1 },
+  summer: { cover: 0, line: 980, g: [0.95, 1.03, 0.88], ice: 0, leaf: 2, lup: 1 },
   autumn: { cover: 0, line: 760, g: [1, 1, 1], ice: 0, leaf: 3, lup: 0 }
 };
 let SP = SPS.autumn;
@@ -93,15 +93,19 @@ function snowCov(z, x, y, smooth) {
     c = Math.max(c, SP.cover + acc + z / 350 - 0.05);
   }
   if (c <= 0) return 0;
-  if (c >= 1.3) return 1;
-  if (smooth) return Math.min(1, c);
-  const n = vn(x / 18 + 3, y / 18 + 7) * 0.65 + vn(x / 5.5, y / 5.5 + 2) * 0.35;
-  return n < c - 0.15 ? 1 : n < c ? (c - n) / 0.15 : 0;
+  // drifts of every size, each fading out over its edge, so that thin snow looks like snow and not like white patches
+  const n = smooth
+      ? 0.5
+      : vn(x / 75 + 1, y / 75 + 9) * 0.34 +
+        vn(x / 18 + 3, y / 18 + 7) * 0.42 +
+        vn(x / 5.5, y / 5.5 + 2) * 0.24,
+    t = Math.max(0, Math.min(1, (c - n + 0.3) / 0.62)) * Math.min(1, c * 6);
+  return t * t * (3 - 2 * t);
 }
 function applySeason(force) {
   const s = SEASON_MODE === 'auto' ? seasonOf(gameDOY()) : SEASON_MODE;
   const q = Math.round(snowAcc * 5);
-  const key = s + '|' + q;
+  const key = s + '|' + q + '|' + hayPhase() + (lupBloom() ? 'L' : '');
   if (key === seasonKey && !force) return;
   const first = seasonKey === '';
   seasonKey = key;
@@ -237,8 +241,8 @@ function stepWeather(dt, gdt) {
       0,
       snowAcc - gdt * 0.0007 * warm * (wxW('clear') + 0.4) - (raining > 0.3 ? gdt * 0.002 : 0)
     );
-  const base = { winter: -2, spring: 4, summer: 12, autumn: 6 }[SEAS],
-    dayAmp = { winter: 1.5, spring: 4, summer: 5, autumn: 3 }[SEAS];
+  const base = { winter: -2, spring: 4, summer: 10, autumn: 6 }[SEAS],
+    dayAmp = { winter: 1.5, spring: 4, summer: 3, autumn: 3 }[SEAS];
   TEMP =
     base +
     dayAmp * (dayL - 0.5) * 2 -

@@ -6,7 +6,7 @@
  *
  * Functions: mkGrid, load
  * State and constants: SEA, LAKE, GRASS, PARK, WOOD, SCRUB, SAND, WET, ROCK, PAVED, RUNWAY, PITCH, GOLF,
- *     CEM, PIER, RIVER, LAVA, RUBBLE, GLACIER, HIGH, URBAN, HAY, GCOL, GNAME, GEN, isWaterT, F, C, FN,
+ *     CEM, PIER, RIVER, LAVA, RUBBLE, GLACIER, HIGH, URBAN, HAY, SCREE, GCOL, GNAME, GEN, isWaterT, F, C, FN,
  *     STR, KX, KY, LAT0, LON0, PLACES, B, NX, NY, NODE_N, WAYS, TREES, NT, ll, DISTRICTS, DIST, GOTO,
  *     WALLS, ROOFS, APTW, COMW, INDW, PUBW, FLATR, AUT, CONC
  */
@@ -32,7 +32,8 @@ const SEA = 0,
   GLACIER = 18,
   HIGH = 19,
   URBAN = 20,
-  HAY = 21;
+  HAY = 21,
+  SCREE = 22;
 const GCOL = [
   [38, 86, 120],
   [64, 118, 146],
@@ -55,7 +56,8 @@ const GCOL = [
   [226, 236, 242],
   [124, 116, 92],
   [150, 146, 136],
-  [122, 158, 70]
+  [122, 158, 70],
+  [98, 92, 86]
 ];
 const GNAME = [
   'Sjór',
@@ -79,7 +81,8 @@ const GNAME = [
   'Jökull',
   'Hálendi',
   'Þéttbýli',
-  'Tún'
+  'Tún',
+  'Skriða'
 ];
 const GEN = [
   'Sea',
@@ -103,7 +106,8 @@ const GEN = [
   'Glacier',
   'Highland gravel and moss',
   'Town',
-  'Hayfield'
+  'Hayfield',
+  'Scree'
 ];
 const isWaterT = t => t === SEA || t === LAKE || t === RIVER;
 let F,
@@ -280,20 +284,68 @@ function mkGrid(id, m, gt, ht, nm) {
     y1: m.oy + m.H * m.cs
   };
 }
+/* Every map file starts downloading at once; each loader then picks up its own with dl(). */
+const DLP = {};
+for (const f of [
+  'world.txt',
+  'detail.txt',
+  'bldx.txt',
+  'roadx.txt',
+  'bus.txt',
+  'infra.txt',
+  'fields.txt',
+  'ground.txt',
+  'geo.txt',
+  'poi.txt',
+  'props.txt',
+  'extra.txt'
+]) {
+  DLP[f] = fetch(f, f === 'world.txt' ? { priority: 'high' } : undefined);
+  DLP[f].catch(() => {}); // reported by whoever asks for it
+}
+function dl(f) {
+  const p = DLP[f];
+  delete DLP[f];
+  return p || fetch(f);
+}
+/* the text of a download, with progress from 0 to 1 when its size is known (WORLD_SIZE, put in by build.py) */
+async function dlText(r, size, step) {
+  if (!r.body || !size) return r.text();
+  const rd = r.body.getReader(),
+    parts = [],
+    dec = new TextDecoder();
+  let n = 0;
+  for (;;) {
+    const { done, value } = await rd.read();
+    if (done) break;
+    n += value.length;
+    parts.push(dec.decode(value, { stream: true }));
+    step(Math.min(1, n / size));
+  }
+  return parts.join('');
+}
+function unb64(s) {
+  s = s.trim();
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s);
+  const b = atob(s),
+    u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return u;
+}
 async function load() {
   const setP = (f, t) => {
     $('#ldbar').style.width = f * 100 + '%';
     if (t) $('#ldtxt').textContent = t;
   };
   setP(0.06, 'Downloading Iceland…');
-  const r = await fetch('world.txt');
+  const r = await dl('world.txt');
   if (!r.ok) throw new Error('world data ' + r.status);
-  const b64 = (await r.text()).trim();
-  setP(0.3, 'Unpacking the country…');
+  const b64 = await dlText(r, typeof WORLD_SIZE === 'number' ? WORLD_SIZE : 0, f =>
+    setP(0.06 + f * 0.34, 'Downloading Iceland… ' + Math.round(f * 100) + '%')
+  );
+  setP(0.42, 'Unpacking the country…');
   await new Promise(r => setTimeout(r, 0));
-  const bin = atob(b64);
-  let u = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const u = unb64(b64);
   let buf = u.buffer;
   if (u[0] === 0x1f && u[1] === 0x8b)
     buf = await new Response(
@@ -351,11 +403,9 @@ async function load() {
   setP(0.6, 'Building ' + bK.length.toLocaleString('en-GB') + ' houses…');
   await new Promise(r => setTimeout(r, 0));
   try {
-    const r3 = await fetch('bldx.txt');
+    const r3 = await dl('bldx.txt');
     if (r3.ok) {
-      const b3 = atob((await r3.text()).trim());
-      const u3 = new Uint8Array(b3.length);
-      for (let i = 0; i < b3.length; i++) u3[i] = b3.charCodeAt(i);
+      const u3 = unb64(await r3.text());
       const bf = await new Response(
         new Blob([u3]).stream().pipeThrough(new DecompressionStream('gzip'))
       ).arrayBuffer();
@@ -436,6 +486,8 @@ async function load() {
   const geoP = fetchGeo();
   const infP = fetchInfra();
   const extraP = fetchExtra();
+  const fieldP = fetchFields(),
+    groundP = fetchGround();
   await new Promise(r => setTimeout(r, 0));
   NODE_N = nd.length / 2;
   NX = new Float32Array(NODE_N);
@@ -464,13 +516,13 @@ async function load() {
   }
   setP(0.86, 'Sharpening the coastline…');
   initDetail();
-  let propsP = fetch('props.txt')
+  initFields(await fieldP);
+  initGround(await groundP);
+  let propsP = dl('props.txt')
     .then(r => (r.ok ? r.text() : null))
     .then(async t => {
       if (!t) return null;
-      const b = atob(t.trim());
-      const u = new Uint8Array(b.length);
-      for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      const u = unb64(t);
       const tx = await new Response(
         new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))
       ).text();
@@ -482,11 +534,9 @@ async function load() {
     });
   window.__propsP = propsP;
   try {
-    const r2 = await fetch('detail.txt');
+    const r2 = await dl('detail.txt');
     if (r2.ok) {
-      const b2 = atob((await r2.text()).trim());
-      let u2 = new Uint8Array(b2.length);
-      for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i);
+      const u2 = unb64(await r2.text());
       let bf = u2.buffer;
       if (u2[0] === 0x1f && u2[1] === 0x8b)
         bf = await new Response(
@@ -496,6 +546,8 @@ async function load() {
       const n = dv2.getUint32(4, true);
       MASKI = new Uint32Array(bf.slice(12, 12 + 4 * n));
       MASKB = new Uint8Array(bf.slice(12 + 4 * n));
+      MASKO = new Int32Array(C.W * C.H).fill(-1);
+      for (let m = 0; m < n; m++) MASKO[MASKI[m]] = m * 225;
     }
   } catch (e) {
     console.warn('detail masks', e);

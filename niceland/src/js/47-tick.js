@@ -78,8 +78,8 @@ function tick(dt) {
     b.hp -= (dt * 3) / (1 + b.area / 600);
     b.fire += dt;
     const spreads = !b.fgen; // only a fire that was started spreads, and only to what touches it
-    if (spreads && b.fire > 4 && R() < dt * 0.3 && b.nb)
-      for (const o of b.nb) if (o.state === 0 && o.fire <= 0 && R() < 0.12) ignite(o, 1);
+    if (spreads && b.fire > 4 && R() < dt * 0.3)
+      for (const o of nbOf(b)) if (o.state === 0 && o.fire <= 0 && R() < 0.12) ignite(o, 1);
     if (spreads && R() < dt * 0.6)
       nearT(b.cx, b.cy, b.r + 10, t => {
         if (R() < 0.3) igniteTree(t, 1);

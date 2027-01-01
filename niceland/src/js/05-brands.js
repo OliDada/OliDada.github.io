@@ -65,7 +65,7 @@ function brandOf(str) {
 let POI = null;
 async function fetchPOI() {
   try {
-    const r = await fetch('poi.txt');
+    const r = await dl('poi.txt');
     if (!r.ok) return;
     const b = atob((await r.text()).trim());
     const u = new Uint8Array(b.length);

@@ -17,7 +17,7 @@ python3 -m http.server 8000      # then open http://localhost:8000/
 | --- | --- |
 | `index.html` | The built game: one page with all the code inlined. Made by `build.py`; do not edit by hand. |
 | `*.txt` | The map files the page loads (see *Map files* below). Made by `tools/`. |
-| `src/js/` | The game code, in 53 modules (below). |
+| `src/js/` | The game code, in 55 modules (below). |
 | `src/ui/` | `body.html` (the page's controls), `style.css`, and `phone-menu.js` (the ☰ menu on phones). |
 | `build.py` | Joins `src/` into `index.html` (and `dist/artifact.html`). |
 | `tools/` | The data pipeline that turns OpenStreetMap and other sources into the map files. See `tools/README.md`. |
@@ -53,6 +53,8 @@ Code style: [Prettier](https://prettier.io) with `.prettierrc.json` (`npx pretti
 | `10-camera.js` | Zoom levels, the camera, screen↔world conversion, the visible world rectangle and smooth zooming. |
 | `11-buildings-draw.js` | Light colour for the time of day (LR/LG/LB) and drawing buildings, including the per-building sprite cache. |
 | `12-terrain-render.js` | Ground colours and the terrain renderer that bakes the ground into cached chunks. |
+| `07b-ground.js` | What the ground is made of outside the capital (`ground.txt`), and the relief between the 300 m heights: gullies, lava layers, river levels. |
+| `12b-fields.js` | The real hayfields and ditches from OpenStreetMap (`fields.txt`): shapes, colours through the year, mowing. |
 | `13-roads.js` | Bridges, tunnels, lanes, traffic lights, signs and barriers; road drawing and building chunks. |
 | `14-state-particles.js` | Global simulation state (time, speed, hazards, agents) and the particle system (smoke, dust, sparks). |
 | `15-destruction.js` | Destroying and rebuilding buildings, fire spread and fire engines, lava flows and volcanoes. |
@@ -68,6 +70,7 @@ Code style: [Prettier](https://prettier.io) with `.prettierrc.json` (`npx pretti
 | `25-trees.js` | Cached tree sprites for each kind, season and size. |
 | `26-house-styles.js` | Colours and styles for houses, apartments and farms. |
 | `27-vehicles.js` | Vehicle types (cars, vans, buses, lorries) and how they are drawn. |
+| `27b-sea-routes.js` | The boats' ways over the water, worked out beforehand. Made by `node tests/sea-routes.test.js --write`. |
 | `28-harbour.js` | Whale-watching boats, trawlers and ferries; sea routes found with A* over the water. |
 | `29-infrastructure.js` | Pylons and wires, geothermal pipelines and real street lamps (infra.txt). |
 | `30-ski.js` | Lifts, runs and skiers in the ski season. |
@@ -76,7 +79,8 @@ Code style: [Prettier](https://prettier.io) with `.prettierrc.json` (`npx pretti
 | `33-ferries.js` | Herjólfur, Baldur, Sævar and Sæfari on their timetables, with cars on and off. |
 | `34-flights.js` | Flights from Reykjavík crossing the country at cruise height. |
 | `35-golden-circle.js` | Tour coaches to Þingvellir, Geysir and Gullfoss, and tourists at the stops. |
-| `36-geothermal.js` | Geysers, hot springs, steam plumes and waterfalls carved into the terrain (geo.txt). |
+| `36-geothermal.js` | Geysers, hot springs, steam plumes and waterfalls, canyons and mapped cliffs carved into the terrain (geo.txt). |
+| `36b-icebergs.js` | Icebergs in the glacier lagoons and the stranded ice on the beach at Jökulsárlón. |
 | `37-events.js` | 17. júní, Pride, Menningarnótt, Christmas lights, New Year fireworks and bonfires, parades and concerts. |
 | `38-aircraft.js` | Airports from OSM runways, parked planes, take-offs, landings and the Reykjavík timetable. |
 | `39-god-tools.js` | Placing buildings and features, disasters, trolls, UFOs and tornadoes. |
@@ -109,6 +113,28 @@ ground from the 10 m capital grid (type 0), the 300 m Iceland grid (type 3) or 1
 (type 1) and their lit windows (type 2); and the props layer of parked cars and lamp posts (type 5). Chunks are lit
 afterwards by multiplying with the light colour (`litLayer`). Zoomed in past `DIRECT`, buildings, trees, people,
 animals, pylons and so on are instead drawn every frame, sorted by depth, so moving things pass behind buildings.
+
+**Keeping it fast.** What to know before changing the drawing code:
+
+- While the camera stands still, the ground, the buildings (below `DIRECT`) and the lit windows are each put together
+  once and reused (`StillLayer` in `46-frame.js`). They are thrown away when the camera or light changes or when a chunk
+  is removed from `CACHE`. So after changing something that is baked into a chunk, drop that chunk (`dirtyCell`,
+  `dirtyWorld`, `dirtyB`, `dirtyProps`); painting into a chunk's canvas in place would not show.
+- `zTop()` gives the highest ground in a chunk, so chunks below the screen are not made for mountains that are not there.
+- While the view turns, `draw()` only prepares chunks and building images; the old picture covers the screen.
+- A zoom shows no half-made ground: `snapScreen()` puts the old picture in a canvas over the map (`#zo`), `holdView()` makes
+  the whole new level underneath, and then the picture dissolves. Its edges get a stand-in from a level further out.
+- `prefetchIdle()` makes the surroundings and the next zoom levels while nothing moves.
+- Use `hAtFast()` for things that may be anywhere in the country: `hAt()` makes detailed ground where there is none.
+- Move the camera with `panBy()`, which keeps fractions of a pixel.
+- Below 0.03 pixels per metre roads and rivers come from `drawRoadsFar()`.
+
+**Towns from far away.** Below `TOWNK` a house is smaller than a pixel, and `renderTowns()` paints a chunk's houses
+together: each adds its floor area and roof colour to its pixel. At night it paints their lights.
+
+**The farming year.** Fields are bright green until late June, then `hayPhase()` has some of them mown (pale, with bales)
+until mid-September. Lupine flowers in June and the first half of July, rowans have berries in autumn. These are part of
+the season key in `applySeason()`, so the ground is made again when they change.
 
 **The terrain.** `F` is the 10 m grid for the capital area, `C` the 300 m grid for all of Iceland, and `TILES` are 10 m
 tiles generated on demand for the rest of the country from `C`, the 10 m shore masks (`detail.txt`) and noise. Each
@@ -145,6 +171,7 @@ and `__ev("...")` runs code inside the game's scope (the tests use these).
 | `props.txt` | Places and the things in them; airports | `tools/pack/places.py` |
 | `poi.txt` | Shops and brands; zoos | `tools/pack/shops.py` |
 | `bus.txt` | Bus routes and stops | `tools/pack/bus.py` |
+| `ground.txt` | Ground cover in 100 m cells: gravel, scree, sand, lava, grass, heath, wetland, woods | `tools/pack/ground.py` |
 | `geo.txt` | Geysers, hot springs, power plants, waterfalls | `tools/pack/geothermal.py` |
 | `infra.txt` | Power lines, pipelines, street lamps, ski lifts and runs | `tools/pack/infrastructure.py` |
 | `extra.txt` | Lighthouses, greenhouses, masts, chargers, hydrants, viewpoints, cliffs, streams, opening hours | `tools/pack/extras.py` |

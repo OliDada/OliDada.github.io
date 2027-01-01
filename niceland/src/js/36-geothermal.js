@@ -3,9 +3,9 @@
  *
  * Geysers, hot springs, steam plumes and waterfalls carved into the terrain (geo.txt).
  *
- * Functions: fetchGeo, initGeo, geoIn, gz, stepGeo, fallBase, drawGeo, fallGeom, carveFalls, placeFall,
- *     recarveLoadedTiles, drawFall, geoCard
- * State and constants: GEO, GEOB, GEO_BASE, GEOFACT, ss01
+ * Functions: fetchGeo, initGeo, geoIn, gz, stepGeo, fallBase, drawGeo, fallGeom, riverBelow, nearRiver, segDist, springFalls, drawSprings, riverWidth,
+ *     carveFalls, cutEdges, cutCliff, cutCanyon, placeFall, recarveLoadedTiles, drawFall, geoCard
+ * State and constants: GEO, GEOB, GEO_BASE, GEOFACT, RNEXT, RPREV, ss01
  */
 
 let GEO = [],
@@ -13,7 +13,7 @@ let GEO = [],
   GEO_BASE = 0;
 async function fetchGeo() {
   try {
-    const r = await fetch('geo.txt');
+    const r = await dl('geo.txt');
     if (!r.ok) return null;
     const b = atob((await r.text()).trim());
     const u = new Uint8Array(b.length);
@@ -321,78 +321,360 @@ function drawGeo() {
     }
   });
 }
-/* waterfalls are cut into the terrain itself: the ground upstream is lifted to the lip, the ground below is dropped to the
-   plunge pool, and the step between them becomes a rock face — so the falls sit in real cliffs instead of on props */
+/* waterfalls are cut into the terrain itself, in one of two ways:
+   - over a slope or escarpment (Skógafoss, Seljalandsfoss): the slope that the 300 m heights smear out becomes one cliff,
+     along the contour line through the falls, so it has the run of the real hillside;
+   - in open country (Gullfoss, Dettifoss): the falls are the head of a canyon that follows the river downstream and gets
+     shallower with distance. */
 function fallGeom(g) {
   if (g.zt !== undefined) return;
+  if (g.name === 'Hraunfossar') {
+    springFalls(g);
+    return;
+  }
   {
-    const a = hInterp(g.x - g.dx * 120, g.y - g.dy * 120),
-      b = hInterp(g.x + g.dx * 120, g.y + g.dy * 120);
-    if (b > a + 3) {
+    // rivers are mapped in the direction they run; without one near, water runs downhill
+    const r = nearRiver(g, 120);
+    let back;
+    if (r) {
+      const ns = WAYS[r[0]].nodes,
+        a = ns[r[1]],
+        b = ns[r[1] + 1];
+      back = (NX[b] - NX[a]) * g.dx + (NY[b] - NY[a]) * g.dy < 0;
+    } else
+      back = hInterp(g.x + g.dx * 120, g.y + g.dy * 120) > hInterp(g.x - g.dx * 120, g.y - g.dy * 120) + 3;
+    if (back) {
       g.dx = -g.dx;
       g.dy = -g.dy;
     }
-  } // rivers run downhill
-  const up = hInterp(g.x - g.dx * 40, g.y - g.dy * 40),
-    dn = hInterp(g.x + g.dx * 40, g.y + g.dy * 40);
-  g.zb = Math.max(1, Math.min(dn, up - g.H * 0.3));
-  g.zt = Math.max(g.zb + g.H, up > g.zb + g.H * 1.4 ? g.zb + g.H : g.zb + g.H);
-  g.Lc = g.W / 2 + g.H * 1.1 + 20;
-  g.Lp = g.H * 1.2 + 25;
-  g.Lt = g.H * 2.2 + 40;
-  g.Ld = Math.max(30, g.W * 0.6 + g.H * 0.4);
-  g.R = Math.hypot(g.Lc + g.Lt, g.Lp + g.Lt);
+  }
+  const mid = hInterp(g.x, g.y),
+    drop = hInterp(g.x - g.dx * 150, g.y - g.dy * 150) - hInterp(g.x + g.dx * 150, g.y + g.dy * 150);
+  g.cliff = g.H >= 18 && drop > g.H * 0.5;
+  g.Lc = g.W / 2 + 30;
+  if (g.cliff) {
+    // face the falls straight down the slope
+    const sx = hInterp(g.x - 70, g.y) - hInterp(g.x + 70, g.y),
+      sy = hInterp(g.x, g.y - 70) - hInterp(g.x, g.y + 70),
+      s = Math.hypot(sx, sy);
+    if (s > 4 && (sx * g.dx + sy * g.dy) / s > 0.2) {
+      g.dx = sx / s;
+      g.dy = sy / s;
+    }
+    g.zb = Math.max(1, mid - g.H / 2);
+    g.zt = g.zb + g.H;
+    g.mid = mid;
+    g.R = Math.max(170, Math.min(520, g.H * 4 + 120));
+    riverWidth(g);
+  } else {
+    riverWidth(g);
+    g.zb = Math.max(1, mid - g.H);
+    g.zt = g.zb + g.H;
+    g.wc = g.W / 2 + 12 + g.H * 0.2;
+    g.path = riverBelow(g, Math.max(320, Math.min(2400, g.H * 40)), 1);
+    g.above = riverBelow(g, 700, -1);
+    let r = 0;
+    for (const p of g.path) r = Math.max(r, Math.hypot(p[0] - g.x, p[1] - g.y));
+    g.R = r + g.wc + 170;
+  }
+}
+/* Hraunfossar: no river falls here. Water that has run under the lava field comes out of its edge in hundreds of small
+   springs, along the north bank of Hvítá */
+function springFalls(g) {
+  const wet = (x, y) => clsFast(Math.floor((x - C.OX) / DCS), Math.floor((y - C.OY) / DCS)) === 2;
+  g.springs = [];
+  g.dx = 0;
+  g.dy = 1;
+  g.R = g.Lc = 0;
+  g.zt = g.zb = hInterp(g.x, g.y);
+  for (let i = 0; i < 150; i++) {
+    const x = g.x + 60 - i * 4.7 + h32(i, 3, 95) * 5;
+    let y = g.y + 120;
+    // from the south, over the water, to the far bank
+    while (y > g.y - 260 && !wet(x, y)) y -= 4;
+    if (y <= g.y - 260) continue;
+    while (y > g.y - 260 && wet(x, y)) y -= 4;
+    if (h32(i, 4, 95) > 0.25) g.springs.push([x, y, 1 + h32(i, 5, 95) * 2.6]);
+  }
+}
+function drawSprings(g, P) {
+  for (let i = 0; i < g.springs.length; i++) {
+    const [x, y, w] = g.springs[i],
+      zb = hAt(x, y + 9),
+      zt = Math.max(hAt(x, y - 9), zb + 2 + h32(i, 6, 95) * 5);
+    const a = P(x - w / 2, y - 5, zt),
+      b = P(x + w / 2, y - 5, zt),
+      c = P(x + w * 0.75, y + 7, zb),
+      d = P(x - w * 0.75, y + 7, zb);
+    ctx.fillStyle = C_([208, 228, 238], 1);
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.lineTo(c[0], c[1]);
+    ctx.lineTo(d[0], d[1]);
+    ctx.closePath();
+    ctx.fill();
+    const t = (time * 0.9 + h32(i, 7, 95)) % 1;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(
+      a[0] + (d[0] - a[0]) * t + (w * K) / 3,
+      a[1] + (d[1] - a[1]) * t,
+      Math.max(1, K),
+      Math.max(1, K * 2)
+    );
+  }
+}
+/* falls take the full width of a river that is mapped as an area; g.cs is how far its middle lies to the side */
+function riverWidth(g) {
+  g.cs = 0;
+  const wet = (s, o) =>
+    clsFast(
+      Math.floor((g.x - g.dy * s + g.dx * o - C.OX) / DCS),
+      Math.floor((g.y + g.dx * s + g.dy * o - C.OY) / DCS)
+    ) === 2;
+  let best = null;
+  for (const o of [-35, -25, -15, -5]) {
+    let s0 = null;
+    for (let d = 0; d <= 24 && s0 === null; d += 6) s0 = wet(d, o) ? d : wet(-d, o) ? -d : null;
+    if (s0 === null) continue;
+    let l = s0,
+      r = s0;
+    while (r - s0 < 130 && wet(r + 5, o)) r += 5;
+    while (s0 - l < 130 && wet(l - 5, o)) l -= 5;
+    if (r - s0 >= 130 || s0 - l >= 130) continue;
+    if (!best || r - l < best[1] - best[0]) best = [l, r];
+  }
+  if (!best || best[1] - best[0] < g.W * 0.7) return;
+  g.W = best[1] - best[0] + 6;
+  g.cs = (best[0] + best[1]) / 2;
+  g.Lc = g.W / 2 + 30 + Math.abs(g.cs);
+}
+/* the course of the river below (dir 1) or above (dir -1) a waterfall as [x, y, metres from the falls], up to len m */
+let RNEXT = null, // first node of a river way -> the way
+  RPREV = null; // last node -> the way
+function riverBelow(g, len, dir) {
+  const out = [[g.x, g.y, 0]];
+  let L = 0;
+  const add = (x, y) => {
+    const p = out[out.length - 1],
+      d = Math.hypot(x - p[0], y - p[1]);
+    if (d < 1) return L < len;
+    L += d;
+    out.push([x, y, L]);
+    return L < len;
+  };
+  const near = nearRiver(g, 120);
+  if (!near) {
+    add(g.x + g.dx * len * 0.5 * dir, g.y + g.dy * len * 0.5 * dir);
+    return out;
+  }
+  if (!RNEXT) {
+    RNEXT = new Map();
+    RPREV = new Map();
+    WAYS.forEach((wy, w) => {
+      if (wy.cl !== 10) return;
+      const last = wy.nodes[wy.nodes.length - 1];
+      if (!RNEXT.has(wy.nodes[0])) RNEXT.set(wy.nodes[0], w);
+      if (!RPREV.has(last)) RPREV.set(last, w);
+    });
+  }
+  const j0 = near[1];
+  let ns = WAYS[near[0]].nodes;
+  const a = ns[j0],
+    b = ns[j0 + 1],
+    fwd = ((NX[b] - NX[a]) * g.dx + (NY[b] - NY[a]) * g.dy) * dir >= 0;
+  for (let j = fwd ? j0 + 1 : j0, n = 0; n < 4000; n++, j += fwd ? 1 : -1) {
+    if (j >= ns.length || j < 0) {
+      const w = fwd ? RNEXT.get(ns[ns.length - 1]) : RPREV.get(ns[0]);
+      if (w === undefined) break;
+      ns = WAYS[w].nodes;
+      j = fwd ? 1 : ns.length - 2;
+    }
+    if (!add(NX[ns[j]], NY[ns[j]])) break;
+  }
+  return out;
+}
+// the river segment nearest to a waterfall, as [way, segment], or null if none is within r metres
+function nearRiver(g, r) {
+  let out = null;
+  eachB2(SBUCK, g.x - r, g.y - r, g.x + r, g.y + r, (w, j) => {
+    const wy = WAYS[w];
+    if (wy.cl !== 10) return;
+    const a = wy.nodes[j],
+      b = wy.nodes[j + 1],
+      d = segDist(g.x, g.y, NX[a], NY[a], NX[b], NY[b]);
+    if (d < r) {
+      r = d;
+      out = [w, j];
+    }
+  });
+  return out;
+}
+function segDist(x, y, ax, ay, bx, by) {
+  const ex = bx - ax,
+    ey = by - ay,
+    l = ex * ex + ey * ey,
+    t = l ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / l)) : 0;
+  return Math.hypot(x - ax - ex * t, y - ay - ey * t);
 }
 const ss01 = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 function carveFalls(t) {
-  if (!GEO.length) return;
   const x0 = t.ox,
     y0 = t.oy,
     x1 = x0 + DT * DCS,
     y1 = y0 + DT * DCS;
-  let any = false;
+  if (!t.cut) t.cut = new Set();
+  let any = cutEdges(t);
   for (const g of GEO) {
-    if (g.k !== 'fall' || g.H < 4) continue;
+    if (g.k !== 'fall' || g.H < 4 || t.cut.has(g)) continue;
     if (inF(g.x, g.y)) continue;
     fallGeom(g);
+    if (g.springs) continue;
     if (g.x + g.R < x0 || g.x - g.R > x1 || g.y + g.R < y0 || g.y - g.R > y1) continue;
-    const nx = -g.dy,
-      ny = g.dx;
-    const a0 = Math.max(0, Math.floor((g.x - g.R - x0) / DCS)),
-      a1 = Math.min(DT - 1, Math.floor((g.x + g.R - x0) / DCS)),
-      b0 = Math.max(0, Math.floor((g.y - g.R - y0) / DCS)),
-      b1 = Math.min(DT - 1, Math.floor((g.y + g.R - y0) / DCS));
-    for (let b = b0; b <= b1; b++)
-      for (let a = a0; a <= a1; a++) {
-        const i = a + b * DT;
-        if (t.GT[i] === SEA || t.GT[i] === GLACIER) continue;
-        const x = x0 + (a + 0.5) * DCS,
-          y = y0 + (b + 0.5) * DCS;
-        const u = (x - g.x) * g.dx + (y - g.y) * g.dy,
-          v = Math.abs((x - g.x) * nx + (y - g.y) * ny);
-        const side = 1 - ss01((v - g.Lc) / g.Lt);
-        if (side <= 0) continue;
-        if (u < 0) {
-          const f = side * (1 - ss01((-u - g.Lp) / g.Lt));
-          if (f <= 0) continue;
-          const want = g.zb + g.H * f;
-          if (t.HT[i] < want) {
-            t.HT[i] = Math.round(want);
-            any = true;
-          }
-          if (-u < 10 && v < g.Lc) t.GT[i] = ROCK;
-        } else {
-          const f = side * (1 - ss01((u - g.Ld) / (g.Ld + 20)));
-          if (f <= 0) continue;
-          const want = g.zb + (t.HT[i] - g.zb) * (1 - f);
-          if (t.HT[i] > want) {
-            t.HT[i] = Math.round(Math.max(g.zb, want));
-            any = true;
-          }
-          if (u < 10 && v < g.Lc) t.GT[i] = ROCK;
+    t.cut.add(g);
+    if (g.cliff ? cutCliff(t, g) : cutCanyon(t, g)) any = true;
+  }
+  return any;
+}
+/* cliffs that are mapped as lines (the low side is on the right): a step in the ground instead of a line on it */
+function cutEdges(t) {
+  if (t.edges || !CLIFFS.length) return false;
+  t.edges = true;
+  const R = 46,
+    x0 = t.ox - R,
+    y0 = t.oy - R,
+    x1 = t.ox + DT * DCS + R,
+    y1 = t.oy + DT * DCS + R;
+  let D = null,
+    any = false;
+  for (const o of CLIFFS) {
+    if (!o.bb) {
+      o.bb = [1e9, 1e9, -1e9, -1e9];
+      for (let i = 0; i < o.xs.length; i++) {
+        o.bb[0] = Math.min(o.bb[0], o.xs[i]);
+        o.bb[1] = Math.min(o.bb[1], o.ys[i]);
+        o.bb[2] = Math.max(o.bb[2], o.xs[i]);
+        o.bb[3] = Math.max(o.bb[3], o.ys[i]);
+      }
+    }
+    if (o.bb[0] > x1 || o.bb[1] > y1 || o.bb[2] < x0 || o.bb[3] < y0) continue;
+    if (!D) D = new Float32Array(DT * DT).fill(1e9);
+    const last = o.xs.length - 1;
+    for (let i = 0; i < last; i++) {
+      const ax = o.xs[i],
+        ay = o.ys[i],
+        bx = o.xs[i + 1],
+        by = o.ys[i + 1],
+        L = Math.hypot(bx - ax, by - ay);
+      if (!L) continue;
+      const a0 = Math.max(0, Math.floor((Math.min(ax, bx) - R - t.ox) / DCS)),
+        a1 = Math.min(DT - 1, Math.floor((Math.max(ax, bx) + R - t.ox) / DCS)),
+        b0 = Math.max(0, Math.floor((Math.min(ay, by) - R - t.oy) / DCS)),
+        b1 = Math.min(DT - 1, Math.floor((Math.max(ay, by) + R - t.oy) / DCS));
+      for (let b = b0; b <= b1; b++)
+        for (let a = a0; a <= a1; a++) {
+          const x = t.ox + (a + 0.5) * DCS,
+            y = t.oy + (b + 0.5) * DCS,
+            u = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (L * L);
+          if ((i === 0 && u < 0) || (i === last - 1 && u > 1)) continue;
+          const d = segDist(x, y, ax, ay, bx, by);
+          // y points south, so the right of the line is where this is positive
+          if (d < Math.abs(D[a + b * DT]))
+            D[a + b * DT] = ((bx - ax) * (y - ay) - (by - ay) * (x - ax) > 0 ? 1 : -1) * Math.max(0.01, d);
+        }
+    }
+  }
+  if (!D) return false;
+  const falls = GEO.filter(
+    g => g.k === 'fall' && g.H >= 4 && g.x > x0 - 400 && g.x < x1 + 400 && g.y > y0 - 400 && g.y < y1 + 400
+  );
+  for (let i = 0; i < D.length; i++) {
+    const d = D[i];
+    if (Math.abs(d) < R && falls.length) {
+      // the cliff round a waterfall is cut with the falls
+      const x = t.ox + ((i % DT) + 0.5) * DCS,
+        y = t.oy + (Math.floor(i / DT) + 0.5) * DCS;
+      if (falls.some(g => Math.hypot(x - g.x, y - g.y) < g.H * 2 + 60)) continue;
+    }
+    if (Math.abs(d) >= R || t.GT[i] === SEA || t.GT[i] === LAKE || t.GT[i] === GLACIER) continue;
+    const f = 1 - Math.abs(d) / R;
+    t.HT[i] = Math.round(Math.max(1, t.HT[i] - Math.sign(d) * 7 * f * Math.sqrt(f)));
+    if (d > 0 && d < 11) t.GT[i] = SCREE;
+    any = true;
+  }
+  return any;
+}
+function cutCliff(t, g) {
+  let any = false;
+  const a0 = Math.max(0, Math.floor((g.x - g.R - t.ox) / DCS)),
+    a1 = Math.min(DT - 1, Math.floor((g.x + g.R - t.ox) / DCS)),
+    b0 = Math.max(0, Math.floor((g.y - g.R - t.oy) / DCS)),
+    b1 = Math.min(DT - 1, Math.floor((g.y + g.R - t.oy) / DCS));
+  for (let b = b0; b <= b1; b++)
+    for (let a = a0; a <= a1; a++) {
+      const i = a + b * DT;
+      if (t.GT[i] === SEA || t.GT[i] === GLACIER) continue;
+      const x = t.ox + (a + 0.5) * DCS,
+        y = t.oy + (b + 0.5) * DCS,
+        d = Math.hypot(x - g.x, y - g.y),
+        w = 1 - ss01((d - g.R * 0.4) / (g.R * 0.6));
+      if (w <= 0) continue;
+      // the cliff line wanders a little, except right at the falls
+      const h = hInterp(x, y) + (vn(x / 45 + 2, y / 45) - 0.5) * Math.min(1, d / 90) * g.H * 0.5,
+        up = h >= g.mid,
+        want = up ? Math.max(h, g.zt + (h - g.mid) * 0.15) : Math.min(h, g.zb + (h - g.mid) * 0.12);
+      t.HT[i] = Math.round(Math.max(1, t.HT[i] + (want - t.HT[i]) * w));
+      if (t.GT[i] !== LAKE && Math.abs(h - g.mid) < g.H * 0.16) t.GT[i] = SCREE;
+      any = true;
+    }
+  return any;
+}
+function cutCanyon(t, g) {
+  let any = false;
+  const wall = 14,
+    out = g.wc + wall,
+    far = out + 150,
+    end = g.path[g.path.length - 1][2];
+  const near = g.path.filter(
+    p => p[0] > t.ox - 900 && p[1] > t.oy - 900 && p[0] < t.ox + 1620 && p[1] < t.oy + 1620
+  );
+  if (near.length < 1) return false;
+  for (let b = 0; b < DT; b++)
+    for (let a = 0; a < DT; a++) {
+      const i = a + b * DT;
+      if (t.GT[i] === SEA || t.GT[i] === GLACIER) continue;
+      const x = t.ox + (a + 0.5) * DCS,
+        y = t.oy + (b + 0.5) * DCS;
+      if (Math.abs(x - g.x) > g.R || Math.abs(y - g.y) > g.R) continue;
+      let d = 1e9,
+        s = 0;
+      for (let q = 1; q < g.path.length; q++) {
+        const p = g.path[q - 1],
+          r = g.path[q];
+        if (Math.min(p[0], r[0]) - far > x || Math.max(p[0], r[0]) + far < x) continue;
+        if (Math.min(p[1], r[1]) - far > y || Math.max(p[1], r[1]) + far < y) continue;
+        const e = segDist(x, y, p[0], p[1], r[0], r[1]);
+        if (e < d) {
+          d = e;
+          s = p[2];
         }
       }
-  }
+      // a river wider than the canyon drops as a whole, never just a strip along its middle
+      const wet = t.GT[i] === LAKE;
+      if (d > (wet ? out + 150 : out)) continue;
+      const u = (x - g.x) * g.dx + (y - g.y) * g.dy;
+      if (u < 7 && s < out * 1.3) continue;
+      let du = 1e9;
+      for (let q = 1; q < g.above.length; q++)
+        du = Math.min(du, segDist(x, y, g.above[q - 1][0], g.above[q - 1][1], g.above[q][0], g.above[q][1]));
+      if (du < d) continue; // nearer to the river above the falls // the river above the lip
+      const side = wet ? 1 : 1 - ss01((d + (vn(x / 30, y / 30 + 5) - 0.5) * 12 - g.wc) / wall),
+        f = side * (1 - ss01((s / end - 0.45) / 0.55));
+      if (f <= 0.02) continue;
+      t.HT[i] = Math.round(Math.max(1, t.HT[i] - g.H * f));
+      if (t.GT[i] !== LAKE) t.GT[i] = SCREE;
+      any = true;
+    }
   return any;
 }
 function placeFall(x, y) {
@@ -441,7 +723,7 @@ function placeFall(x, y) {
 function recarveLoadedTiles() {
   let n = 0;
   for (const t of TILES.values())
-    if (carveFalls(t)) {
+    if (!t.mod && carveFalls(t)) {
       n++;
       eachB(BBUCK, t.ox, t.oy, t.ox + DT * DCS, t.oy + DT * DCS, b => {
         if (!inF(b.cx, b.cy)) {
@@ -458,6 +740,10 @@ function recarveLoadedTiles() {
 function drawFall(g, P, quad, disc) {
   const k = K;
   fallGeom(g);
+  if (g.springs) {
+    drawSprings(g, P);
+    return;
+  }
   const dx = g.dx,
     dy = g.dy,
     nx = -dy,
@@ -468,48 +754,67 @@ function drawFall(g, P, quad, disc) {
     zb = hAt(g.x + dx * 6, g.y + dy * 6);
     zt = zb + g.H;
   } else {
-    zt = hAt(g.x - dx * 9, g.y - dy * 9);
-    zb = Math.min(hAt(g.x + dx * 9, g.y + dy * 9), zt - 1);
+    const px = g.x + nx * (g.cs || 0),
+      py = g.y + ny * (g.cs || 0);
+    zt = hAt(px - dx * 14, py - dy * 14);
+    zb = Math.min(hAt(px + dx * 16, py + dy * 16), zt - 1);
   }
-  const L = (s, o, z) => [g.x + nx * s + dx * o, g.y + ny * s + dy * o, z];
-  const faceVis = faces(dx, dy) > 0;
+  const cs = g.cs || 0,
+    L = (s, o, z) => [g.x + nx * (s + cs) + dx * o, g.y + ny * (s + cs) + dy * o, z],
+    oT = -6,
+    oB = 9;
+  const front = faces(dx, dy) > -0.2;
+  // white water running up to the lip
+  if (front || k > 0.5)
+    quad(
+      [
+        L(-hw * 0.9, oT - 7, zt + 0.2),
+        L(hw * 0.9, oT - 7, zt + 0.2),
+        L(hw * 0.9, oT, zt),
+        L(-hw * 0.9, oT, zt)
+      ],
+      front ? 'rgba(206,226,236,.85)' : 'rgba(206,226,236,.45)'
+    );
+  if (!front) return; // seen from behind: the falls are hidden by their own cliff
   // plunge pool and foam
-  disc(g.x + dx * (hw * 0.5 + 10), g.y + dy * (hw * 0.5 + 10), zb + 0.3, hw + 4, 'rgba(80,140,165,.9)', 0.7);
-  disc(g.x + dx * 9, g.y + dy * 9, zb + 0.5, hw * 0.9 + 2, 'rgba(240,246,250,.85)', 0.6);
+  const pr = Math.min(hw + 4, 34),
+    pn = Math.max(1, Math.round(hw / pr));
+  for (let i = 0; i < pn; i++) {
+    const s = pn === 1 ? 0 : -hw + pr + ((g.W - 2 * pr) * i) / (pn - 1),
+      c = L(s, oB + 5, zb);
+    disc(c[0], c[1], zb + 0.3, pr, 'rgba(86,140,162,.9)', 0.75);
+    disc(c[0] - dx * 3, c[1] - dy * 3, zb + 0.5, pr * 0.8, 'rgba(236,244,248,.8)', 0.55);
+  }
   // the falling water, hugging the rock face from the lip down to the pool
-  const oT = -8,
-    oB = 8;
-  quad(
-    [L(-hw, oB, zb), L(hw, oB, zb), L(hw * 0.9, oT, zt), L(-hw * 0.9, oT, zt)],
-    faceVis ? 'rgba(222,238,246,.93)' : 'rgba(222,238,246,.8)'
-  );
-  const ns = Math.max(2, Math.min(30, Math.round((g.W * k) / 3)));
-  ctx.strokeStyle = 'rgba(255,255,255,.95)';
-  ctx.lineWidth = Math.max(1, k * 0.4);
+  quad([L(-hw, oB, zb), L(hw, oB, zb), L(hw * 0.9, oT, zt), L(-hw * 0.9, oT, zt)], 'rgba(214,232,242,.94)');
+  const ns = Math.max(2, Math.min(34, Math.round((g.W * k) / 3)));
+  ctx.lineWidth = Math.max(1, k * 0.5);
   for (let i = 0; i < ns; i++) {
-    const s = -hw + ((i + 0.5) * g.W) / ns,
-      ph = h32(g.id, i, 5),
-      sp = 1.2 + ph * 0.6;
+    const ph = h32(g.id, i, 5),
+      s = -hw + ((i + 0.2 + ph * 0.6) * g.W) / ns,
+      sp = (1.1 + h32(g.id, i, 6) * 0.5) * Math.min(1.4, 5 / Math.sqrt(g.H));
+    // a still, darker strand where the rock shows through, and bright water falling over it
+    const q = t => P(...L(s * (1 - 0.1 * (1 - t)), oT + (oB - oT) * t, zt - (zt - zb) * t));
+    if (ph < 0.35) {
+      const a = q(0),
+        b = q(0.55 + ph);
+      ctx.strokeStyle = 'rgba(150,178,192,.55)';
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,.95)';
     for (let j = 0; j < 2; j++) {
       const t1 = (time * sp + ph + j * 0.5) % 1,
-        t2 = Math.min(1, t1 + 0.18);
-      const a = P(...L(s * (1 - 0.1 * (1 - t1)), oT + (oB - oT) * t1, zt - (zt - zb) * t1)),
-        b = P(...L(s * (1 - 0.1 * (1 - t2)), oT + (oB - oT) * t2, zt - (zt - zb) * t2));
+        a = q(t1),
+        b = q(Math.min(1, t1 + 0.18));
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
       ctx.lineTo(b[0], b[1]);
       ctx.stroke();
     }
   }
-  quad(
-    [
-      L(-hw * 0.9, oT - 1, zt + 0.3),
-      L(hw * 0.9, oT - 1, zt + 0.3),
-      L(hw * 0.9, oT, zt - 0.4),
-      L(-hw * 0.9, oT, zt - 0.4)
-    ],
-    'rgba(255,255,255,.9)'
-  );
 }
 function geoCard(g) {
   const T = {

@@ -357,6 +357,15 @@ function district(x, y) {
   }
   return placeName(x, y);
 }
+// islands with a name of their own but no town on the map: [name, latitude, longitude, radius in metres]
+const ISLANDS = [
+  ['Grímsey', 66.545, -18.0, 5000],
+  ['Surtsey', 63.303, -20.605, 2000],
+  ['Papey', 64.593, -14.178, 2500],
+  ['Flatey', 65.373, -22.918, 2000],
+  ['Viðey', 64.164, -21.853, 1700],
+  ['Drangey', 65.95, -19.69, 1200]
+];
 function placeName(x, y) {
   let b = null,
     bd = 1e18;
@@ -371,7 +380,13 @@ function placeName(x, y) {
   if (inF(x, y)) return district(x, y);
   if (!b) return 'Ísland';
   const d = Math.sqrt(bd);
-  return d < 3000 ? b[2] : d < 25000 ? 'near ' + b[2] : 'the highlands';
+  if (d < 3000) return b[2];
+  for (const [n, la, lo, r] of ISLANDS) {
+    const p = LL(la, lo);
+    if (Math.hypot(p[0] - x, p[1] - y) < r) return n;
+  }
+  // only high ground far from any town is the highlands; the coast and the valleys are not
+  return d < 25000 || hAtFast(x, y) < 300 ? 'near ' + b[2] : 'the highlands';
 }
 function randB(x, y, r, test) {
   const cands = [];

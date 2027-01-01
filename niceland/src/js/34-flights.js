@@ -116,7 +116,8 @@ function stepCruise(dt) {
     p.y = p.a[1] + (p.b[1] - p.a[1]) * u;
     p.hd = Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0]);
     p.alt = 500 + (p.alt0 || (p.alt0 = p.alt)) * Math.max(0, climb);
-    p.z = Math.max(hAt(p.x, p.y) + 300, p.alt);
+    // hAtFast: never generate detailed ground just because a plane passes over it
+    p.z = Math.max(hAtFast(p.x, p.y) + 300, p.alt);
     p.fly = 1;
     p.fade = u < 0.03 ? u / 0.03 - 1 : u > 0.97 ? (1 - u) / 0.03 - 1 : 0;
   }

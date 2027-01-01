@@ -17,7 +17,7 @@ let PL = [],
 const IFC = 250;
 async function fetchInfra() {
   try {
-    const r = await fetch('infra.txt');
+    const r = await dl('infra.txt');
     if (!r.ok) return null;
     const b = atob((await r.text()).trim());
     const u = new Uint8Array(b.length);

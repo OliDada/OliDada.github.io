@@ -3,7 +3,7 @@
  *
  * Whale-watching boats, trawlers and ferries; sea routes found with A* over the water.
  *
- * Functions: initBoats, seaClear, seaRoute, boatRuns, boatPos, stepBoats, drawBoats, boatCard
+ * Functions: routeLine, initBoats, seaClear, seaRoute, boatRuns, boatPos, stepBoats, drawBoats, boatCard
  * State and constants: LL, BLINES, BOATS, BOATS_OK, isSeaAt
  */
 
@@ -79,37 +79,43 @@ const BLINES = {
 };
 let BOATS = [],
   BOATS_OK = false;
+/* move the waypoints onto open water and find the way between them */
+function routeLine(Ln) {
+  for (const p of Ln.P) {
+    let ok = false;
+    for (let r = 0; r < 200 && !ok; r += 10)
+      for (let q = 0; q < 12 && !ok; q++) {
+        const a = (q / 12) * 6.283,
+          x = p[0] + Math.cos(a) * r,
+          y = p[1] + Math.sin(a) * r,
+          c = cellAt(x, y);
+        if (c >= 0 && gTfast(c) === SEA) {
+          if (r) {
+            p[0] = x;
+            p[1] = y;
+          }
+          ok = true;
+        }
+      }
+  }
+  {
+    const Q = [Ln.P[0]];
+    for (let i = 1; i < Ln.P.length; i++) {
+      const r = seaRoute(Ln.P[i - 1], Ln.P[i]);
+      for (let q = 1; q < r.length; q++) Q.push(r[q]);
+    }
+    Ln.P = Q;
+  }
+}
 function initBoats() {
   BOATS = [];
   if (!BLINES.herjolfur) initFerries();
   for (const k in BLINES) {
     const Ln = BLINES[k];
-    Ln.P = Ln.path.map(p => LL(p[0], p[1])); // keep waypoints on open water
-    for (const p of Ln.P) {
-      let ok = false;
-      for (let r = 0; r < 200 && !ok; r += 10)
-        for (let q = 0; q < 12 && !ok; q++) {
-          const a = (q / 12) * 6.283,
-            x = p[0] + Math.cos(a) * r,
-            y = p[1] + Math.sin(a) * r,
-            c = cellAt(x, y);
-          if (c >= 0 && gTfast(c) === SEA) {
-            if (r) {
-              p[0] = x;
-              p[1] = y;
-            }
-            ok = true;
-          }
-        }
-    }
-    {
-      const Q = [Ln.P[0]];
-      for (let i = 1; i < Ln.P.length; i++) {
-        const r = seaRoute(Ln.P[i - 1], Ln.P[i]);
-        for (let q = 1; q < r.length; q++) Q.push(r[q]);
-      }
-      Ln.P = Q;
-    }
+    Ln.P = Ln.path.map(p => LL(p[0], p[1]));
+    const made = SEA_ROUTES[k];
+    if (made && made.from === JSON.stringify(Ln.path)) Ln.P = made.P.map(p => p.slice());
+    else routeLine(Ln);
     let cum = [0];
     for (let i = 1; i < Ln.P.length; i++)
       cum.push(cum[i - 1] + Math.hypot(Ln.P[i][0] - Ln.P[i - 1][0], Ln.P[i][1] - Ln.P[i - 1][1]));

@@ -595,6 +595,7 @@ function buildDock() {
     b.onclick = () => selTool(t.id);
     tl.appendChild(b);
   }
+  $('#dock').classList.toggle('one', tl.children.length < 2); // nothing to choose from
   const def = TOOL[tool];
   $('#desc').textContent = def.desc;
   $('#brush').hidden = !def.brush;
@@ -1264,6 +1265,7 @@ function finishRoad(x, y) {
   if (b >= 0) ids.push(b);
   const w = { nodes: Uint32Array.from(ids), cl: 5, name: 'Nýja gatan', br: 0 };
   WAYS.push(w);
+  FARW = null;
   const wi = WAYS.length - 1;
   for (let j = 0; j + 1 < ids.length; j++) {
     segBucket(wi, j, ids[j], ids[j + 1]);

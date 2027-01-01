@@ -3,14 +3,17 @@
  *
  * Ground colours and the terrain renderer that bakes the ground into cached chunks.
  *
- * Functions: loopOrder, chunkBounds, maxH, fetchF, zcT, hayTh, hayP, surfZ, seaDepth, seaBase, sCol,
+ * Functions: loopOrder, chunkBounds, maxH, fetchF, zcT, surfZ, seaDepth, seaBase, sCol,
  *     sCol0, renderSmooth, renderFine, chunkInF, dAcc, renderDetail, hSmoothF, hSmoothD, treeAt, hillLine,
  *     hillPt, hillBld, hillTree, clipAboveY, clipAboveLine
- * State and constants: RW, RCOL, BLD, GWL, NAT, HU, HV, SR, SG, SB, SM, DRYV, VEG, AT, AH, AC, AB, HILL_V
+ * State and constants: RW, RCOL, BLD, GWL, NAT, SR, SG, SB, SM, DRYV, VEG, AT, AH, AC, AB, HILL_V
  */
 
+/* slope light (0 on flat ground) to brightness: gentle slopes keep all of it, steep ones level off, so a mountain never
+   turns black on one side and glaring on the other */
+const hillShade = s => 1 + (s < 0 ? 0.46 : 0.26) * Math.tanh(s / (s < 0 ? 0.5 : 0.3));
 const HILL_V = 0.3; // how much lighter or darker the ground gets on slopes facing towards or away from the camera
-const RW = [0, 16, 12, 10, 8, 6.5, 4, 5, 1.8, 1.8, 18],
+const RW = [0, 16, 12, 10, 8, 6.5, 4, 5, 1.8, 1.8, 11],
   RCOL = [
     [0, 0, 0],
     [70, 72, 78],
@@ -22,7 +25,7 @@ const RW = [0, 16, 12, 10, 8, 6.5, 4, 5, 1.8, 1.8, 18],
     [176, 168, 156],
     [178, 170, 152],
     [160, 150, 136],
-    [80, 140, 176]
+    [62, 116, 144]
   ];
 function loopOrder(i0, i1, j0, j1, fn) {
   // calls fn(outerIsJ, list of cells in depth order) row by row
@@ -79,7 +82,7 @@ function maxH(g, i0, j0, i1, j1) {
 }
 /* ================= smooth terrain renderer: per-sample heightfield splatting with a depth buffer ================= */
 const BLD = new Uint8Array(32);
-for (const t of [2, 3, 4, 5, 6, 7, 8, 12, 13, 16, 17, 18, 19, 21]) BLD[t] = 1;
+for (const t of [2, 3, 4, 5, 6, 7, 8, 12, 13, 16, 17, 18, 19, 21, 22]) BLD[t] = 1;
 const GWL = new Float32Array(64);
 for (let i = 0; i < 64; i++) GWL[i] = Math.exp(-(i / 8) / (2 * 0.8 * 0.8));
 const NAT = new Uint8Array(32);
@@ -94,20 +97,6 @@ function fetchF(i, j) {
 }
 function zcT(t, h) {
   return t === SEA ? 0 : t === LAKE || t === RIVER ? Math.max(0, h - 0.6) : Math.max(1, h);
-}
-// rural field layout: one orientation per 3 km block
-function hayTh(x, y) {
-  return h32(Math.floor(x / 3000), Math.floor(y / 3000), 81) * Math.PI;
-}
-let HU = 0,
-  HV = 0;
-function hayP(x, y) {
-  const th = hayTh(x, y),
-    c = Math.cos(th),
-    s = Math.sin(th);
-  HU = (x * c + y * s) / 55;
-  HV = (-x * s + y * c) / 150;
-  return h32(Math.floor(HU), Math.floor(HV), 82);
 }
 // bilinear surface height from a cell-z accessor
 function surfZ(x, y, ox, oy, zf) {
@@ -154,7 +143,8 @@ function seaBase(x, y, dd) {
   return [38 - 14 * d, 86 - 30 * d, 120 - 30 * d];
 }
 const VEG = new Uint8Array(32);
-for (const t of [2, 3, 4, 5, 7, 12, 13, 19, 21, 11]) VEG[t] = 1;
+for (const t of [2, 3, 4, 5, 7, 12, 13, 21, 11]) VEG[t] = 1;
+const lupBloom = () => curDOY() >= 152 && curDOY() < 200;
 function sCol(t, z, x, y, L) {
   sCol0(t, z, x, y, L);
   if (t === LAKE && (SP.ice || snowAcc > 0.32)) {
@@ -170,15 +160,20 @@ function sCol(t, z, x, y, L) {
     SR *= SP.g[0];
     SG *= SP.g[1];
     SB *= SP.g[2];
-    if (SP.lup && (t === SCRUB || (t === GRASS && z < 120)) && !SM) {
-      const lp = vn(x / 11 + 1, y / 11 + 5);
-      if (lp > (t === SCRUB ? 0.52 : 0.78)) {
-        const f =
-          Math.min(1, (lp - (t === SCRUB ? 0.52 : 0.78)) * 6) *
-          (h32(Math.floor(x * 1.5), Math.floor(y * 1.5), 9) > 0.35 ? 1 : 0.4);
-        SR += (116 - SR) * f;
-        SG += (92 - SG) * f;
-        SB += (168 - SB) * f;
+    if (SP.lup && !SM && z < 200 && (t === SCRUB || t === GRASS)) {
+      // lupine grows in dense stands a few hundred metres across, with nothing in between; it flowers June to mid-July
+      const stand = vn(x / 240 + 9, y / 240 + 4) + (t === SCRUB ? 0.06 : 0);
+      if (stand > 0.76) {
+        const lp = vn(x / 12 + 1, y / 12 + 5) + (stand - 0.76) * 2.6;
+        if (lp > 0.62) {
+          const f =
+              Math.min(1, (lp - 0.62) * 5) *
+              (h32(Math.floor(x * 1.5), Math.floor(y * 1.5), 9) > 0.35 ? 0.85 : 0.35),
+            c = lupBloom() ? [112, 96, 164] : [92, 122, 74];
+          SR += (c[0] - SR) * f;
+          SG += (c[1] - SG) * f;
+          SB += (c[2] - SB) * f;
+        }
       }
     }
   }
@@ -239,14 +234,25 @@ function sCol0(t, z, x, y, L) {
     }
     case SAND: {
       const s = 0.9 + gr * 0.18;
-      r = 74 * s;
-      g = 72 * s;
-      b = 72 * s;
+      if (x < -75000 && y > -175000 && y < -125000) {
+        // the one coast with pale sand: crushed shells in the south-west of the Westfjords (Rauðasandur, Breiðavík)
+        r = 190 * s;
+        g = 158 * s;
+        b = 112 * s;
+      } else {
+        // black basalt sand, in wide streaks where water has sorted coarse gravel from fine
+        const st = (vn(x / 160 + 4, y / 160) - 0.4) * (SM ? 11 : 24) + Math.min(26, z / 16); // river gravel inland is greyer
+        r = (72 + st) * s;
+        g = (70 + st) * s;
+        b = (70 + st * 0.9) * s;
+      }
       break;
     }
     case ROCK:
     case LAVA: {
-      const m = SM ? 0.36 : vn(x / 3.2 + 5, y / 3.2 + 8) * 0.8 + gr * 0.2;
+      // moss thins out with height: the lava deserts of the interior are bare and nearly black
+      const bare = Math.max(0, Math.min(0.42, (z - 300) / 500)),
+        m = (SM ? 0.5 : vn(x / 3.2 + 5, y / 3.2 + 8) * 0.8 + gr * 0.2) - bare;
       if (m > 0.4) {
         const s = 0.9 + gr * 0.2;
         r = 96 * s;
@@ -265,34 +271,16 @@ function sCol0(t, z, x, y, L) {
       break;
     }
     case HAY: {
-      const p = hayP(x, y);
-      if (p > 0.86) {
-        t = GRASS;
-        return sCol0(GRASS, z, x, y, L);
-      }
-      const fu = HU - Math.floor(HU),
-        fv = HV - Math.floor(HV);
-      if (fu < 0.045 || fv < 0.016) {
-        r = 74;
-        g = 98;
-        b = 84;
-        break;
-      }
-      const st = Math.floor((HU * 55) / 3.5) % 2 ? 1.05 : 0.96,
-        s = st * (0.94 + gr * 0.1);
-      if (p < 0.22) {
-        r = 168 * s;
-        g = 162 * s;
-        b = 88 * s;
-      } else if (p < 0.4) {
-        r = 132 * s;
-        g = 160 * s;
-        b = 70 * s;
-      } else {
-        r = 110 * s;
-        g = 150 * s;
-        b = 60 * s;
-      }
+      const f = fieldAt(x, y);
+      if (!f && !PAINTED.has(Math.floor(x / 10) * 1e6 + Math.floor(y / 10))) return sCol0(GRASS, z, x, y, L);
+      // faint swaths along the longest side, from the mower; broader, softer patches where the grass is thicker
+      const c = fieldCol(f),
+        across = f ? (-x * f.uy + y * f.ux) / 9 : x / 9,
+        st = SM ? 1 : (Math.floor(across) & 1 ? 1.022 : 0.985) * (0.97 + vn(x / 38 + 4, y / 38) * 0.06),
+        s = st * (0.965 + gr * 0.06);
+      r = c[0] * s;
+      g = c[1] * s;
+      b = c[2] * s;
       break;
     }
     case GRASS:
@@ -306,9 +294,10 @@ function sCol0(t, z, x, y, L) {
       let c;
       if (t === GRASS)
         c = z > 650 ? [146, 138, 120] : z > 420 ? [128, 122, 94] : z > 220 ? [116, 128, 80] : [112, 140, 78];
-      else if (t === HIGH) c = z > 600 ? [134, 126, 110] : [124, 116, 92];
-      else if (t === SCRUB) c = z > 300 ? [112, 104, 76] : [106, 114, 70];
-      else if (t === WET) c = [100, 124, 86];
+      else if (t === HIGH)
+        c = z > 600 ? [132, 123, 111] : [126, 117, 97]; // gravel desert, with moss lower down
+      else if (t === SCRUB) c = z > 300 ? [114, 112, 76] : [109, 127, 73];
+      else if (t === WET) c = [106, 133, 80];
       else if (t === WOOD) c = [66, 98, 60];
       else c = GCOL[t];
       const dry =
@@ -358,6 +347,8 @@ function sCol0(t, z, x, y, L) {
   SB = b;
 }
 /* render one 10 m-cell chunk: X0,Y0 = world origin, NW x NH cells; cell(i,j) -> [t,h,cover,bld] via accessor writing into CT */
+// exp(-d² / 1.3) for the shoreline, by d² in steps of 1/64
+const SHW = Float64Array.from({ length: 1200 }, (_, i) => Math.exp(-(i + 0.5) / 64 / 1.3));
 function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
   const B = 4,
     MW = NW + 2 * B,
@@ -367,7 +358,8 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
     LZ = new Float32Array(N),
     LC = new Uint8Array(N),
     LB = new Uint8Array(N),
-    LW = new Float32Array(N);
+    LW = new Float32Array(N),
+    WZ = new Float32Array(N).fill(1e9); // the level of water cells, 1e9 on land
   let mh = 0,
     allW = true;
   for (let j = 0; j < MH; j++)
@@ -381,6 +373,7 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
       LC[q] = AC;
       LB[q] = AB;
       if (LZ[q] > mh) mh = LZ[q];
+      if (isWaterT(t)) WZ[q] = LZ[q];
       if (!isWaterT(t) && i >= B && j >= B && i < B + NW && j < B + NH) allW = false;
     }
   // landness (for shallow water), gradients for shading
@@ -397,7 +390,7 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
       LDRY[q] =
         (vn(cxw / 90 + 3, cyw / 90 + 1) - 0.5) * 0.6 +
         (k < 0.5 ? 0 : (vn(cxw / 27, cyw / 27 + 4) - 0.5) * 0.35);
-      if (!BLD[t] || LB[q] || k < 0.3) continue;
+      if (!BLD[t] || LB[q] || k < 0.1) continue;
       let e = 0;
       for (let dj = -2; dj <= 2 && !e; dj++)
         for (let di = -2; di <= 2; di++) {
@@ -471,7 +464,8 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
     sty = (NH * 10) / ny;
   const SZ = new Float32Array(nx * ny),
     SCc = new Uint32Array(nx * ny),
-    SKIP = new Uint8Array(nx * ny);
+    SKIP = new Uint8Array(nx * ny),
+    WTR = new Uint8Array(nx * ny);
   const fF = false,
     inFX = opts.skipF;
   // cells along a shoreline (water next to land, no buildings or piers around) get a smooth, noisy shore instead of 10 m steps
@@ -530,7 +524,7 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
               if (a2 < 0 || b2 < 0 || a2 >= MW || b2 >= MH) continue;
               const ddx = a2 + 0.5 - pxs,
                 ddy = b2 + 0.5 - pys,
-                w = Math.exp(-(ddx * ddx + ddy * ddy) / 1.3);
+                w = SHW[((ddx * ddx + ddy * ddy) * 64) | 0];
               mw += w;
               if (isWaterT(LT[a2 + b2 * MW])) m += w;
             }
@@ -594,12 +588,17 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
       else z = LZ[q] * w00 + LZ[q + 1] * w10 + LZ[q + MW] * w01 + LZ[q + MW + 1] * w11;
       if (water) {
         // flat water at the level of the nearest water cell
-        let wl = 1e9;
-        for (const qq of [q0, q, q + 1, q + MW, q + MW + 1]) if (isWaterT(LT[qq]) && LZ[qq] < wl) wl = LZ[qq];
+        let wl = WZ[q0];
+        if (WZ[q] < wl) wl = WZ[q];
+        if (WZ[q + 1] < wl) wl = WZ[q + 1];
+        if (WZ[q + MW] < wl) wl = WZ[q + MW];
+        if (WZ[q + MW + 1] < wl) wl = WZ[q + MW + 1];
         z = wl < 1e9 ? wl : z;
       } else {
-        let wl = 1e9;
-        for (const qq of [q, q + 1, q + MW, q + MW + 1]) if (isWaterT(LT[qq]) && LZ[qq] < wl) wl = LZ[qq];
+        let wl = WZ[q];
+        if (WZ[q + 1] < wl) wl = WZ[q + 1];
+        if (WZ[q + MW] < wl) wl = WZ[q + MW];
+        if (WZ[q + MW + 1] < wl) wl = WZ[q + MW + 1];
         if (wl < 1e9 && z < wl + 0.35) z = wl + 0.35;
       }
       const Ls = LW[q] * w00 + LW[q + 1] * w10 + LW[q + MW] * w01 + LW[q + MW + 1] * w11;
@@ -650,24 +649,17 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
           let ar = 0,
             ag = 0,
             ab = 0;
-          for (const [tt, ww] of [
-            [ts0, w0],
-            [ts1, w1],
-            [ts2, w2]
-          ]) {
+          let s2 = 0;
+          for (let n3 = 0; n3 < 3; n3++) {
+            const tt = n3 === 0 ? ts0 : n3 === 1 ? ts1 : ts2,
+              ww = n3 === 0 ? w0 : n3 === 1 ? w1 : w2;
             if (tt < 0 || ww / sw < 0.03) continue;
             sCol(tt, z, x, y, Ls);
             ar += SR * ww;
             ag += SG * ww;
             ab += SB * ww;
+            s2 += ww;
           }
-          let s2 = 0;
-          for (const [tt, ww] of [
-            [ts0, w0],
-            [ts1, w1],
-            [ts2, w2]
-          ])
-            if (tt >= 0 && ww / sw >= 0.03) s2 += ww;
           SR = ar / s2;
           SG = ag / s2;
           SB = ab / s2;
@@ -682,17 +674,18 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
         // light from the left of the screen, and (so hills also read when they rise towards or away from the
         // camera) slopes that face the camera are lighter and those that face away darker
         const gv = (dzx * SYx + dzy * SYy) * 1.4142; // rise per metre towards the viewer
-        sh =
-          1 +
+        sh = hillShade(
           Math.max(-0.45, Math.min(0.45, (dzx * SXx + dzy * SXy) * 0.7071 * 3.6)) -
-          Math.max(-HILL_V, Math.min(HILL_V, gv * 2.4)) -
-          Math.min(0.12, Math.hypot(dzx, dzy) * 0.35);
+            Math.max(-HILL_V, Math.min(HILL_V, gv * 2.4)) -
+            Math.min(0.12, Math.hypot(dzx, dzy) * 0.35)
+        );
         sh *= 0.93 + 0.14 * Math.min(1, Math.max(0, z) / 110);
       }
       const r = Math.min(255, SR * sh) | 0,
         g = Math.min(255, SG * sh) | 0,
         bl = Math.min(255, SB * sh) | 0;
       SZ[si] = z;
+      WTR[si] = water ? 1 : 0;
       SCc[si] = (255 << 24) | (bl << 16) | (g << 8) | r;
     }
   }
@@ -721,13 +714,14 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
       // extend down to the nearer neighbour's screen row to close gaps on slopes and cliffs
       let ext = 0,
         cliff = 0;
+      const wtr = WTR[si];
       if (sa) {
         const aa = a + sa;
         if (aa >= 0 && aa < nx) {
           const zn = SZ[aa + b * nx];
           const d = (SYx * sa * stx - (zn - z)) * k - ph;
           if (d > ext) ext = d;
-          if (z - zn > stx * 0.9) cliff = 1;
+          if (z - zn > stx * 0.9 && (!wtr || z - zn > 4.5)) cliff = Math.max(cliff, (z - zn) / stx);
         }
       }
       if (sb) {
@@ -736,20 +730,26 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
           const zn = SZ[a + bb2 * nx];
           const d = (SYy * sb * sty - (zn - z)) * k - ph;
           if (d > ext) ext = d;
-          if (z - zn > sty * 0.9) cliff = 1;
+          if (z - zn > sty * 0.9 && (!wtr || z - zn > 4.5)) cliff = Math.max(cliff, (z - zn) / sty);
         }
       }
       const x0 = Math.round(sx - pw * 0.5),
         y0 = Math.round(sy - ph * 0.5),
         x1 = Math.min(w, x0 + pw),
-        y1b = Math.min(h, y0 + ph),
-        y1 = Math.min(h, y0 + ph + Math.ceil(Math.min(ext, 60 * k)));
-      const cd = cliff
-        ? (255 << 24) |
-          (((((col >> 16) & 255) * 0.62) | 0) << 16) |
-          (((((col >> 8) & 255) * 0.6) | 0) << 8) |
-          (((col & 255) * 0.6) | 0)
-        : col;
+        y1b = cliff > 1.3 ? y0 : Math.min(h, y0 + ph), // a real cliff is rock all over, not rock between rows of grass
+        y1 = Math.min(h, y0 + ph + Math.ceil(Math.min(ext, 320 * k)));
+      // upright streaks: the columns and cracks of basalt
+      const cs = cliff ? 0.8 + 0.4 * vn((x - y) / 5 + 7, (x + y) / 23 + 2) : 1;
+      const cd =
+        cliff && wtr
+          ? (255 << 24) | (((226 + 20 * cs) | 0) << 16) | (((214 + 24 * cs) | 0) << 8) | ((190 + 34 * cs) | 0)
+          : cliff
+            ? (255 << 24) |
+              // a rock face: dark basalt with a little of the colour of the ground above
+              ((((((col >> 16) & 255) * 0.26 + 40) * cs) | 0) << 16) |
+              ((((((col >> 8) & 255) * 0.26 + 42) * cs) | 0) << 8) |
+              ((((col & 255) * 0.26 + 44) * cs) | 0)
+            : col;
       for (let yy = Math.max(0, y0); yy < y1; yy++) {
         const o = yy * w,
           cc = yy < y1b ? col : cd;
@@ -774,6 +774,7 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
     f ? c.moveTo(px, py) : c.lineTo(px, py);
   };
   drawAreasGround(c, k, X0, Y0, X0 + NW * 10, Y0 + NH * 10, ox, oy);
+  drawDitches(c, k, X0, Y0, X0 + NW * 10, Y0 + NH * 10, ox, oy);
   drawRoads(c, k, X0, Y0, X0 + NW * 10, Y0 + NH * 10, ox, oy, !opts.detail);
   // user-edited ground covers roads: redraw those cells from the terrain image
   let anyC = false;
@@ -827,7 +828,7 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
             ? 2
             : tt === SCRUB && h32(gx, gy, 40) < 0.12
               ? 1
-              : tt === GRASS && h32(gx, gy, 41) < 0.006
+              : tt === GRASS && h32(gx, gy, 41) < 0.0012
                 ? 1
                 : 0;
         for (let q2 = 0; q2 < nt; q2++) {
@@ -851,13 +852,16 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
             Math.round((PYw(px, py) - z) * k - oy),
             k,
             tt === WOOD && h32(gx, gy, 47 + q2) < 0.55 ? 0 : 1,
-            h32(gx, gy, 48 + q2)
+            h32(gx, gy, 48 + q2) * 0.77 // birch: rowans are planted in towns
           );
         }
-        if (tt === HAY && k >= 0.6 && h32(gx, gy, 50) < 0.035) {
+        if (tt === HAY && k >= 0.6 && h32(gx, gy, 50) < 0.022) {
           const px = X0 + (ii + 0.5) * 10,
-            py = Y0 + (jj + 0.5) * 10;
-          if (hayP(px, py) <= 0.86) {
+            py = Y0 + (jj + 0.5) * 10,
+            fd = fieldAt(px, py);
+          // round bales, only on fields that have been mown, in white, pale green or black plastic
+          if (fd && hayMown(fd)) {
+            const wrap = fd.r < 0.6 ? [232, 234, 228] : fd.r < 0.85 ? [168, 196, 160] : [54, 56, 58];
             const z = LZ[q];
             const sx2 = Math.round(PXw(px, py) * k - ox),
               sy2 = Math.round((PYw(px, py) - z) * k - oy),
@@ -870,11 +874,11 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
               bw * 2 + Math.max(1, Math.round(k * 0.5)),
               Math.max(1, Math.round(k * 0.4))
             );
-            c.fillStyle = N_([224, 226, 220], 1);
+            c.fillStyle = N_(wrap, 0.94);
             c.fillRect(sx2 - bw, sy2 - bh, bw * 2, bh);
-            c.fillStyle = N_([250, 250, 246], 1);
+            c.fillStyle = N_(wrap, 1.06);
             c.fillRect(sx2 - bw, sy2 - bh, bw * 2, Math.max(1, bh >> 2));
-            c.fillStyle = N_([190, 192, 188], 1);
+            c.fillStyle = N_(wrap, 0.8);
             c.fillRect(sx2 + bw - Math.max(1, bw >> 1), sy2 - bh, Math.max(1, bw >> 1), bh);
           }
         }

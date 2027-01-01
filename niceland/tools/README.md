@@ -20,7 +20,10 @@ files next to `index.html` (or `$NICELAND_OUT`). `tools/data/` is large (about 4
    (`step(name)`), so the steps read and change its variables (`bl` the buildings, `g`/`hgt` the 10 m grid,
    `cg`/`ch` the 300 m grid, `nlist`/`ways` the roads…). Read it top to bottom; each step is marked where it runs.
 3. **`pack/`** – compresses the smaller JSON files into `bus.txt`, `geo.txt`, `poi.txt`, `props.txt`, `infra.txt`
-   and `extra.txt`.
+   `extra.txt` and `fields.txt`. `pack/ground.py` draws the land cover straight from the OSM extract into `ground.txt`.
+4. **`world/water_mask.py`, then `world/ground_levels.py`** – correct the finished `world.txt` and `detail.txt`: lakes
+   and wide rivers against the mapped water areas, then heights (from `iceland-dem.bin`, with surveyed summits) and the
+   coarse land types (from `ground.txt`). Both can be run again at any time and change nothing the second time.
 
 | Script | Reads | Writes |
 | --- | --- | --- |
@@ -37,8 +40,11 @@ files next to `index.html` (or `$NICELAND_OUT`). `tools/data/` is large (about 4
 | `extract/geothermal.py` | `iceland.osm.pbf` | `geo.json` |
 | `extract/infrastructure.py` | `iceland.osm.pbf` | `infra.json` |
 | `extract/extras.py` | `iceland.osm.pbf` | `extra.json` |
+| `extract/fields.py` | `iceland.osm.pbf` | `fields.json` (hayfields and ditches) |
 | `world/build_world.py` | all of the above, the elevation grids, `reykjavik-osm.json`, `rvk/` | `world.txt`, `detail.txt`, `bldx.txt`, `roadx.txt` |
 | `pack/*.py` | the JSON files | the remaining `*.txt` |
+| `world/water_mask.py` | `iceland.osm.pbf` | corrects `world.txt`, `detail.txt` |
+| `world/ground_levels.py` | `iceland.osm.pbf`, `iceland-dem.bin`, `ground.txt` | corrects `world.txt` |
 | `sample/aerial_roofs.py` | aerial photo bundles, `rvk/bl_isn93.json` | `aerial/smaey-aerial-*.bin` | The 2025 aerial photo of Reykjavík in 500 m tiles (ISN93), saved from the city's map service (`lukrgatt.reykjavik.is`, layer Loftmynd_2025) with `smaey-sampler/sampler.html`. Input of `sample/aerial_roofs.py`. |
 | `dsm/smaey-dsm-*.bin.gz` | Not used. 370 tiles of 512 × 512 heights in decimetres (stored column by column) from the same service: despite the name a bare-earth terrain model (no buildings or trees), and its tile numbers have not been tied to coordinates yet. |
 | `rvk/osm_roof.json` |

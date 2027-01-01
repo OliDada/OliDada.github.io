@@ -125,6 +125,10 @@ function setCell(c, t, h, cover) {
     if (cover !== undefined) tl.COVER[i] = cover;
     tl.mod = true;
   } else return;
+  if (t === HAY) {
+    const [x, y] = cellCenter(c);
+    PAINTED.add(Math.floor(x / 10) * 1e6 + Math.floor(y / 10));
+  }
   MOD_CELLS.add(c);
   dirtyCell(c, true, false);
 }
@@ -463,7 +467,13 @@ const INCIDENT_R = 200;
 function enginesNear(x, y) {
   let n = 0;
   for (const a of agents)
-    if (a.kind === 'truck' && !a.dead && a.siren && a.target && Math.hypot(a.target.cx - x, a.target.cy - y) < INCIDENT_R)
+    if (
+      a.kind === 'truck' &&
+      !a.dead &&
+      a.siren &&
+      a.target &&
+      Math.hypot(a.target.cx - x, a.target.cy - y) < INCIDENT_R
+    )
       n++;
   return n;
 }

@@ -26,7 +26,7 @@ let LH = [],
   vpAcc = 0;
 async function fetchExtra() {
   try {
-    const r = await fetch('extra.txt');
+    const r = await dl('extra.txt');
     if (!r.ok) return null;
     const b = atob((await r.text()).trim());
     const u = new Uint8Array(b.length);
@@ -243,6 +243,7 @@ function initExtra(d) {
     CLIFFS.push(o);
     for (let i = 0; i + 1 < o.n; i++) ifAdd(o.xs[i], o.ys[i], o.xs[i + 1], o.ys[i + 1], o.id * 1e5 + i, XSB);
   }
+  recarveLoadedTiles();
   for (const a of d.wt || []) {
     const o = line(a, d.wtd);
     o.id = STRM.length;
@@ -600,6 +601,7 @@ function drawLandLines() {
     ctx.beginPath();
     for (const v of cf) {
       const o = CLIFFS[(v / 1e5) | 0];
+      if (!inF(o.xs[0], o.ys[0])) continue; // outside the capital they are cut into the ground (cutEdges)
       seg(o, v % 1e5, 0);
     }
     ctx.stroke();
@@ -614,7 +616,7 @@ function drawLandLines() {
           y0 = o.ys[i],
           x1 = o.xs[i + 1],
           y1 = o.ys[i + 1],
-          L = Math.hypot(x1 - x0, y1 - y0) || 1,
+          L = inF(x0, y0) ? Math.hypot(x1 - x0, y1 - y0) || 1 : 0,
           nx = -(y1 - y0) / L,
           ny = (x1 - x0) / L;
         for (let d = 1.5; d < L; d += 3) {

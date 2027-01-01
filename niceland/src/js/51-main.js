@@ -11,7 +11,9 @@ let last = performance.now(),
   uiAcc = 0,
   behAcc = 0,
   spawnAcc = 0,
-  READY = false;
+  READY = false,
+  folX = 0,
+  folY = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   if (READY) perfStep(now - last);
@@ -19,22 +21,30 @@ function frame(now) {
   time += dt;
   if (CTRL) stepPlay(dt);
   stepCrime(dt);
-  const ps = CTRL ? 0 : (420 * dt) / PX;
-  if (keys.has('arrowleft') || keys.has('a')) camX -= ps;
-  if (keys.has('arrowright') || keys.has('d')) camX += ps;
-  if (keys.has('arrowup') || keys.has('w')) camY -= ps;
-  if (keys.has('arrowdown') || keys.has('s')) camY += ps;
-  if (keys.size) {
-    camX = Math.round(camX);
-    camY = Math.round(camY);
-    clampCam();
+  if (keys.size && !CTRL) {
+    const ps = (420 * dt) / PX,
+      on = (a, b) => (keys.has(a) || keys.has(b) ? ps : 0);
+    const dx = on('arrowright', 'd') - on('arrowleft', 'a'),
+      dy = on('arrowdown', 's') - on('arrowup', 'w');
+    if (dx || dy) {
+      glide = null;
+      panBy(dx, dy);
+    }
   }
+  glideStep(dt);
   if (follow && !follow.dead) {
     const z = follow.fly ? follow.z : hAt(follow.x, follow.y);
     const tx = PXw(follow.x, follow.y) * K - VW / 2,
       ty = (PYw(follow.x, follow.y) - z) * K - VH / 2;
-    camX = Math.round(camX + (tx - camX) * Math.min(1, dt * 4));
-    camY = Math.round(camY + (ty - camY) * Math.min(1, dt * 4));
+    // the exact camera is kept in folX/folY: rounding it every frame made the view stand still and then jump
+    if (Math.abs(folX - camX) > 1 || Math.abs(folY - camY) > 1) {
+      folX = camX;
+      folY = camY;
+    }
+    folX += (tx - folX) * Math.min(1, dt * 4);
+    folY += (ty - folY) * Math.min(1, dt * 4);
+    camX = Math.round(folX);
+    camY = Math.round(folY);
   }
   simAcc += dt * speed;
   let n = 0;
@@ -91,6 +101,7 @@ function frame(now) {
   {
     const used = performance.now() - now;
     if (used < 9) prefetchPan(Math.min(6, 11 - used));
+    if (used < 11) prefetchIdle();
   }
   applyCSS();
   uiAcc += dt;
@@ -252,12 +263,20 @@ load()
     lighting();
     recalc();
     READY = true;
-    setTimeout(() => {
-      $('#loading').hidden = true;
-    }, 200);
     requestAnimationFrame(frame);
+    // lift the curtain once the first view is complete (or after a moment, whatever happens)
+    const t0 = performance.now(),
+      lift = () => {
+        if (!sceneWhole && performance.now() - t0 < 2500) return setTimeout(lift, 30);
+        curtain = false;
+        const l = $('#loading');
+        l.classList.add('bye');
+        setTimeout(() => (l.hidden = true), RM ? 0 : 350);
+      };
+    setTimeout(lift, 120);
   })
   .catch(e => {
     console.error(e);
-    $('#ldtxt').textContent = 'Could not load the map data: ' + e.message;
+    $('#ldtxt').textContent =
+      'The map did not load (' + e.message + '). Check your connection and reload the page.';
   });

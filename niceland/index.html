@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Niceland: an isometric pixel-art god sandbox of Iceland, every house at true scale.">
 <link rel="icon" href="../images/logo-favicon.png?v=4" type="image/png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -23,9 +23,9 @@
   color-scheme:dark;
 }
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;background:#18385a;color:var(--snow);font-family:var(--f-ui);font-size:14px}
+html,body{height:100%;margin:0;overflow:hidden;background:#18385a;color:var(--snow);font-family:var(--f-ui);font-size:14px;font-variant-ligatures:none}
 #cv{position:fixed;left:0;top:0;transform-origin:0 0;will-change:transform;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:crosshair;display:block}
-button,select{font-family:var(--f-ui)}
+button,select,input,textarea{font-family:var(--f-ui);font-variant-ligatures:none}
 button:focus-visible,select:focus-visible{outline:2px solid var(--sulfur);outline-offset:1px}
 .panel{background:var(--panel);border:2px solid var(--line);box-shadow:0 0 0 2px var(--deep),0 6px 0 rgba(0,0,0,.3)}
 #hud{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));display:grid;gap:10px;pointer-events:none;z-index:2}
@@ -34,7 +34,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--sulfur);outlin
 #stats{pointer-events:auto;display:grid;grid-template-columns:repeat(6,auto);justify-self:start}
 .stat{padding:6px 11px;border-right:2px solid var(--line)}
 .stat:last-child{border-right:0}
-.stat b{display:block;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* numbers are in the title font: in Pixelify Sans 2, 5 and 8 are hard to tell apart */
+.stat b{display:block;font-family:var(--f-display);font-weight:400;font-size:15px;line-height:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat span{font-size:10.5px;color:var(--mist);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
 .stat.hot b{color:var(--ember)}
 #ctrl{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(760px,62vw);z-index:2}
@@ -55,6 +56,7 @@ select.btn{padding:5px 6px;max-width:150px}
 .btn:hover{background:#1a2d40}
 .btn.on{background:var(--lupine);color:var(--deep);border-color:var(--lupine)}
 #insp{max-height:calc(100vh - 260px);overflow:auto;position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:270px;padding:10px 12px 12px;z-index:2}
+#insp:empty{display:none}
 #insp h3{font-weight:600;font-size:16px;margin:0;line-height:1.2;text-wrap:balance}
 #insp .sub{color:var(--mist);font-size:12px;margin:3px 0 8px}
 #insp .act{margin:8px 0 2px;padding:6px 8px;background:#14263a;border-left:3px solid var(--lupine);font-size:13px}
@@ -71,7 +73,7 @@ select.btn{padding:5px 6px;max-width:150px}
 .cat:last-child{border-right:0}
 .cat:hover{color:var(--snow)}
 .cat[aria-selected="true"]{color:var(--deep);background:var(--lupine)}
-.cat kbd{font:inherit;opacity:.55;margin-left:4px}
+.cat kbd{font:400 11px var(--f-display);opacity:.55;margin-left:6px}
 #tools{display:flex;flex-wrap:wrap;gap:5px;padding:8px;max-height:104px;overflow-y:auto}
 .tool{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:500;font-size:14px;color:var(--snow);background:#152637;border:2px solid #22374a;padding:6px 10px;cursor:pointer;flex:0 0 auto}
 .tool:hover{border-color:#3b5873}
@@ -83,7 +85,7 @@ select.btn{padding:5px 6px;max-width:150px}
 #brush button{min-width:34px;height:24px;background:#152637;border:2px solid #22374a;color:var(--snow);cursor:pointer;font-size:12px}
 #brush button.on{border-color:var(--lupine);background:#271f45}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(158px + env(safe-area-inset-bottom,0px));padding:7px 14px;font-size:14px;z-index:4;pointer-events:none;white-space:nowrap;transition:opacity .25s}
-#credit{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));font-size:11px;color:var(--mist);z-index:1;text-shadow:1px 1px 0 var(--deep)}
+#credit{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));font-size:11px;color:var(--mist);z-index:1;text-shadow:1px 1px 0 var(--deep);max-width:calc((100vw - 960px)/2 - 20px)}
 #credit a{color:var(--mist)}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--fjord);z-index:10}
 #loading .box{padding:22px 26px;min-width:min(380px,80vw)}
@@ -91,9 +93,23 @@ select.btn{padding:5px 6px;max-width:150px}
 #loading p{margin:0 0 14px;color:var(--mist)}
 #loading .bar{height:10px}
 #mobinfo{display:none}
+#dock.one #tools{display:none}
+#dock.one #foot{padding-top:9px}
 #bMenu{display:none}
 #sharebox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));padding:14px;z-index:9}
 #sharecode{width:100%;box-sizing:border-box;background:#0a141d;color:var(--snow);border:2px solid var(--line);font:11px ui-monospace,monospace;resize:vertical;padding:6px;word-break:break-all}
+/* narrower windows: the controls and the numbers share the top, so the numbers that hardly change step aside */
+@media (min-width:761px) and (max-width:1400px){
+  .brand small{display:none}
+  #stats .stat:nth-child(1),#stats .stat:nth-child(3){display:none}
+}
+@media (min-width:761px) and (max-width:1160px){
+  #stats{grid-template-columns:auto auto}
+  #stats .stat:nth-child(2),#stats .stat:nth-child(4):not(.hot){display:none}
+}
+@media (min-width:761px) and (max-width:1300px){
+  #credit{max-width:none;bottom:auto;top:calc(104px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px))}
+}
 @media (max-width:760px){
   /* phone: a slim top bar (name, clock, weather, menu) and a compact tool strip; everything else lives in the menu */
   #insp{display:none}
@@ -125,7 +141,8 @@ select.btn{padding:5px 6px;max-width:150px}
   #foot:not(:has(#mobinfo:not(:empty))):not(:has(#brush:not([hidden]))){display:none}
   #toast{bottom:calc(112px + env(safe-area-inset-bottom,0px));white-space:normal;max-width:calc(100% - 40px);text-align:center}
   #wanted{top:calc(52px + env(safe-area-inset-top,0px))}
-  #credit{display:none}
+  #credit{display:none;left:0;right:0;text-align:center;bottom:calc(118px + env(safe-area-inset-bottom,0px));max-width:none}
+  body.menu #credit{display:block}
 }
 /* touch controls while playing */
 #pad{position:fixed;inset:0;pointer-events:none;z-index:6}
@@ -150,9 +167,18 @@ body.padon #toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
 
 /* iOS zooms the whole page when a text field under 16px gets focus; keep form fields at 16px on touch screens */
 @media (pointer:coarse),(hover:none),(max-width:820px){input,select,textarea,#q{font-size:16px!important}}
+#loading{transition:opacity .35s}
+#loading.bye{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#loading{transition:none}}
+#sDay{font-family:var(--f-display);letter-spacing:.02em}
+/* the picture from before a zoom, which shrinks or grows smoothly and dissolves into the new one (see snapScreen) */
+#zo{position:fixed;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;pointer-events:none}
+#cmp{position:fixed;pointer-events:none;image-rendering:pixelated}
 </style>
 
 <canvas id="cv" aria-label="Isometric pixel map of Iceland built from OpenStreetMap"></canvas>
+<canvas id="zo" aria-hidden="true" hidden></canvas>
+<canvas id="cmp" aria-hidden="true"></canvas>
 
 <div id="loading"><div class="box panel"><h1>NICELAND</h1><p id="ldtxt">Loading Iceland…</p><div class="bar"><i id="ldbar" style="width:5%"></i></div></div></div>
 
@@ -205,7 +231,7 @@ body.padon #toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
 <div id="toast" class="panel" hidden></div>
 <div id="wanted" class="panel" hidden></div>
 <div id="banner" hidden></div>
-<div id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · Terrain: Terrarium tiles</div>
+<div id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
 
 <script>
 /* The ☰ menu on phones: opens and closes the control panel, and closes it again when you touch the map,
@@ -237,6 +263,7 @@ body.padon #toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
 <script>
 (() => {
 'use strict';
+const WORLD_SIZE = 15800709;
 // ---- 00-core.js ----
 /**
  * Core helpers
@@ -256,7 +283,7 @@ const PX = 2;
 let VW = 0,
   VH = 0;
 function h32(a, b, c) {
-  let h = (a | 0) * 374761393 + (b | 0) * 668265263 + (c | 0) * 1442695041;
+  let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 1442695041)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   h ^= h >>> 16;
   return (h >>> 0) / 4294967296;
@@ -307,7 +334,7 @@ const PXw = (x, y) => SXx * x + SXy * y,
  *
  * Functions: mkGrid, load
  * State and constants: SEA, LAKE, GRASS, PARK, WOOD, SCRUB, SAND, WET, ROCK, PAVED, RUNWAY, PITCH, GOLF,
- *     CEM, PIER, RIVER, LAVA, RUBBLE, GLACIER, HIGH, URBAN, HAY, GCOL, GNAME, GEN, isWaterT, F, C, FN,
+ *     CEM, PIER, RIVER, LAVA, RUBBLE, GLACIER, HIGH, URBAN, HAY, SCREE, GCOL, GNAME, GEN, isWaterT, F, C, FN,
  *     STR, KX, KY, LAT0, LON0, PLACES, B, NX, NY, NODE_N, WAYS, TREES, NT, ll, DISTRICTS, DIST, GOTO,
  *     WALLS, ROOFS, APTW, COMW, INDW, PUBW, FLATR, AUT, CONC
  */
@@ -333,7 +360,8 @@ const SEA = 0,
   GLACIER = 18,
   HIGH = 19,
   URBAN = 20,
-  HAY = 21;
+  HAY = 21,
+  SCREE = 22;
 const GCOL = [
   [38, 86, 120],
   [64, 118, 146],
@@ -356,7 +384,8 @@ const GCOL = [
   [226, 236, 242],
   [124, 116, 92],
   [150, 146, 136],
-  [122, 158, 70]
+  [122, 158, 70],
+  [98, 92, 86]
 ];
 const GNAME = [
   'Sjór',
@@ -380,7 +409,8 @@ const GNAME = [
   'Jökull',
   'Hálendi',
   'Þéttbýli',
-  'Tún'
+  'Tún',
+  'Skriða'
 ];
 const GEN = [
   'Sea',
@@ -404,7 +434,8 @@ const GEN = [
   'Glacier',
   'Highland gravel and moss',
   'Town',
-  'Hayfield'
+  'Hayfield',
+  'Scree'
 ];
 const isWaterT = t => t === SEA || t === LAKE || t === RIVER;
 let F,
@@ -581,20 +612,68 @@ function mkGrid(id, m, gt, ht, nm) {
     y1: m.oy + m.H * m.cs
   };
 }
+/* Every map file starts downloading at once; each loader then picks up its own with dl(). */
+const DLP = {};
+for (const f of [
+  'world.txt',
+  'detail.txt',
+  'bldx.txt',
+  'roadx.txt',
+  'bus.txt',
+  'infra.txt',
+  'fields.txt',
+  'ground.txt',
+  'geo.txt',
+  'poi.txt',
+  'props.txt',
+  'extra.txt'
+]) {
+  DLP[f] = fetch(f, f === 'world.txt' ? { priority: 'high' } : undefined);
+  DLP[f].catch(() => {}); // reported by whoever asks for it
+}
+function dl(f) {
+  const p = DLP[f];
+  delete DLP[f];
+  return p || fetch(f);
+}
+/* the text of a download, with progress from 0 to 1 when its size is known (WORLD_SIZE, put in by build.py) */
+async function dlText(r, size, step) {
+  if (!r.body || !size) return r.text();
+  const rd = r.body.getReader(),
+    parts = [],
+    dec = new TextDecoder();
+  let n = 0;
+  for (;;) {
+    const { done, value } = await rd.read();
+    if (done) break;
+    n += value.length;
+    parts.push(dec.decode(value, { stream: true }));
+    step(Math.min(1, n / size));
+  }
+  return parts.join('');
+}
+function unb64(s) {
+  s = s.trim();
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s);
+  const b = atob(s),
+    u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return u;
+}
 async function load() {
   const setP = (f, t) => {
     $('#ldbar').style.width = f * 100 + '%';
     if (t) $('#ldtxt').textContent = t;
   };
   setP(0.06, 'Downloading Iceland…');
-  const r = await fetch('world.txt');
+  const r = await dl('world.txt');
   if (!r.ok) throw new Error('world data ' + r.status);
-  const b64 = (await r.text()).trim();
-  setP(0.3, 'Unpacking the country…');
+  const b64 = await dlText(r, typeof WORLD_SIZE === 'number' ? WORLD_SIZE : 0, f =>
+    setP(0.06 + f * 0.34, 'Downloading Iceland… ' + Math.round(f * 100) + '%')
+  );
+  setP(0.42, 'Unpacking the country…');
   await new Promise(r => setTimeout(r, 0));
-  const bin = atob(b64);
-  let u = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const u = unb64(b64);
   let buf = u.buffer;
   if (u[0] === 0x1f && u[1] === 0x8b)
     buf = await new Response(
@@ -652,11 +731,9 @@ async function load() {
   setP(0.6, 'Building ' + bK.length.toLocaleString('en-GB') + ' houses…');
   await new Promise(r => setTimeout(r, 0));
   try {
-    const r3 = await fetch('bldx.txt');
+    const r3 = await dl('bldx.txt');
     if (r3.ok) {
-      const b3 = atob((await r3.text()).trim());
-      const u3 = new Uint8Array(b3.length);
-      for (let i = 0; i < b3.length; i++) u3[i] = b3.charCodeAt(i);
+      const u3 = unb64(await r3.text());
       const bf = await new Response(
         new Blob([u3]).stream().pipeThrough(new DecompressionStream('gzip'))
       ).arrayBuffer();
@@ -737,6 +814,8 @@ async function load() {
   const geoP = fetchGeo();
   const infP = fetchInfra();
   const extraP = fetchExtra();
+  const fieldP = fetchFields(),
+    groundP = fetchGround();
   await new Promise(r => setTimeout(r, 0));
   NODE_N = nd.length / 2;
   NX = new Float32Array(NODE_N);
@@ -765,13 +844,13 @@ async function load() {
   }
   setP(0.86, 'Sharpening the coastline…');
   initDetail();
-  let propsP = fetch('props.txt')
+  initFields(await fieldP);
+  initGround(await groundP);
+  let propsP = dl('props.txt')
     .then(r => (r.ok ? r.text() : null))
     .then(async t => {
       if (!t) return null;
-      const b = atob(t.trim());
-      const u = new Uint8Array(b.length);
-      for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      const u = unb64(t);
       const tx = await new Response(
         new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))
       ).text();
@@ -783,11 +862,9 @@ async function load() {
     });
   window.__propsP = propsP;
   try {
-    const r2 = await fetch('detail.txt');
+    const r2 = await dl('detail.txt');
     if (r2.ok) {
-      const b2 = atob((await r2.text()).trim());
-      let u2 = new Uint8Array(b2.length);
-      for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i);
+      const u2 = unb64(await r2.text());
       let bf = u2.buffer;
       if (u2[0] === 0x1f && u2[1] === 0x8b)
         bf = await new Response(
@@ -797,6 +874,8 @@ async function load() {
       const n = dv2.getUint32(4, true);
       MASKI = new Uint32Array(bf.slice(12, 12 + 4 * n));
       MASKB = new Uint8Array(bf.slice(12 + 4 * n));
+      MASKO = new Int32Array(C.W * C.H).fill(-1);
+      for (let m = 0; m < n; m++) MASKO[MASKI[m]] = m * 225;
     }
   } catch (e) {
     console.warn('detail masks', e);
@@ -1733,7 +1812,7 @@ function brandOf(str) {
 let POI = null;
 async function fetchPOI() {
   try {
-    const r = await fetch('poi.txt');
+    const r = await dl('poi.txt');
     if (!r.ok) return;
     const b = atob((await r.text()).trim());
     const u = new Uint8Array(b.length);
@@ -3379,7 +3458,7 @@ function rotB(b) {
  * Functions: initDetail, maskOff, clsFast, vn, fbm, ccH, crm, hInterp, coarseLandT, getTile, seaDist, townW,
  *     shoreCap, genTile, dz, cellAt, dRef, gT, gTfast, gH, gCov, sCov, gLV, sLV, gLH, sLH, sT, gName, nb4,
  *     cellCenter, cvH, hC, hAt, hAtFast
- * State and constants: inF, DT, DCS, DKMIN, DB, DGW, DGH, DTW, DTH, MASKI, MASKB, ALLOWGEN, TILES, CLS_T,
+ * State and constants: inF, DT, DCS, DKMIN, DB, DGW, DGH, DTW, DTH, MASKI, MASKB, MASKO, ALLOWGEN, TILES, CLS_T,
  *     HI_R, SHORE_M, SHORE_D0, SHORE_D1, SHORE_TOWN, SHORE_LAND
  */
 
@@ -3395,6 +3474,7 @@ let DB = 0,
   DTH = 0,
   MASKI = null,
   MASKB = null,
+  MASKO = null, // where each 300 m cell's mask starts in MASKB, or -1
   ALLOWGEN = false;
 const TILES = new Map();
 function initDetail() {
@@ -3405,18 +3485,7 @@ function initDetail() {
   DTH = Math.ceil(DGH / DT);
 }
 function maskOff(ci, cj) {
-  if (!MASKI) return -1;
-  const key = ci + cj * C.W;
-  let lo = 0,
-    hi = MASKI.length - 1;
-  while (lo <= hi) {
-    const m = (lo + hi) >> 1,
-      v = MASKI[m];
-    if (v === key) return m * 225;
-    if (v < key) lo = m + 1;
-    else hi = m - 1;
-  }
-  return -1;
+  return MASKO ? MASKO[ci + cj * C.W] : -1;
 }
 function clsFast(gi, gj) {
   const ci = (gi / 30) | 0,
@@ -3431,6 +3500,7 @@ function clsFast(gi, gj) {
   return t === SEA ? 1 : t === LAKE ? 2 : t === GLACIER ? 3 : 0;
 }
 const CLS_T = [GRASS, SEA, LAKE, GLACIER];
+const VNC = Math.imul(71, 1442695041);
 function vn(x, y) {
   const xi = Math.floor(x),
     yi = Math.floor(y);
@@ -3438,10 +3508,19 @@ function vn(x, y) {
     v = y - yi;
   u = u * u * (3 - 2 * u);
   v = v * v * (3 - 2 * v);
-  const a = h32(xi, yi, 71),
-    b = h32(xi + 1, yi, 71),
-    c = h32(xi, yi + 1, 71),
-    d = h32(xi + 1, yi + 1, 71);
+  // h32(xi, yi, 71) at the four corners, written out: this runs millions of times while the ground is made
+  const h0 = (Math.imul(xi, 374761393) + Math.imul(yi, 668265263) + VNC) | 0;
+  let h = Math.imul(h0 ^ (h0 >>> 13), 1274126177);
+  const a = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  h = (h0 + 374761393) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  const b = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  h = (h0 + 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  const c = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  h = (h0 + 1043026656) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  const d = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
 function fbm(x, y) {
@@ -3590,8 +3669,10 @@ function genTile(ti, tj) {
     HT = new Int16Array(N),
     ox = C.OX + ti * DT * DCS,
     oy = C.OY + tj * DT * DCS,
-    SD = seaDist(ti, tj);
-  let LAVC = null;
+    SD = seaDist(ti, tj),
+    SGN = DT / 6 + 1,
+    SG = slopeGrid(ox, oy, SGN),
+    FLOW = new Uint8Array(N); // water that is part of a mapped lake or wide river, whose level is already right
   for (let b = 0; b < DT; b++)
     for (let a = 0; a < DT; a++) {
       const i = a + b * DT,
@@ -3607,67 +3688,39 @@ function genTile(ti, tj) {
       }
       const h0 = hInterp(x, y),
         h = shoreCap(SD, a, b, x, y, h0),
-        amp = (1.2 + Math.min(11, HI_R / 22) + (h > 300 ? 2 : 0)) * (h < h0 ? h / h0 : 1),
-        n = fbm(x, y);
+        sa = Math.min(SGN - 2, (a / 6) | 0),
+        sb = Math.min(SGN - 2, (b / 6) | 0),
+        su = (a + 0.5) / 6 - sa,
+        sv = (b + 0.5) / 6 - sb,
+        so = (sa + sb * SGN) * 2,
+        w0 = (1 - su) * (1 - sv),
+        w1 = su * (1 - sv),
+        w2 = (1 - su) * sv,
+        w3 = su * sv,
+        sx = SG[so] * w0 + SG[so + 2] * w1 + SG[so + SGN * 2] * w2 + SG[so + SGN * 2 + 2] * w3,
+        sy = SG[so + 1] * w0 + SG[so + 3] * w1 + SG[so + SGN * 2 + 1] * w2 + SG[so + SGN * 2 + 3] * w3;
       if (k === 3) {
         GT[i] = GLACIER;
-        HT[i] = Math.round(Math.max(1, h + n * amp * 0.35));
+        HT[i] = Math.round(Math.max(1, h + fbm(x, y) * (1.2 + Math.min(3, HI_R / 60))));
         continue;
       }
       if (k === 2) {
+        const lv = lakeLevel(x, y);
         GT[i] = LAKE;
-        HT[i] = Math.round(Math.max(1, h));
+        if (lv >= 0) FLOW[i] = 1;
+        // (a river's level from the country grid can be off; water never stands above the ground beside it)
+        HT[i] = Math.round(Math.max(1, lv >= 0 && lv < h + 1.6 ? lv : h));
         continue;
       }
-      let t = coarseLandT(
-        x + (vn(x / 210 + 31, y / 210) - 0.5) * 280,
-        y + (vn(x / 210, y / 210 + 57) - 0.5) * 280
-      );
-      if (t < 0) t = coarseLandT(x, y);
-      const unm = t < 0;
-      if (t < 0) t = GRASS;
-      const pn = vn(x / 55 + 7, y / 55 + 3);
-      // unmapped ground on the Reykjanes peninsula and the Hengill/Hellisheiði uplands is moss-grown lava, not meadow
-      if (
-        (unm || t === GRASS || t === SCRUB || t === HIGH) &&
-        x > -42000 &&
-        x < 34000 &&
-        y > -2000 &&
-        y < 36000 &&
-        h > 35 &&
-        pn < 0.82
-      ) {
-        if (!LAVC) LAVC = new Uint8Array(N);
-        LAVC[i] = 1;
-      }
-      if (t === GRASS) {
-        if (h < 140 && pn < 0.2 && HI_R < 25) t = WET;
-        else if (pn > 0.78) t = SCRUB;
-        else if (h > 380 && pn < 0.45) t = HIGH;
-      } else if (t === HIGH) {
-        if (pn < 0.13) t = SAND;
-        else if (pn > 0.86) t = ROCK;
-        else if (h < 260 && pn > 0.62) t = GRASS;
-      } else if (t === ROCK) {
-        if (pn > 0.8) t = HIGH;
-      }
-      GT[i] = t;
-      HT[i] = Math.round(Math.max(1, h + n * amp));
+      const z = h < h0 ? h + fbm(x, y) * 1.4 * (h / h0) : relief(x, y, h, sx, sy),
+        t = groundT(x, y, h);
+      HT[i] = Math.round(Math.max(1, z));
+      GT[i] =
+        (t === GRASS || t === SCRUB || t === HIGH) &&
+        Math.hypot(sx, sy) > SCREE_S + (vn(x / 40, y / 40) - 0.5) * 0.3
+          ? SCREE
+          : t;
     }
-  if (LAVC) {
-    // …but not inside villages: keep the ground round buildings as it was
-    const BN = new Uint8Array(N);
-    eachB(BBUCK, ox - 150, oy - 150, ox + DT * DCS + 150, oy + DT * DCS + 150, b => {
-      if (b.state > 1 || b.kind >= 3 || b.area > 600) return;
-      const a0 = Math.floor((b.cx - ox) / DCS),
-        b0 = Math.floor((b.cy - oy) / DCS),
-        R = b.area > 800 ? 6 : 12;
-      for (let bb = Math.max(0, b0 - R); bb <= Math.min(DT - 1, b0 + R); bb++)
-        for (let aa = Math.max(0, a0 - R); aa <= Math.min(DT - 1, a0 + R); aa++) BN[aa + bb * DT] = 1;
-    });
-    for (let i = 0; i < N; i++)
-      if (LAVC[i] && !BN[i] && GT[i] !== SEA && GT[i] !== LAKE && GT[i] !== GLACIER) GT[i] = ROCK;
-  }
   const seen = new Uint8Array(N),
     q = [];
   for (let i = 0; i < N; i++) {
@@ -3698,7 +3751,16 @@ function genTile(ti, tj) {
         q.push(c - DT);
       }
     }
-    for (const c of q) HT[c] = mn;
+    // a pond is level; a narrow river that runs on through the next tile keeps its slope
+    let edge = false;
+    for (const c of q) {
+      const a = c % DT;
+      if (FLOW[c] || a === 0 || a === DT - 1 || c < DT || c >= N - DT) {
+        edge = true;
+        break;
+      }
+    }
+    if (!edge) for (const c of q) HT[c] = mn;
   }
   for (let b = 0; b < DT; b++)
     for (let a = 0; a < DT; a++) {
@@ -3714,45 +3776,7 @@ function genTile(ti, tj) {
     }
   const x1 = ox + DT * DCS,
     y1 = oy + DT * DCS;
-  {
-    const NEAR = new Uint8Array(N),
-      DEN = new Uint8Array(N);
-    let any = false;
-    const stamp = (A, a0, b0, R) => {
-      for (let b = Math.max(0, b0 - R); b <= Math.min(DT - 1, b0 + R); b++)
-        for (let a = Math.max(0, a0 - R); a <= Math.min(DT - 1, a0 + R); a++) {
-          if ((a - a0) ** 2 + (b - b0) ** 2 > R * R) continue;
-          const i = a + b * DT;
-          if (A[i] < 255) A[i]++;
-        }
-    };
-    eachB(BBUCK, ox - 200, oy - 200, x1 + 200, y1 + 200, b => {
-      if (b.state > 1 || inF(b.cx, b.cy)) return;
-      if (b.kind >= 3 && b.style !== 'barn' && b.style !== 'farm') return;
-      if (b.area > 1500 || /power|industr|plant|warehouse/.test(b.use || '')) return;
-      any = true;
-      /* hayfields only round farmhouses and barns */ const a0 = Math.floor((b.cx - ox) / DCS),
-        b0 = Math.floor((b.cy - oy) / DCS);
-      stamp(NEAR, a0, b0, 15);
-      stamp(DEN, a0, b0, 8);
-    });
-    if (any)
-      for (let b = 1; b < DT - 1; b++)
-        for (let a = 1; a < DT - 1; a++) {
-          const i = a + b * DT,
-            t = GT[i];
-          if (!NEAR[i] || DEN[i] >= 6) continue;
-          if (t !== GRASS && t !== WET && t !== SCRUB && !(t === HIGH && HT[i] < 200)) continue;
-          if (HT[i] > 280) continue;
-          if (Math.abs(HT[i + 1] - HT[i - 1]) > 4 || Math.abs(HT[i + DT] - HT[i - DT]) > 4) continue;
-          const hx = ox + (a + 0.5) * DCS,
-            hy = oy + (b + 0.5) * DCS;
-          if (hayP(hx, hy) > 0.86) continue;
-          if (NEAR[i] === 1 && h32(Math.floor(HU), Math.floor(HV), 78) < 0.4) continue;
-          if (LAVC && LAVC[i]) continue;
-          GT[i] = HAY;
-        }
-  }
+  stampFields(GT, ox, oy, DT, DT);
   const t = {
     ti,
     tj,
@@ -3975,6 +3999,192 @@ function hAtFast(x, y) {
   return hC(x, y);
 }
 
+// ---- 07b-ground.js ----
+/**
+ * Ground cover and relief
+ *
+ * What the ground is made of outside the capital (ground.txt, 100 m cells from OpenStreetMap: gravel, scree, black sand,
+ * lava, grassland, heath, wetland, woods), and the shape of the mountains between the 300 m height samples: gullies that
+ * run down the slope and the stacked lava layers that Icelandic mountains are built of.
+ *
+ * Functions: fetchGround, initGround, groundC, groundT, slopeGrid, gully, relief, lakeLevel
+ * State and constants: GND, GNDW, GNDH, SCREE_S, LAYER, GRND
+ */
+
+let GND = null, // two 4-bit cells in each byte
+  GNDW = 0,
+  GNDH = 0;
+const SCREE_S = 0.62, // rise per metre from which nothing much grows
+  LAYER = 36, // thickness of a lava layer, metres
+  GRND = Float32Array.from({ length: 128 * 128 * 2 }, (_, i) => h32(i, 3, 61)); // scattered points for the gullies
+async function fetchGround() {
+  try {
+    const r = await dl('ground.txt');
+    if (!r.ok) return null;
+    const u = unb64(await r.text());
+    return new Uint8Array(
+      await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+    );
+  } catch (e) {
+    console.warn('ground', e);
+    return null;
+  }
+}
+function initGround(u) {
+  if (!u) return;
+  const dv = new DataView(u.buffer);
+  GNDW = dv.getUint32(4, true);
+  GNDH = dv.getUint32(8, true);
+  GND = u.subarray(12);
+}
+// class at a point: see tools/pack/ground.py
+function groundC(x, y) {
+  const i = Math.floor((x - C.OX) / 100),
+    j = Math.floor((y - C.OY) / 100);
+  if (!GND || i < 0 || j < 0 || i >= GNDW || j >= GNDH) return 0;
+  const c = i + j * GNDW;
+  return (GND[c >> 1] >> ((c & 1) * 4)) & 15;
+}
+/* the land type at a point of height h: the mapped ground, with its borders roughened and small patches of other ground */
+function groundT(x, y, h) {
+  const wx = x + (vn(x / 130 + 31, y / 130) - 0.5) * 150,
+    wy = y + (vn(x / 130, y / 130 + 57) - 0.5) * 150,
+    c = groundC(wx, wy) || groundC(x, y),
+    pn = vn(x / 55 + 7, y / 55 + 3);
+  switch (c) {
+    case 1:
+      return pn > 0.82 ? SCRUB : h > 430 && pn < 0.35 ? HIGH : GRASS;
+    case 2:
+      return h > 330 && pn < 0.35 ? HIGH : pn > 0.7 ? GRASS : SCRUB;
+    case 3:
+      return pn > 0.8 ? GRASS : SCRUB;
+    case 4:
+      return WOOD;
+    case 5:
+      return pn > 0.8 ? GRASS : WET;
+    case 6:
+      return pn < 0.07 ? SAND : pn > 0.9 ? ROCK : h < 200 && pn > 0.72 ? GRASS : HIGH;
+    case 7:
+      return pn > 0.86 ? HIGH : SCREE;
+    case 8:
+      return pn > 0.93 ? HIGH : SAND;
+    case 9:
+      return pn > 0.93 ? HIGH : ROCK;
+  }
+  let t = coarseLandT(
+    x + (vn(x / 210 + 31, y / 210) - 0.5) * 280,
+    y + (vn(x / 210, y / 210 + 57) - 0.5) * 280
+  );
+  if (t < 0) t = coarseLandT(x, y);
+  if (t < 0) t = GRASS;
+  // unmapped ground on the Reykjanes peninsula and the Hengill/Hellisheiði uplands is moss-grown lava, not meadow
+  if (
+    (t === GRASS || t === SCRUB || t === HIGH) &&
+    x > -42000 &&
+    x < 34000 &&
+    y > -2000 &&
+    y < 36000 &&
+    h > 35 &&
+    pn < 0.82
+  )
+    return ROCK;
+  if (t === GRASS) return h > 380 && pn < 0.45 ? HIGH : pn > 0.78 ? SCRUB : GRASS;
+  if (t === SCRUB) return h > 420 && pn < 0.45 ? HIGH : pn > 0.66 ? GRASS : SCRUB;
+  if (t === HIGH && pn < 0.1) return SAND;
+  return t;
+}
+/* slope of the broad shape of the land, sampled every 60 m on a grid that neighbouring tiles share:
+   [gx, gy, gx, gy …], n × n points from (ox, oy) */
+function slopeGrid(ox, oy, n) {
+  const m = n + 2,
+    Z = new Float32Array(m * m),
+    G = new Float32Array(n * n * 2);
+  for (let b = 0; b < m; b++)
+    for (let a = 0; a < m; a++) Z[a + b * m] = hInterp(ox + (a - 1) * 60, oy + (b - 1) * 60);
+  for (let b = 0; b < n; b++)
+    for (let a = 0; a < n; a++) {
+      const q = a + 1 + (b + 1) * m,
+        o = (a + b * n) * 2;
+      G[o] = (Z[q + 1] - Z[q - 1]) / 120;
+      G[o + 1] = (Z[q + m] - Z[q - m]) / 120;
+    }
+  return G;
+}
+/* ridges and gullies that run down the slope (several times longer than wide): waves across it, started afresh around scattered points so that they
+   fork and wander. (tx, ty) is the unit vector along the contour, L the distance between gullies. -1..1 */
+function gully(x, y, tx, ty, L, s) {
+  const S = L * 1.9,
+    px = x / S,
+    py = y / S,
+    i0 = Math.floor(px),
+    j0 = Math.floor(py);
+  let sum = 0,
+    wt = 0;
+  for (let j = j0 - 1; j <= j0 + 1; j++)
+    for (let i = i0 - 1; i <= i0 + 1; i++) {
+      const q = (((i + s * 7) & 127) | ((j & 127) << 7)) * 2,
+        dx = px - i - GRND[q],
+        dy = py - j - GRND[q + 1],
+        ac = dx * tx + dy * ty, // across the slope
+        dn = dx * ty - dy * tx, // down it
+        e = ac * ac * 4.5 + dn * dn * 1.6;
+      if (e > 4.5) continue;
+      const w = Math.exp(-e);
+      sum += w * Math.cos(ac * 11.9);
+      wt += w;
+    }
+  return wt > 0.02 ? sum / Math.max(wt, 0.3) : 0;
+}
+// height of the ground at a point, from the smooth height h and the slope of the land there
+function relief(x, y, h, gx, gy) {
+  const s = Math.hypot(gx, gy);
+  let z = h + fbm(x, y) * (1.4 + Math.min(4, s * 12) + Math.min(1.6, h / 400));
+  if (s < 0.2) return z;
+  const f = Math.min(1, (s - 0.2) / 0.25),
+    tx = -gy / s,
+    ty = gx / s;
+  // a steep face is cut by big gullies, and those by small ones
+  z +=
+    f *
+    (0.45 + vn(x / 500, y / 500 + 6)) *
+    (Math.min(15, s * 30) * gully(x, y, tx, ty, 170, 61) +
+      Math.min(3.5, s * 8) * gully(x, y, tx, ty, 64, 63));
+  // lava layers: short cliffs with slopes of loose rock between them
+  const b = Math.min(0.62, (s - 0.3) * 1.8);
+  if (b > 0) {
+    const q = z / LAYER + vn(x / 420 + 3, y / 420 + 8) * 1.5,
+      n = Math.floor(q),
+      u = q - n,
+      w = u < 0.58 ? u * 0.6 : 0.348 + (u - 0.58) * 1.552;
+    z += (w - u) * LAYER * b * 1.5;
+  }
+  return z;
+}
+/* the level of the water at a point, from the lake cells round it: flat on a lake, sloping along a wide river.
+   -1 where the country grid has no water near */
+function lakeLevel(x, y) {
+  const fx = (x - C.OX) / 300 - 0.5,
+    fy = (y - C.OY) / 300 - 0.5,
+    i = Math.floor(fx),
+    j = Math.floor(fy);
+  let s = 0,
+    n = 0;
+  for (let b = -1; b <= 2; b++)
+    for (let a = -1; a <= 2; a++) {
+      const ii = i + a,
+        jj = j + b;
+      if (ii < 0 || jj < 0 || ii >= C.W || jj >= C.H) continue;
+      const c = ii + jj * C.W;
+      if (C.GT[c] !== LAKE) continue;
+      const d = Math.hypot(ii - fx, jj - fy);
+      if (d >= 2) continue;
+      const w = (2 - d) * (2 - d) * (2 - d);
+      s += C.HT[c] * w;
+      n += w;
+    }
+  return n > 0 ? s / n : -1;
+}
+
 // ---- 08-spatial-index.js ----
 /**
  * Spatial index
@@ -3983,7 +4193,7 @@ function hAtFast(x, y) {
  * fast.
  *
  * Functions: bkey, badd, eachB, hallFacade, rebuildHall, addB, buildIndices, segBucket, rasterB, pip,
- *     linkB, nearestNode, bldAtCell, eachBldInCell
+ *     nbOf, linkB, nearestNode, bldAtCell, eachBldInCell
  * State and constants: BG, GOX, GOY, BGW, BGH, BBUCK, TBUCK, LBUCK, NBUCK, SBUCK, LAMPX, LAMPY, GW, GD,
  *     NODE_WATER, NDEG, nearB, nearT
  */
@@ -4169,7 +4379,6 @@ function buildIndices() {
   }
   for (let i = 0; i < NT; i++) badd(TBUCK, bkey(TREES.x[i], TREES.y[i]), i);
   for (const b of B) if (inF(b.cx, b.cy)) rasterB(b);
-  for (const b of B) linkB(b);
   NODE_WATER = new Uint8Array(NODE_N);
   for (let i = 0; i < NODE_N; i++) {
     const c = cellAt(NX[i], NY[i]);
@@ -4267,6 +4476,11 @@ function pip(P, x, y) {
 }
 const nearB = (x, y, r, fn) => eachB(BBUCK, x - r, y - r, x + r, y + r, fn);
 const nearT = (x, y, r, fn) => eachB(TBUCK, x - r, y - r, x + r, y + r, fn);
+/* the buildings touching b (fire spreads along these), worked out the first time it is asked for */
+function nbOf(b) {
+  if (!b.nb) linkB(b);
+  return b.nb;
+}
 function linkB(b) {
   b.nb = [];
   nearB(b.cx, b.cy, 90, o => {
@@ -4274,7 +4488,7 @@ function linkB(b) {
     const d = Math.hypot(o.cx - b.cx, o.cy - b.cy);
     if (d < b.r + o.r + 7) {
       b.nb.push(o);
-      if (o.nb && !o.nb.includes(b) && o.id > b.id) o.nb.push(b);
+      if (o.nb && !o.nb.includes(b)) o.nb.push(b);
     }
   });
 }
@@ -4487,9 +4701,9 @@ function edgeClass(G, a, b) {
  *
  * Zoom levels, the camera, screen↔world conversion, the visible world rectangle and smooth zooming.
  *
- * Functions: CCF, CCC, resize, centerOn, screenToWorld, pickGround, viewGZ, viewRect, setLevel,
- *     zoomCommitOut, commitLevel, zoomStep, resetZoom, applyCSS, clampCam, rotate, rotA, snapScreen
- * State and constants: LEVELS, li, K, camX, camY, cx0, cy0, DIRECT, FMIN, BMIN, offA, offB, oA, oB, VGZ,
+ * Functions: CCF, CCC, resize, panBy, glideStep, centerOn, screenToWorld, pickGround, viewGZ, viewRect, setLevel,
+ *     zoomCommitOut, commitLevel, zoomStep, resetZoom, applyCSS, clampCam, rotate, rotA, snapScreen, snapAlpha, snapPlace
+ * State and constants: LEVELS, li, K, camX, camY, cx0, cy0, DIRECT, FMIN, BMIN, TOWNK, offA, offB, oA, oB, VGZ,
  *     vgzC, ZS, ZM, lastCSS, lastZC, zoomEndT, snapC, snapX, snapValid, snapCX, snapCY, snapK
  */
 
@@ -4505,23 +4719,26 @@ let li = 18,
   cy0 = 0;
 const DIRECT = 1.2,
   FMIN = 0.02,
-  BMIN = 0.023;
+  BMIN = 0.023,
+  TOWNK = 0.06; // below this a house is smaller than a pixel: towns are painted from all their houses together
 function CCF(k) {
-  return k < 0.05
-    ? 144
-    : k < 0.1
-      ? 72
-      : k < 0.3
-        ? 48
-        : k < 0.6
-          ? 24
-          : k < 1.2
-            ? 12
-            : k < 2.5
-              ? 8
-              : k < 4.5
-                ? 5
-                : 4;
+  return k < FMIN
+    ? Math.round(30 / k) // only towns are drawn this far out: chunks about 300 pixels wide
+    : k < 0.05
+      ? 144
+      : k < 0.1
+        ? 72
+        : k < 0.3
+          ? 48
+          : k < 0.6
+            ? 24
+            : k < 1.2
+              ? 12
+              : k < 2.5
+                ? 8
+                : k < 4.5
+                  ? 5
+                  : 4;
 }
 function CCC(k) {
   let c = 2;
@@ -4529,6 +4746,7 @@ function CCC(k) {
   return c;
 }
 function resize() {
+  snapValid = false;
   VW = Math.ceil(innerWidth / PX);
   VH = Math.ceil(innerHeight / PX);
   cv.width = VW;
@@ -4545,7 +4763,37 @@ const offA = document.createElement('canvas'),
   offB = document.createElement('canvas');
 const oA = offA.getContext('2d'),
   oB = offB.getContext('2d');
+/* move the camera by any distance, in canvas pixels: whole pixels now, the rest is kept for the next move, so slow
+   drags and fast screens go exactly as far as they should in every direction */
+let panRX = 0,
+  panRY = 0,
+  glide = null; // speed (pixels a second) the map keeps after you let go of it
+function panBy(dx, dy) {
+  panRX += dx;
+  panRY += dy;
+  const ix = Math.round(panRX),
+    iy = Math.round(panRY);
+  panRX -= ix;
+  panRY -= iy;
+  if (!ix && !iy) return;
+  camX += ix;
+  camY += iy;
+  clampCam();
+}
+function glideStep(dt) {
+  if (!glide) return;
+  if (ZM || TR || follow || CTRL || ptrs.size) {
+    glide = null;
+    return;
+  }
+  const f = Math.exp(-4.5 * dt);
+  panBy(glide[0] * dt, glide[1] * dt);
+  glide[0] *= f;
+  glide[1] *= f;
+  if (Math.hypot(glide[0], glide[1]) < 12) glide = null;
+}
 function centerOn(x, y, z) {
+  glide = null;
   camX = Math.round(PXw(x, y) * K - VW / 2);
   camY = Math.round((PYw(x, y) - (z === undefined ? hAt(x, y) : z)) * K - VH / 2);
 }
@@ -4568,11 +4816,13 @@ function pickGround(px, py) {
 // the ground under the middle of the screen: in the highlands everything sits hundreds of metres up, so the visible
 // world rectangle is taken around that height rather than around sea level
 let VGZ = 0,
-  vgzC = '';
+  vgzC = [NaN, 0, 0, 0];
 function viewGZ() {
-  const key = camX + '|' + camY + '|' + K + '|' + ROT;
-  if (key === vgzC) return VGZ;
-  vgzC = key;
+  if (camX === vgzC[0] && camY === vgzC[1] && K === vgzC[2] && ROT === vgzC[3]) return VGZ;
+  vgzC[0] = camX;
+  vgzC[1] = camY;
+  vgzC[2] = K;
+  vgzC[3] = ROT;
   try {
     const p = pickGround(VW / 2, VH / 2);
     VGZ = Math.max(0, hAt(p[0], p[1]));
@@ -4720,6 +4970,7 @@ function applyCSS() {
     cv.style.transform = css;
     lastCSS = css;
   }
+  snapPlace();
 }
 function clampCam() {
   if (!C) return;
@@ -4769,13 +5020,22 @@ function rotate(d) {
 function rotA(d) {
   return Math.sign(d) * Math.min(0.6, 0.24 + 0.09 * Math.abs(d));
 }
-const snapC = document.createElement('canvas'),
-  snapX = snapC.getContext('2d');
+/* The picture from before a zoom (or a change of season). It lies over the map as its own canvas, moving exactly with
+   it, while draw() gets the new level ready underneath; when that is complete the picture dissolves. So a zoom never
+   shows the new ground arriving piece by piece. Setting snapValid to false takes it away at once (jumps, turns). */
+const snapC = $('#zo'),
+  snapX = snapC.getContext('2d'),
+  SNAP_FADE = 260;
 let snapValid = false,
   snapCX = 0,
   snapCY = 0,
-  snapK = 1;
+  snapK = 1,
+  snapT0 = 0, // when it was taken
+  snapT1 = 0, // when it began to dissolve, 0 while the new view is not ready
+  snapBack = null; // what was under it at that moment, for the edges it does not reach
 function snapScreen() {
+  // several levels in a row: the first picture stays, it is the only complete one
+  if (snapValid && !snapT1) return;
   snapC.width = VW;
   snapC.height = VH;
   snapX.drawImage(cv, 0, 0);
@@ -4783,6 +5043,39 @@ function snapScreen() {
   snapCX = camX;
   snapCY = camY;
   snapK = K;
+  snapT0 = performance.now();
+  snapT1 = 0;
+  snapBack = null;
+}
+function snapAlpha() {
+  const u = snapT1 ? Math.min(1, (performance.now() - snapT1) / SNAP_FADE) : 0;
+  return 1 - u * u * (3 - 2 * u);
+}
+let snapCSS = '';
+function snapPlace() {
+  if (snapValid && snapT1 && performance.now() - snapT1 >= SNAP_FADE) {
+    snapValid = false;
+    snapBack = null;
+  }
+  if (!snapValid) {
+    if (snapCSS) {
+      snapC.hidden = true;
+      snapCSS = '';
+    }
+    return;
+  }
+  const f = (K / snapK) * ZS.s,
+    x = PX * (ZS.tx + ZS.s * ((snapCX * K) / snapK - camX)),
+    y = PX * (ZS.ty + ZS.s * ((snapCY * K) / snapK - camY)),
+    css = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + (PX * f).toFixed(5) + ')';
+  if (css !== snapCSS) {
+    snapC.style.transform = css;
+    snapCSS = css;
+  }
+  snapC.style.opacity = snapAlpha().toFixed(3);
+  // crisp pixels while they are bigger than the screen's own, smooth once they are smaller
+  snapC.style.imageRendering = PX * f * (window.devicePixelRatio || 1) > 1.2 ? 'pixelated' : 'auto';
+  snapC.hidden = false;
 }
 
 // ---- 11-buildings-draw.js ----
@@ -4792,10 +5085,11 @@ function snapScreen() {
  * Light colour for the time of day (LR/LG/LB) and drawing buildings, including the per-building sprite
  * cache.
  *
- * Functions: C_, N_, wallShade, LITW, FR, perfStep, bsprKey, drawBldC, drawBld, gable, pyramid, harpaFace,
+ * Functions: C_, N_, wallShade, LITW, FR, perfStep, bsprFrame, bsprLive, bsprFresh, bsprMake, drawBldC, bsprWarm,
+ *      drawBld, gable, pyramid, harpaFace,
  *     prism, ngon, area2, drawPerlan, drawVoyager, drawRubble, scaffold, flames, drawTree
  * State and constants: LR, LG, LB, dayL, night, nightK, gameMin, DAY0, DOY0, BAKE, col, DOX, DOY, DK, SXA, SYB,
- *     SYT, VIS, faces, SKS, SKA, BSPR, bsprPx, LOWEND, BSPR_MAX, PERF, perfN, perfS, bsprBudget, FIREC
+ *     SYT, VIS, faces, SKS, SKA, BSPR, bsprPx, LOWEND, BSPR_MAX, PERF, perfN, perfS, bsprBudget, bsprG, FIREC
  */
 
 let LR = 1,
@@ -4873,8 +5167,10 @@ function perfStep(ms) {
   else if (avg < 19 && PERF < (LOWEND ? 0.8 : 1)) PERF = Math.min(LOWEND ? 0.8 : 1, PERF + 0.05);
 }
 let bsprBudget = 0;
-function bsprKey(b, k) {
-  return (
+/* what every sprite depends on besides the building itself; worked out once a frame (see bsprFrame) */
+let bsprG = '';
+function bsprFrame(k) {
+  const g =
     ROT +
     '|' +
     k +
@@ -4893,86 +5189,106 @@ function bsprKey(b, k) {
     '|' +
     SP.leaf +
     '|' +
-    (SP.cover > 0 ? 1 : 0) +
-    '|' +
-    b.hp +
-    '|' +
-    (b.wallC || '') +
-    (b.roofC || '')
-  );
+    (SP.cover > 0 ? 1 : 0);
+  if (g !== bsprG) bsprG = g; // keeps one string object, so comparing it is a pointer check
 }
-function drawBldC(b, k) {
-  if (
-    b.state !== 0 ||
-    b.hide ||
-    b.sp === 2 ||
-    b.fire > 0 ||
-    b.fly ||
-    b.prog < 1 ||
-    (b.isNew && b.prog < 1) ||
-    k < 1
-  ) {
+// buildings that move, burn or are being built are drawn directly, without a sprite
+function bsprLive(b, k) {
+  return b.state !== 0 || b.hide || b.sp === 2 || b.fire > 0 || b.fly || b.prog < 1 || k < 1;
+}
+function bsprFresh(b) {
+  const e = b.spr;
+  return e && e.g === bsprG && e.hp === b.hp && e.wc === b.wallC && e.rc === b.roofC;
+}
+/* draw a building into its own image; null when it is too big for one */
+function bsprMake(b, k) {
+  const old = b.spr;
+  if (old) {
+    bsprPx -= old.px;
+    BSPR.delete(b);
+    b.spr = null;
+  }
+  const top = b.z + b.base + b.h + (b.sp === 1 ? 10 : b.sp === 3 ? 32 : b.spire ? b.spire + 4 : 16);
+  const mnx = b.sMin - 8,
+    mxx = b.sMax + 8,
+    mny = b.dMin - top,
+    mxy = b.dMax - b.z + 5;
+  const ox = Math.floor(mnx * k),
+    oy = Math.floor(mny * k),
+    w = Math.ceil(mxx * k) - ox + 2,
+    h = Math.ceil(mxy * k) - oy + 2;
+  if (w * h > 3e6 || w <= 0 || h <= 0) return null;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  DOX = ox;
+  DOY = oy;
+  DK = k;
+  BAKE = true;
+  drawBld(cv.getContext('2d'), b, 1);
+  const e = (b.spr = {
+    g: bsprG,
+    hp: b.hp,
+    wc: b.wallC,
+    rc: b.roofC,
+    cv,
+    ox,
+    oy,
+    w,
+    h,
+    px: w * h,
+    k,
+    rot: ROT
+  });
+  bsprPx += e.px;
+  BSPR.set(b, e);
+  return e;
+}
+function drawBldC(b, k, c = ctx) {
+  let e = null;
+  if (!bsprLive(b, k)) {
+    e = b.spr;
+    if (!bsprFresh(b)) {
+      // over budget: an older image (slightly different light, or the last zoom level scaled) is fine for a few frames
+      if (!(e && e.rot === ROT && performance.now() > bsprBudget)) e = bsprMake(b, k);
+    }
+  }
+  if (!e) {
     DOX = cx0;
     DOY = cy0;
     DK = k;
-    drawBld(ctx, b, 1);
-    return;
-  }
-  const key = bsprKey(b, k);
-  let e = b.spr;
-  if (!e || e.key !== key) {
-    if (performance.now() > bsprBudget) {
-      if (e && e.k === k && e.rot === ROT) {
-        ctx.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
-        return;
-      }
-      DOX = cx0;
-      DOY = cy0;
-      DK = k;
-      drawBld(ctx, b, 1);
-      return;
-    } // over budget: an older image (slightly different light) is fine for a frame or two
-    if (e) {
-      bsprPx -= e.px;
-      BSPR.delete(b);
-    }
-    const top = b.z + b.base + b.h + (b.sp === 1 ? 10 : b.sp === 3 ? 32 : b.spire ? b.spire + 4 : 16);
-    const mnx = b.sMin - 8,
-      mxx = b.sMax + 8,
-      mny = b.dMin - top,
-      mxy = b.dMax - b.z + 5;
-    const ox = Math.floor(mnx * k),
-      oy = Math.floor(mny * k),
-      w = Math.ceil(mxx * k) - ox + 2,
-      h = Math.ceil(mxy * k) - oy + 2;
-    if (w * h > 3e6 || w <= 0 || h <= 0) {
-      DOX = cx0;
-      DOY = cy0;
-      DK = k;
-      drawBld(ctx, b, 1);
-      return;
-    }
-    const cv = document.createElement('canvas');
-    cv.width = w;
-    cv.height = h;
-    const c = cv.getContext('2d');
-    DOX = ox;
-    DOY = oy;
-    DK = k;
-    BAKE = true;
     drawBld(c, b, 1);
-    e = b.spr = { key, cv, ox, oy, px: w * h, k, rot: ROT };
-    bsprPx += e.px;
+    return;
   }
   BSPR.delete(b);
   BSPR.set(b, e); // most recently used last
-  ctx.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
-  while (bsprPx > BSPR_MAX && BSPR.size) {
+  if (e.k === k) c.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
+  else {
+    const f = k / e.k;
+    c.drawImage(e.cv, Math.round(e.ox * f - cx0), Math.round(e.oy * f - cy0), e.w * f, e.h * f);
+  }
+  while (bsprPx > BSPR_MAX && BSPR.size > 1) {
     const [ob, oe] = BSPR.entries().next().value;
     BSPR.delete(ob);
     bsprPx -= oe.px;
     if (ob.spr === oe) ob.spr = null;
   }
+}
+/* make sprites ahead of time for everything in view, while the turning picture hides the scene: false if some are left */
+function bsprWarm(k, until) {
+  let all = true;
+  bsprFrame(k);
+  const vr = viewRect(30);
+  eachB(BBUCK, vr[0], vr[1], vr[2], vr[3], b => {
+    if (!all || bsprLive(b, k)) return;
+    if (b.rr !== ROT) rotB(b);
+    if (b.sMax * k - cx0 < -5 || b.sMin * k - cx0 > VW + 5) return;
+    if ((b.dMax - b.z) * k - cy0 < -5 || (b.dMin - b.z - b.base - b.h - 30) * k - cy0 > VH + 5) return;
+    if (bsprFresh(b)) return;
+    if (performance.now() > until) all = false;
+    else bsprMake(b, k);
+  });
+  return all;
 }
 function drawBld(c, b, mode) {
   if (b.state === 9 || b.hide) return;
@@ -6104,14 +6420,17 @@ function drawTree(c, i, mode) {
  *
  * Ground colours and the terrain renderer that bakes the ground into cached chunks.
  *
- * Functions: loopOrder, chunkBounds, maxH, fetchF, zcT, hayTh, hayP, surfZ, seaDepth, seaBase, sCol,
+ * Functions: loopOrder, chunkBounds, maxH, fetchF, zcT, surfZ, seaDepth, seaBase, sCol,
  *     sCol0, renderSmooth, renderFine, chunkInF, dAcc, renderDetail, hSmoothF, hSmoothD, treeAt, hillLine,
  *     hillPt, hillBld, hillTree, clipAboveY, clipAboveLine
- * State and constants: RW, RCOL, BLD, GWL, NAT, HU, HV, SR, SG, SB, SM, DRYV, VEG, AT, AH, AC, AB, HILL_V
+ * State and constants: RW, RCOL, BLD, GWL, NAT, SR, SG, SB, SM, DRYV, VEG, AT, AH, AC, AB, HILL_V
  */
 
+/* slope light (0 on flat ground) to brightness: gentle slopes keep all of it, steep ones level off, so a mountain never
+   turns black on one side and glaring on the other */
+const hillShade = s => 1 + (s < 0 ? 0.46 : 0.26) * Math.tanh(s / (s < 0 ? 0.5 : 0.3));
 const HILL_V = 0.3; // how much lighter or darker the ground gets on slopes facing towards or away from the camera
-const RW = [0, 16, 12, 10, 8, 6.5, 4, 5, 1.8, 1.8, 18],
+const RW = [0, 16, 12, 10, 8, 6.5, 4, 5, 1.8, 1.8, 11],
   RCOL = [
     [0, 0, 0],
     [70, 72, 78],
@@ -6123,7 +6442,7 @@ const RW = [0, 16, 12, 10, 8, 6.5, 4, 5, 1.8, 1.8, 18],
     [176, 168, 156],
     [178, 170, 152],
     [160, 150, 136],
-    [80, 140, 176]
+    [62, 116, 144]
   ];
 function loopOrder(i0, i1, j0, j1, fn) {
   // calls fn(outerIsJ, list of cells in depth order) row by row
@@ -6180,7 +6499,7 @@ function maxH(g, i0, j0, i1, j1) {
 }
 /* ================= smooth terrain renderer: per-sample heightfield splatting with a depth buffer ================= */
 const BLD = new Uint8Array(32);
-for (const t of [2, 3, 4, 5, 6, 7, 8, 12, 13, 16, 17, 18, 19, 21]) BLD[t] = 1;
+for (const t of [2, 3, 4, 5, 6, 7, 8, 12, 13, 16, 17, 18, 19, 21, 22]) BLD[t] = 1;
 const GWL = new Float32Array(64);
 for (let i = 0; i < 64; i++) GWL[i] = Math.exp(-(i / 8) / (2 * 0.8 * 0.8));
 const NAT = new Uint8Array(32);
@@ -6195,20 +6514,6 @@ function fetchF(i, j) {
 }
 function zcT(t, h) {
   return t === SEA ? 0 : t === LAKE || t === RIVER ? Math.max(0, h - 0.6) : Math.max(1, h);
-}
-// rural field layout: one orientation per 3 km block
-function hayTh(x, y) {
-  return h32(Math.floor(x / 3000), Math.floor(y / 3000), 81) * Math.PI;
-}
-let HU = 0,
-  HV = 0;
-function hayP(x, y) {
-  const th = hayTh(x, y),
-    c = Math.cos(th),
-    s = Math.sin(th);
-  HU = (x * c + y * s) / 55;
-  HV = (-x * s + y * c) / 150;
-  return h32(Math.floor(HU), Math.floor(HV), 82);
 }
 // bilinear surface height from a cell-z accessor
 function surfZ(x, y, ox, oy, zf) {
@@ -6255,7 +6560,8 @@ function seaBase(x, y, dd) {
   return [38 - 14 * d, 86 - 30 * d, 120 - 30 * d];
 }
 const VEG = new Uint8Array(32);
-for (const t of [2, 3, 4, 5, 7, 12, 13, 19, 21, 11]) VEG[t] = 1;
+for (const t of [2, 3, 4, 5, 7, 12, 13, 21, 11]) VEG[t] = 1;
+const lupBloom = () => curDOY() >= 152 && curDOY() < 200;
 function sCol(t, z, x, y, L) {
   sCol0(t, z, x, y, L);
   if (t === LAKE && (SP.ice || snowAcc > 0.32)) {
@@ -6271,15 +6577,20 @@ function sCol(t, z, x, y, L) {
     SR *= SP.g[0];
     SG *= SP.g[1];
     SB *= SP.g[2];
-    if (SP.lup && (t === SCRUB || (t === GRASS && z < 120)) && !SM) {
-      const lp = vn(x / 11 + 1, y / 11 + 5);
-      if (lp > (t === SCRUB ? 0.52 : 0.78)) {
-        const f =
-          Math.min(1, (lp - (t === SCRUB ? 0.52 : 0.78)) * 6) *
-          (h32(Math.floor(x * 1.5), Math.floor(y * 1.5), 9) > 0.35 ? 1 : 0.4);
-        SR += (116 - SR) * f;
-        SG += (92 - SG) * f;
-        SB += (168 - SB) * f;
+    if (SP.lup && !SM && z < 200 && (t === SCRUB || t === GRASS)) {
+      // lupine grows in dense stands a few hundred metres across, with nothing in between; it flowers June to mid-July
+      const stand = vn(x / 240 + 9, y / 240 + 4) + (t === SCRUB ? 0.06 : 0);
+      if (stand > 0.76) {
+        const lp = vn(x / 12 + 1, y / 12 + 5) + (stand - 0.76) * 2.6;
+        if (lp > 0.62) {
+          const f =
+              Math.min(1, (lp - 0.62) * 5) *
+              (h32(Math.floor(x * 1.5), Math.floor(y * 1.5), 9) > 0.35 ? 0.85 : 0.35),
+            c = lupBloom() ? [112, 96, 164] : [92, 122, 74];
+          SR += (c[0] - SR) * f;
+          SG += (c[1] - SG) * f;
+          SB += (c[2] - SB) * f;
+        }
       }
     }
   }
@@ -6340,14 +6651,25 @@ function sCol0(t, z, x, y, L) {
     }
     case SAND: {
       const s = 0.9 + gr * 0.18;
-      r = 74 * s;
-      g = 72 * s;
-      b = 72 * s;
+      if (x < -75000 && y > -175000 && y < -125000) {
+        // the one coast with pale sand: crushed shells in the south-west of the Westfjords (Rauðasandur, Breiðavík)
+        r = 190 * s;
+        g = 158 * s;
+        b = 112 * s;
+      } else {
+        // black basalt sand, in wide streaks where water has sorted coarse gravel from fine
+        const st = (vn(x / 160 + 4, y / 160) - 0.4) * (SM ? 11 : 24) + Math.min(26, z / 16); // river gravel inland is greyer
+        r = (72 + st) * s;
+        g = (70 + st) * s;
+        b = (70 + st * 0.9) * s;
+      }
       break;
     }
     case ROCK:
     case LAVA: {
-      const m = SM ? 0.36 : vn(x / 3.2 + 5, y / 3.2 + 8) * 0.8 + gr * 0.2;
+      // moss thins out with height: the lava deserts of the interior are bare and nearly black
+      const bare = Math.max(0, Math.min(0.42, (z - 300) / 500)),
+        m = (SM ? 0.5 : vn(x / 3.2 + 5, y / 3.2 + 8) * 0.8 + gr * 0.2) - bare;
       if (m > 0.4) {
         const s = 0.9 + gr * 0.2;
         r = 96 * s;
@@ -6366,34 +6688,16 @@ function sCol0(t, z, x, y, L) {
       break;
     }
     case HAY: {
-      const p = hayP(x, y);
-      if (p > 0.86) {
-        t = GRASS;
-        return sCol0(GRASS, z, x, y, L);
-      }
-      const fu = HU - Math.floor(HU),
-        fv = HV - Math.floor(HV);
-      if (fu < 0.045 || fv < 0.016) {
-        r = 74;
-        g = 98;
-        b = 84;
-        break;
-      }
-      const st = Math.floor((HU * 55) / 3.5) % 2 ? 1.05 : 0.96,
-        s = st * (0.94 + gr * 0.1);
-      if (p < 0.22) {
-        r = 168 * s;
-        g = 162 * s;
-        b = 88 * s;
-      } else if (p < 0.4) {
-        r = 132 * s;
-        g = 160 * s;
-        b = 70 * s;
-      } else {
-        r = 110 * s;
-        g = 150 * s;
-        b = 60 * s;
-      }
+      const f = fieldAt(x, y);
+      if (!f && !PAINTED.has(Math.floor(x / 10) * 1e6 + Math.floor(y / 10))) return sCol0(GRASS, z, x, y, L);
+      // faint swaths along the longest side, from the mower; broader, softer patches where the grass is thicker
+      const c = fieldCol(f),
+        across = f ? (-x * f.uy + y * f.ux) / 9 : x / 9,
+        st = SM ? 1 : (Math.floor(across) & 1 ? 1.022 : 0.985) * (0.97 + vn(x / 38 + 4, y / 38) * 0.06),
+        s = st * (0.965 + gr * 0.06);
+      r = c[0] * s;
+      g = c[1] * s;
+      b = c[2] * s;
       break;
     }
     case GRASS:
@@ -6407,9 +6711,10 @@ function sCol0(t, z, x, y, L) {
       let c;
       if (t === GRASS)
         c = z > 650 ? [146, 138, 120] : z > 420 ? [128, 122, 94] : z > 220 ? [116, 128, 80] : [112, 140, 78];
-      else if (t === HIGH) c = z > 600 ? [134, 126, 110] : [124, 116, 92];
-      else if (t === SCRUB) c = z > 300 ? [112, 104, 76] : [106, 114, 70];
-      else if (t === WET) c = [100, 124, 86];
+      else if (t === HIGH)
+        c = z > 600 ? [132, 123, 111] : [126, 117, 97]; // gravel desert, with moss lower down
+      else if (t === SCRUB) c = z > 300 ? [114, 112, 76] : [109, 127, 73];
+      else if (t === WET) c = [106, 133, 80];
       else if (t === WOOD) c = [66, 98, 60];
       else c = GCOL[t];
       const dry =
@@ -6459,6 +6764,8 @@ function sCol0(t, z, x, y, L) {
   SB = b;
 }
 /* render one 10 m-cell chunk: X0,Y0 = world origin, NW x NH cells; cell(i,j) -> [t,h,cover,bld] via accessor writing into CT */
+// exp(-d² / 1.3) for the shoreline, by d² in steps of 1/64
+const SHW = Float64Array.from({ length: 1200 }, (_, i) => Math.exp(-(i + 0.5) / 64 / 1.3));
 function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
   const B = 4,
     MW = NW + 2 * B,
@@ -6468,7 +6775,8 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
     LZ = new Float32Array(N),
     LC = new Uint8Array(N),
     LB = new Uint8Array(N),
-    LW = new Float32Array(N);
+    LW = new Float32Array(N),
+    WZ = new Float32Array(N).fill(1e9); // the level of water cells, 1e9 on land
   let mh = 0,
     allW = true;
   for (let j = 0; j < MH; j++)
@@ -6482,6 +6790,7 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
       LC[q] = AC;
       LB[q] = AB;
       if (LZ[q] > mh) mh = LZ[q];
+      if (isWaterT(t)) WZ[q] = LZ[q];
       if (!isWaterT(t) && i >= B && j >= B && i < B + NW && j < B + NH) allW = false;
     }
   // landness (for shallow water), gradients for shading
@@ -6498,7 +6807,7 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
       LDRY[q] =
         (vn(cxw / 90 + 3, cyw / 90 + 1) - 0.5) * 0.6 +
         (k < 0.5 ? 0 : (vn(cxw / 27, cyw / 27 + 4) - 0.5) * 0.35);
-      if (!BLD[t] || LB[q] || k < 0.3) continue;
+      if (!BLD[t] || LB[q] || k < 0.1) continue;
       let e = 0;
       for (let dj = -2; dj <= 2 && !e; dj++)
         for (let di = -2; di <= 2; di++) {
@@ -6572,7 +6881,8 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
     sty = (NH * 10) / ny;
   const SZ = new Float32Array(nx * ny),
     SCc = new Uint32Array(nx * ny),
-    SKIP = new Uint8Array(nx * ny);
+    SKIP = new Uint8Array(nx * ny),
+    WTR = new Uint8Array(nx * ny);
   const fF = false,
     inFX = opts.skipF;
   // cells along a shoreline (water next to land, no buildings or piers around) get a smooth, noisy shore instead of 10 m steps
@@ -6631,7 +6941,7 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
               if (a2 < 0 || b2 < 0 || a2 >= MW || b2 >= MH) continue;
               const ddx = a2 + 0.5 - pxs,
                 ddy = b2 + 0.5 - pys,
-                w = Math.exp(-(ddx * ddx + ddy * ddy) / 1.3);
+                w = SHW[((ddx * ddx + ddy * ddy) * 64) | 0];
               mw += w;
               if (isWaterT(LT[a2 + b2 * MW])) m += w;
             }
@@ -6695,12 +7005,17 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
       else z = LZ[q] * w00 + LZ[q + 1] * w10 + LZ[q + MW] * w01 + LZ[q + MW + 1] * w11;
       if (water) {
         // flat water at the level of the nearest water cell
-        let wl = 1e9;
-        for (const qq of [q0, q, q + 1, q + MW, q + MW + 1]) if (isWaterT(LT[qq]) && LZ[qq] < wl) wl = LZ[qq];
+        let wl = WZ[q0];
+        if (WZ[q] < wl) wl = WZ[q];
+        if (WZ[q + 1] < wl) wl = WZ[q + 1];
+        if (WZ[q + MW] < wl) wl = WZ[q + MW];
+        if (WZ[q + MW + 1] < wl) wl = WZ[q + MW + 1];
         z = wl < 1e9 ? wl : z;
       } else {
-        let wl = 1e9;
-        for (const qq of [q, q + 1, q + MW, q + MW + 1]) if (isWaterT(LT[qq]) && LZ[qq] < wl) wl = LZ[qq];
+        let wl = WZ[q];
+        if (WZ[q + 1] < wl) wl = WZ[q + 1];
+        if (WZ[q + MW] < wl) wl = WZ[q + MW];
+        if (WZ[q + MW + 1] < wl) wl = WZ[q + MW + 1];
         if (wl < 1e9 && z < wl + 0.35) z = wl + 0.35;
       }
       const Ls = LW[q] * w00 + LW[q + 1] * w10 + LW[q + MW] * w01 + LW[q + MW + 1] * w11;
@@ -6751,24 +7066,17 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
           let ar = 0,
             ag = 0,
             ab = 0;
-          for (const [tt, ww] of [
-            [ts0, w0],
-            [ts1, w1],
-            [ts2, w2]
-          ]) {
+          let s2 = 0;
+          for (let n3 = 0; n3 < 3; n3++) {
+            const tt = n3 === 0 ? ts0 : n3 === 1 ? ts1 : ts2,
+              ww = n3 === 0 ? w0 : n3 === 1 ? w1 : w2;
             if (tt < 0 || ww / sw < 0.03) continue;
             sCol(tt, z, x, y, Ls);
             ar += SR * ww;
             ag += SG * ww;
             ab += SB * ww;
+            s2 += ww;
           }
-          let s2 = 0;
-          for (const [tt, ww] of [
-            [ts0, w0],
-            [ts1, w1],
-            [ts2, w2]
-          ])
-            if (tt >= 0 && ww / sw >= 0.03) s2 += ww;
           SR = ar / s2;
           SG = ag / s2;
           SB = ab / s2;
@@ -6783,17 +7091,18 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
         // light from the left of the screen, and (so hills also read when they rise towards or away from the
         // camera) slopes that face the camera are lighter and those that face away darker
         const gv = (dzx * SYx + dzy * SYy) * 1.4142; // rise per metre towards the viewer
-        sh =
-          1 +
+        sh = hillShade(
           Math.max(-0.45, Math.min(0.45, (dzx * SXx + dzy * SXy) * 0.7071 * 3.6)) -
-          Math.max(-HILL_V, Math.min(HILL_V, gv * 2.4)) -
-          Math.min(0.12, Math.hypot(dzx, dzy) * 0.35);
+            Math.max(-HILL_V, Math.min(HILL_V, gv * 2.4)) -
+            Math.min(0.12, Math.hypot(dzx, dzy) * 0.35)
+        );
         sh *= 0.93 + 0.14 * Math.min(1, Math.max(0, z) / 110);
       }
       const r = Math.min(255, SR * sh) | 0,
         g = Math.min(255, SG * sh) | 0,
         bl = Math.min(255, SB * sh) | 0;
       SZ[si] = z;
+      WTR[si] = water ? 1 : 0;
       SCc[si] = (255 << 24) | (bl << 16) | (g << 8) | r;
     }
   }
@@ -6822,13 +7131,14 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
       // extend down to the nearer neighbour's screen row to close gaps on slopes and cliffs
       let ext = 0,
         cliff = 0;
+      const wtr = WTR[si];
       if (sa) {
         const aa = a + sa;
         if (aa >= 0 && aa < nx) {
           const zn = SZ[aa + b * nx];
           const d = (SYx * sa * stx - (zn - z)) * k - ph;
           if (d > ext) ext = d;
-          if (z - zn > stx * 0.9) cliff = 1;
+          if (z - zn > stx * 0.9 && (!wtr || z - zn > 4.5)) cliff = Math.max(cliff, (z - zn) / stx);
         }
       }
       if (sb) {
@@ -6837,20 +7147,26 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
           const zn = SZ[a + bb2 * nx];
           const d = (SYy * sb * sty - (zn - z)) * k - ph;
           if (d > ext) ext = d;
-          if (z - zn > sty * 0.9) cliff = 1;
+          if (z - zn > sty * 0.9 && (!wtr || z - zn > 4.5)) cliff = Math.max(cliff, (z - zn) / sty);
         }
       }
       const x0 = Math.round(sx - pw * 0.5),
         y0 = Math.round(sy - ph * 0.5),
         x1 = Math.min(w, x0 + pw),
-        y1b = Math.min(h, y0 + ph),
-        y1 = Math.min(h, y0 + ph + Math.ceil(Math.min(ext, 60 * k)));
-      const cd = cliff
-        ? (255 << 24) |
-          (((((col >> 16) & 255) * 0.62) | 0) << 16) |
-          (((((col >> 8) & 255) * 0.6) | 0) << 8) |
-          (((col & 255) * 0.6) | 0)
-        : col;
+        y1b = cliff > 1.3 ? y0 : Math.min(h, y0 + ph), // a real cliff is rock all over, not rock between rows of grass
+        y1 = Math.min(h, y0 + ph + Math.ceil(Math.min(ext, 320 * k)));
+      // upright streaks: the columns and cracks of basalt
+      const cs = cliff ? 0.8 + 0.4 * vn((x - y) / 5 + 7, (x + y) / 23 + 2) : 1;
+      const cd =
+        cliff && wtr
+          ? (255 << 24) | (((226 + 20 * cs) | 0) << 16) | (((214 + 24 * cs) | 0) << 8) | ((190 + 34 * cs) | 0)
+          : cliff
+            ? (255 << 24) |
+              // a rock face: dark basalt with a little of the colour of the ground above
+              ((((((col >> 16) & 255) * 0.26 + 40) * cs) | 0) << 16) |
+              ((((((col >> 8) & 255) * 0.26 + 42) * cs) | 0) << 8) |
+              ((((col & 255) * 0.26 + 44) * cs) | 0)
+            : col;
       for (let yy = Math.max(0, y0); yy < y1; yy++) {
         const o = yy * w,
           cc = yy < y1b ? col : cd;
@@ -6875,6 +7191,7 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
     f ? c.moveTo(px, py) : c.lineTo(px, py);
   };
   drawAreasGround(c, k, X0, Y0, X0 + NW * 10, Y0 + NH * 10, ox, oy);
+  drawDitches(c, k, X0, Y0, X0 + NW * 10, Y0 + NH * 10, ox, oy);
   drawRoads(c, k, X0, Y0, X0 + NW * 10, Y0 + NH * 10, ox, oy, !opts.detail);
   // user-edited ground covers roads: redraw those cells from the terrain image
   let anyC = false;
@@ -6928,7 +7245,7 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
             ? 2
             : tt === SCRUB && h32(gx, gy, 40) < 0.12
               ? 1
-              : tt === GRASS && h32(gx, gy, 41) < 0.006
+              : tt === GRASS && h32(gx, gy, 41) < 0.0012
                 ? 1
                 : 0;
         for (let q2 = 0; q2 < nt; q2++) {
@@ -6952,13 +7269,16 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
             Math.round((PYw(px, py) - z) * k - oy),
             k,
             tt === WOOD && h32(gx, gy, 47 + q2) < 0.55 ? 0 : 1,
-            h32(gx, gy, 48 + q2)
+            h32(gx, gy, 48 + q2) * 0.77 // birch: rowans are planted in towns
           );
         }
-        if (tt === HAY && k >= 0.6 && h32(gx, gy, 50) < 0.035) {
+        if (tt === HAY && k >= 0.6 && h32(gx, gy, 50) < 0.022) {
           const px = X0 + (ii + 0.5) * 10,
-            py = Y0 + (jj + 0.5) * 10;
-          if (hayP(px, py) <= 0.86) {
+            py = Y0 + (jj + 0.5) * 10,
+            fd = fieldAt(px, py);
+          // round bales, only on fields that have been mown, in white, pale green or black plastic
+          if (fd && hayMown(fd)) {
+            const wrap = fd.r < 0.6 ? [232, 234, 228] : fd.r < 0.85 ? [168, 196, 160] : [54, 56, 58];
             const z = LZ[q];
             const sx2 = Math.round(PXw(px, py) * k - ox),
               sy2 = Math.round((PYw(px, py) - z) * k - oy),
@@ -6971,11 +7291,11 @@ function renderSmooth(k, X0, Y0, NW, NH, acc, opts) {
               bw * 2 + Math.max(1, Math.round(k * 0.5)),
               Math.max(1, Math.round(k * 0.4))
             );
-            c.fillStyle = N_([224, 226, 220], 1);
+            c.fillStyle = N_(wrap, 0.94);
             c.fillRect(sx2 - bw, sy2 - bh, bw * 2, bh);
-            c.fillStyle = N_([250, 250, 246], 1);
+            c.fillStyle = N_(wrap, 1.06);
             c.fillRect(sx2 - bw, sy2 - bh, bw * 2, Math.max(1, bh >> 2));
-            c.fillStyle = N_([190, 192, 188], 1);
+            c.fillStyle = N_(wrap, 0.8);
             c.fillRect(sx2 + bw - Math.max(1, bw >> 1), sy2 - bh, Math.max(1, bw >> 1), bh);
           }
         }
@@ -7278,6 +7598,253 @@ function clipAboveLine(c, pts, k, cx, cy) {
   c.clip();
 }
 
+// ---- 12b-fields.js ----
+/**
+ * Fields and ditches
+ *
+ * The real hayfields and drainage ditches of Iceland from OpenStreetMap (fields.txt): where they are on the ground,
+ * their colours through the year, and how they look from close by and from far away.
+ *
+ * Functions: fetchFields, initFields, fieldAt, fieldIn, eachField, stampFields, hayPhase, fieldCol, drawFieldsFar,
+ *     drawDitches
+ * State and constants: FIELDS, FGRID, FGS, DITCHES, DGRID, HAYCUT, PAINTED
+ */
+
+/* A tún is a hayfield, not a ploughed one. It is fertilised, so from late May it is a much stronger green than the
+   olive-brown land around it. It is mown from late June, lies pale with its bales for a few weeks, and greens again.
+   Fields follow the land and the ditches, never a grid. */
+let FIELDS = [], // {P: outer ring [x, y, …], H: holes, x0, y0, x1, y1, r: 0..1 for its own shade, ux, uy: along its longest side}
+  DITCHES = [], // [x, y, …]
+  FLAST = null;
+const FGS = 250, // metres in a square of the two indexes below
+  FGRID = new Map(),
+  DGRID = new Map(),
+  PAINTED = new Set(); // 10 m cells made into hayfield with the terrain tool, where there is no field on the map
+const fkey = (i, j) => i * 100003 + j;
+
+async function fetchFields() {
+  try {
+    const r = await dl('fields.txt');
+    if (!r.ok) return null;
+    const u = unb64(await r.text());
+    return JSON.parse(
+      await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+    );
+  } catch (e) {
+    console.warn('fields', e);
+    return null;
+  }
+}
+function initFields(d) {
+  if (!d) return;
+  const undelta = a => {
+    const o = new Float32Array(a.length);
+    let x = 0,
+      y = 0;
+    for (let i = 0; i < a.length; i += 2) {
+      o[i] = x += a[i];
+      o[i + 1] = y += a[i + 1];
+    }
+    return o;
+  };
+  const put = (m, x0, y0, x1, y1, v) => {
+    for (let j = Math.floor(y0 / FGS); j <= Math.floor(y1 / FGS); j++)
+      for (let i = Math.floor(x0 / FGS); i <= Math.floor(x1 / FGS); i++) {
+        const k = fkey(i, j),
+          a = m.get(k);
+        if (a) a.push(v);
+        else m.set(k, [v]);
+      }
+  };
+  d.f.forEach((rings, id) => {
+    const P = undelta(rings[0]),
+      f = { P, H: rings.slice(1).map(undelta), x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, r: h32(id, 3, 82) };
+    let best = 0;
+    for (let i = 0; i < P.length; i += 2) {
+      const x = P[i],
+        y = P[i + 1],
+        j = (i + 2) % P.length,
+        dx = P[j] - x,
+        dy = P[j + 1] - y,
+        L = Math.hypot(dx, dy);
+      if (x < f.x0) f.x0 = x;
+      if (x > f.x1) f.x1 = x;
+      if (y < f.y0) f.y0 = y;
+      if (y > f.y1) f.y1 = y;
+      if (L > best) {
+        best = L;
+        f.ux = dx / L;
+        f.uy = dy / L;
+      }
+    }
+    FIELDS.push(f);
+    put(FGRID, f.x0, f.y0, f.x1, f.y1, f);
+  });
+  for (const q of d.d) {
+    const P = undelta(q);
+    DITCHES.push(P);
+    const id = DITCHES.length - 1;
+    for (let i = 0; i + 3 < P.length; i += 2)
+      put(
+        DGRID,
+        Math.min(P[i], P[i + 2]),
+        Math.min(P[i + 1], P[i + 3]),
+        Math.max(P[i], P[i + 2]),
+        Math.max(P[i + 1], P[i + 3]),
+        id * 4096 + i / 2
+      );
+  }
+  // the capital's own 10 m grid is ready-made, so its fields are put in here; everywhere else genTile does it
+  stampFields(F.GT, F.OX, F.OY, F.W, F.H);
+}
+function fieldIn(f, x, y) {
+  if (x < f.x0 || x > f.x1 || y < f.y0 || y > f.y1 || !pip(f.P, x, y)) return false;
+  for (const h of f.H) if (pip(h, x, y)) return false;
+  return true;
+}
+/* the field at a point, or null */
+function fieldAt(x, y) {
+  if (FLAST && fieldIn(FLAST, x, y)) return FLAST;
+  const a = FGRID.get(fkey(Math.floor(x / FGS), Math.floor(y / FGS)));
+  if (a) for (const f of a) if (f !== FLAST && fieldIn(f, x, y)) return (FLAST = f);
+  return null;
+}
+function eachField(x0, y0, x1, y1, fn) {
+  if (((x1 - x0) * (y1 - y0)) / FGS / FGS > FIELDS.length * 2) {
+    for (const f of FIELDS) if (f.x1 >= x0 && f.x0 <= x1 && f.y1 >= y0 && f.y0 <= y1) fn(f);
+    return;
+  }
+  const seen = new Set();
+  for (let j = Math.floor(y0 / FGS); j <= Math.floor(y1 / FGS); j++)
+    for (let i = Math.floor(x0 / FGS); i <= Math.floor(x1 / FGS); i++)
+      for (const f of FGRID.get(fkey(i, j)) || [])
+        if (!seen.has(f)) {
+          seen.add(f);
+          if (f.x1 >= x0 && f.x0 <= x1 && f.y1 >= y0 && f.y0 <= y1) fn(f);
+        }
+}
+/* turn the grassy 10 m cells a field touches into HAY; the exact edge is then found for every pixel with fieldAt */
+function stampFields(GT, ox, oy, W, H) {
+  eachField(ox, oy, ox + W * 10, oy + H * 10, f => {
+    const a0 = Math.max(0, Math.floor((f.x0 - ox) / 10)),
+      a1 = Math.min(W - 1, Math.floor((f.x1 - ox) / 10)),
+      b0 = Math.max(0, Math.floor((f.y0 - oy) / 10)),
+      b1 = Math.min(H - 1, Math.floor((f.y1 - oy) / 10));
+    for (let b = b0; b <= b1; b++)
+      for (let a = a0; a <= a1; a++) {
+        const i = a + b * W,
+          t = GT[i];
+        if (t !== GRASS && t !== WET && t !== SCRUB && t !== HIGH && t !== ROCK) continue;
+        const x = ox + a * 10,
+          y = oy + b * 10;
+        if (
+          fieldIn(f, x + 5, y + 5) ||
+          fieldIn(f, x + 1, y + 1) ||
+          fieldIn(f, x + 9, y + 1) ||
+          fieldIn(f, x + 1, y + 9) ||
+          fieldIn(f, x + 9, y + 9)
+        )
+          GT[i] = HAY;
+      }
+  });
+}
+/* where the hay year is: 0 growing, 1 first fields mown (from about 25 June), 2 high summer, 3 after the last bales */
+function hayPhase() {
+  const d = curDOY();
+  return d < 175 || d >= 319 ? 0 : d < 196 ? 1 : d < 258 ? 2 : 3;
+}
+const HAYCUT = [0, 0.3, 0.6, 0];
+const hayMown = f => f.r * 7.3 - Math.floor(f.r * 7.3) < HAYCUT[hayPhase()];
+/* a field's colour before the season's own tint (SP.g) */
+function fieldCol(f) {
+  const r = f ? f.r : 0.5;
+  if (f && hayMown(f)) return [150 + r * 16, 152 + r * 8, 88];
+  if (SP.leaf === 3) return [128 + r * 16, 134 + r * 8, 66];
+  if (SP.leaf === 1) return [104 + r * 20, 142 + r * 8, 70];
+  return [96 + r * 20, 145 + r * 9, 60 + r * 8];
+}
+/* fields as flat shapes, for the levels where the ground is made from the 300 m grid */
+function drawFieldsFar(c, k, x0, y0, x1, y1, ox, oy) {
+  if (k < 0.004 || !FIELDS.length || SP.cover > 0) return;
+  const sets = new Map();
+  eachField(x0, y0, x1, y1, f => {
+    if ((f.x1 - f.x0) * k < 0.8) return;
+    const q = fieldCol(f).map(v => Math.round(v / 8) * 8),
+      key = q.join();
+    if (!sets.has(key)) sets.set(key, [q, []]);
+    sets.get(key)[1].push(f);
+  });
+  c.save();
+  c.globalAlpha = 0.72;
+  for (const [q, fs] of sets.values()) {
+    c.beginPath();
+    for (const f of fs) {
+      const P = f.P,
+        n = P.length;
+      let lx = 1e9,
+        ly = 1e9;
+      for (let i = 0; i < n; i += 2) {
+        const sx = PXw(P[i], P[i + 1]) * k - ox,
+          sy = (PYw(P[i], P[i + 1]) - hC(P[i], P[i + 1])) * k - oy;
+        if (i && i + 2 < n && Math.abs(sx - lx) + Math.abs(sy - ly) < 0.8) continue;
+        i ? c.lineTo(sx, sy) : c.moveTo(sx, sy);
+        lx = sx;
+        ly = sy;
+      }
+      c.closePath();
+    }
+    c.fillStyle = N_([q[0] * SP.g[0], q[1] * SP.g[1], q[2] * SP.g[2]], 1);
+    c.fill();
+  }
+  c.restore();
+}
+/* drainage ditches: two or three metres of dark bank with a line of water at the bottom */
+function drawDitches(c, k, x0, y0, x1, y1, ox, oy) {
+  if (k < 0.06 || !DITCHES.length) return;
+  const seen = new Set();
+  c.save();
+  c.lineCap = c.lineJoin = 'round';
+  c.beginPath();
+  for (let j = Math.floor((y0 - 20) / FGS); j <= Math.floor((y1 + 20) / FGS); j++)
+    for (let i = Math.floor((x0 - 20) / FGS); i <= Math.floor((x1 + 20) / FGS); i++)
+      for (const v of DGRID.get(fkey(i, j)) || []) {
+        if (seen.has(v)) continue;
+        seen.add(v);
+        const P = DITCHES[Math.floor(v / 4096)],
+          q = (v % 4096) * 2;
+        if (
+          Math.max(P[q], P[q + 2]) < x0 - 20 ||
+          Math.min(P[q], P[q + 2]) > x1 + 20 ||
+          Math.max(P[q + 1], P[q + 3]) < y0 - 20 ||
+          Math.min(P[q + 1], P[q + 3]) > y1 + 20
+        )
+          continue;
+        // in short steps, so that the line follows the ground
+        const n = Math.max(1, Math.ceil(Math.hypot(P[q + 2] - P[q], P[q + 3] - P[q + 1]) / 30));
+        for (let s = 0; s <= n; s++) {
+          const x = P[q] + ((P[q + 2] - P[q]) * s) / n,
+            y = P[q + 1] + ((P[q + 3] - P[q + 1]) * s) / n,
+            sx = PXw(x, y) * k - ox,
+            sy = (PYw(x, y) - hAt(x, y)) * k - oy;
+          s ? c.lineTo(sx, sy) : c.moveTo(sx, sy);
+        }
+      }
+  if (seen.size) {
+    const snow = SP.cover > 0;
+    c.globalAlpha = k < 0.3 ? 0.5 : 0.85;
+    c.strokeStyle = N_(snow ? [150, 158, 166] : [74, 88, 52], 1);
+    c.lineWidth = Math.max(1, k * 3);
+    c.stroke();
+    if (k >= 0.9) {
+      c.globalAlpha = 0.9;
+      c.strokeStyle = N_(snow ? [176, 196, 210] : [58, 82, 88], 1);
+      c.lineWidth = Math.max(1, k * 1.1);
+      c.stroke();
+    }
+  }
+  c.restore();
+}
+
 // ---- 13-roads.js ----
 /**
  * Roads
@@ -7286,7 +7853,7 @@ function clipAboveLine(c, pts, k, cx, cy) {
  *
  * Functions: fetchRoadX, applyRoadX, roadxIndices, deckAt, sigPhase, drawRoadMarks, drawBarriers,
  *     drawDecks, junc, RWW, laneOffs, drawRails, drawPortal, drawSignals, drawRoads, liveDecks, eachB2,
- *     cellInF, landTAt, cAt, renderCoarseSmooth, chunkContents, renderBld, lodBld, getChunk, putChunk,
+ *     cellInF, landTAt, cAt, renderCoarseSmooth, chunkContents, renderBld, renderTowns, polyArea, lodBld, getChunk, putChunk,
  *     dropKey, dirtyCell, dirtyWorld, dirtyB
  * State and constants: NDEGD, NDZ, NTUN, NRB, RPTS, RBARS, SIGN, RPB, BARB, RDM, RXRAW, CACHE, cachePx,
  *     CACHE_MAX, frameNo, RS, ckey
@@ -7305,7 +7872,7 @@ let NDEGD = null,
   RXRAW = null;
 async function fetchRoadX() {
   try {
-    const r = await fetch('roadx.txt');
+    const r = await dl('roadx.txt');
     if (!r.ok) return;
     const b = atob((await r.text()).trim());
     const u = new Uint8Array(b.length);
@@ -7993,15 +8560,128 @@ function drawSignals() {
   });
 }
 
+/* Roads and rivers from far away (k < 0.03), where only the main roads show and most road segments are smaller than
+   a pixel: whole ways are culled by their bounding box and drawn as one thinned-out line per class. */
+let FARW = null,
+  FARZ = null;
+function farWays() {
+  FARW = { 1: [], 2: [], 3: [], 10: [] };
+  FARZ = new Float32Array(NODE_N).fill(NaN);
+  for (const wy of WAYS) {
+    const L = FARW[wy.cl];
+    if (!L) continue;
+    let a = Infinity,
+      b = Infinity,
+      c = -Infinity,
+      d = -Infinity;
+    for (const n of wy.nodes) {
+      const x = NX[n],
+        y = NY[n];
+      if (x < a) a = x;
+      if (x > c) c = x;
+      if (y < b) b = y;
+      if (y > d) d = y;
+    }
+    L.push({ wy, a, b, c, d });
+  }
+}
+/* rivers that are mapped as an area are already part of the ground: their centre line is only drawn where the water is
+   too narrow for that. Remembered for each segment: 1 drawn, 2 hidden */
+function riverHid(wy, j) {
+  if (!MASKO) return false;
+  if (!wy.hid) wy.hid = new Uint8Array(wy.nodes.length);
+  if (!wy.hid[j]) {
+    const a = wy.nodes[j],
+      b = wy.nodes[j + 1],
+      wet = (x, y) =>
+        inF(x, y)
+          ? isWaterT(F.GT[cellAt(x, y)])
+          : clsFast(Math.floor((x - C.OX) / DCS), Math.floor((y - C.OY) / DCS)) % 3 !== 0;
+    // the line and the area were often traced from different pictures: water within 14 m counts
+    const L = Math.hypot(NX[b] - NX[a], NY[b] - NY[a]) || 1,
+      nx = (-(NY[b] - NY[a]) / L) * 14,
+      ny = ((NX[b] - NX[a]) / L) * 14;
+    let n = 0;
+    for (let q = 0; q < 5; q++) {
+      const x = NX[a] + ((NX[b] - NX[a]) * q) / 4,
+        y = NY[a] + ((NY[b] - NY[a]) * q) / 4;
+      if (wet(x, y) || wet(x + nx, y + ny) || wet(x - nx, y - ny)) n++;
+    }
+    wy.hid[j] = n >= 4 ? 2 : 1;
+  }
+  return wy.hid[j] === 2;
+}
+function drawRoadsFar(c, k, x0, y0, x1, y1, ox, oy, minCl, fineOnly) {
+  if (!FARW) farWays();
+  x0 -= 40;
+  y0 -= 40;
+  x1 += 40;
+  y1 += 40;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  for (const cl of [10, 3, 2, 1]) {
+    const river = cl === 10;
+    if (river ? k < 0.0019 || fineOnly : cl > minCl) continue;
+    c.beginPath();
+    for (const w of FARW[cl]) {
+      if (w.c < x0 || w.a > x1 || w.d < y0 || w.b > y1) continue;
+      const ns = w.wy.nodes;
+      let pen = false, // is the line already at the previous node?
+        lx = 0,
+        ly = 0;
+      for (let j = 0; j + 1 < ns.length; j++) {
+        const a = ns[j],
+          b = ns[j + 1],
+          ax = NX[a],
+          ay = NY[a],
+          bx = NX[b],
+          by = NY[b];
+        if (
+          (ax < x0 && bx < x0) ||
+          (ax > x1 && bx > x1) ||
+          (ay < y0 && by < y0) ||
+          (ay > y1 && by > y1) ||
+          (river ? riverHid(w.wy, j) : NDZ && (NTUN[a] || NTUN[b]))
+        ) {
+          pen = false;
+          continue;
+        }
+        if (!pen) {
+          const z = (FARZ[a] = FARZ[a] === FARZ[a] ? FARZ[a] : hAt(ax, ay));
+          lx = PXw(ax, ay) * k - ox;
+          ly = (PYw(ax, ay) - z) * k - oy;
+          c.moveTo(lx, ly);
+          pen = true;
+        }
+        const z = (FARZ[b] = FARZ[b] === FARZ[b] ? FARZ[b] : hAt(bx, by)),
+          sx = PXw(bx, by) * k - ox,
+          sy = (PYw(bx, by) - z) * k - oy;
+        if (j + 2 < ns.length && Math.abs(sx - lx) + Math.abs(sy - ly) < 1.2) continue;
+        c.lineTo(sx, sy);
+        lx = sx;
+        ly = sy;
+      }
+    }
+    c.lineWidth = Math.max(1, RW[cl] * k * (river ? Math.max(1, 0.012 / k) : 1));
+    c.strokeStyle = N_(river ? [78, 116, 138] : [110, 100, 90], 1);
+    c.globalAlpha = river ? Math.max(0.45, Math.min(0.9, 0.35 + k * 30)) : 1;
+    c.stroke();
+    c.globalAlpha = 1;
+  }
+}
 function drawRoads(c, k, x0, y0, x1, y1, ox, oy, fineOnly) {
   const minCl =
     k < 0.004 ? 1 : k < 0.01 ? 2 : k < 0.03 ? 3 : k < 0.06 ? 4 : k < 0.12 ? 5 : k < 0.2 ? 5 : k < 0.4 ? 6 : 9;
+  if (k < 0.03) {
+    drawRoadsFar(c, k, x0, y0, x1, y1, ox, oy, minCl, fineOnly);
+    return;
+  }
   const live = k >= DIRECT;
   const segs = new Map();
   eachB2(SBUCK, x0 - 40, y0 - 40, x1 + 40, y1 + 40, (w, j) => {
     const wy = WAYS[w];
     if (wy.cl === 10) {
-      if (k < 0.0019 || fineOnly) return;
+      if (k < 0.0019 || fineOnly || riverHid(wy, j)) return;
     } else if (wy.cl > minCl) return;
     let s = segs.get(w);
     if (!s) {
@@ -8064,10 +8744,10 @@ function drawRoads(c, k, x0, y0, x1, y1, ox, oy, fineOnly) {
         const G = fs.g,
           up = fs.up,
           dn = up === a ? b : a,
-          lx = fs.cx - G.dx * 10,
-          ly = fs.cy - G.dy * 10,
-          bx = fs.cx + G.dx * 10,
-          by = fs.cy + G.dy * 10;
+          lx = fs.cx - G.dx * 9,
+          ly = fs.cy - G.dy * 9,
+          bx = fs.cx + G.dx * 12,
+          by = fs.cy + G.dy * 12;
         P(NX[up], NY[up], zN(up), 1);
         P(lx, ly, hAt(lx, ly) + 0.15);
         P(bx, by, hAt(bx, by) + 0.15, 1);
@@ -8208,27 +8888,7 @@ function cellInF(i, j) {
 }
 
 /* mid/far zoom: same splat renderer over the 300 m grid, with 10 m coast/lake/glacier masks and the same warped land cover as the 10 m tiles */
-function landTAt(x, y, h) {
-  let t = coarseLandT(
-    x + (vn(x / 210 + 31, y / 210) - 0.5) * 280,
-    y + (vn(x / 210, y / 210 + 57) - 0.5) * 280
-  );
-  if (t < 0) t = coarseLandT(x, y);
-  if (t < 0) t = GRASS;
-  const pn = vn(x / 55 + 7, y / 55 + 3);
-  if (t === GRASS) {
-    if (h < 140 && pn < 0.2 && HI_R < 25) t = WET;
-    else if (pn > 0.78) t = SCRUB;
-    else if (h > 380 && pn < 0.45) t = HIGH;
-  } else if (t === HIGH) {
-    if (pn < 0.13) t = SAND;
-    else if (pn > 0.86) t = ROCK;
-    else if (h < 260 && pn > 0.62) t = GRASS;
-  } else if (t === ROCK) {
-    if (pn > 0.8) t = HIGH;
-  }
-  return t;
-}
+const landTAt = (x, y, h) => groundT(x, y, h);
 function cAt(i, j) {
   if (i < 0) i = 0;
   if (j < 0) j = 0;
@@ -8295,7 +8955,7 @@ function renderCoarseSmooth(L, cx, cy) {
       const gi = Math.floor((x - C.OX) / 10),
         gj = Math.floor((y - C.OY) / 10);
       let cl;
-      if (stx > 60) {
+      if (stx > 240) {
         const tc = C.GT[cAt(Math.floor((x - C.OX) / 300), Math.floor((y - C.OY) / 300))];
         cl = tc === SEA ? 1 : tc === LAKE ? 2 : tc === GLACIER ? 3 : 0;
       } else cl = clsFast(gi, gj);
@@ -8334,7 +8994,7 @@ function renderCoarseSmooth(L, cx, cy) {
       }
       SZ[si] = Math.max(1, hh);
       let lt = landTAt(x, y, hh);
-      if (stx > 60 && (lt === SAND || lt === WET)) lt = GRASS;
+      if (stx > 60 && lt === WET) lt = GRASS;
       ST[si] = lt;
     }
   }
@@ -8488,6 +9148,8 @@ function renderCoarseSmooth(L, cx, cy) {
   DOY = oy;
   DK = k;
   BAKE = false;
+  drawFieldsFar(c, k, X0, Y0, X0 + Wm, Y0 + Hm, ox, oy);
+  drawDitches(c, k, X0, Y0, X0 + Wm, Y0 + Hm, ox, oy);
   drawRoads(c, k, X0, Y0, X0 + Wm, Y0 + Hm, ox, oy);
   BAKE = true;
   return { cv: cvs, ox, oy, w, h };
@@ -8515,6 +9177,7 @@ function chunkContents(L, cx, cy) {
 function renderBld(L, cx, cy, lights) {
   const k = LEVELS[L],
     cc = chunkContents(L, cx, cy);
+  if (k < TOWNK) return renderTowns(cc.bs, k, lights);
   for (const b of cc.bs) if (b.rr !== ROT) rotB(b);
   if (!cc.bs.length && !cc.ts.length) return { empty: 1 };
   let mnx = 1e12,
@@ -8585,6 +9248,103 @@ function renderBld(L, cx, cy, lights) {
   BAKE = true;
   return { cv: cvs, ox, oy, w: cvs.width, h: cvs.height };
 }
+/* Towns from far away. Every house adds its floor area and roof colour to the pixel it stands in, so a pixel shows how
+   built-up that spot is: a city has its true shape and a lone farm is only a faint dot. With `lights`, their lit windows
+   and a soft glow round them instead. */
+function renderTowns(bs, k, lights) {
+  const pts = [];
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
+  for (const b of bs) {
+    if (b.hide) continue;
+    const x = Math.round(PXw(b.cx, b.cy) * k),
+      y = Math.round((PYw(b.cx, b.cy) - b.z) * k);
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+    pts.push(x, y, b);
+  }
+  const P = lights ? 6 : 0, // room for the glow
+    ox = x0 - P,
+    oy = y0 - P,
+    w = x1 - x0 + 1 + 2 * P,
+    h = y1 - y0 + 1 + 2 * P;
+  if (!pts.length || w > 4096 || h > 4096) return { empty: 1 };
+  const N = w * h,
+    A = new Float32Array(N),
+    R_ = new Float32Array(N),
+    G_ = new Float32Array(N),
+    B_ = new Float32Array(N);
+  for (let q = 0; q < pts.length; q += 3) {
+    const b = pts[q + 2],
+      i = pts[q] - ox + (pts[q + 1] - oy) * w,
+      a = polyArea(b.poly),
+      c = b.state === 2 ? [128, 116, 104] : b.kind <= 1 ? b.roofC : b.wallC;
+    A[i] += a;
+    R_[i] += c[0] * a;
+    G_[i] += c[1] * a;
+    B_[i] += c[2] * a;
+  }
+  // square metres of ground in a pixel; houses count for more than their floor, since yards and streets go with them
+  const px = 1 / (k * k * Math.abs(SXx * SYy - SXy * SYx)),
+    // and more the further out, or small towns would fade away
+    gain = ((lights ? 2 : 7) * Math.max(1, Math.min(5, Math.pow(0.015 / k, 0.8)))) / px,
+    snow = SP.cover > 0 ? 0.4 : Math.min(0.4, snowAcc);
+  const cvs = document.createElement('canvas');
+  cvs.width = w;
+  cvs.height = h;
+  const c = cvs.getContext('2d'),
+    img = c.createImageData(w, h),
+    D = img.data;
+  for (let i = 0; i < N; i++) {
+    const a = A[i];
+    if (!a) continue;
+    const o = i * 4,
+      al = 1 - Math.exp(-a * gain);
+    if (lights) {
+      D[o] = 255;
+      D[o + 1] = 168;
+      D[o + 2] = 74;
+      D[o + 3] = al * 255;
+      continue;
+    }
+    // halfway between the roofs' own colour and the pale grey a town has from the air
+    const mix = (v, grey, white) => {
+      const t = (v / a) * 0.55 + grey * 0.45;
+      return t + (white - t) * snow;
+    };
+    D[o] = mix(R_[i], 222, 236);
+    D[o + 1] = mix(G_[i], 212, 240);
+    D[o + 2] = mix(B_[i], 202, 246);
+    D[o + 3] = Math.min(0.94, al) * 255;
+  }
+  c.putImageData(img, 0, 0);
+  if (lights) {
+    const s = document.createElement('canvas');
+    s.width = Math.ceil(w / 4);
+    s.height = Math.ceil(h / 4);
+    const sc = s.getContext('2d');
+    sc.imageSmoothingEnabled = true;
+    sc.drawImage(cvs, 0, 0, s.width, s.height);
+    c.globalCompositeOperation = 'destination-over';
+    c.globalAlpha = 0.45;
+    c.imageSmoothingEnabled = true;
+    c.drawImage(s, 0, 0, s.width * 4, s.height * 4);
+  }
+  return { cv: cvs, ox, oy, w, h };
+}
+function polyArea(p) {
+  let s = 0;
+  const n = p.length;
+  for (let i = 0; i < n; i += 2) {
+    const j = (i + 2) % n;
+    s += p[i] * p[j + 1] - p[j] * p[i + 1];
+  }
+  return Math.abs(s) / 2;
+}
 function lodBld(c, b) {
   const k = DK;
   if (b.hide) return;
@@ -8596,16 +9356,6 @@ function lodBld(c, b) {
   const P = b.poly,
     n = b.n,
     z1 = b.z + b.base + b.h * b.prog;
-  if (k < 0.06) {
-    c.fillStyle = N_(b.kind <= 1 ? b.roofC : b.wallC, 1);
-    c.fillRect(
-      Math.round(PXw(b.cx, b.cy) * k - DOX),
-      Math.round((PYw(b.cx, b.cy) - z1) * k - DOY),
-      1,
-      Math.max(1, Math.round(b.h * k))
-    );
-    return;
-  }
   c.fillStyle = N_(b.wallC, 0.8);
   c.beginPath();
   for (let j = 0; j < n; j++) {
@@ -8634,9 +9384,20 @@ function lodBld(c, b) {
 }
 
 /* chunk cache */
-const CACHE = new Map();
+let chunkVer = 0; // goes up whenever a chunk is dropped, so draw() knows its still layers are out of date
+class ChunkMap extends Map {
+  delete(k) {
+    chunkVer++;
+    return super.delete(k);
+  }
+  clear() {
+    chunkVer++;
+    super.clear();
+  }
+}
+const CACHE = new ChunkMap();
 let cachePx = 0;
-const CACHE_MAX = 34e6;
+const CACHE_MAX = LOWEND || innerWidth <= 760 ? 34e6 : 64e6; // pixels; computers also keep the next zoom levels
 let frameNo = 0;
 const RS = 1099511627776,
   ckey = (L, t, cx, cy) => ROT * RS + ((L * 8 + t) * 8192 + cx) * 8192 + cy;
@@ -8715,7 +9476,6 @@ function dirtyWorld(x, y, ground, bld) {
   if (bld)
     for (let L = 0; L < LEVELS.length; L++) {
       const k = LEVELS[L];
-      if (k < BMIN) continue;
       const S = CCF(k) * 10,
         cx = Math.floor((x - GOX) / S),
         cy = Math.floor((y - GOY) / S);
@@ -9061,6 +9821,10 @@ function setCell(c, t, h, cover) {
     if (cover !== undefined) tl.COVER[i] = cover;
     tl.mod = true;
   } else return;
+  if (t === HAY) {
+    const [x, y] = cellCenter(c);
+    PAINTED.add(Math.floor(x / 10) * 1e6 + Math.floor(y / 10));
+  }
   MOD_CELLS.add(c);
   dirtyCell(c, true, false);
 }
@@ -9399,7 +10163,13 @@ const INCIDENT_R = 200;
 function enginesNear(x, y) {
   let n = 0;
   for (const a of agents)
-    if (a.kind === 'truck' && !a.dead && a.siren && a.target && Math.hypot(a.target.cx - x, a.target.cy - y) < INCIDENT_R)
+    if (
+      a.kind === 'truck' &&
+      !a.dead &&
+      a.siren &&
+      a.target &&
+      Math.hypot(a.target.cx - x, a.target.cy - y) < INCIDENT_R
+    )
       n++;
   return n;
 }
@@ -9842,6 +10612,15 @@ function district(x, y) {
   }
   return placeName(x, y);
 }
+// islands with a name of their own but no town on the map: [name, latitude, longitude, radius in metres]
+const ISLANDS = [
+  ['Grímsey', 66.545, -18.0, 5000],
+  ['Surtsey', 63.303, -20.605, 2000],
+  ['Papey', 64.593, -14.178, 2500],
+  ['Flatey', 65.373, -22.918, 2000],
+  ['Viðey', 64.164, -21.853, 1700],
+  ['Drangey', 65.95, -19.69, 1200]
+];
 function placeName(x, y) {
   let b = null,
     bd = 1e18;
@@ -9856,7 +10635,13 @@ function placeName(x, y) {
   if (inF(x, y)) return district(x, y);
   if (!b) return 'Ísland';
   const d = Math.sqrt(bd);
-  return d < 3000 ? b[2] : d < 25000 ? 'near ' + b[2] : 'the highlands';
+  if (d < 3000) return b[2];
+  for (const [n, la, lo, r] of ISLANDS) {
+    const p = LL(la, lo);
+    if (Math.hypot(p[0] - x, p[1] - y) < r) return n;
+  }
+  // only high ground far from any town is the highlands; the coast and the valleys are not
+  return d < 25000 || hAtFast(x, y) < 300 ? 'near ' + b[2] : 'the highlands';
 }
 function randB(x, y, r, test) {
   const cands = [];
@@ -10010,7 +10795,7 @@ let BUSR = [],
   BUSSTOPS = [];
 async function fetchBus() {
   try {
-    const r = await fetch('bus.txt');
+    const r = await dl('bus.txt');
     if (!r.ok) return null;
     const b = atob((await r.text()).trim());
     const u = new Uint8Array(b.length);
@@ -18428,7 +19213,8 @@ function treeSprite(kind, sd, sz, burnt, lit) {
           c.fillRect(Math.round(ax + b2[0] - b2[2] * 0.5), Math.round(ay + b2[1] - b2[2] * 0.6), 1, 1);
         }
       }
-      if (rowan && SP.leaf >= 2) {
+      if (rowan && SP.leaf === 3) {
+        // berries ripen in late August
         c.fillStyle = f([210, 40, 30], 1);
         for (let q = 0; q < 5; q++) {
           const b2 = bl[(q * 3) % bl.length];
@@ -19218,13 +20004,56 @@ function drawVeh(a, z) {
   }
 }
 
+// ---- 27b-sea-routes.js ----
+/**
+ * Sea routes
+ *
+ * The boats' ways over the water, in world metres, worked out beforehand because finding them takes over a second.
+ * Made by: node tests/sea-routes.test.js --write. A boat whose path no longer matches `from` is routed when the
+ * page starts instead.
+ *
+ * State and constants: SEA_ROUTES
+ */
+
+// prettier-ignore
+const SEA_ROUTES = {
+  whale: {
+    from: '[[64.15167,-21.9421],[64.152,-21.9394],[64.15233,-21.93669],[64.1528,-21.933],[64.157,-21.933],[64.17,-21.965],[64.185,-22.025],[64.198,-22.085]]',
+    P: [[-2521.2,-3059.6],[-2400,-3096.1],[-2268.3,-3132.6],[-2089.1,-3184.5],[-2041.1,-3176.9],[-2029.1,-3192.9],[-2089.1,-3648.9],[-1874.4,-3954.1],[-1874.4,-3975.1],[-2014.4,-4087.1],[-3643.7,-5086.4],[-6558.7,-6745],[-9473.7,-8182.5]]
+  },
+  trawl: {
+    from: '[[64.1532,-21.9465],[64.15233,-21.93669],[64.1528,-21.933],[64.158,-21.934],[64.175,-21.99],[64.2,-22.09],[64.23,-22.22]]',
+    P: [[-2734.9,-3228.8],[-2422.9,-3212.8],[-2268.3,-3132.6],[-2089.1,-3184.5],[-2045.6,-3179.5],[-2041.6,-3179.5],[-2029.6,-3191.5],[-2049.6,-3647.5],[-2137.6,-3759.5],[-1891.7,-3944.7],[-1879.7,-3956.7],[-1879.7,-3968.7],[-1891.7,-3980.7],[-4858.3,-5639.3],[-9716.6,-8403.6],[-16032.3,-11720.8]]
+  },
+  ferry: {
+    from: '[[64.15643,-21.86668],[64.1606,-21.85547],[64.16082,-21.85515],[64.16106,-21.85537]]',
+    P: [[1143,-3585.9],[1677.6,-4047],[1693.1,-4071.3],[1692.4,-4097.9]]
+  },
+  herjolfur: {
+    from: '[[63.5321,-20.1189],[63.5262,-20.129],[63.49,-20.2],[63.456,-20.252],[63.4437,-20.2668],[63.4428,-20.2732]]',
+    P: [[86192.3,65533.7],[86226.5,65729.9],[86191.5,66058.9],[86177.5,66072.9],[86149.5,66086.9],[85554.4,66101.1],[82105,70103.9],[79578.7,73863.4],[79887.8,73814.9],[79908.8,73828.9],[79922.8,73842.9],[80104.8,74171.9],[80097.8,74290.9],[79831.8,74738.9],[79726.8,74836.9],[79446.8,74878.9],[79404.8,74885.9],[78676.8,75137.9],[78662.8,75144.9],[78655.8,75158.9],[78732.8,75214.9],[78795.8,75228.9],[78802.8,75235.9],[78816.8,75242.9],[78816.3,75248.5],[78803.7,75233.1],[78739.7,75205.1],[78623.7,75193.1]]
+  },
+  baldur: {
+    from: '[[65.0785,-22.7262],[65.088,-22.742],[65.15,-22.79],[65.26,-22.85],[65.36,-22.895],[65.382,-22.92],[65.46,-23.03],[65.51,-23.13],[65.531,-23.184]]',
+    P: [[-40625,-105542.9],[-40986.1,-106165.9],[-41105.1,-106403.9],[-41112.1,-106410.9],[-41133.1,-106431.9],[-41392.6,-106593.3],[-43724.5,-113448.9],[-46639.5,-125612.1],[-47345.5,-126525.2],[-48825.7,-136669.5],[-48704.8,-138494.6],[-48739.8,-138564.6],[-48746.8,-138571.6],[-48746.8,-138578.6],[-48781.8,-138613.6],[-48788.8,-138613.6],[-48795.8,-138620.6],[-49054.8,-138732.6],[-50040.3,-139102.1],[-50941.5,-141448],[-55345.5,-147688],[-55384.4,-147726.9],[-55450.7,-147791.6],[-55858.7,-148199.6],[-60242.7,-153255.6],[-62866.2,-155577.6]]
+  },
+  saevar: {
+    from: '[[65.9442,-18.365],[65.956,-18.37],[65.979,-18.382]]',
+    P: [[171344.4,-201422.7],[171011.5,-202571.6],[170384,-205124.4],[170391,-205131.4],[170405,-205131.4],[170412,-205124.4],[170428.5,-205114.8]]
+  },
+  saefari: {
+    from: '[[65.9707,-18.5262],[65.99,-18.51],[66.1,-18.43],[66.3,-18.24],[66.5,-18.05],[66.5395,-18.0185]]',
+    P: [[163442.9,-204197],[163653,-204637],[163660,-204644],[164209.9,-206331.1],[168096.6,-218494.2],[177327.3,-240609],[186558,-262723.8],[188173.1,-266898.5],[188185.1,-266910.5],[188133.4,-267013.6]]
+  }
+};
+
 // ---- 28-harbour.js ----
 /**
  * Harbour and boats
  *
  * Whale-watching boats, trawlers and ferries; sea routes found with A* over the water.
  *
- * Functions: initBoats, seaClear, seaRoute, boatRuns, boatPos, stepBoats, drawBoats, boatCard
+ * Functions: routeLine, initBoats, seaClear, seaRoute, boatRuns, boatPos, stepBoats, drawBoats, boatCard
  * State and constants: LL, BLINES, BOATS, BOATS_OK, isSeaAt
  */
 
@@ -19300,37 +20129,43 @@ const BLINES = {
 };
 let BOATS = [],
   BOATS_OK = false;
+/* move the waypoints onto open water and find the way between them */
+function routeLine(Ln) {
+  for (const p of Ln.P) {
+    let ok = false;
+    for (let r = 0; r < 200 && !ok; r += 10)
+      for (let q = 0; q < 12 && !ok; q++) {
+        const a = (q / 12) * 6.283,
+          x = p[0] + Math.cos(a) * r,
+          y = p[1] + Math.sin(a) * r,
+          c = cellAt(x, y);
+        if (c >= 0 && gTfast(c) === SEA) {
+          if (r) {
+            p[0] = x;
+            p[1] = y;
+          }
+          ok = true;
+        }
+      }
+  }
+  {
+    const Q = [Ln.P[0]];
+    for (let i = 1; i < Ln.P.length; i++) {
+      const r = seaRoute(Ln.P[i - 1], Ln.P[i]);
+      for (let q = 1; q < r.length; q++) Q.push(r[q]);
+    }
+    Ln.P = Q;
+  }
+}
 function initBoats() {
   BOATS = [];
   if (!BLINES.herjolfur) initFerries();
   for (const k in BLINES) {
     const Ln = BLINES[k];
-    Ln.P = Ln.path.map(p => LL(p[0], p[1])); // keep waypoints on open water
-    for (const p of Ln.P) {
-      let ok = false;
-      for (let r = 0; r < 200 && !ok; r += 10)
-        for (let q = 0; q < 12 && !ok; q++) {
-          const a = (q / 12) * 6.283,
-            x = p[0] + Math.cos(a) * r,
-            y = p[1] + Math.sin(a) * r,
-            c = cellAt(x, y);
-          if (c >= 0 && gTfast(c) === SEA) {
-            if (r) {
-              p[0] = x;
-              p[1] = y;
-            }
-            ok = true;
-          }
-        }
-    }
-    {
-      const Q = [Ln.P[0]];
-      for (let i = 1; i < Ln.P.length; i++) {
-        const r = seaRoute(Ln.P[i - 1], Ln.P[i]);
-        for (let q = 1; q < r.length; q++) Q.push(r[q]);
-      }
-      Ln.P = Q;
-    }
+    Ln.P = Ln.path.map(p => LL(p[0], p[1]));
+    const made = SEA_ROUTES[k];
+    if (made && made.from === JSON.stringify(Ln.path)) Ln.P = made.P.map(p => p.slice());
+    else routeLine(Ln);
     let cum = [0];
     for (let i = 1; i < Ln.P.length; i++)
       cum.push(cum[i - 1] + Math.hypot(Ln.P[i][0] - Ln.P[i - 1][0], Ln.P[i][1] - Ln.P[i - 1][1]));
@@ -19894,7 +20729,7 @@ let PL = [],
 const IFC = 250;
 async function fetchInfra() {
   try {
-    const r = await fetch('infra.txt');
+    const r = await dl('infra.txt');
     if (!r.ok) return null;
     const b = atob((await r.text()).trim());
     const u = new Uint8Array(b.length);
@@ -21102,7 +21937,7 @@ let LH = [],
   vpAcc = 0;
 async function fetchExtra() {
   try {
-    const r = await fetch('extra.txt');
+    const r = await dl('extra.txt');
     if (!r.ok) return null;
     const b = atob((await r.text()).trim());
     const u = new Uint8Array(b.length);
@@ -21319,6 +22154,7 @@ function initExtra(d) {
     CLIFFS.push(o);
     for (let i = 0; i + 1 < o.n; i++) ifAdd(o.xs[i], o.ys[i], o.xs[i + 1], o.ys[i + 1], o.id * 1e5 + i, XSB);
   }
+  recarveLoadedTiles();
   for (const a of d.wt || []) {
     const o = line(a, d.wtd);
     o.id = STRM.length;
@@ -21676,6 +22512,7 @@ function drawLandLines() {
     ctx.beginPath();
     for (const v of cf) {
       const o = CLIFFS[(v / 1e5) | 0];
+      if (!inF(o.xs[0], o.ys[0])) continue; // outside the capital they are cut into the ground (cutEdges)
       seg(o, v % 1e5, 0);
     }
     ctx.stroke();
@@ -21690,7 +22527,7 @@ function drawLandLines() {
           y0 = o.ys[i],
           x1 = o.xs[i + 1],
           y1 = o.ys[i + 1],
-          L = Math.hypot(x1 - x0, y1 - y0) || 1,
+          L = inF(x0, y0) ? Math.hypot(x1 - x0, y1 - y0) || 1 : 0,
           nx = -(y1 - y0) / L,
           ny = (x1 - x0) / L;
         for (let d = 1.5; d < L; d += 3) {
@@ -22410,7 +23247,8 @@ function stepCruise(dt) {
     p.y = p.a[1] + (p.b[1] - p.a[1]) * u;
     p.hd = Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0]);
     p.alt = 500 + (p.alt0 || (p.alt0 = p.alt)) * Math.max(0, climb);
-    p.z = Math.max(hAt(p.x, p.y) + 300, p.alt);
+    // hAtFast: never generate detailed ground just because a plane passes over it
+    p.z = Math.max(hAtFast(p.x, p.y) + 300, p.alt);
     p.fly = 1;
     p.fade = u < 0.03 ? u / 0.03 - 1 : u > 0.97 ? (1 - u) / 0.03 - 1 : 0;
   }
@@ -22670,9 +23508,9 @@ function stepGC(dt) {
  *
  * Geysers, hot springs, steam plumes and waterfalls carved into the terrain (geo.txt).
  *
- * Functions: fetchGeo, initGeo, geoIn, gz, stepGeo, fallBase, drawGeo, fallGeom, carveFalls, placeFall,
- *     recarveLoadedTiles, drawFall, geoCard
- * State and constants: GEO, GEOB, GEO_BASE, GEOFACT, ss01
+ * Functions: fetchGeo, initGeo, geoIn, gz, stepGeo, fallBase, drawGeo, fallGeom, riverBelow, nearRiver, segDist, springFalls, drawSprings, riverWidth,
+ *     carveFalls, cutEdges, cutCliff, cutCanyon, placeFall, recarveLoadedTiles, drawFall, geoCard
+ * State and constants: GEO, GEOB, GEO_BASE, GEOFACT, RNEXT, RPREV, ss01
  */
 
 let GEO = [],
@@ -22680,7 +23518,7 @@ let GEO = [],
   GEO_BASE = 0;
 async function fetchGeo() {
   try {
-    const r = await fetch('geo.txt');
+    const r = await dl('geo.txt');
     if (!r.ok) return null;
     const b = atob((await r.text()).trim());
     const u = new Uint8Array(b.length);
@@ -22988,78 +23826,360 @@ function drawGeo() {
     }
   });
 }
-/* waterfalls are cut into the terrain itself: the ground upstream is lifted to the lip, the ground below is dropped to the
-   plunge pool, and the step between them becomes a rock face — so the falls sit in real cliffs instead of on props */
+/* waterfalls are cut into the terrain itself, in one of two ways:
+   - over a slope or escarpment (Skógafoss, Seljalandsfoss): the slope that the 300 m heights smear out becomes one cliff,
+     along the contour line through the falls, so it has the run of the real hillside;
+   - in open country (Gullfoss, Dettifoss): the falls are the head of a canyon that follows the river downstream and gets
+     shallower with distance. */
 function fallGeom(g) {
   if (g.zt !== undefined) return;
+  if (g.name === 'Hraunfossar') {
+    springFalls(g);
+    return;
+  }
   {
-    const a = hInterp(g.x - g.dx * 120, g.y - g.dy * 120),
-      b = hInterp(g.x + g.dx * 120, g.y + g.dy * 120);
-    if (b > a + 3) {
+    // rivers are mapped in the direction they run; without one near, water runs downhill
+    const r = nearRiver(g, 120);
+    let back;
+    if (r) {
+      const ns = WAYS[r[0]].nodes,
+        a = ns[r[1]],
+        b = ns[r[1] + 1];
+      back = (NX[b] - NX[a]) * g.dx + (NY[b] - NY[a]) * g.dy < 0;
+    } else
+      back = hInterp(g.x + g.dx * 120, g.y + g.dy * 120) > hInterp(g.x - g.dx * 120, g.y - g.dy * 120) + 3;
+    if (back) {
       g.dx = -g.dx;
       g.dy = -g.dy;
     }
-  } // rivers run downhill
-  const up = hInterp(g.x - g.dx * 40, g.y - g.dy * 40),
-    dn = hInterp(g.x + g.dx * 40, g.y + g.dy * 40);
-  g.zb = Math.max(1, Math.min(dn, up - g.H * 0.3));
-  g.zt = Math.max(g.zb + g.H, up > g.zb + g.H * 1.4 ? g.zb + g.H : g.zb + g.H);
-  g.Lc = g.W / 2 + g.H * 1.1 + 20;
-  g.Lp = g.H * 1.2 + 25;
-  g.Lt = g.H * 2.2 + 40;
-  g.Ld = Math.max(30, g.W * 0.6 + g.H * 0.4);
-  g.R = Math.hypot(g.Lc + g.Lt, g.Lp + g.Lt);
+  }
+  const mid = hInterp(g.x, g.y),
+    drop = hInterp(g.x - g.dx * 150, g.y - g.dy * 150) - hInterp(g.x + g.dx * 150, g.y + g.dy * 150);
+  g.cliff = g.H >= 18 && drop > g.H * 0.5;
+  g.Lc = g.W / 2 + 30;
+  if (g.cliff) {
+    // face the falls straight down the slope
+    const sx = hInterp(g.x - 70, g.y) - hInterp(g.x + 70, g.y),
+      sy = hInterp(g.x, g.y - 70) - hInterp(g.x, g.y + 70),
+      s = Math.hypot(sx, sy);
+    if (s > 4 && (sx * g.dx + sy * g.dy) / s > 0.2) {
+      g.dx = sx / s;
+      g.dy = sy / s;
+    }
+    g.zb = Math.max(1, mid - g.H / 2);
+    g.zt = g.zb + g.H;
+    g.mid = mid;
+    g.R = Math.max(170, Math.min(520, g.H * 4 + 120));
+    riverWidth(g);
+  } else {
+    riverWidth(g);
+    g.zb = Math.max(1, mid - g.H);
+    g.zt = g.zb + g.H;
+    g.wc = g.W / 2 + 12 + g.H * 0.2;
+    g.path = riverBelow(g, Math.max(320, Math.min(2400, g.H * 40)), 1);
+    g.above = riverBelow(g, 700, -1);
+    let r = 0;
+    for (const p of g.path) r = Math.max(r, Math.hypot(p[0] - g.x, p[1] - g.y));
+    g.R = r + g.wc + 170;
+  }
+}
+/* Hraunfossar: no river falls here. Water that has run under the lava field comes out of its edge in hundreds of small
+   springs, along the north bank of Hvítá */
+function springFalls(g) {
+  const wet = (x, y) => clsFast(Math.floor((x - C.OX) / DCS), Math.floor((y - C.OY) / DCS)) === 2;
+  g.springs = [];
+  g.dx = 0;
+  g.dy = 1;
+  g.R = g.Lc = 0;
+  g.zt = g.zb = hInterp(g.x, g.y);
+  for (let i = 0; i < 150; i++) {
+    const x = g.x + 60 - i * 4.7 + h32(i, 3, 95) * 5;
+    let y = g.y + 120;
+    // from the south, over the water, to the far bank
+    while (y > g.y - 260 && !wet(x, y)) y -= 4;
+    if (y <= g.y - 260) continue;
+    while (y > g.y - 260 && wet(x, y)) y -= 4;
+    if (h32(i, 4, 95) > 0.25) g.springs.push([x, y, 1 + h32(i, 5, 95) * 2.6]);
+  }
+}
+function drawSprings(g, P) {
+  for (let i = 0; i < g.springs.length; i++) {
+    const [x, y, w] = g.springs[i],
+      zb = hAt(x, y + 9),
+      zt = Math.max(hAt(x, y - 9), zb + 2 + h32(i, 6, 95) * 5);
+    const a = P(x - w / 2, y - 5, zt),
+      b = P(x + w / 2, y - 5, zt),
+      c = P(x + w * 0.75, y + 7, zb),
+      d = P(x - w * 0.75, y + 7, zb);
+    ctx.fillStyle = C_([208, 228, 238], 1);
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.lineTo(c[0], c[1]);
+    ctx.lineTo(d[0], d[1]);
+    ctx.closePath();
+    ctx.fill();
+    const t = (time * 0.9 + h32(i, 7, 95)) % 1;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(
+      a[0] + (d[0] - a[0]) * t + (w * K) / 3,
+      a[1] + (d[1] - a[1]) * t,
+      Math.max(1, K),
+      Math.max(1, K * 2)
+    );
+  }
+}
+/* falls take the full width of a river that is mapped as an area; g.cs is how far its middle lies to the side */
+function riverWidth(g) {
+  g.cs = 0;
+  const wet = (s, o) =>
+    clsFast(
+      Math.floor((g.x - g.dy * s + g.dx * o - C.OX) / DCS),
+      Math.floor((g.y + g.dx * s + g.dy * o - C.OY) / DCS)
+    ) === 2;
+  let best = null;
+  for (const o of [-35, -25, -15, -5]) {
+    let s0 = null;
+    for (let d = 0; d <= 24 && s0 === null; d += 6) s0 = wet(d, o) ? d : wet(-d, o) ? -d : null;
+    if (s0 === null) continue;
+    let l = s0,
+      r = s0;
+    while (r - s0 < 130 && wet(r + 5, o)) r += 5;
+    while (s0 - l < 130 && wet(l - 5, o)) l -= 5;
+    if (r - s0 >= 130 || s0 - l >= 130) continue;
+    if (!best || r - l < best[1] - best[0]) best = [l, r];
+  }
+  if (!best || best[1] - best[0] < g.W * 0.7) return;
+  g.W = best[1] - best[0] + 6;
+  g.cs = (best[0] + best[1]) / 2;
+  g.Lc = g.W / 2 + 30 + Math.abs(g.cs);
+}
+/* the course of the river below (dir 1) or above (dir -1) a waterfall as [x, y, metres from the falls], up to len m */
+let RNEXT = null, // first node of a river way -> the way
+  RPREV = null; // last node -> the way
+function riverBelow(g, len, dir) {
+  const out = [[g.x, g.y, 0]];
+  let L = 0;
+  const add = (x, y) => {
+    const p = out[out.length - 1],
+      d = Math.hypot(x - p[0], y - p[1]);
+    if (d < 1) return L < len;
+    L += d;
+    out.push([x, y, L]);
+    return L < len;
+  };
+  const near = nearRiver(g, 120);
+  if (!near) {
+    add(g.x + g.dx * len * 0.5 * dir, g.y + g.dy * len * 0.5 * dir);
+    return out;
+  }
+  if (!RNEXT) {
+    RNEXT = new Map();
+    RPREV = new Map();
+    WAYS.forEach((wy, w) => {
+      if (wy.cl !== 10) return;
+      const last = wy.nodes[wy.nodes.length - 1];
+      if (!RNEXT.has(wy.nodes[0])) RNEXT.set(wy.nodes[0], w);
+      if (!RPREV.has(last)) RPREV.set(last, w);
+    });
+  }
+  const j0 = near[1];
+  let ns = WAYS[near[0]].nodes;
+  const a = ns[j0],
+    b = ns[j0 + 1],
+    fwd = ((NX[b] - NX[a]) * g.dx + (NY[b] - NY[a]) * g.dy) * dir >= 0;
+  for (let j = fwd ? j0 + 1 : j0, n = 0; n < 4000; n++, j += fwd ? 1 : -1) {
+    if (j >= ns.length || j < 0) {
+      const w = fwd ? RNEXT.get(ns[ns.length - 1]) : RPREV.get(ns[0]);
+      if (w === undefined) break;
+      ns = WAYS[w].nodes;
+      j = fwd ? 1 : ns.length - 2;
+    }
+    if (!add(NX[ns[j]], NY[ns[j]])) break;
+  }
+  return out;
+}
+// the river segment nearest to a waterfall, as [way, segment], or null if none is within r metres
+function nearRiver(g, r) {
+  let out = null;
+  eachB2(SBUCK, g.x - r, g.y - r, g.x + r, g.y + r, (w, j) => {
+    const wy = WAYS[w];
+    if (wy.cl !== 10) return;
+    const a = wy.nodes[j],
+      b = wy.nodes[j + 1],
+      d = segDist(g.x, g.y, NX[a], NY[a], NX[b], NY[b]);
+    if (d < r) {
+      r = d;
+      out = [w, j];
+    }
+  });
+  return out;
+}
+function segDist(x, y, ax, ay, bx, by) {
+  const ex = bx - ax,
+    ey = by - ay,
+    l = ex * ex + ey * ey,
+    t = l ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / l)) : 0;
+  return Math.hypot(x - ax - ex * t, y - ay - ey * t);
 }
 const ss01 = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 function carveFalls(t) {
-  if (!GEO.length) return;
   const x0 = t.ox,
     y0 = t.oy,
     x1 = x0 + DT * DCS,
     y1 = y0 + DT * DCS;
-  let any = false;
+  if (!t.cut) t.cut = new Set();
+  let any = cutEdges(t);
   for (const g of GEO) {
-    if (g.k !== 'fall' || g.H < 4) continue;
+    if (g.k !== 'fall' || g.H < 4 || t.cut.has(g)) continue;
     if (inF(g.x, g.y)) continue;
     fallGeom(g);
+    if (g.springs) continue;
     if (g.x + g.R < x0 || g.x - g.R > x1 || g.y + g.R < y0 || g.y - g.R > y1) continue;
-    const nx = -g.dy,
-      ny = g.dx;
-    const a0 = Math.max(0, Math.floor((g.x - g.R - x0) / DCS)),
-      a1 = Math.min(DT - 1, Math.floor((g.x + g.R - x0) / DCS)),
-      b0 = Math.max(0, Math.floor((g.y - g.R - y0) / DCS)),
-      b1 = Math.min(DT - 1, Math.floor((g.y + g.R - y0) / DCS));
-    for (let b = b0; b <= b1; b++)
-      for (let a = a0; a <= a1; a++) {
-        const i = a + b * DT;
-        if (t.GT[i] === SEA || t.GT[i] === GLACIER) continue;
-        const x = x0 + (a + 0.5) * DCS,
-          y = y0 + (b + 0.5) * DCS;
-        const u = (x - g.x) * g.dx + (y - g.y) * g.dy,
-          v = Math.abs((x - g.x) * nx + (y - g.y) * ny);
-        const side = 1 - ss01((v - g.Lc) / g.Lt);
-        if (side <= 0) continue;
-        if (u < 0) {
-          const f = side * (1 - ss01((-u - g.Lp) / g.Lt));
-          if (f <= 0) continue;
-          const want = g.zb + g.H * f;
-          if (t.HT[i] < want) {
-            t.HT[i] = Math.round(want);
-            any = true;
-          }
-          if (-u < 10 && v < g.Lc) t.GT[i] = ROCK;
-        } else {
-          const f = side * (1 - ss01((u - g.Ld) / (g.Ld + 20)));
-          if (f <= 0) continue;
-          const want = g.zb + (t.HT[i] - g.zb) * (1 - f);
-          if (t.HT[i] > want) {
-            t.HT[i] = Math.round(Math.max(g.zb, want));
-            any = true;
-          }
-          if (u < 10 && v < g.Lc) t.GT[i] = ROCK;
+    t.cut.add(g);
+    if (g.cliff ? cutCliff(t, g) : cutCanyon(t, g)) any = true;
+  }
+  return any;
+}
+/* cliffs that are mapped as lines (the low side is on the right): a step in the ground instead of a line on it */
+function cutEdges(t) {
+  if (t.edges || !CLIFFS.length) return false;
+  t.edges = true;
+  const R = 46,
+    x0 = t.ox - R,
+    y0 = t.oy - R,
+    x1 = t.ox + DT * DCS + R,
+    y1 = t.oy + DT * DCS + R;
+  let D = null,
+    any = false;
+  for (const o of CLIFFS) {
+    if (!o.bb) {
+      o.bb = [1e9, 1e9, -1e9, -1e9];
+      for (let i = 0; i < o.xs.length; i++) {
+        o.bb[0] = Math.min(o.bb[0], o.xs[i]);
+        o.bb[1] = Math.min(o.bb[1], o.ys[i]);
+        o.bb[2] = Math.max(o.bb[2], o.xs[i]);
+        o.bb[3] = Math.max(o.bb[3], o.ys[i]);
+      }
+    }
+    if (o.bb[0] > x1 || o.bb[1] > y1 || o.bb[2] < x0 || o.bb[3] < y0) continue;
+    if (!D) D = new Float32Array(DT * DT).fill(1e9);
+    const last = o.xs.length - 1;
+    for (let i = 0; i < last; i++) {
+      const ax = o.xs[i],
+        ay = o.ys[i],
+        bx = o.xs[i + 1],
+        by = o.ys[i + 1],
+        L = Math.hypot(bx - ax, by - ay);
+      if (!L) continue;
+      const a0 = Math.max(0, Math.floor((Math.min(ax, bx) - R - t.ox) / DCS)),
+        a1 = Math.min(DT - 1, Math.floor((Math.max(ax, bx) + R - t.ox) / DCS)),
+        b0 = Math.max(0, Math.floor((Math.min(ay, by) - R - t.oy) / DCS)),
+        b1 = Math.min(DT - 1, Math.floor((Math.max(ay, by) + R - t.oy) / DCS));
+      for (let b = b0; b <= b1; b++)
+        for (let a = a0; a <= a1; a++) {
+          const x = t.ox + (a + 0.5) * DCS,
+            y = t.oy + (b + 0.5) * DCS,
+            u = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (L * L);
+          if ((i === 0 && u < 0) || (i === last - 1 && u > 1)) continue;
+          const d = segDist(x, y, ax, ay, bx, by);
+          // y points south, so the right of the line is where this is positive
+          if (d < Math.abs(D[a + b * DT]))
+            D[a + b * DT] = ((bx - ax) * (y - ay) - (by - ay) * (x - ax) > 0 ? 1 : -1) * Math.max(0.01, d);
+        }
+    }
+  }
+  if (!D) return false;
+  const falls = GEO.filter(
+    g => g.k === 'fall' && g.H >= 4 && g.x > x0 - 400 && g.x < x1 + 400 && g.y > y0 - 400 && g.y < y1 + 400
+  );
+  for (let i = 0; i < D.length; i++) {
+    const d = D[i];
+    if (Math.abs(d) < R && falls.length) {
+      // the cliff round a waterfall is cut with the falls
+      const x = t.ox + ((i % DT) + 0.5) * DCS,
+        y = t.oy + (Math.floor(i / DT) + 0.5) * DCS;
+      if (falls.some(g => Math.hypot(x - g.x, y - g.y) < g.H * 2 + 60)) continue;
+    }
+    if (Math.abs(d) >= R || t.GT[i] === SEA || t.GT[i] === LAKE || t.GT[i] === GLACIER) continue;
+    const f = 1 - Math.abs(d) / R;
+    t.HT[i] = Math.round(Math.max(1, t.HT[i] - Math.sign(d) * 7 * f * Math.sqrt(f)));
+    if (d > 0 && d < 11) t.GT[i] = SCREE;
+    any = true;
+  }
+  return any;
+}
+function cutCliff(t, g) {
+  let any = false;
+  const a0 = Math.max(0, Math.floor((g.x - g.R - t.ox) / DCS)),
+    a1 = Math.min(DT - 1, Math.floor((g.x + g.R - t.ox) / DCS)),
+    b0 = Math.max(0, Math.floor((g.y - g.R - t.oy) / DCS)),
+    b1 = Math.min(DT - 1, Math.floor((g.y + g.R - t.oy) / DCS));
+  for (let b = b0; b <= b1; b++)
+    for (let a = a0; a <= a1; a++) {
+      const i = a + b * DT;
+      if (t.GT[i] === SEA || t.GT[i] === GLACIER) continue;
+      const x = t.ox + (a + 0.5) * DCS,
+        y = t.oy + (b + 0.5) * DCS,
+        d = Math.hypot(x - g.x, y - g.y),
+        w = 1 - ss01((d - g.R * 0.4) / (g.R * 0.6));
+      if (w <= 0) continue;
+      // the cliff line wanders a little, except right at the falls
+      const h = hInterp(x, y) + (vn(x / 45 + 2, y / 45) - 0.5) * Math.min(1, d / 90) * g.H * 0.5,
+        up = h >= g.mid,
+        want = up ? Math.max(h, g.zt + (h - g.mid) * 0.15) : Math.min(h, g.zb + (h - g.mid) * 0.12);
+      t.HT[i] = Math.round(Math.max(1, t.HT[i] + (want - t.HT[i]) * w));
+      if (t.GT[i] !== LAKE && Math.abs(h - g.mid) < g.H * 0.16) t.GT[i] = SCREE;
+      any = true;
+    }
+  return any;
+}
+function cutCanyon(t, g) {
+  let any = false;
+  const wall = 14,
+    out = g.wc + wall,
+    far = out + 150,
+    end = g.path[g.path.length - 1][2];
+  const near = g.path.filter(
+    p => p[0] > t.ox - 900 && p[1] > t.oy - 900 && p[0] < t.ox + 1620 && p[1] < t.oy + 1620
+  );
+  if (near.length < 1) return false;
+  for (let b = 0; b < DT; b++)
+    for (let a = 0; a < DT; a++) {
+      const i = a + b * DT;
+      if (t.GT[i] === SEA || t.GT[i] === GLACIER) continue;
+      const x = t.ox + (a + 0.5) * DCS,
+        y = t.oy + (b + 0.5) * DCS;
+      if (Math.abs(x - g.x) > g.R || Math.abs(y - g.y) > g.R) continue;
+      let d = 1e9,
+        s = 0;
+      for (let q = 1; q < g.path.length; q++) {
+        const p = g.path[q - 1],
+          r = g.path[q];
+        if (Math.min(p[0], r[0]) - far > x || Math.max(p[0], r[0]) + far < x) continue;
+        if (Math.min(p[1], r[1]) - far > y || Math.max(p[1], r[1]) + far < y) continue;
+        const e = segDist(x, y, p[0], p[1], r[0], r[1]);
+        if (e < d) {
+          d = e;
+          s = p[2];
         }
       }
-  }
+      // a river wider than the canyon drops as a whole, never just a strip along its middle
+      const wet = t.GT[i] === LAKE;
+      if (d > (wet ? out + 150 : out)) continue;
+      const u = (x - g.x) * g.dx + (y - g.y) * g.dy;
+      if (u < 7 && s < out * 1.3) continue;
+      let du = 1e9;
+      for (let q = 1; q < g.above.length; q++)
+        du = Math.min(du, segDist(x, y, g.above[q - 1][0], g.above[q - 1][1], g.above[q][0], g.above[q][1]));
+      if (du < d) continue; // nearer to the river above the falls // the river above the lip
+      const side = wet ? 1 : 1 - ss01((d + (vn(x / 30, y / 30 + 5) - 0.5) * 12 - g.wc) / wall),
+        f = side * (1 - ss01((s / end - 0.45) / 0.55));
+      if (f <= 0.02) continue;
+      t.HT[i] = Math.round(Math.max(1, t.HT[i] - g.H * f));
+      if (t.GT[i] !== LAKE) t.GT[i] = SCREE;
+      any = true;
+    }
   return any;
 }
 function placeFall(x, y) {
@@ -23108,7 +24228,7 @@ function placeFall(x, y) {
 function recarveLoadedTiles() {
   let n = 0;
   for (const t of TILES.values())
-    if (carveFalls(t)) {
+    if (!t.mod && carveFalls(t)) {
       n++;
       eachB(BBUCK, t.ox, t.oy, t.ox + DT * DCS, t.oy + DT * DCS, b => {
         if (!inF(b.cx, b.cy)) {
@@ -23125,6 +24245,10 @@ function recarveLoadedTiles() {
 function drawFall(g, P, quad, disc) {
   const k = K;
   fallGeom(g);
+  if (g.springs) {
+    drawSprings(g, P);
+    return;
+  }
   const dx = g.dx,
     dy = g.dy,
     nx = -dy,
@@ -23135,48 +24259,67 @@ function drawFall(g, P, quad, disc) {
     zb = hAt(g.x + dx * 6, g.y + dy * 6);
     zt = zb + g.H;
   } else {
-    zt = hAt(g.x - dx * 9, g.y - dy * 9);
-    zb = Math.min(hAt(g.x + dx * 9, g.y + dy * 9), zt - 1);
+    const px = g.x + nx * (g.cs || 0),
+      py = g.y + ny * (g.cs || 0);
+    zt = hAt(px - dx * 14, py - dy * 14);
+    zb = Math.min(hAt(px + dx * 16, py + dy * 16), zt - 1);
   }
-  const L = (s, o, z) => [g.x + nx * s + dx * o, g.y + ny * s + dy * o, z];
-  const faceVis = faces(dx, dy) > 0;
+  const cs = g.cs || 0,
+    L = (s, o, z) => [g.x + nx * (s + cs) + dx * o, g.y + ny * (s + cs) + dy * o, z],
+    oT = -6,
+    oB = 9;
+  const front = faces(dx, dy) > -0.2;
+  // white water running up to the lip
+  if (front || k > 0.5)
+    quad(
+      [
+        L(-hw * 0.9, oT - 7, zt + 0.2),
+        L(hw * 0.9, oT - 7, zt + 0.2),
+        L(hw * 0.9, oT, zt),
+        L(-hw * 0.9, oT, zt)
+      ],
+      front ? 'rgba(206,226,236,.85)' : 'rgba(206,226,236,.45)'
+    );
+  if (!front) return; // seen from behind: the falls are hidden by their own cliff
   // plunge pool and foam
-  disc(g.x + dx * (hw * 0.5 + 10), g.y + dy * (hw * 0.5 + 10), zb + 0.3, hw + 4, 'rgba(80,140,165,.9)', 0.7);
-  disc(g.x + dx * 9, g.y + dy * 9, zb + 0.5, hw * 0.9 + 2, 'rgba(240,246,250,.85)', 0.6);
+  const pr = Math.min(hw + 4, 34),
+    pn = Math.max(1, Math.round(hw / pr));
+  for (let i = 0; i < pn; i++) {
+    const s = pn === 1 ? 0 : -hw + pr + ((g.W - 2 * pr) * i) / (pn - 1),
+      c = L(s, oB + 5, zb);
+    disc(c[0], c[1], zb + 0.3, pr, 'rgba(86,140,162,.9)', 0.75);
+    disc(c[0] - dx * 3, c[1] - dy * 3, zb + 0.5, pr * 0.8, 'rgba(236,244,248,.8)', 0.55);
+  }
   // the falling water, hugging the rock face from the lip down to the pool
-  const oT = -8,
-    oB = 8;
-  quad(
-    [L(-hw, oB, zb), L(hw, oB, zb), L(hw * 0.9, oT, zt), L(-hw * 0.9, oT, zt)],
-    faceVis ? 'rgba(222,238,246,.93)' : 'rgba(222,238,246,.8)'
-  );
-  const ns = Math.max(2, Math.min(30, Math.round((g.W * k) / 3)));
-  ctx.strokeStyle = 'rgba(255,255,255,.95)';
-  ctx.lineWidth = Math.max(1, k * 0.4);
+  quad([L(-hw, oB, zb), L(hw, oB, zb), L(hw * 0.9, oT, zt), L(-hw * 0.9, oT, zt)], 'rgba(214,232,242,.94)');
+  const ns = Math.max(2, Math.min(34, Math.round((g.W * k) / 3)));
+  ctx.lineWidth = Math.max(1, k * 0.5);
   for (let i = 0; i < ns; i++) {
-    const s = -hw + ((i + 0.5) * g.W) / ns,
-      ph = h32(g.id, i, 5),
-      sp = 1.2 + ph * 0.6;
+    const ph = h32(g.id, i, 5),
+      s = -hw + ((i + 0.2 + ph * 0.6) * g.W) / ns,
+      sp = (1.1 + h32(g.id, i, 6) * 0.5) * Math.min(1.4, 5 / Math.sqrt(g.H));
+    // a still, darker strand where the rock shows through, and bright water falling over it
+    const q = t => P(...L(s * (1 - 0.1 * (1 - t)), oT + (oB - oT) * t, zt - (zt - zb) * t));
+    if (ph < 0.35) {
+      const a = q(0),
+        b = q(0.55 + ph);
+      ctx.strokeStyle = 'rgba(150,178,192,.55)';
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,.95)';
     for (let j = 0; j < 2; j++) {
       const t1 = (time * sp + ph + j * 0.5) % 1,
-        t2 = Math.min(1, t1 + 0.18);
-      const a = P(...L(s * (1 - 0.1 * (1 - t1)), oT + (oB - oT) * t1, zt - (zt - zb) * t1)),
-        b = P(...L(s * (1 - 0.1 * (1 - t2)), oT + (oB - oT) * t2, zt - (zt - zb) * t2));
+        a = q(t1),
+        b = q(Math.min(1, t1 + 0.18));
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
       ctx.lineTo(b[0], b[1]);
       ctx.stroke();
     }
   }
-  quad(
-    [
-      L(-hw * 0.9, oT - 1, zt + 0.3),
-      L(hw * 0.9, oT - 1, zt + 0.3),
-      L(hw * 0.9, oT, zt - 0.4),
-      L(-hw * 0.9, oT, zt - 0.4)
-    ],
-    'rgba(255,255,255,.9)'
-  );
 }
 function geoCard(g) {
   const T = {
@@ -23227,6 +24370,135 @@ function geoCard(g) {
       (follow === g ? '' : '<button class="btn" id="dofollow">Look here</button>'),
     m: (g.name || T[1]) + ' · ' + act
   };
+}
+
+// ---- 36b-icebergs.js ----
+/**
+ * Icebergs
+ *
+ * Ice broken off the glaciers that end in lagoons (Jökulsárlón, Fjallsárlón, Breiðárlón and smaller ones), and the blocks
+ * of it that the sea throws up on the black beach at the lagoon's mouth (Breiðamerkursandur, the Diamond Beach).
+ *
+ * Functions: initBergs, drawBergs
+ * State and constants: LAGOONS, BERGS
+ */
+
+// lat, lon, radius in metres, share of the spots that hold a berg
+const LAGOONS = [
+  [64.072, -16.215, 3600, 0.3],
+  [64.017, -16.38, 1700, 0.26],
+  [64.035, -16.31, 1300, 0.12],
+  [64.29, -15.57, 1100, 0.2],
+  [64.418, -15.4, 1000, 0.16],
+  [63.99, -16.87, 600, 0.12],
+  [63.53, -19.37, 500, 0.12]
+];
+let BERGS = null;
+function initBergs() {
+  BERGS = [];
+  const wet = (x, y) => clsFast(Math.floor((x - C.OX) / DCS), Math.floor((y - C.OY) / DCS));
+  LAGOONS.forEach((l, n) => {
+    const [cx, cy] = LL(l[0], l[1]),
+      R0 = l[2];
+    for (let y = cy - R0; y < cy + R0; y += 62)
+      for (let x = cx - R0; x < cx + R0; x += 62) {
+        const i = Math.round(x),
+          j = Math.round(y),
+          px = x + (h32(i, j, 81) - 0.5) * 56,
+          py = y + (h32(i, j, 82) - 0.5) * 56;
+        // they lie in crowds, blown together by the wind, with open water between
+        const crowd = vn(px / 420 + n * 7, py / 420) * 1.5 - 0.2;
+        if (h32(i, j, 83) > l[3] * 2 * crowd || Math.hypot(px - cx, py - cy) > R0) continue;
+        const r = 4 + Math.pow(h32(i, j, 84), 3) * 30;
+        let ok = true;
+        for (let q = 0; q < 8 && ok; q++)
+          ok = wet(px + Math.cos(q * 0.785) * (r + 9), py + Math.sin(q * 0.785) * (r + 9)) === 2;
+        if (ok) BERGS.push({ x: px, y: py, r, h: r * (0.3 + h32(i, j, 85) * 0.45), s: i * 31 + j, sea: 0 });
+      }
+  });
+  // stranded ice on the beach, close to the water on both sides of the river mouth
+  const [bx, by] = LL(64.0443, -16.1775);
+  for (let n = 0; n < 2600; n++) {
+    const x = bx + (h32(n, 1, 86) - 0.5) * 1900,
+      y = by + (h32(n, 2, 86) - 0.5) * 1500;
+    if (wet(x, y) !== 0 || Math.hypot(x - bx, y - by) > 950) continue;
+    if (wet(x + 18, y + 26) !== 1 && wet(x - 10, y + 30) !== 1 && wet(x + 34, y + 6) !== 1) continue;
+    const r = 0.7 + Math.pow(h32(n, 3, 86), 2) * 3.4;
+    BERGS.push({ x, y, r, h: r * (0.7 + h32(n, 4, 86) * 0.7), s: n, sea: 1 });
+  }
+  BERGS.sort((a, b) => a.y - b.y);
+}
+function drawBergs() {
+  const k = K;
+  if (k < 0.05 || !MASKO) return;
+  if (!BERGS) initBergs();
+  const vr = viewRect(60),
+    seen = [];
+  for (const b of BERGS) {
+    if (b.x < vr[0] || b.y < vr[1] || b.x > vr[2] || b.y > vr[3] || b.r * k < (b.sea ? 0.7 : 0.8)) continue;
+    seen.push([PYw(b.x, b.y), b]);
+  }
+  seen.sort((a, b) => a[0] - b[0]);
+  for (const [, b] of seen) {
+    const drift = b.sea ? 0 : 2.5,
+      x = b.x + Math.sin(time * 0.021 + b.s) * drift,
+      y = b.y + Math.cos(time * 0.017 + b.s * 1.7) * drift,
+      z = hAt(b.x, b.y) + 0.1,
+      n = b.r * k < 4 ? 5 : 8,
+      lo = [],
+      hi = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.283 + h32(b.s, 1, 88),
+        r = b.r * (0.72 + h32(b.s, i, 89) * 0.5),
+        u = 0.46 + h32(b.s, i, 90) * 0.34,
+        c = Math.cos(a),
+        s = Math.sin(a) * 0.8,
+        px = x + c * r,
+        py = y + s * r,
+        tx = x + c * r * u,
+        ty = y + s * r * u;
+      lo.push([PXw(px, py) * k - cx0, (PYw(px, py) - z) * k - cy0]);
+      hi.push([PXw(tx, ty) * k - cx0, (PYw(tx, ty) - z - b.h * (0.6 + h32(b.s, i, 91) * 0.6)) * k - cy0]);
+    }
+    const poly = (p, col) => {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      p.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+      ctx.closePath();
+      ctx.fill();
+    };
+    if (!b.sea && b.r * k > 3)
+      // ice under the surface
+      poly(
+        lo.map(q => [q[0], q[1] + b.r * k * 0.16]),
+        'rgba(120,186,200,' + (0.34 * (1 - nightK * 0.7)).toFixed(2) + ')'
+      );
+    const blue = h32(b.s, 5, 92) > 0.72;
+    for (let i = 0; i < n; i++) {
+      // only the sides that face the viewer
+      const j = (i + 1) % n,
+        p = lo[i],
+        q = lo[j];
+      const front = (q[0] - p[0]) * (hi[i][1] - p[1]) - (q[1] - p[1]) * (hi[i][0] - p[0]);
+      if (front > 0) continue;
+      const sh = (q[0] - p[0]) / (Math.hypot(q[0] - p[0], q[1] - p[1]) || 1),
+        m = 0.86 + 0.1 * Math.abs(sh) + (p[1] > q[1] ? 0.06 : -0.06);
+      poly([p, q, hi[j], hi[i]], C_(blue ? [110 * m, 186 * m, 218 * m] : [172 * m, 208 * m, 224 * m], 1));
+    }
+    poly(hi, C_(blue ? [186, 226, 240] : [238, 246, 250], 1));
+    if (!b.sea && b.r * k > 6 && h32(b.s, 7, 93) > 0.6) {
+      // a band of volcanic ash from an old eruption
+      ctx.strokeStyle = C_([128, 138, 146], 1);
+      ctx.lineWidth = Math.max(1, b.r * k * 0.07);
+      ctx.beginPath();
+      const m1 = [(hi[0][0] + hi[1][0]) / 2, (hi[0][1] + hi[1][1]) / 2],
+        q = n >> 1,
+        m2 = [(hi[q][0] + hi[q + 1][0]) / 2, (hi[q][1] + hi[q + 1][1]) / 2];
+      ctx.moveTo(m1[0], m1[1]);
+      ctx.lineTo(m2[0], m2[1]);
+      ctx.stroke();
+    }
+  }
 }
 
 // ---- 37-events.js ----
@@ -29012,7 +30284,7 @@ function dateStr() {
 const SPS = {
   winter: { cover: 0.62, line: 0, g: [1.08, 0.9, 0.78], ice: 1, leaf: 0, lup: 0 },
   spring: { cover: 0, line: 430, g: [1.12, 0.97, 0.8], ice: 0, leaf: 1, lup: 0 },
-  summer: { cover: 0, line: 980, g: [0.88, 1.1, 0.9], ice: 0, leaf: 2, lup: 1 },
+  summer: { cover: 0, line: 980, g: [0.95, 1.03, 0.88], ice: 0, leaf: 2, lup: 1 },
   autumn: { cover: 0, line: 760, g: [1, 1, 1], ice: 0, leaf: 3, lup: 0 }
 };
 let SP = SPS.autumn;
@@ -29046,15 +30318,19 @@ function snowCov(z, x, y, smooth) {
     c = Math.max(c, SP.cover + acc + z / 350 - 0.05);
   }
   if (c <= 0) return 0;
-  if (c >= 1.3) return 1;
-  if (smooth) return Math.min(1, c);
-  const n = vn(x / 18 + 3, y / 18 + 7) * 0.65 + vn(x / 5.5, y / 5.5 + 2) * 0.35;
-  return n < c - 0.15 ? 1 : n < c ? (c - n) / 0.15 : 0;
+  // drifts of every size, each fading out over its edge, so that thin snow looks like snow and not like white patches
+  const n = smooth
+      ? 0.5
+      : vn(x / 75 + 1, y / 75 + 9) * 0.34 +
+        vn(x / 18 + 3, y / 18 + 7) * 0.42 +
+        vn(x / 5.5, y / 5.5 + 2) * 0.24,
+    t = Math.max(0, Math.min(1, (c - n + 0.3) / 0.62)) * Math.min(1, c * 6);
+  return t * t * (3 - 2 * t);
 }
 function applySeason(force) {
   const s = SEASON_MODE === 'auto' ? seasonOf(gameDOY()) : SEASON_MODE;
   const q = Math.round(snowAcc * 5);
-  const key = s + '|' + q;
+  const key = s + '|' + q + '|' + hayPhase() + (lupBloom() ? 'L' : '');
   if (key === seasonKey && !force) return;
   const first = seasonKey === '';
   seasonKey = key;
@@ -29190,8 +30466,8 @@ function stepWeather(dt, gdt) {
       0,
       snowAcc - gdt * 0.0007 * warm * (wxW('clear') + 0.4) - (raining > 0.3 ? gdt * 0.002 : 0)
     );
-  const base = { winter: -2, spring: 4, summer: 12, autumn: 6 }[SEAS],
-    dayAmp = { winter: 1.5, spring: 4, summer: 5, autumn: 3 }[SEAS];
+  const base = { winter: -2, spring: 4, summer: 10, autumn: 6 }[SEAS],
+    dayAmp = { winter: 1.5, spring: 4, summer: 3, autumn: 3 }[SEAS];
   TEMP =
     base +
     dayAmp * (dayL - 0.5) * 2 -
@@ -29517,8 +30793,8 @@ function drawRotImg(a, alpha, sc) {
  *
  * Which chunks are visible, prefetching, the chunk cache and draw(), which paints one frame.
  *
- * Functions: drawFallback, chunkLists, prefetchPan, prefetchLevel, chunkList, ensure, ensure0, draw,
- *     tintCol, litLayer, drawTownGlow, drawPoolSteam, drawLamps, lavaQuad, drawLava, drawFlood,
+ * Functions: drawFallback, chunkLists, prefetchPan, prefetchIdle, prefetchLevel, chunkList, ensure, ensure0, draw,
+ *     tintCol, litLayer, drawPoolSteam, drawLamps, lavaQuad, drawLava, drawFlood,
  *     drawLabels, drawCompass, drawCursor, itemHill
  * State and constants: pfLast, pfVel, pending, RT
  */
@@ -29614,7 +30890,7 @@ function chunkLists(k) {
         CCF(k) * DCS,
         C.OX,
         C.OY,
-        2100,
+        t => zTop(C, t),
         k
       ).filter(([i, j]) => !chunkInF(i, j, CCF(k)))
     : [];
@@ -29627,7 +30903,7 @@ function chunkLists(k) {
         CCC(k) * C.CS,
         C.OX,
         C.OY,
-        2100,
+        t => zTop(C, t),
         k
       )
     : [];
@@ -29641,13 +30917,18 @@ function chunkLists(k) {
           CCF(k) * F.CS,
           F.OX,
           F.OY,
-          150,
+          t => zTop(F, t),
           k
         )
       : [];
   const bch =
-    k >= BMIN && k < DIRECT ? chunkList(vr0[0], vr0[1], vr0[2], vr0[3], CCF(k) * 10, GOX, GOY, 150, k) : [];
-  const pch = k >= 0.4 ? chunkList(vr0[0], vr0[1], vr0[2], vr0[3], CCF(k) * 10, GOX, GOY, 150, k) : [];
+    k < BMIN
+      ? chunkList(vrBig[0], vrBig[1], vrBig[2], vrBig[3], CCF(k) * 10, GOX, GOY, () => 900, k)
+      : k < DIRECT
+        ? chunkList(vr0[0], vr0[1], vr0[2], vr0[3], CCF(k) * 10, GOX, GOY, t => zTop(C, t) + 85, k)
+        : [];
+  const pch =
+    k >= 0.4 ? chunkList(vr0[0], vr0[1], vr0[2], vr0[3], CCF(k) * 10, GOX, GOY, t => zTop(C, t) + 15, k) : [];
   return { cch, dch, fch, bch, pch };
 }
 /* while zooming in, render the next level's chunks ahead of time (camera as it will be when that level takes over) */
@@ -29688,6 +30969,108 @@ function prefetchPan(budget) {
     camY = sv[1];
   }
 }
+/* while nothing moves: quietly make the ground just outside the view, then the next zoom level in and out (round the
+   pointer, where a scroll would zoom), one chunk every few frames, so that moving off or zooming finds it ready */
+let idleAt = '',
+  idleT = 0,
+  idleDone = true,
+  idleNext = 0,
+  idleVer = -1;
+function prefetchIdle() {
+  const at = camX + '|' + camY + '|' + li + '|' + ROT;
+  if (idleVer !== chunkVer) {
+    // something was taken out of the cache: look again
+    idleVer = chunkVer;
+    idleDone = false;
+  }
+  if (at !== idleAt) {
+    idleAt = at;
+    idleT = performance.now();
+    idleDone = false;
+    return;
+  }
+  if (
+    idleDone ||
+    !sceneWhole ||
+    ZM ||
+    TR ||
+    snapValid ||
+    frameNo < idleNext ||
+    performance.now() - idleT < 200
+  )
+    return;
+  if (cachePx > CACHE_MAX * 0.75) {
+    idleDone = true;
+    return;
+  }
+  const sv = [li, K, camX, camY, VW, VH],
+    ax = hoverMove ? hoverMove[0] : VW / 2,
+    ay = hoverMove ? hoverMove[1] : VH / 2;
+  const one = () => {
+    const { cch, dch, fch, bch, pch } = chunkLists(K);
+    for (const [lst, t] of [
+      [fch, 0],
+      [dch, 4],
+      [cch, 3],
+      [bch, 1],
+      [pch, 5],
+      [nightK > 0 ? bch : [], 2]
+    ])
+      for (const [i, j] of lst)
+        if (!getChunk(li, t, i, j)) {
+          const t0 = performance.now();
+          ensure(li, t, i, j, Infinity);
+          // a slow computer gets more frames of rest between chunks
+          idleNext = frameNo + Math.min(4, Math.ceil((performance.now() - t0) / 7));
+          return true;
+        }
+    return false;
+  };
+  // what is seen at level `seen` after zooming there, made from level n
+  const level = (n, seen = n) => {
+    if (n < 0 || seen < 0 || seen >= LEVELS.length) return false;
+    const f = LEVELS[seen] / sv[1],
+      g = LEVELS[n] / LEVELS[seen];
+    li = n;
+    K = LEVELS[n];
+    camX = Math.round((f * (sv[2] + ax) - ax) * g);
+    camY = Math.round((f * (sv[3] + ay) - ay) * g);
+    VW = Math.ceil(sv[4] * g) + 2;
+    VH = Math.ceil(sv[5] * g) + 2;
+    const r = one();
+    VW = sv[4];
+    VH = sv[5];
+    return r;
+  };
+  const ring = () => {
+    const mx = Math.round(VW * 0.25),
+      my = Math.round(VH * 0.25);
+    [li, K, camX, camY] = [sv[0], sv[1], sv[2] - mx, sv[3] - my];
+    VW += 2 * mx;
+    VH += 2 * my;
+    const r = one();
+    VW = sv[4];
+    VH = sv[5];
+    return r;
+  };
+  try {
+    // steps out first: they show new ground. The rough ones (standIn) are for the edges, see holdView
+    const o = sv[0];
+    if (
+      level(standIn(o - 1), o - 1) ||
+      level(standIn(o - 2), o - 2) ||
+      level(standIn(o - 4), o - 4) ||
+      level(o - 1) ||
+      level(o - 2) ||
+      ring() ||
+      level(o + 1)
+    )
+      return;
+    idleDone = true;
+  } finally {
+    [li, K, camX, camY, VW, VH] = sv;
+  }
+}
 function prefetchLevel(n, budget) {
   if (n < 0 || n >= LEVELS.length || n === li || !ZM) return;
   const sv = [li, K, camX, camY];
@@ -29702,13 +31085,15 @@ function prefetchLevel(n, budget) {
   try {
     const L = n,
       k = K;
-    const { cch, dch, fch, bch } = chunkLists(k);
+    const { cch, dch, fch, bch, pch } = chunkLists(k);
     const dl = performance.now() + budget;
     for (const lst of [
       [cch, 3],
       [dch, 4],
       [fch, 0],
-      [bch, 1]
+      [bch, 1],
+      [nightK > 0 ? bch : [], 2],
+      [pch, 5]
     ])
       for (const [i, j] of lst[0]) {
         if (performance.now() > dl) break;
@@ -29721,8 +31106,44 @@ function prefetchLevel(n, budget) {
     camY = sv[3];
   }
 }
+/* the highest ground (m, a little generous) in a square [x, y, size] of the map: how far up the screen a chunk can
+   reach. Without this every chunk counts as a mountain, and rows of ground below the screen are made for nothing. */
+const ZTOP = new Map();
+let zTopVer = -1;
+function zTop(g, [x, y, S]) {
+  if (zTopVer !== chunkVer) {
+    // ground may have been raised by the player or a volcano
+    ZTOP.clear();
+    zTopVer = chunkVer;
+  }
+  const key = x * 4e6 + y + S / 4e4 + (g === F ? 0.5 : 0);
+  let z = ZTOP.get(key);
+  if (z !== undefined) return z;
+  const top = (G, m) =>
+    maxH(
+      G,
+      Math.max(0, Math.floor((x - G.OX) / G.CS) - m),
+      Math.max(0, Math.floor((y - G.OY) / G.CS) - m),
+      Math.min(G.W, Math.ceil((x + S - G.OX) / G.CS) + m),
+      Math.min(G.H, Math.ceil((y + S - G.OY) / G.CS) + m)
+    );
+  z = 0;
+  if (g === F) z = top(F, 2) + 8;
+  else {
+    z = Math.max(0, top(C, 2)) * 1.15 + 20; // the curve between 300 m cells can overshoot them
+    if (x < F.x1 && y < F.y1 && x + S > F.OX && y + S > F.OY) z = Math.max(z, top(F, 2) + 8);
+    if (S <= 720)
+      for (let j = Math.floor((y - C.OY) / 720); j <= Math.floor((y + S - C.OY) / 720); j++)
+        for (let i = Math.floor((x - C.OX) / 720); i <= Math.floor((x + S - C.OX) / 720); i++) {
+          const t = TILES.get(i + j * DTW);
+          if (t && t.mod) for (const h of t.HT) if (h + 8 > z) z = h + 8;
+        }
+  }
+  ZTOP.set(key, z);
+  return z;
+}
 function chunkList(x0, y0, x1, y1, S, ox, oy, zmax, k) {
-  // chunks of world-size S anchored at (ox,oy), visible on screen, depth-sorted
+  // chunks of world-size S anchored at (ox,oy), visible on screen, depth-sorted; zmax([x, y, S]) is a chunk's highest point
   const i0 = Math.floor((x0 - ox) / S),
     i1 = Math.floor((x1 - ox) / S),
     j0 = Math.floor((y0 - oy) / S),
@@ -29751,13 +31172,16 @@ function chunkList(x0, y0, x1, y1, S, ox, oy, zmax, k) {
         b0 = Math.min(b0, b);
         b1 = Math.max(b1, b);
       }
-      if (a1 < -10 || a0 > VW + 10 || b1 < -10 || b0 - zmax * k > VH + 10) continue;
+      if (a1 < -10 || a0 > VW + 10 || b1 < -10) continue;
+      if (b0 > VH + 10 && b0 - zmax([xa, ya, S]) * k > VH + 10) continue;
       out.push([i, j, PYw(xa + S / 2, ya + S / 2)]);
     }
   out.sort((a, b) => a[2] - b[2]);
   return out;
 }
-let pending = 0;
+let pending = 0,
+  curtain = true, // is the loading screen still up?
+  sceneWhole = false; // did the last frame have every chunk it wanted?
 const RT = {};
 window.__rt = RT;
 function ensure(L, t, i, j, deadline) {
@@ -29781,7 +31205,7 @@ function ensure(L, t, i, j, deadline) {
   }
 }
 function ensure0(L, t, i, j) {
-  const v =
+  let v =
     t === 0
       ? renderFine(L, i, j)
       : t === 3
@@ -29791,7 +31215,8 @@ function ensure0(L, t, i, j) {
           : t === 5
             ? renderProps(L, i, j)
             : renderBld(L, i, j, t === 2);
-  if (!v) return null;
+  // outside the map: remember that, or it would count as missing every frame
+  if (!v) v = { empty: 1 };
   putChunk(L, t, i, j, v);
   return v;
 }
@@ -29824,19 +31249,62 @@ function draw() {
   const moving = Math.hypot(pfVel[0], pfVel[1]) > 0.5;
   const deadline =
     performance.now() +
-    (ZM
-      ? 5
-      : performance.now() - zoomEndT < 1500
-        ? 8
-        : TR && TR.type === 'rot' && TR.phase === 'prep'
-          ? 10
-          : moving
-            ? 9
-            : snapValid
-              ? 14
-              : 22);
+    (curtain
+      ? 120 // nobody can see stutter behind the loading screen
+      : ZM
+        ? 5
+        : performance.now() - zoomEndT < 1500
+          ? 8
+          : TR && TR.type === 'rot' && TR.phase === 'prep'
+            ? 10
+            : moving
+              ? 9
+              : snapValid
+                ? 14
+                : 22);
+  if (TR && TR.type === 'rot' && TR.phase === 'prep') {
+    // the picture from before the turn covers the whole screen: spend the frame getting the new view ready instead
+    const { cch, dch, fch, bch, pch } = chunkLists(k),
+      dl = performance.now() + 16;
+    if (direct) bsprWarm(k, performance.now() + 5);
+    for (const [lst, t] of [
+      [cch, 3],
+      [dch, 4],
+      [fch, 0],
+      [pch, 5],
+      [bch, 1],
+      [nightK > 0 ? bch : [], 2]
+    ])
+      for (const [i, j] of lst) ensure(L, t, i, j, dl);
+    drawTR((direct && !bsprWarm(k, dl)) || pending > 0);
+    return;
+  }
+  if (snapValid && !snapT1) {
+    if (holdView(L, k, direct)) return;
+    snapT1 = performance.now();
+  }
+  const still = camIsStill();
+  // nothing on the ground changes while the camera stands still, so it is put together once and then reused
+  const reuse = still && flood <= 0 && GLAY.key === layKey();
+  if (reuse && GLAY.fresh()) {
+    ctx.drawImage(GLAY.cv, 0, 0);
+    drawMoving(L, k, direct, chunkLists(k).bch, deadline, still, false);
+    return;
+  }
   drawOceanBG();
   const { cch, dch, fch, bch, pch } = chunkLists(k);
+  if (!direct && bch.some(([i, j]) => !getChunk(L, 1, i, j))) {
+    // houses before ground: missing ground has a blurry stand-in, missing houses are a hole in the town.
+    const t = performance.now(),
+      hd = t + Math.max(6, (deadline - t) * 0.7),
+      s = CCF(k) * 5,
+      far = ([i, j]) => {
+        const x = GOX + i * 2 * s + s,
+          y = GOY + j * 2 * s + s;
+        return Math.hypot(PXw(x, y) * k - cx0 - VW / 2, (PYw(x, y) - 20) * k - cy0 - VH / 2);
+      };
+    for (const [i, j] of bch.slice().sort((a, b) => far(a) - far(b))) ensure(L, 1, i, j, hd);
+  }
   let missing = false;
   for (const [i, j] of cch)
     if (!getChunk(L, 3, i, j)) {
@@ -29855,17 +31323,6 @@ function draw() {
         missing = true;
         break;
       }
-  if (missing && snapValid) {
-    const f = K / snapK;
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(
-      snapC,
-      Math.round(snapCX * f - camX),
-      Math.round(snapCY * f - camY),
-      Math.round(VW * f),
-      Math.round(VH * f)
-    );
-  }
   oA.clearRect(0, 0, VW, VH);
   const _tf = performance.now();
   if (missing) drawFallback(k);
@@ -29910,7 +31367,217 @@ function draw() {
       ctx.drawImage(offA, 0, 0);
     }
   }
+  if (still && flood <= 0 && !missing && !pending) GLAY.keep(cv, [cch, 3, dch, 4, fch, 0, pch, 5]);
+  drawMoving(L, k, direct, bch, deadline, still, missing);
+}
+/* A zoom level from further out, scaled up to the current view, houses included. Far fewer chunks than the real view:
+   at three levels out a tenth. Returns whether every chunk was there by `until`, and
+   draws nothing if not. */
+function levelPicture(n, until) {
+  const sv = [li, K, camX, camY, VW, VH],
+    f = K / LEVELS[n];
+  let lists;
+  li = n;
+  K = LEVELS[n];
+  camX /= f;
+  camY /= f;
+  VW = Math.ceil(VW / f) + 2;
+  VH = Math.ceil(VH / f) + 2;
+  try {
+    const { cch, dch, fch, bch } = chunkLists(K);
+    lists = [
+      [cch, 3],
+      [dch, 4],
+      [fch, 0],
+      [bch, 1]
+    ].map(([lst, t]) => lst.map(([i, j]) => (until ? ensure(n, t, i, j, until) : getChunk(n, t, i, j))));
+  } finally {
+    [li, K, camX, camY, VW, VH] = sv;
+  }
+  if (lists.some(l => l.some(e => !e))) return false;
+  drawOceanBG();
+  // put together at its own size and then scaled as one picture, softly, so it reads as out of focus and not as blocks
+  const x = Math.floor(cx0 / f),
+    y = Math.floor(cy0 / f),
+    w = Math.min(VW, Math.ceil(VW / f) + 2),
+    h = Math.min(VH, Math.ceil(VH / f) + 2);
+  ctx.imageSmoothingEnabled = true;
+  for (const part of [lists.slice(0, 3), lists.slice(3)]) {
+    oA.clearRect(0, 0, VW, VH);
+    for (const l of part) for (const e of l) if (!e.empty) oA.drawImage(e.cv, e.ox - x, e.oy - y);
+    litLayer();
+    ctx.drawImage(offA, 0, 0, w, h, x * f - cx0, y * f - cy0, w * f, h * f);
+  }
+  ctx.imageSmoothingEnabled = false;
+  return true;
+}
+/* the last picture on the canvas, moved and scaled to where it belongs now */
+const PREV = document.createElement('canvas');
+let prevAt = [0, 0, 1];
+function redrawScaled() {
+  const f = K / prevAt[2];
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(
+    PREV,
+    Math.round(prevAt[0] * f - cx0),
+    Math.round(prevAt[1] * f - cy0),
+    Math.round(PREV.width * f),
+    Math.round(PREV.height * f)
+  );
+}
+/* While the picture from before a zoom covers the map: make the new view, all of it, without showing any until it is
+   complete. Only the edges outside that picture are seen, so they get a stand-in from a level further out.
+   Returns false when the new view is ready to be shown. */
+/* the level that stands in for the edges when zooming out to level L: two to four levels further out, and the same one
+   for several levels in a row, so a quick zoom does not start over at every step */
+const standIn = L => Math.max(0, Math.floor((L - 2) / 3) * 3);
+let holdKey = '',
+  holdFrom = '',
+  holdBase = 0,
+  shownAt = [0, 0, 1]; // camera and scale of what is on the canvas
+function holdView(L, k, direct) {
+  const now = performance.now();
+  pending = 0;
+  const lists = chunkLists(k),
+    want = [
+      [lists.fch, 0],
+      [lists.dch, 4],
+      [lists.cch, 3],
+      [lists.bch, 1],
+      [nightK > 0 ? lists.bch : [], 2],
+      [lists.pch, 5]
+    ];
+  let ready = want.every(([lst, t]) => lst.every(([i, j]) => getChunk(L, t, i, j)));
+  const key = L + '|' + cx0 + '|' + cy0;
+  const until = now + (ZM ? 9 : 24);
+  if (!ready && key !== holdKey) {
+    // the stand-in: the nearest level out that is already there, or else standIn(), made now
+    let ok = false;
+    for (let n = L - 1; n >= Math.max(0, L - 4) && !ok; n--) if (LEVELS[n] < DIRECT) ok = levelPicture(n, 0);
+    const n3 = standIn(L);
+    if (!ok && n3 < L && LEVELS[n3] < DIRECT) ok = levelPicture(n3, until);
+    if (ok) {
+      holdKey = key;
+      drawLabels();
+    } else {
+      // not yet: a rough one from very far out (a handful of chunks), and the last picture in its right place
+      if (holdFrom !== key) {
+        PREV.width = cv.width;
+        PREV.height = cv.height;
+        PREV.getContext('2d').drawImage(cv, 0, 0);
+        prevAt = shownAt;
+        holdFrom = key;
+        holdBase = Math.max(0, n3 - 3);
+      }
+      if (!(holdBase < L && LEVELS[holdBase] < DIRECT && levelPicture(holdBase, now + 50))) {
+        // nothing at all to show there yet: the last picture, stretched out of focus
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(PREV, 0, 0, VW, VH);
+      }
+      redrawScaled();
+    }
+    shownAt = [cx0, cy0, k];
+  }
+  if (!ready) {
+    for (const [lst, t] of want) for (const [i, j] of lst) ensure(L, t, i, j, until);
+    ready = pending === 0;
+  }
+  if (ready && direct) ready = bsprWarm(k, until);
+  // never hold on for long: someone may be steering a car, or the computer may be very slow
+  const late = now - snapT0 > (CTRL || follow ? 900 : 4000);
+  if (!ready && !late) {
+    sceneWhole = false;
+    return true;
+  }
+  if (holdKey === key || holdFrom === key) {
+    const c = document.createElement('canvas');
+    c.width = VW;
+    c.height = VH;
+    c.getContext('2d').drawImage(cv, 0, 0);
+    snapBack = { cv: c, x: cx0, y: cy0, k };
+  }
+  holdKey = holdFrom = '';
+  return false;
+}
+/* A full-screen picture of cached chunks that is reused while the camera, the light and the chunks stay the same.
+   fresh() also marks those chunks as used, so the cache does not throw them out. */
+class StillLayer {
+  constructor() {
+    this.cv = document.createElement('canvas');
+    this.c = this.cv.getContext('2d');
+    this.key = '';
+    this.list = [];
+  }
+  size() {
+    if (this.cv.width !== VW || this.cv.height !== VH) {
+      this.cv.width = VW;
+      this.cv.height = VH;
+    } else this.c.clearRect(0, 0, VW, VH);
+  }
+  keep(src, lists) {
+    this.size();
+    this.c.drawImage(src, 0, 0);
+    this.hold(lists);
+  }
+  hold(lists) {
+    this.list = [];
+    for (let q = 0; q < lists.length; q += 2)
+      for (const [i, j] of lists[q]) {
+        const e = getChunk(li, lists[q + 1], i, j);
+        if (e) this.list.push(e);
+      }
+    this.key = layKey();
+  }
+  fresh() {
+    for (const e of this.list) {
+      if (e.stale) return false;
+      e.last = frameNo;
+    }
+    return true;
+  }
+}
+const GLAY = new StillLayer(), // ground, parked cars and lamp posts, lit
+  BLAY = new StillLayer(), // buildings, lit (below DIRECT)
+  WLAY = new StillLayer(); // their lit windows
+const layKey = () =>
+  tintCol() + '|' + chunkVer + '|' + li + '|' + ROT + '|' + cx0 + '|' + cy0 + '|' + VW + '|' + VH;
+let stillAt = [NaN, 0, 0, 0];
+function camIsStill() {
+  const a = stillAt,
+    s = a[0] === cx0 && a[1] === cy0 && a[2] === li && a[3] === ROT;
+  stillAt = [cx0, cy0, li, ROT];
+  return s;
+}
+/* the houses and trees in view, as sorted-draw items [depth, type, thing] */
+function houseItems(vr, k) {
+  const items = [];
+  eachB(BBUCK, vr[0], vr[1], vr[2], vr[3], b => {
+    if (b.state === 9) return;
+    if (b.rr !== ROT) rotB(b);
+    const sxa = b.sMin * k - cx0,
+      sxb = b.sMax * k - cx0;
+    if (sxb < -5 || sxa > VW + 5) return;
+    const syb = (b.dMax - b.z) * k - cy0 + 4,
+      sya = (b.dMin - b.z - b.base - b.h - 30) * k - cy0;
+    if (syb < -5 || sya > VH + 5) return;
+    items.push([b.key + b.base * 0.01, 0, b]);
+  });
+  eachB(TBUCK, vr[0], vr[1], vr[2], vr[3], t => {
+    if (TREES.s[t] === 3) return;
+    const x = TREES.x[t],
+      y = TREES.y[t];
+    const sx = PXw(x, y) * k - cx0;
+    if (sx < -20 || sx > VW + 20) return;
+    const sy = PYw(x, y) * k - cy0;
+    if (sy < -40 || sy > VH + 600) return;
+    items.push([PYw(x, y), 1, t]);
+  });
+  return items;
+}
+/* everything drawn on top of the ground */
+function drawMoving(L, k, direct, bch, deadline, still, missing) {
   drawLava();
+  drawBergs();
   drawBoats();
   drawGeo();
   drawLandLines();
@@ -29922,28 +31589,7 @@ function draw() {
     drawLamps();
     drawPoolSteam();
     const vr = viewRect(30);
-    const items = [];
-    eachB(BBUCK, vr[0], vr[1], vr[2], vr[3], b => {
-      if (b.state === 9) return;
-      if (b.rr !== ROT) rotB(b);
-      const sxa = b.sMin * k - cx0,
-        sxb = b.sMax * k - cx0;
-      if (sxb < -5 || sxa > VW + 5) return;
-      const syb = (b.dMax - b.z) * k - cy0 + 4,
-        sya = (b.dMin - b.z - b.base - b.h - 30) * k - cy0;
-      if (syb < -5 || sya > VH + 5) return;
-      items.push([b.key + b.base * 0.01, 0, b]);
-    });
-    eachB(TBUCK, vr[0], vr[1], vr[2], vr[3], t => {
-      if (TREES.s[t] === 3) return;
-      const x = TREES.x[t],
-        y = TREES.y[t];
-      const sx = PXw(x, y) * k - cx0;
-      if (sx < -20 || sx > VW + 20) return;
-      const sy = PYw(x, y) * k - cy0;
-      if (sy < -40 || sy > VH + 600) return;
-      items.push([PYw(x, y), 1, t]);
-    });
+    const items = houseItems(vr, k);
     const upper = [];
     for (const a of agents) {
       if (a.dead) continue;
@@ -29980,6 +31626,7 @@ function draw() {
     DOY = cy0;
     DK = k;
     BAKE = true;
+    bsprFrame(k);
     bsprBudget = performance.now() + 6;
     hlBudget = performance.now() + 4;
     for (const it of items) {
@@ -30012,28 +31659,46 @@ function draw() {
     DOY = cy0;
     DK = k;
   } else {
-    oA.clearRect(0, 0, VW, VH);
-    for (const [i, j] of bch) {
-      const e = ensure(L, 1, i, j, deadline);
-      if (e && !e.empty) oA.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
+    if (still && BLAY.key === layKey() && BLAY.fresh()) ctx.drawImage(BLAY.cv, 0, 0);
+    else if (bch.length) {
+      const p0 = pending;
+      oA.clearRect(0, 0, VW, VH);
+      for (const [i, j] of bch) {
+        const e = ensure(L, 1, i, j, deadline);
+        if (e && !e.empty) oA.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
+      }
+      litLayer();
+      ctx.drawImage(offA, 0, 0);
+      if (still && pending === p0) BLAY.keep(offA, [bch, 1]);
     }
-    litLayer();
-    ctx.drawImage(offA, 0, 0);
     drawSignals();
     drawPylons();
     drawExtraTallAll();
-    if (nightK > 0 && k >= BMIN) {
+    if (nightK > 0) {
       ctx.save();
       ctx.globalAlpha = nightK;
       ctx.globalCompositeOperation = 'lighter';
-      for (const [i, j] of bch) {
-        const e = ensure(L, 2, i, j, deadline);
-        if (e && !e.empty) ctx.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
-      }
+      if (still) {
+        if (WLAY.key !== layKey() || !WLAY.fresh()) {
+          const p0 = pending;
+          WLAY.key = '';
+          WLAY.size();
+          WLAY.c.globalCompositeOperation = 'lighter';
+          for (const [i, j] of bch) {
+            const e = ensure(L, 2, i, j, deadline);
+            if (e && !e.empty) WLAY.c.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
+          }
+          if (pending === p0) WLAY.hold([bch, 2]);
+        }
+        ctx.drawImage(WLAY.cv, 0, 0);
+      } else
+        for (const [i, j] of bch) {
+          const e = ensure(L, 2, i, j, deadline);
+          if (e && !e.empty) ctx.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
+        }
       ctx.restore();
       drawLamps();
     }
-    if (nightK > 0 && k < BMIN) drawTownGlow();
     for (const b of burning) {
       DOX = cx0;
       DOY = cy0;
@@ -30104,7 +31769,21 @@ function draw() {
   drawBubbles();
   drawCursor();
   drawCompass();
-  if (!missing && pending === 0) snapValid = false;
+  shownAt = [cx0, cy0, k];
+  sceneWhole = !missing && pending === 0;
+  if (snapBack && snapValid) {
+    // the stand-in for the edges dissolves together with the picture over it
+    const f = K / snapBack.k;
+    ctx.globalAlpha = snapAlpha();
+    ctx.drawImage(
+      snapBack.cv,
+      Math.round(snapBack.x * f - cx0),
+      Math.round(snapBack.y * f - cy0),
+      Math.round(snapBack.cv.width * f),
+      Math.round(snapBack.cv.height * f)
+    );
+    ctx.globalAlpha = 1;
+  }
   if (TR) drawTR(missing);
 }
 
@@ -30129,27 +31808,6 @@ function litLayer() {
   oA.globalCompositeOperation = 'destination-in';
   oA.drawImage(offB, 0, 0);
   oA.globalCompositeOperation = 'source-over';
-}
-function drawTownGlow() {
-  const k = K;
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  for (const p of PLACES) {
-    if (p[3] === 'peak' || p[3] === 'volcano') continue;
-    const x = p[0] * 0.5,
-      y = p[1] * 0.5;
-    const s = sp_(x, y, hAt(x, y));
-    if (s[0] < -30 || s[0] > VW + 30 || s[1] < -30 || s[1] > VH + 30) continue;
-    const pop = +p[4] || 300;
-    const r = Math.max(1.5, Math.sqrt(pop) * k * 6);
-    ctx.fillStyle = 'rgba(255,200,120,' + 0.25 * nightK + ')';
-    ctx.beginPath();
-    ctx.arc(s[0], s[1], r, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,230,170,' + 0.6 * nightK + ')';
-    ctx.fillRect(Math.round(s[0]), Math.round(s[1]), 1, 1);
-  }
-  ctx.restore();
 }
 /* steam off the geothermal pools and hot tubs: thicker in the cold, blown along by the wind */
 function drawPoolSteam() {
@@ -30377,6 +32035,7 @@ function drawFlood(c2) {
   }
   c2.fill();
 }
+let LABELS = null; // places, most important first
 function drawLabels() {
   const k = K;
   if (k >= 0.12) return;
@@ -30384,8 +32043,8 @@ function drawLabels() {
   ctx.textBaseline = 'bottom';
   ctx.textAlign = 'center';
   const placed = [];
-  const list = PLACES.slice().sort((a, b) => (+b[4] || 0) - (+a[4] || 0));
-  for (const p of list) {
+  if (!LABELS) LABELS = PLACES.slice().sort((a, b) => (+b[4] || 0) - (+a[4] || 0));
+  for (const p of LABELS) {
     const kind = p[3];
     const pop = +p[4] || 0;
     if (kind === 'peak' || kind === 'volcano') {
@@ -30394,9 +32053,11 @@ function drawLabels() {
       if (k < 0.0045) continue;
     } else if (kind === 'town' && k < 0.002 && pop < 5000) continue;
     const x = p[0] * 0.5,
-      y = p[1] * 0.5,
-      z = hAt(x, y);
-    const s = sp_(x, y, z);
+      y = p[1] * 0.5;
+    const sx = PXw(x, y) * k - cx0,
+      sy = PYw(x, y) * k - cy0;
+    if (sx < -40 || sx > VW + 40 || sy < -10 || sy > VH + 10 + 2200 * k) continue;
+    const s = sp_(x, y, hAt(x, y));
     if (s[0] < -40 || s[0] > VW + 40 || s[1] < -10 || s[1] > VH + 10) continue;
     const w = ctx.measureText(p[2]).width + 4;
     if (placed.some(q => Math.abs(q[0] - s[0]) < (q[2] + w) / 2 && Math.abs(q[1] - s[1]) < 11)) continue;
@@ -30417,31 +32078,43 @@ function drawLabels() {
   }
   ctx.textAlign = 'left';
 }
+/* the compass has a canvas of its own, so it stays put while the map is scaled and shaken */
+const CMP = $('#cmp');
+let cmpKey = '';
 function drawCompass() {
-  const cx = VW - 24,
-    cy = VH - (innerWidth <= 760 ? 150 : 118);
+  const up = innerWidth <= 760 ? 150 : 118,
+    key = ROT + '|' + PX + '|' + up + '|' + (document.fonts ? document.fonts.status : '');
+  if (key === cmpKey) return;
+  cmpKey = key;
+  CMP.width = CMP.height = 44;
+  CMP.style.width = CMP.style.height = 44 * PX + 'px';
+  CMP.style.right = 2 * PX + 'px';
+  CMP.style.bottom = (up - 22) * PX + 'px';
+  const c = CMP.getContext('2d'),
+    cx = 22,
+    cy = 22;
   const L = Math.hypot(SXy, SYy) || 1,
     dx = (-SXy / L) * 10,
     dy = (-SYy / L) * 10;
-  ctx.fillStyle = 'rgba(13,24,34,.8)';
-  ctx.beginPath();
-  ctx.arc(cx, cy, 14, 0, 7);
-  ctx.fill();
-  ctx.strokeStyle = '#2a3f52';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.strokeStyle = '#ff7a3d';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cx - dx * 0.6, cy - dy * 0.6);
-  ctx.lineTo(cx + dx, cy + dy);
-  ctx.stroke();
-  ctx.fillStyle = '#eef3f6';
-  ctx.font = '8px "Pixelify Sans", monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('N', cx + dx * 1.25, cy + dy * 1.25);
-  ctx.textAlign = 'left';
+  c.fillStyle = 'rgba(13,24,34,.8)';
+  c.beginPath();
+  c.arc(cx, cy, 14, 0, 7);
+  c.fill();
+  c.strokeStyle = '#2a3f52';
+  c.lineWidth = 1;
+  c.stroke();
+  c.strokeStyle = '#ff7a3d';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(cx - dx * 0.6, cy - dy * 0.6);
+  c.lineTo(cx + dx, cy + dy);
+  c.stroke();
+  c.fillStyle = '#eef3f6';
+  c.font = '8px "Pixelify Sans", monospace';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('N', cx + dx * 1.25, cy + dy * 1.25);
+  c.textAlign = 'left';
 }
 function drawCursor() {
   if (!hover) return;
@@ -30567,8 +32240,8 @@ function tick(dt) {
     b.hp -= (dt * 3) / (1 + b.area / 600);
     b.fire += dt;
     const spreads = !b.fgen; // only a fire that was started spreads, and only to what touches it
-    if (spreads && b.fire > 4 && R() < dt * 0.3 && b.nb)
-      for (const o of b.nb) if (o.state === 0 && o.fire <= 0 && R() < 0.12) ignite(o, 1);
+    if (spreads && b.fire > 4 && R() < dt * 0.3)
+      for (const o of nbOf(b)) if (o.state === 0 && o.fire <= 0 && R() < 0.12) ignite(o, 1);
     if (spreads && R() < dt * 0.6)
       nearT(b.cx, b.cy, b.r + 10, t => {
         if (R() < 0.3) igniteTree(t, 1);
@@ -31261,6 +32934,7 @@ function buildDock() {
     b.onclick = () => selTool(t.id);
     tl.appendChild(b);
   }
+  $('#dock').classList.toggle('one', tl.children.length < 2); // nothing to choose from
   const def = TOOL[tool];
   $('#desc').textContent = def.desc;
   $('#brush').hidden = !def.brush;
@@ -31930,6 +33604,7 @@ function finishRoad(x, y) {
   if (b >= 0) ids.push(b);
   const w = { nodes: Uint32Array.from(ids), cl: 5, name: 'Nýja gatan', br: 0 };
   WAYS.push(w);
+  FARW = null;
   const wi = WAYS.length - 1;
   for (let j = 0; j + 1 < ids.length; j++) {
     segBucket(wi, j, ids[j], ids[j + 1]);
@@ -31977,6 +33652,7 @@ function addNode(x, y) {
  */
 
 const ptrs = new Map();
+const dragLog = []; // the last moments of a drag, [time, x, y], for the speed when you let go
 let panning = false,
   painting = false,
   lastXY = null,
@@ -32121,6 +33797,8 @@ cv.addEventListener('pointerdown', e => {
   }
   lastXY = p;
   downXY = p;
+  glide = null;
+  dragLog.length = 0;
   if (e.button === 1 || e.button === 2 || tool === 'inspect') {
     panning = true;
     cv.style.cursor = 'grabbing';
@@ -32142,8 +33820,7 @@ cv.addEventListener('pointermove', e => {
       cx = (a[0] + b[0]) / 2,
       cy = (a[1] + b[1]) / 2,
       ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
-    camX -= cx - pinch.cx;
-    camY -= cy - pinch.cy;
+    panBy(pinch.cx - cx, pinch.cy - cy);
     pinch.cx = cx;
     pinch.cy = cy;
     const r = d / pinch.d;
@@ -32165,10 +33842,10 @@ cv.addEventListener('pointermove', e => {
     return;
   }
   if (panning && lastXY) {
-    camX -= Math.round(p[0] - lastXY[0]);
-    camY -= Math.round(p[1] - lastXY[1]);
+    panBy(lastXY[0] - p[0], lastXY[1] - p[1]);
     lastXY = p;
-    clampCam();
+    dragLog.push([performance.now(), p[0], p[1]]);
+    if (dragLog.length > 12) dragLog.shift();
     if (follow && Math.hypot(p[0] - downXY[0], p[1] - downXY[1]) > 6) follow = null;
     return;
   }
@@ -32204,6 +33881,20 @@ function endPtr(e) {
         follow = null;
       }
     }
+    if (wasPan && !RM && e.type === 'pointerup') {
+      // let go while still moving: the map glides on and slows down
+      const now = performance.now(),
+        a = dragLog.find(q => now - q[0] < 90),
+        b = dragLog[dragLog.length - 1];
+      if (a && b && b[0] - a[0] > 8) {
+        const t = (b[0] - a[0]) / 1000,
+          vx = (a[1] - b[1]) / t,
+          vy = (a[2] - b[2]) / t,
+          v = Math.hypot(vx, vy),
+          m = Math.min(1, 1600 / (v || 1));
+        if (v > 90) glide = [vx * m, vy * m];
+      }
+    }
     panning = false;
     painting = false;
     lastXY = null;
@@ -32221,13 +33912,20 @@ cv.addEventListener('pointerleave', () => {
     hoverMove = null;
   }
 });
-let wheelAcc = 0;
+let wheelAcc = 0,
+  wheelT = 0;
 cv.addEventListener(
   'wheel',
   e => {
     e.preventDefault();
     if (!READY) return;
-    wheelAcc += e.deltaY;
+    glide = null;
+    // a trackpad pinch arrives as ctrl + tiny wheel steps, and some mice count in lines instead of pixels
+    const d = e.deltaY * (e.deltaMode === 1 ? 30 : 1) * (e.ctrlKey ? 1.6 : 1),
+      now = performance.now();
+    if (now - wheelT > 250 || d * wheelAcc < 0) wheelAcc = 0;
+    wheelT = now;
+    wheelAcc += d;
     const p = toLow(e);
     if (Math.abs(wheelAcc) >= 60) {
       setLevel(li + (wheelAcc < 0 ? 1 : -1), p[0], p[1]);
@@ -32974,6 +34672,37 @@ function segD(px, py, ax, ay, bx, by) {
   return Math.hypot(px - ax - dx * t, py - ay - dy * t);
 }
 let lastHTML = '';
+/* the how-to card shows until you have moved and zoomed the map once, then makes room for the view */
+const HELP =
+  '<h3>Ísland</h3><div class="sub">Every building in the country at its true size and place, on real terrain.</div>' +
+  '<div class="row"><span>Pan</span><span>Drag or arrows</span></div>' +
+  '<div class="row"><span>Zoom</span><span>Scroll, pinch or + −</span></div>' +
+  '<div class="row"><span>Rotate</span><span>Q / E or two-finger twist</span></div>' +
+  '<div class="row"><span>Follow someone</span><span>Zoom in and click them</span></div>';
+let helpCam = null,
+  helpOff = false;
+try {
+  helpOff = localStorage.getItem('niceland-help') === 'done';
+} catch (e) {}
+function helpDone() {
+  if (helpOff) return true;
+  if (!helpCam) helpCam = { x: camX, y: camY, li, moved: false };
+  // moving counts only between two looks at the same zoom level, since zooming shifts the camera too
+  if (helpCam.li === li && Math.hypot(camX - helpCam.x, camY - helpCam.y) > 60) helpCam.moved = true;
+  if (helpCam.li !== li) {
+    helpCam.zoomed = true;
+    helpCam.li = li;
+    helpCam.x = camX;
+    helpCam.y = camY;
+  }
+  if (helpCam.moved && helpCam.zoomed && !ZM) {
+    helpOff = true;
+    try {
+      localStorage.setItem('niceland-help', 'done');
+    } catch (e) {}
+  }
+  return helpOff;
+}
 function updUI() {
   if (statsDirty) recalc();
   let out = 0;
@@ -32999,11 +34728,7 @@ function updUI() {
     hoverA = null;
   }
   const f = infoHTML();
-  let html = f
-    ? f.h
-    : '<h3>Ísland</h3><div class="sub">' +
-      B.length.toLocaleString('en-GB') +
-      ' buildings from OpenStreetMap, each at its true size and place, on real terrain.</div><div class="row"><span>Pan</span><span>Drag or arrows</span></div><div class="row"><span>Zoom</span><span>Scroll, pinch or + −</span></div><div class="row"><span>Rotate</span><span>Q / E or two-finger twist</span></div><div class="row"><span>People</span><span>Zoom in close</span></div>';
+  let html = f ? f.h : helpDone() ? '' : HELP;
   if (K < 0.27 && !f) html += '<div class="act">Zoom in to see people and traffic.</div>';
   if (html !== lastHTML) {
     $('#insp').innerHTML = html;
@@ -33049,7 +34774,9 @@ let last = performance.now(),
   uiAcc = 0,
   behAcc = 0,
   spawnAcc = 0,
-  READY = false;
+  READY = false,
+  folX = 0,
+  folY = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   if (READY) perfStep(now - last);
@@ -33057,22 +34784,30 @@ function frame(now) {
   time += dt;
   if (CTRL) stepPlay(dt);
   stepCrime(dt);
-  const ps = CTRL ? 0 : (420 * dt) / PX;
-  if (keys.has('arrowleft') || keys.has('a')) camX -= ps;
-  if (keys.has('arrowright') || keys.has('d')) camX += ps;
-  if (keys.has('arrowup') || keys.has('w')) camY -= ps;
-  if (keys.has('arrowdown') || keys.has('s')) camY += ps;
-  if (keys.size) {
-    camX = Math.round(camX);
-    camY = Math.round(camY);
-    clampCam();
+  if (keys.size && !CTRL) {
+    const ps = (420 * dt) / PX,
+      on = (a, b) => (keys.has(a) || keys.has(b) ? ps : 0);
+    const dx = on('arrowright', 'd') - on('arrowleft', 'a'),
+      dy = on('arrowdown', 's') - on('arrowup', 'w');
+    if (dx || dy) {
+      glide = null;
+      panBy(dx, dy);
+    }
   }
+  glideStep(dt);
   if (follow && !follow.dead) {
     const z = follow.fly ? follow.z : hAt(follow.x, follow.y);
     const tx = PXw(follow.x, follow.y) * K - VW / 2,
       ty = (PYw(follow.x, follow.y) - z) * K - VH / 2;
-    camX = Math.round(camX + (tx - camX) * Math.min(1, dt * 4));
-    camY = Math.round(camY + (ty - camY) * Math.min(1, dt * 4));
+    // the exact camera is kept in folX/folY: rounding it every frame made the view stand still and then jump
+    if (Math.abs(folX - camX) > 1 || Math.abs(folY - camY) > 1) {
+      folX = camX;
+      folY = camY;
+    }
+    folX += (tx - folX) * Math.min(1, dt * 4);
+    folY += (ty - folY) * Math.min(1, dt * 4);
+    camX = Math.round(folX);
+    camY = Math.round(folY);
   }
   simAcc += dt * speed;
   let n = 0;
@@ -33129,6 +34864,7 @@ function frame(now) {
   {
     const used = performance.now() - now;
     if (used < 9) prefetchPan(Math.min(6, 11 - used));
+    if (used < 11) prefetchIdle();
   }
   applyCSS();
   uiAcc += dt;
@@ -33290,14 +35026,22 @@ load()
     lighting();
     recalc();
     READY = true;
-    setTimeout(() => {
-      $('#loading').hidden = true;
-    }, 200);
     requestAnimationFrame(frame);
+    // lift the curtain once the first view is complete (or after a moment, whatever happens)
+    const t0 = performance.now(),
+      lift = () => {
+        if (!sceneWhole && performance.now() - t0 < 2500) return setTimeout(lift, 30);
+        curtain = false;
+        const l = $('#loading');
+        l.classList.add('bye');
+        setTimeout(() => (l.hidden = true), RM ? 0 : 350);
+      };
+    setTimeout(lift, 120);
   })
   .catch(e => {
     console.error(e);
-    $('#ldtxt').textContent = 'Could not load the map data: ' + e.message;
+    $('#ldtxt').textContent =
+      'The map did not load (' + e.message + '). Check your connection and reload the page.';
   });
 
 // ---- 52-touch-controls.js ----

@@ -3,9 +3,9 @@
  *
  * Zoom levels, the camera, screen↔world conversion, the visible world rectangle and smooth zooming.
  *
- * Functions: CCF, CCC, resize, centerOn, screenToWorld, pickGround, viewGZ, viewRect, setLevel,
- *     zoomCommitOut, commitLevel, zoomStep, resetZoom, applyCSS, clampCam, rotate, rotA, snapScreen
- * State and constants: LEVELS, li, K, camX, camY, cx0, cy0, DIRECT, FMIN, BMIN, offA, offB, oA, oB, VGZ,
+ * Functions: CCF, CCC, resize, panBy, glideStep, centerOn, screenToWorld, pickGround, viewGZ, viewRect, setLevel,
+ *     zoomCommitOut, commitLevel, zoomStep, resetZoom, applyCSS, clampCam, rotate, rotA, snapScreen, snapAlpha, snapPlace
+ * State and constants: LEVELS, li, K, camX, camY, cx0, cy0, DIRECT, FMIN, BMIN, TOWNK, offA, offB, oA, oB, VGZ,
  *     vgzC, ZS, ZM, lastCSS, lastZC, zoomEndT, snapC, snapX, snapValid, snapCX, snapCY, snapK
  */
 
@@ -21,23 +21,26 @@ let li = 18,
   cy0 = 0;
 const DIRECT = 1.2,
   FMIN = 0.02,
-  BMIN = 0.023;
+  BMIN = 0.023,
+  TOWNK = 0.06; // below this a house is smaller than a pixel: towns are painted from all their houses together
 function CCF(k) {
-  return k < 0.05
-    ? 144
-    : k < 0.1
-      ? 72
-      : k < 0.3
-        ? 48
-        : k < 0.6
-          ? 24
-          : k < 1.2
-            ? 12
-            : k < 2.5
-              ? 8
-              : k < 4.5
-                ? 5
-                : 4;
+  return k < FMIN
+    ? Math.round(30 / k) // only towns are drawn this far out: chunks about 300 pixels wide
+    : k < 0.05
+      ? 144
+      : k < 0.1
+        ? 72
+        : k < 0.3
+          ? 48
+          : k < 0.6
+            ? 24
+            : k < 1.2
+              ? 12
+              : k < 2.5
+                ? 8
+                : k < 4.5
+                  ? 5
+                  : 4;
 }
 function CCC(k) {
   let c = 2;
@@ -45,6 +48,7 @@ function CCC(k) {
   return c;
 }
 function resize() {
+  snapValid = false;
   VW = Math.ceil(innerWidth / PX);
   VH = Math.ceil(innerHeight / PX);
   cv.width = VW;
@@ -61,7 +65,37 @@ const offA = document.createElement('canvas'),
   offB = document.createElement('canvas');
 const oA = offA.getContext('2d'),
   oB = offB.getContext('2d');
+/* move the camera by any distance, in canvas pixels: whole pixels now, the rest is kept for the next move, so slow
+   drags and fast screens go exactly as far as they should in every direction */
+let panRX = 0,
+  panRY = 0,
+  glide = null; // speed (pixels a second) the map keeps after you let go of it
+function panBy(dx, dy) {
+  panRX += dx;
+  panRY += dy;
+  const ix = Math.round(panRX),
+    iy = Math.round(panRY);
+  panRX -= ix;
+  panRY -= iy;
+  if (!ix && !iy) return;
+  camX += ix;
+  camY += iy;
+  clampCam();
+}
+function glideStep(dt) {
+  if (!glide) return;
+  if (ZM || TR || follow || CTRL || ptrs.size) {
+    glide = null;
+    return;
+  }
+  const f = Math.exp(-4.5 * dt);
+  panBy(glide[0] * dt, glide[1] * dt);
+  glide[0] *= f;
+  glide[1] *= f;
+  if (Math.hypot(glide[0], glide[1]) < 12) glide = null;
+}
 function centerOn(x, y, z) {
+  glide = null;
   camX = Math.round(PXw(x, y) * K - VW / 2);
   camY = Math.round((PYw(x, y) - (z === undefined ? hAt(x, y) : z)) * K - VH / 2);
 }
@@ -84,11 +118,13 @@ function pickGround(px, py) {
 // the ground under the middle of the screen: in the highlands everything sits hundreds of metres up, so the visible
 // world rectangle is taken around that height rather than around sea level
 let VGZ = 0,
-  vgzC = '';
+  vgzC = [NaN, 0, 0, 0];
 function viewGZ() {
-  const key = camX + '|' + camY + '|' + K + '|' + ROT;
-  if (key === vgzC) return VGZ;
-  vgzC = key;
+  if (camX === vgzC[0] && camY === vgzC[1] && K === vgzC[2] && ROT === vgzC[3]) return VGZ;
+  vgzC[0] = camX;
+  vgzC[1] = camY;
+  vgzC[2] = K;
+  vgzC[3] = ROT;
   try {
     const p = pickGround(VW / 2, VH / 2);
     VGZ = Math.max(0, hAt(p[0], p[1]));
@@ -236,6 +272,7 @@ function applyCSS() {
     cv.style.transform = css;
     lastCSS = css;
   }
+  snapPlace();
 }
 function clampCam() {
   if (!C) return;
@@ -285,13 +322,22 @@ function rotate(d) {
 function rotA(d) {
   return Math.sign(d) * Math.min(0.6, 0.24 + 0.09 * Math.abs(d));
 }
-const snapC = document.createElement('canvas'),
-  snapX = snapC.getContext('2d');
+/* The picture from before a zoom (or a change of season). It lies over the map as its own canvas, moving exactly with
+   it, while draw() gets the new level ready underneath; when that is complete the picture dissolves. So a zoom never
+   shows the new ground arriving piece by piece. Setting snapValid to false takes it away at once (jumps, turns). */
+const snapC = $('#zo'),
+  snapX = snapC.getContext('2d'),
+  SNAP_FADE = 260;
 let snapValid = false,
   snapCX = 0,
   snapCY = 0,
-  snapK = 1;
+  snapK = 1,
+  snapT0 = 0, // when it was taken
+  snapT1 = 0, // when it began to dissolve, 0 while the new view is not ready
+  snapBack = null; // what was under it at that moment, for the edges it does not reach
 function snapScreen() {
+  // several levels in a row: the first picture stays, it is the only complete one
+  if (snapValid && !snapT1) return;
   snapC.width = VW;
   snapC.height = VH;
   snapX.drawImage(cv, 0, 0);
@@ -299,4 +345,37 @@ function snapScreen() {
   snapCX = camX;
   snapCY = camY;
   snapK = K;
+  snapT0 = performance.now();
+  snapT1 = 0;
+  snapBack = null;
+}
+function snapAlpha() {
+  const u = snapT1 ? Math.min(1, (performance.now() - snapT1) / SNAP_FADE) : 0;
+  return 1 - u * u * (3 - 2 * u);
+}
+let snapCSS = '';
+function snapPlace() {
+  if (snapValid && snapT1 && performance.now() - snapT1 >= SNAP_FADE) {
+    snapValid = false;
+    snapBack = null;
+  }
+  if (!snapValid) {
+    if (snapCSS) {
+      snapC.hidden = true;
+      snapCSS = '';
+    }
+    return;
+  }
+  const f = (K / snapK) * ZS.s,
+    x = PX * (ZS.tx + ZS.s * ((snapCX * K) / snapK - camX)),
+    y = PX * (ZS.ty + ZS.s * ((snapCY * K) / snapK - camY)),
+    css = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + (PX * f).toFixed(5) + ')';
+  if (css !== snapCSS) {
+    snapC.style.transform = css;
+    snapCSS = css;
+  }
+  snapC.style.opacity = snapAlpha().toFixed(3);
+  // crisp pixels while they are bigger than the screen's own, smooth once they are smaller
+  snapC.style.imageRendering = PX * f * (window.devicePixelRatio || 1) > 1.2 ? 'pixelated' : 'auto';
+  snapC.hidden = false;
 }

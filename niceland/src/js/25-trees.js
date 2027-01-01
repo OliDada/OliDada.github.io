@@ -201,7 +201,8 @@ function treeSprite(kind, sd, sz, burnt, lit) {
           c.fillRect(Math.round(ax + b2[0] - b2[2] * 0.5), Math.round(ay + b2[1] - b2[2] * 0.6), 1, 1);
         }
       }
-      if (rowan && SP.leaf >= 2) {
+      if (rowan && SP.leaf === 3) {
+        // berries ripen in late August
         c.fillStyle = f([210, 40, 30], 1);
         for (let q = 0; q < 5; q++) {
           const b2 = bl[(q * 3) % bl.length];

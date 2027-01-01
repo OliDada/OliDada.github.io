@@ -674,6 +674,37 @@ function segD(px, py, ax, ay, bx, by) {
   return Math.hypot(px - ax - dx * t, py - ay - dy * t);
 }
 let lastHTML = '';
+/* the how-to card shows until you have moved and zoomed the map once, then makes room for the view */
+const HELP =
+  '<h3>Ísland</h3><div class="sub">Every building in the country at its true size and place, on real terrain.</div>' +
+  '<div class="row"><span>Pan</span><span>Drag or arrows</span></div>' +
+  '<div class="row"><span>Zoom</span><span>Scroll, pinch or + −</span></div>' +
+  '<div class="row"><span>Rotate</span><span>Q / E or two-finger twist</span></div>' +
+  '<div class="row"><span>Follow someone</span><span>Zoom in and click them</span></div>';
+let helpCam = null,
+  helpOff = false;
+try {
+  helpOff = localStorage.getItem('niceland-help') === 'done';
+} catch (e) {}
+function helpDone() {
+  if (helpOff) return true;
+  if (!helpCam) helpCam = { x: camX, y: camY, li, moved: false };
+  // moving counts only between two looks at the same zoom level, since zooming shifts the camera too
+  if (helpCam.li === li && Math.hypot(camX - helpCam.x, camY - helpCam.y) > 60) helpCam.moved = true;
+  if (helpCam.li !== li) {
+    helpCam.zoomed = true;
+    helpCam.li = li;
+    helpCam.x = camX;
+    helpCam.y = camY;
+  }
+  if (helpCam.moved && helpCam.zoomed && !ZM) {
+    helpOff = true;
+    try {
+      localStorage.setItem('niceland-help', 'done');
+    } catch (e) {}
+  }
+  return helpOff;
+}
 function updUI() {
   if (statsDirty) recalc();
   let out = 0;
@@ -699,11 +730,7 @@ function updUI() {
     hoverA = null;
   }
   const f = infoHTML();
-  let html = f
-    ? f.h
-    : '<h3>Ísland</h3><div class="sub">' +
-      B.length.toLocaleString('en-GB') +
-      ' buildings from OpenStreetMap, each at its true size and place, on real terrain.</div><div class="row"><span>Pan</span><span>Drag or arrows</span></div><div class="row"><span>Zoom</span><span>Scroll, pinch or + −</span></div><div class="row"><span>Rotate</span><span>Q / E or two-finger twist</span></div><div class="row"><span>People</span><span>Zoom in close</span></div>';
+  let html = f ? f.h : helpDone() ? '' : HELP;
   if (K < 0.27 && !f) html += '<div class="act">Zoom in to see people and traffic.</div>';
   if (html !== lastHTML) {
     $('#insp').innerHTML = html;

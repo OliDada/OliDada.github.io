@@ -3,8 +3,8 @@
  *
  * Which chunks are visible, prefetching, the chunk cache and draw(), which paints one frame.
  *
- * Functions: drawFallback, chunkLists, prefetchPan, prefetchLevel, chunkList, ensure, ensure0, draw,
- *     tintCol, litLayer, drawTownGlow, drawPoolSteam, drawLamps, lavaQuad, drawLava, drawFlood,
+ * Functions: drawFallback, chunkLists, prefetchPan, prefetchIdle, prefetchLevel, chunkList, ensure, ensure0, draw,
+ *     tintCol, litLayer, drawPoolSteam, drawLamps, lavaQuad, drawLava, drawFlood,
  *     drawLabels, drawCompass, drawCursor, itemHill
  * State and constants: pfLast, pfVel, pending, RT
  */
@@ -100,7 +100,7 @@ function chunkLists(k) {
         CCF(k) * DCS,
         C.OX,
         C.OY,
-        2100,
+        t => zTop(C, t),
         k
       ).filter(([i, j]) => !chunkInF(i, j, CCF(k)))
     : [];
@@ -113,7 +113,7 @@ function chunkLists(k) {
         CCC(k) * C.CS,
         C.OX,
         C.OY,
-        2100,
+        t => zTop(C, t),
         k
       )
     : [];
@@ -127,13 +127,18 @@ function chunkLists(k) {
           CCF(k) * F.CS,
           F.OX,
           F.OY,
-          150,
+          t => zTop(F, t),
           k
         )
       : [];
   const bch =
-    k >= BMIN && k < DIRECT ? chunkList(vr0[0], vr0[1], vr0[2], vr0[3], CCF(k) * 10, GOX, GOY, 150, k) : [];
-  const pch = k >= 0.4 ? chunkList(vr0[0], vr0[1], vr0[2], vr0[3], CCF(k) * 10, GOX, GOY, 150, k) : [];
+    k < BMIN
+      ? chunkList(vrBig[0], vrBig[1], vrBig[2], vrBig[3], CCF(k) * 10, GOX, GOY, () => 900, k)
+      : k < DIRECT
+        ? chunkList(vr0[0], vr0[1], vr0[2], vr0[3], CCF(k) * 10, GOX, GOY, t => zTop(C, t) + 85, k)
+        : [];
+  const pch =
+    k >= 0.4 ? chunkList(vr0[0], vr0[1], vr0[2], vr0[3], CCF(k) * 10, GOX, GOY, t => zTop(C, t) + 15, k) : [];
   return { cch, dch, fch, bch, pch };
 }
 /* while zooming in, render the next level's chunks ahead of time (camera as it will be when that level takes over) */
@@ -174,6 +179,108 @@ function prefetchPan(budget) {
     camY = sv[1];
   }
 }
+/* while nothing moves: quietly make the ground just outside the view, then the next zoom level in and out (round the
+   pointer, where a scroll would zoom), one chunk every few frames, so that moving off or zooming finds it ready */
+let idleAt = '',
+  idleT = 0,
+  idleDone = true,
+  idleNext = 0,
+  idleVer = -1;
+function prefetchIdle() {
+  const at = camX + '|' + camY + '|' + li + '|' + ROT;
+  if (idleVer !== chunkVer) {
+    // something was taken out of the cache: look again
+    idleVer = chunkVer;
+    idleDone = false;
+  }
+  if (at !== idleAt) {
+    idleAt = at;
+    idleT = performance.now();
+    idleDone = false;
+    return;
+  }
+  if (
+    idleDone ||
+    !sceneWhole ||
+    ZM ||
+    TR ||
+    snapValid ||
+    frameNo < idleNext ||
+    performance.now() - idleT < 200
+  )
+    return;
+  if (cachePx > CACHE_MAX * 0.75) {
+    idleDone = true;
+    return;
+  }
+  const sv = [li, K, camX, camY, VW, VH],
+    ax = hoverMove ? hoverMove[0] : VW / 2,
+    ay = hoverMove ? hoverMove[1] : VH / 2;
+  const one = () => {
+    const { cch, dch, fch, bch, pch } = chunkLists(K);
+    for (const [lst, t] of [
+      [fch, 0],
+      [dch, 4],
+      [cch, 3],
+      [bch, 1],
+      [pch, 5],
+      [nightK > 0 ? bch : [], 2]
+    ])
+      for (const [i, j] of lst)
+        if (!getChunk(li, t, i, j)) {
+          const t0 = performance.now();
+          ensure(li, t, i, j, Infinity);
+          // a slow computer gets more frames of rest between chunks
+          idleNext = frameNo + Math.min(4, Math.ceil((performance.now() - t0) / 7));
+          return true;
+        }
+    return false;
+  };
+  // what is seen at level `seen` after zooming there, made from level n
+  const level = (n, seen = n) => {
+    if (n < 0 || seen < 0 || seen >= LEVELS.length) return false;
+    const f = LEVELS[seen] / sv[1],
+      g = LEVELS[n] / LEVELS[seen];
+    li = n;
+    K = LEVELS[n];
+    camX = Math.round((f * (sv[2] + ax) - ax) * g);
+    camY = Math.round((f * (sv[3] + ay) - ay) * g);
+    VW = Math.ceil(sv[4] * g) + 2;
+    VH = Math.ceil(sv[5] * g) + 2;
+    const r = one();
+    VW = sv[4];
+    VH = sv[5];
+    return r;
+  };
+  const ring = () => {
+    const mx = Math.round(VW * 0.25),
+      my = Math.round(VH * 0.25);
+    [li, K, camX, camY] = [sv[0], sv[1], sv[2] - mx, sv[3] - my];
+    VW += 2 * mx;
+    VH += 2 * my;
+    const r = one();
+    VW = sv[4];
+    VH = sv[5];
+    return r;
+  };
+  try {
+    // steps out first: they show new ground. The rough ones (standIn) are for the edges, see holdView
+    const o = sv[0];
+    if (
+      level(standIn(o - 1), o - 1) ||
+      level(standIn(o - 2), o - 2) ||
+      level(standIn(o - 4), o - 4) ||
+      level(o - 1) ||
+      level(o - 2) ||
+      ring() ||
+      level(o + 1)
+    )
+      return;
+    idleDone = true;
+  } finally {
+    [li, K, camX, camY, VW, VH] = sv;
+  }
+}
 function prefetchLevel(n, budget) {
   if (n < 0 || n >= LEVELS.length || n === li || !ZM) return;
   const sv = [li, K, camX, camY];
@@ -188,13 +295,15 @@ function prefetchLevel(n, budget) {
   try {
     const L = n,
       k = K;
-    const { cch, dch, fch, bch } = chunkLists(k);
+    const { cch, dch, fch, bch, pch } = chunkLists(k);
     const dl = performance.now() + budget;
     for (const lst of [
       [cch, 3],
       [dch, 4],
       [fch, 0],
-      [bch, 1]
+      [bch, 1],
+      [nightK > 0 ? bch : [], 2],
+      [pch, 5]
     ])
       for (const [i, j] of lst[0]) {
         if (performance.now() > dl) break;
@@ -207,8 +316,44 @@ function prefetchLevel(n, budget) {
     camY = sv[3];
   }
 }
+/* the highest ground (m, a little generous) in a square [x, y, size] of the map: how far up the screen a chunk can
+   reach. Without this every chunk counts as a mountain, and rows of ground below the screen are made for nothing. */
+const ZTOP = new Map();
+let zTopVer = -1;
+function zTop(g, [x, y, S]) {
+  if (zTopVer !== chunkVer) {
+    // ground may have been raised by the player or a volcano
+    ZTOP.clear();
+    zTopVer = chunkVer;
+  }
+  const key = x * 4e6 + y + S / 4e4 + (g === F ? 0.5 : 0);
+  let z = ZTOP.get(key);
+  if (z !== undefined) return z;
+  const top = (G, m) =>
+    maxH(
+      G,
+      Math.max(0, Math.floor((x - G.OX) / G.CS) - m),
+      Math.max(0, Math.floor((y - G.OY) / G.CS) - m),
+      Math.min(G.W, Math.ceil((x + S - G.OX) / G.CS) + m),
+      Math.min(G.H, Math.ceil((y + S - G.OY) / G.CS) + m)
+    );
+  z = 0;
+  if (g === F) z = top(F, 2) + 8;
+  else {
+    z = Math.max(0, top(C, 2)) * 1.15 + 20; // the curve between 300 m cells can overshoot them
+    if (x < F.x1 && y < F.y1 && x + S > F.OX && y + S > F.OY) z = Math.max(z, top(F, 2) + 8);
+    if (S <= 720)
+      for (let j = Math.floor((y - C.OY) / 720); j <= Math.floor((y + S - C.OY) / 720); j++)
+        for (let i = Math.floor((x - C.OX) / 720); i <= Math.floor((x + S - C.OX) / 720); i++) {
+          const t = TILES.get(i + j * DTW);
+          if (t && t.mod) for (const h of t.HT) if (h + 8 > z) z = h + 8;
+        }
+  }
+  ZTOP.set(key, z);
+  return z;
+}
 function chunkList(x0, y0, x1, y1, S, ox, oy, zmax, k) {
-  // chunks of world-size S anchored at (ox,oy), visible on screen, depth-sorted
+  // chunks of world-size S anchored at (ox,oy), visible on screen, depth-sorted; zmax([x, y, S]) is a chunk's highest point
   const i0 = Math.floor((x0 - ox) / S),
     i1 = Math.floor((x1 - ox) / S),
     j0 = Math.floor((y0 - oy) / S),
@@ -237,13 +382,16 @@ function chunkList(x0, y0, x1, y1, S, ox, oy, zmax, k) {
         b0 = Math.min(b0, b);
         b1 = Math.max(b1, b);
       }
-      if (a1 < -10 || a0 > VW + 10 || b1 < -10 || b0 - zmax * k > VH + 10) continue;
+      if (a1 < -10 || a0 > VW + 10 || b1 < -10) continue;
+      if (b0 > VH + 10 && b0 - zmax([xa, ya, S]) * k > VH + 10) continue;
       out.push([i, j, PYw(xa + S / 2, ya + S / 2)]);
     }
   out.sort((a, b) => a[2] - b[2]);
   return out;
 }
-let pending = 0;
+let pending = 0,
+  curtain = true, // is the loading screen still up?
+  sceneWhole = false; // did the last frame have every chunk it wanted?
 const RT = {};
 window.__rt = RT;
 function ensure(L, t, i, j, deadline) {
@@ -267,7 +415,7 @@ function ensure(L, t, i, j, deadline) {
   }
 }
 function ensure0(L, t, i, j) {
-  const v =
+  let v =
     t === 0
       ? renderFine(L, i, j)
       : t === 3
@@ -277,7 +425,8 @@ function ensure0(L, t, i, j) {
           : t === 5
             ? renderProps(L, i, j)
             : renderBld(L, i, j, t === 2);
-  if (!v) return null;
+  // outside the map: remember that, or it would count as missing every frame
+  if (!v) v = { empty: 1 };
   putChunk(L, t, i, j, v);
   return v;
 }
@@ -310,19 +459,62 @@ function draw() {
   const moving = Math.hypot(pfVel[0], pfVel[1]) > 0.5;
   const deadline =
     performance.now() +
-    (ZM
-      ? 5
-      : performance.now() - zoomEndT < 1500
-        ? 8
-        : TR && TR.type === 'rot' && TR.phase === 'prep'
-          ? 10
-          : moving
-            ? 9
-            : snapValid
-              ? 14
-              : 22);
+    (curtain
+      ? 120 // nobody can see stutter behind the loading screen
+      : ZM
+        ? 5
+        : performance.now() - zoomEndT < 1500
+          ? 8
+          : TR && TR.type === 'rot' && TR.phase === 'prep'
+            ? 10
+            : moving
+              ? 9
+              : snapValid
+                ? 14
+                : 22);
+  if (TR && TR.type === 'rot' && TR.phase === 'prep') {
+    // the picture from before the turn covers the whole screen: spend the frame getting the new view ready instead
+    const { cch, dch, fch, bch, pch } = chunkLists(k),
+      dl = performance.now() + 16;
+    if (direct) bsprWarm(k, performance.now() + 5);
+    for (const [lst, t] of [
+      [cch, 3],
+      [dch, 4],
+      [fch, 0],
+      [pch, 5],
+      [bch, 1],
+      [nightK > 0 ? bch : [], 2]
+    ])
+      for (const [i, j] of lst) ensure(L, t, i, j, dl);
+    drawTR((direct && !bsprWarm(k, dl)) || pending > 0);
+    return;
+  }
+  if (snapValid && !snapT1) {
+    if (holdView(L, k, direct)) return;
+    snapT1 = performance.now();
+  }
+  const still = camIsStill();
+  // nothing on the ground changes while the camera stands still, so it is put together once and then reused
+  const reuse = still && flood <= 0 && GLAY.key === layKey();
+  if (reuse && GLAY.fresh()) {
+    ctx.drawImage(GLAY.cv, 0, 0);
+    drawMoving(L, k, direct, chunkLists(k).bch, deadline, still, false);
+    return;
+  }
   drawOceanBG();
   const { cch, dch, fch, bch, pch } = chunkLists(k);
+  if (!direct && bch.some(([i, j]) => !getChunk(L, 1, i, j))) {
+    // houses before ground: missing ground has a blurry stand-in, missing houses are a hole in the town.
+    const t = performance.now(),
+      hd = t + Math.max(6, (deadline - t) * 0.7),
+      s = CCF(k) * 5,
+      far = ([i, j]) => {
+        const x = GOX + i * 2 * s + s,
+          y = GOY + j * 2 * s + s;
+        return Math.hypot(PXw(x, y) * k - cx0 - VW / 2, (PYw(x, y) - 20) * k - cy0 - VH / 2);
+      };
+    for (const [i, j] of bch.slice().sort((a, b) => far(a) - far(b))) ensure(L, 1, i, j, hd);
+  }
   let missing = false;
   for (const [i, j] of cch)
     if (!getChunk(L, 3, i, j)) {
@@ -341,17 +533,6 @@ function draw() {
         missing = true;
         break;
       }
-  if (missing && snapValid) {
-    const f = K / snapK;
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(
-      snapC,
-      Math.round(snapCX * f - camX),
-      Math.round(snapCY * f - camY),
-      Math.round(VW * f),
-      Math.round(VH * f)
-    );
-  }
   oA.clearRect(0, 0, VW, VH);
   const _tf = performance.now();
   if (missing) drawFallback(k);
@@ -396,7 +577,217 @@ function draw() {
       ctx.drawImage(offA, 0, 0);
     }
   }
+  if (still && flood <= 0 && !missing && !pending) GLAY.keep(cv, [cch, 3, dch, 4, fch, 0, pch, 5]);
+  drawMoving(L, k, direct, bch, deadline, still, missing);
+}
+/* A zoom level from further out, scaled up to the current view, houses included. Far fewer chunks than the real view:
+   at three levels out a tenth. Returns whether every chunk was there by `until`, and
+   draws nothing if not. */
+function levelPicture(n, until) {
+  const sv = [li, K, camX, camY, VW, VH],
+    f = K / LEVELS[n];
+  let lists;
+  li = n;
+  K = LEVELS[n];
+  camX /= f;
+  camY /= f;
+  VW = Math.ceil(VW / f) + 2;
+  VH = Math.ceil(VH / f) + 2;
+  try {
+    const { cch, dch, fch, bch } = chunkLists(K);
+    lists = [
+      [cch, 3],
+      [dch, 4],
+      [fch, 0],
+      [bch, 1]
+    ].map(([lst, t]) => lst.map(([i, j]) => (until ? ensure(n, t, i, j, until) : getChunk(n, t, i, j))));
+  } finally {
+    [li, K, camX, camY, VW, VH] = sv;
+  }
+  if (lists.some(l => l.some(e => !e))) return false;
+  drawOceanBG();
+  // put together at its own size and then scaled as one picture, softly, so it reads as out of focus and not as blocks
+  const x = Math.floor(cx0 / f),
+    y = Math.floor(cy0 / f),
+    w = Math.min(VW, Math.ceil(VW / f) + 2),
+    h = Math.min(VH, Math.ceil(VH / f) + 2);
+  ctx.imageSmoothingEnabled = true;
+  for (const part of [lists.slice(0, 3), lists.slice(3)]) {
+    oA.clearRect(0, 0, VW, VH);
+    for (const l of part) for (const e of l) if (!e.empty) oA.drawImage(e.cv, e.ox - x, e.oy - y);
+    litLayer();
+    ctx.drawImage(offA, 0, 0, w, h, x * f - cx0, y * f - cy0, w * f, h * f);
+  }
+  ctx.imageSmoothingEnabled = false;
+  return true;
+}
+/* the last picture on the canvas, moved and scaled to where it belongs now */
+const PREV = document.createElement('canvas');
+let prevAt = [0, 0, 1];
+function redrawScaled() {
+  const f = K / prevAt[2];
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(
+    PREV,
+    Math.round(prevAt[0] * f - cx0),
+    Math.round(prevAt[1] * f - cy0),
+    Math.round(PREV.width * f),
+    Math.round(PREV.height * f)
+  );
+}
+/* While the picture from before a zoom covers the map: make the new view, all of it, without showing any until it is
+   complete. Only the edges outside that picture are seen, so they get a stand-in from a level further out.
+   Returns false when the new view is ready to be shown. */
+/* the level that stands in for the edges when zooming out to level L: two to four levels further out, and the same one
+   for several levels in a row, so a quick zoom does not start over at every step */
+const standIn = L => Math.max(0, Math.floor((L - 2) / 3) * 3);
+let holdKey = '',
+  holdFrom = '',
+  holdBase = 0,
+  shownAt = [0, 0, 1]; // camera and scale of what is on the canvas
+function holdView(L, k, direct) {
+  const now = performance.now();
+  pending = 0;
+  const lists = chunkLists(k),
+    want = [
+      [lists.fch, 0],
+      [lists.dch, 4],
+      [lists.cch, 3],
+      [lists.bch, 1],
+      [nightK > 0 ? lists.bch : [], 2],
+      [lists.pch, 5]
+    ];
+  let ready = want.every(([lst, t]) => lst.every(([i, j]) => getChunk(L, t, i, j)));
+  const key = L + '|' + cx0 + '|' + cy0;
+  const until = now + (ZM ? 9 : 24);
+  if (!ready && key !== holdKey) {
+    // the stand-in: the nearest level out that is already there, or else standIn(), made now
+    let ok = false;
+    for (let n = L - 1; n >= Math.max(0, L - 4) && !ok; n--) if (LEVELS[n] < DIRECT) ok = levelPicture(n, 0);
+    const n3 = standIn(L);
+    if (!ok && n3 < L && LEVELS[n3] < DIRECT) ok = levelPicture(n3, until);
+    if (ok) {
+      holdKey = key;
+      drawLabels();
+    } else {
+      // not yet: a rough one from very far out (a handful of chunks), and the last picture in its right place
+      if (holdFrom !== key) {
+        PREV.width = cv.width;
+        PREV.height = cv.height;
+        PREV.getContext('2d').drawImage(cv, 0, 0);
+        prevAt = shownAt;
+        holdFrom = key;
+        holdBase = Math.max(0, n3 - 3);
+      }
+      if (!(holdBase < L && LEVELS[holdBase] < DIRECT && levelPicture(holdBase, now + 50))) {
+        // nothing at all to show there yet: the last picture, stretched out of focus
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(PREV, 0, 0, VW, VH);
+      }
+      redrawScaled();
+    }
+    shownAt = [cx0, cy0, k];
+  }
+  if (!ready) {
+    for (const [lst, t] of want) for (const [i, j] of lst) ensure(L, t, i, j, until);
+    ready = pending === 0;
+  }
+  if (ready && direct) ready = bsprWarm(k, until);
+  // never hold on for long: someone may be steering a car, or the computer may be very slow
+  const late = now - snapT0 > (CTRL || follow ? 900 : 4000);
+  if (!ready && !late) {
+    sceneWhole = false;
+    return true;
+  }
+  if (holdKey === key || holdFrom === key) {
+    const c = document.createElement('canvas');
+    c.width = VW;
+    c.height = VH;
+    c.getContext('2d').drawImage(cv, 0, 0);
+    snapBack = { cv: c, x: cx0, y: cy0, k };
+  }
+  holdKey = holdFrom = '';
+  return false;
+}
+/* A full-screen picture of cached chunks that is reused while the camera, the light and the chunks stay the same.
+   fresh() also marks those chunks as used, so the cache does not throw them out. */
+class StillLayer {
+  constructor() {
+    this.cv = document.createElement('canvas');
+    this.c = this.cv.getContext('2d');
+    this.key = '';
+    this.list = [];
+  }
+  size() {
+    if (this.cv.width !== VW || this.cv.height !== VH) {
+      this.cv.width = VW;
+      this.cv.height = VH;
+    } else this.c.clearRect(0, 0, VW, VH);
+  }
+  keep(src, lists) {
+    this.size();
+    this.c.drawImage(src, 0, 0);
+    this.hold(lists);
+  }
+  hold(lists) {
+    this.list = [];
+    for (let q = 0; q < lists.length; q += 2)
+      for (const [i, j] of lists[q]) {
+        const e = getChunk(li, lists[q + 1], i, j);
+        if (e) this.list.push(e);
+      }
+    this.key = layKey();
+  }
+  fresh() {
+    for (const e of this.list) {
+      if (e.stale) return false;
+      e.last = frameNo;
+    }
+    return true;
+  }
+}
+const GLAY = new StillLayer(), // ground, parked cars and lamp posts, lit
+  BLAY = new StillLayer(), // buildings, lit (below DIRECT)
+  WLAY = new StillLayer(); // their lit windows
+const layKey = () =>
+  tintCol() + '|' + chunkVer + '|' + li + '|' + ROT + '|' + cx0 + '|' + cy0 + '|' + VW + '|' + VH;
+let stillAt = [NaN, 0, 0, 0];
+function camIsStill() {
+  const a = stillAt,
+    s = a[0] === cx0 && a[1] === cy0 && a[2] === li && a[3] === ROT;
+  stillAt = [cx0, cy0, li, ROT];
+  return s;
+}
+/* the houses and trees in view, as sorted-draw items [depth, type, thing] */
+function houseItems(vr, k) {
+  const items = [];
+  eachB(BBUCK, vr[0], vr[1], vr[2], vr[3], b => {
+    if (b.state === 9) return;
+    if (b.rr !== ROT) rotB(b);
+    const sxa = b.sMin * k - cx0,
+      sxb = b.sMax * k - cx0;
+    if (sxb < -5 || sxa > VW + 5) return;
+    const syb = (b.dMax - b.z) * k - cy0 + 4,
+      sya = (b.dMin - b.z - b.base - b.h - 30) * k - cy0;
+    if (syb < -5 || sya > VH + 5) return;
+    items.push([b.key + b.base * 0.01, 0, b]);
+  });
+  eachB(TBUCK, vr[0], vr[1], vr[2], vr[3], t => {
+    if (TREES.s[t] === 3) return;
+    const x = TREES.x[t],
+      y = TREES.y[t];
+    const sx = PXw(x, y) * k - cx0;
+    if (sx < -20 || sx > VW + 20) return;
+    const sy = PYw(x, y) * k - cy0;
+    if (sy < -40 || sy > VH + 600) return;
+    items.push([PYw(x, y), 1, t]);
+  });
+  return items;
+}
+/* everything drawn on top of the ground */
+function drawMoving(L, k, direct, bch, deadline, still, missing) {
   drawLava();
+  drawBergs();
   drawBoats();
   drawGeo();
   drawLandLines();
@@ -408,28 +799,7 @@ function draw() {
     drawLamps();
     drawPoolSteam();
     const vr = viewRect(30);
-    const items = [];
-    eachB(BBUCK, vr[0], vr[1], vr[2], vr[3], b => {
-      if (b.state === 9) return;
-      if (b.rr !== ROT) rotB(b);
-      const sxa = b.sMin * k - cx0,
-        sxb = b.sMax * k - cx0;
-      if (sxb < -5 || sxa > VW + 5) return;
-      const syb = (b.dMax - b.z) * k - cy0 + 4,
-        sya = (b.dMin - b.z - b.base - b.h - 30) * k - cy0;
-      if (syb < -5 || sya > VH + 5) return;
-      items.push([b.key + b.base * 0.01, 0, b]);
-    });
-    eachB(TBUCK, vr[0], vr[1], vr[2], vr[3], t => {
-      if (TREES.s[t] === 3) return;
-      const x = TREES.x[t],
-        y = TREES.y[t];
-      const sx = PXw(x, y) * k - cx0;
-      if (sx < -20 || sx > VW + 20) return;
-      const sy = PYw(x, y) * k - cy0;
-      if (sy < -40 || sy > VH + 600) return;
-      items.push([PYw(x, y), 1, t]);
-    });
+    const items = houseItems(vr, k);
     const upper = [];
     for (const a of agents) {
       if (a.dead) continue;
@@ -466,6 +836,7 @@ function draw() {
     DOY = cy0;
     DK = k;
     BAKE = true;
+    bsprFrame(k);
     bsprBudget = performance.now() + 6;
     hlBudget = performance.now() + 4;
     for (const it of items) {
@@ -498,28 +869,46 @@ function draw() {
     DOY = cy0;
     DK = k;
   } else {
-    oA.clearRect(0, 0, VW, VH);
-    for (const [i, j] of bch) {
-      const e = ensure(L, 1, i, j, deadline);
-      if (e && !e.empty) oA.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
+    if (still && BLAY.key === layKey() && BLAY.fresh()) ctx.drawImage(BLAY.cv, 0, 0);
+    else if (bch.length) {
+      const p0 = pending;
+      oA.clearRect(0, 0, VW, VH);
+      for (const [i, j] of bch) {
+        const e = ensure(L, 1, i, j, deadline);
+        if (e && !e.empty) oA.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
+      }
+      litLayer();
+      ctx.drawImage(offA, 0, 0);
+      if (still && pending === p0) BLAY.keep(offA, [bch, 1]);
     }
-    litLayer();
-    ctx.drawImage(offA, 0, 0);
     drawSignals();
     drawPylons();
     drawExtraTallAll();
-    if (nightK > 0 && k >= BMIN) {
+    if (nightK > 0) {
       ctx.save();
       ctx.globalAlpha = nightK;
       ctx.globalCompositeOperation = 'lighter';
-      for (const [i, j] of bch) {
-        const e = ensure(L, 2, i, j, deadline);
-        if (e && !e.empty) ctx.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
-      }
+      if (still) {
+        if (WLAY.key !== layKey() || !WLAY.fresh()) {
+          const p0 = pending;
+          WLAY.key = '';
+          WLAY.size();
+          WLAY.c.globalCompositeOperation = 'lighter';
+          for (const [i, j] of bch) {
+            const e = ensure(L, 2, i, j, deadline);
+            if (e && !e.empty) WLAY.c.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
+          }
+          if (pending === p0) WLAY.hold([bch, 2]);
+        }
+        ctx.drawImage(WLAY.cv, 0, 0);
+      } else
+        for (const [i, j] of bch) {
+          const e = ensure(L, 2, i, j, deadline);
+          if (e && !e.empty) ctx.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
+        }
       ctx.restore();
       drawLamps();
     }
-    if (nightK > 0 && k < BMIN) drawTownGlow();
     for (const b of burning) {
       DOX = cx0;
       DOY = cy0;
@@ -590,7 +979,21 @@ function draw() {
   drawBubbles();
   drawCursor();
   drawCompass();
-  if (!missing && pending === 0) snapValid = false;
+  shownAt = [cx0, cy0, k];
+  sceneWhole = !missing && pending === 0;
+  if (snapBack && snapValid) {
+    // the stand-in for the edges dissolves together with the picture over it
+    const f = K / snapBack.k;
+    ctx.globalAlpha = snapAlpha();
+    ctx.drawImage(
+      snapBack.cv,
+      Math.round(snapBack.x * f - cx0),
+      Math.round(snapBack.y * f - cy0),
+      Math.round(snapBack.cv.width * f),
+      Math.round(snapBack.cv.height * f)
+    );
+    ctx.globalAlpha = 1;
+  }
   if (TR) drawTR(missing);
 }
 
@@ -615,27 +1018,6 @@ function litLayer() {
   oA.globalCompositeOperation = 'destination-in';
   oA.drawImage(offB, 0, 0);
   oA.globalCompositeOperation = 'source-over';
-}
-function drawTownGlow() {
-  const k = K;
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  for (const p of PLACES) {
-    if (p[3] === 'peak' || p[3] === 'volcano') continue;
-    const x = p[0] * 0.5,
-      y = p[1] * 0.5;
-    const s = sp_(x, y, hAt(x, y));
-    if (s[0] < -30 || s[0] > VW + 30 || s[1] < -30 || s[1] > VH + 30) continue;
-    const pop = +p[4] || 300;
-    const r = Math.max(1.5, Math.sqrt(pop) * k * 6);
-    ctx.fillStyle = 'rgba(255,200,120,' + 0.25 * nightK + ')';
-    ctx.beginPath();
-    ctx.arc(s[0], s[1], r, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,230,170,' + 0.6 * nightK + ')';
-    ctx.fillRect(Math.round(s[0]), Math.round(s[1]), 1, 1);
-  }
-  ctx.restore();
 }
 /* steam off the geothermal pools and hot tubs: thicker in the cold, blown along by the wind */
 function drawPoolSteam() {
@@ -863,6 +1245,7 @@ function drawFlood(c2) {
   }
   c2.fill();
 }
+let LABELS = null; // places, most important first
 function drawLabels() {
   const k = K;
   if (k >= 0.12) return;
@@ -870,8 +1253,8 @@ function drawLabels() {
   ctx.textBaseline = 'bottom';
   ctx.textAlign = 'center';
   const placed = [];
-  const list = PLACES.slice().sort((a, b) => (+b[4] || 0) - (+a[4] || 0));
-  for (const p of list) {
+  if (!LABELS) LABELS = PLACES.slice().sort((a, b) => (+b[4] || 0) - (+a[4] || 0));
+  for (const p of LABELS) {
     const kind = p[3];
     const pop = +p[4] || 0;
     if (kind === 'peak' || kind === 'volcano') {
@@ -880,9 +1263,11 @@ function drawLabels() {
       if (k < 0.0045) continue;
     } else if (kind === 'town' && k < 0.002 && pop < 5000) continue;
     const x = p[0] * 0.5,
-      y = p[1] * 0.5,
-      z = hAt(x, y);
-    const s = sp_(x, y, z);
+      y = p[1] * 0.5;
+    const sx = PXw(x, y) * k - cx0,
+      sy = PYw(x, y) * k - cy0;
+    if (sx < -40 || sx > VW + 40 || sy < -10 || sy > VH + 10 + 2200 * k) continue;
+    const s = sp_(x, y, hAt(x, y));
     if (s[0] < -40 || s[0] > VW + 40 || s[1] < -10 || s[1] > VH + 10) continue;
     const w = ctx.measureText(p[2]).width + 4;
     if (placed.some(q => Math.abs(q[0] - s[0]) < (q[2] + w) / 2 && Math.abs(q[1] - s[1]) < 11)) continue;
@@ -903,31 +1288,43 @@ function drawLabels() {
   }
   ctx.textAlign = 'left';
 }
+/* the compass has a canvas of its own, so it stays put while the map is scaled and shaken */
+const CMP = $('#cmp');
+let cmpKey = '';
 function drawCompass() {
-  const cx = VW - 24,
-    cy = VH - (innerWidth <= 760 ? 150 : 118);
+  const up = innerWidth <= 760 ? 150 : 118,
+    key = ROT + '|' + PX + '|' + up + '|' + (document.fonts ? document.fonts.status : '');
+  if (key === cmpKey) return;
+  cmpKey = key;
+  CMP.width = CMP.height = 44;
+  CMP.style.width = CMP.style.height = 44 * PX + 'px';
+  CMP.style.right = 2 * PX + 'px';
+  CMP.style.bottom = (up - 22) * PX + 'px';
+  const c = CMP.getContext('2d'),
+    cx = 22,
+    cy = 22;
   const L = Math.hypot(SXy, SYy) || 1,
     dx = (-SXy / L) * 10,
     dy = (-SYy / L) * 10;
-  ctx.fillStyle = 'rgba(13,24,34,.8)';
-  ctx.beginPath();
-  ctx.arc(cx, cy, 14, 0, 7);
-  ctx.fill();
-  ctx.strokeStyle = '#2a3f52';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.strokeStyle = '#ff7a3d';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cx - dx * 0.6, cy - dy * 0.6);
-  ctx.lineTo(cx + dx, cy + dy);
-  ctx.stroke();
-  ctx.fillStyle = '#eef3f6';
-  ctx.font = '8px "Pixelify Sans", monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('N', cx + dx * 1.25, cy + dy * 1.25);
-  ctx.textAlign = 'left';
+  c.fillStyle = 'rgba(13,24,34,.8)';
+  c.beginPath();
+  c.arc(cx, cy, 14, 0, 7);
+  c.fill();
+  c.strokeStyle = '#2a3f52';
+  c.lineWidth = 1;
+  c.stroke();
+  c.strokeStyle = '#ff7a3d';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(cx - dx * 0.6, cy - dy * 0.6);
+  c.lineTo(cx + dx, cy + dy);
+  c.stroke();
+  c.fillStyle = '#eef3f6';
+  c.font = '8px "Pixelify Sans", monospace';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('N', cx + dx * 1.25, cy + dy * 1.25);
+  c.textAlign = 'left';
 }
 function drawCursor() {
   if (!hover) return;

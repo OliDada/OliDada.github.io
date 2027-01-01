@@ -9,6 +9,7 @@
  */
 
 const ptrs = new Map();
+const dragLog = []; // the last moments of a drag, [time, x, y], for the speed when you let go
 let panning = false,
   painting = false,
   lastXY = null,
@@ -153,6 +154,8 @@ cv.addEventListener('pointerdown', e => {
   }
   lastXY = p;
   downXY = p;
+  glide = null;
+  dragLog.length = 0;
   if (e.button === 1 || e.button === 2 || tool === 'inspect') {
     panning = true;
     cv.style.cursor = 'grabbing';
@@ -174,8 +177,7 @@ cv.addEventListener('pointermove', e => {
       cx = (a[0] + b[0]) / 2,
       cy = (a[1] + b[1]) / 2,
       ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
-    camX -= cx - pinch.cx;
-    camY -= cy - pinch.cy;
+    panBy(pinch.cx - cx, pinch.cy - cy);
     pinch.cx = cx;
     pinch.cy = cy;
     const r = d / pinch.d;
@@ -197,10 +199,10 @@ cv.addEventListener('pointermove', e => {
     return;
   }
   if (panning && lastXY) {
-    camX -= Math.round(p[0] - lastXY[0]);
-    camY -= Math.round(p[1] - lastXY[1]);
+    panBy(lastXY[0] - p[0], lastXY[1] - p[1]);
     lastXY = p;
-    clampCam();
+    dragLog.push([performance.now(), p[0], p[1]]);
+    if (dragLog.length > 12) dragLog.shift();
     if (follow && Math.hypot(p[0] - downXY[0], p[1] - downXY[1]) > 6) follow = null;
     return;
   }
@@ -236,6 +238,20 @@ function endPtr(e) {
         follow = null;
       }
     }
+    if (wasPan && !RM && e.type === 'pointerup') {
+      // let go while still moving: the map glides on and slows down
+      const now = performance.now(),
+        a = dragLog.find(q => now - q[0] < 90),
+        b = dragLog[dragLog.length - 1];
+      if (a && b && b[0] - a[0] > 8) {
+        const t = (b[0] - a[0]) / 1000,
+          vx = (a[1] - b[1]) / t,
+          vy = (a[2] - b[2]) / t,
+          v = Math.hypot(vx, vy),
+          m = Math.min(1, 1600 / (v || 1));
+        if (v > 90) glide = [vx * m, vy * m];
+      }
+    }
     panning = false;
     painting = false;
     lastXY = null;
@@ -253,13 +269,20 @@ cv.addEventListener('pointerleave', () => {
     hoverMove = null;
   }
 });
-let wheelAcc = 0;
+let wheelAcc = 0,
+  wheelT = 0;
 cv.addEventListener(
   'wheel',
   e => {
     e.preventDefault();
     if (!READY) return;
-    wheelAcc += e.deltaY;
+    glide = null;
+    // a trackpad pinch arrives as ctrl + tiny wheel steps, and some mice count in lines instead of pixels
+    const d = e.deltaY * (e.deltaMode === 1 ? 30 : 1) * (e.ctrlKey ? 1.6 : 1),
+      now = performance.now();
+    if (now - wheelT > 250 || d * wheelAcc < 0) wheelAcc = 0;
+    wheelT = now;
+    wheelAcc += d;
     const p = toLow(e);
     if (Math.abs(wheelAcc) >= 60) {
       setLevel(li + (wheelAcc < 0 ? 1 : -1), p[0], p[1]);

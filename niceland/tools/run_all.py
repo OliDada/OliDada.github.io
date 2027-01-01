@@ -6,7 +6,8 @@
 
 1. extract  read iceland.osm.pbf once per script and write JSON into data/
 2. world    world/build_world.py: terrain, buildings and roads -> world.txt, detail.txt, bldx.txt, roadx.txt
-3. pack     pack/*.py: the smaller map files -> bus.txt, geo.txt, poi.txt, props.txt, infra.txt, extra.txt
+3. pack     pack/*.py: the smaller map files -> bus.txt, geo.txt, poi.txt, props.txt, infra.txt, extra.txt, fields.txt, ground.txt,
+            and world/water_mask.py + ground_levels.py, which correct world.txt and detail.txt
 Everything lands next to index.html; then run `python3 build.py` if the code changed too.
 """
 
@@ -30,8 +31,11 @@ EXTRACT = [
     'geothermal',
     'infrastructure',
     'extras',
+    'fields',
 ]
-PACK = ['bus', 'geothermal', 'shops', 'places', 'infrastructure', 'extras']
+PACK = ['bus', 'geothermal', 'shops', 'places', 'infrastructure', 'extras', 'fields', 'ground']
+# after packing: put lakes, heights and land types of the finished map files right
+CORRECT = ['water_mask', 'ground_levels']
 
 
 def run(path):
@@ -52,6 +56,8 @@ def main(stages):
     if 'pack' in stages:
         for n in PACK:
             run(os.path.join(TOOLS, 'pack', n + '.py'))
+        for n in CORRECT:
+            run(os.path.join(TOOLS, 'world', n + '.py'))
 
 
 if __name__ == '__main__':

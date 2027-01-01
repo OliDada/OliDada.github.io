@@ -5,7 +5,7 @@
  * fast.
  *
  * Functions: bkey, badd, eachB, hallFacade, rebuildHall, addB, buildIndices, segBucket, rasterB, pip,
- *     linkB, nearestNode, bldAtCell, eachBldInCell
+ *     nbOf, linkB, nearestNode, bldAtCell, eachBldInCell
  * State and constants: BG, GOX, GOY, BGW, BGH, BBUCK, TBUCK, LBUCK, NBUCK, SBUCK, LAMPX, LAMPY, GW, GD,
  *     NODE_WATER, NDEG, nearB, nearT
  */
@@ -191,7 +191,6 @@ function buildIndices() {
   }
   for (let i = 0; i < NT; i++) badd(TBUCK, bkey(TREES.x[i], TREES.y[i]), i);
   for (const b of B) if (inF(b.cx, b.cy)) rasterB(b);
-  for (const b of B) linkB(b);
   NODE_WATER = new Uint8Array(NODE_N);
   for (let i = 0; i < NODE_N; i++) {
     const c = cellAt(NX[i], NY[i]);
@@ -289,6 +288,11 @@ function pip(P, x, y) {
 }
 const nearB = (x, y, r, fn) => eachB(BBUCK, x - r, y - r, x + r, y + r, fn);
 const nearT = (x, y, r, fn) => eachB(TBUCK, x - r, y - r, x + r, y + r, fn);
+/* the buildings touching b (fire spreads along these), worked out the first time it is asked for */
+function nbOf(b) {
+  if (!b.nb) linkB(b);
+  return b.nb;
+}
 function linkB(b) {
   b.nb = [];
   nearB(b.cx, b.cy, 90, o => {
@@ -296,7 +300,7 @@ function linkB(b) {
     const d = Math.hypot(o.cx - b.cx, o.cy - b.cy);
     if (d < b.r + o.r + 7) {
       b.nb.push(o);
-      if (o.nb && !o.nb.includes(b) && o.id > b.id) o.nb.push(b);
+      if (o.nb && !o.nb.includes(b)) o.nb.push(b);
     }
   });
 }

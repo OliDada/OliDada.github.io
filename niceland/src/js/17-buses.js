@@ -15,7 +15,7 @@ let BUSR = [],
   BUSSTOPS = [];
 async function fetchBus() {
   try {
-    const r = await fetch('bus.txt');
+    const r = await dl('bus.txt');
     if (!r.ok) return null;
     const b = atob((await r.text()).trim());
     const u = new Uint8Array(b.length);

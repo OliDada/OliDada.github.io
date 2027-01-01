@@ -16,7 +16,7 @@ const PX = 2;
 let VW = 0,
   VH = 0;
 function h32(a, b, c) {
-  let h = (a | 0) * 374761393 + (b | 0) * 668265263 + (c | 0) * 1442695041;
+  let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 1442695041)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   h ^= h >>> 16;
   return (h >>> 0) / 4294967296;

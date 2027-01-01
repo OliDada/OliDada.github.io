@@ -22,7 +22,9 @@ def bundle_js():
     parts = []
     for f in sorted(glob.glob(os.path.join(ROOT, 'src', 'js', '*.js'))):
         parts.append('// ---- ' + os.path.basename(f) + ' ----\n' + open(f, encoding='utf-8').read())
-    return "(() => {\n'use strict';\n" + '\n'.join(parts) + '})();\n'
+    # the size of the big map file, so the loading bar can show real progress (the server sends it compressed, without one)
+    size = os.path.getsize(os.path.join(ROOT, 'world.txt'))
+    return "(() => {\n'use strict';\nconst WORLD_SIZE = %d;\n" % size + '\n'.join(parts) + '})();\n'
 
 def main():
     css, body, js = read('src/ui/style.css'), read('src/ui/body.html'), bundle_js()
@@ -32,7 +34,8 @@ def main():
     page = ('<!doctype html>\n<html lang="is">\n<head>\n<meta charset="utf-8">\n<title>Niceland</title>\n'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
             '<meta name="description" content="Niceland: an isometric pixel-art god sandbox of Iceland, every house at true scale.">\n'
-            '<link rel="icon" href="../images/dolphin2.png">\n' + FONTS +
+            '<link rel="icon" href="../images/logo-favicon.png?v=4" type="image/png">\n'
+            '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">\n' + FONTS +
             '<style>html,body{margin:0;height:100%;background:#0b1622;overflow:hidden}</style>\n'
             # music made in the site's Studio (olid.is/music); the site's Music button turns it on and off
             '<script type="module" src="/music/game-music.js" data-slot="niceland" data-song="/music/songs/niceland-midnight-sun.json"></script>\n</head>\n<body>\n'

@@ -4,10 +4,11 @@
  * Light colour for the time of day (LR/LG/LB) and drawing buildings, including the per-building sprite
  * cache.
  *
- * Functions: C_, N_, wallShade, LITW, FR, perfStep, bsprKey, drawBldC, drawBld, gable, pyramid, harpaFace,
+ * Functions: C_, N_, wallShade, LITW, FR, perfStep, bsprFrame, bsprLive, bsprFresh, bsprMake, drawBldC, bsprWarm,
+ *      drawBld, gable, pyramid, harpaFace,
  *     prism, ngon, area2, drawPerlan, drawVoyager, drawRubble, scaffold, flames, drawTree
  * State and constants: LR, LG, LB, dayL, night, nightK, gameMin, DAY0, DOY0, BAKE, col, DOX, DOY, DK, SXA, SYB,
- *     SYT, VIS, faces, SKS, SKA, BSPR, bsprPx, LOWEND, BSPR_MAX, PERF, perfN, perfS, bsprBudget, FIREC
+ *     SYT, VIS, faces, SKS, SKA, BSPR, bsprPx, LOWEND, BSPR_MAX, PERF, perfN, perfS, bsprBudget, bsprG, FIREC
  */
 
 let LR = 1,
@@ -85,8 +86,10 @@ function perfStep(ms) {
   else if (avg < 19 && PERF < (LOWEND ? 0.8 : 1)) PERF = Math.min(LOWEND ? 0.8 : 1, PERF + 0.05);
 }
 let bsprBudget = 0;
-function bsprKey(b, k) {
-  return (
+/* what every sprite depends on besides the building itself; worked out once a frame (see bsprFrame) */
+let bsprG = '';
+function bsprFrame(k) {
+  const g =
     ROT +
     '|' +
     k +
@@ -105,86 +108,106 @@ function bsprKey(b, k) {
     '|' +
     SP.leaf +
     '|' +
-    (SP.cover > 0 ? 1 : 0) +
-    '|' +
-    b.hp +
-    '|' +
-    (b.wallC || '') +
-    (b.roofC || '')
-  );
+    (SP.cover > 0 ? 1 : 0);
+  if (g !== bsprG) bsprG = g; // keeps one string object, so comparing it is a pointer check
 }
-function drawBldC(b, k) {
-  if (
-    b.state !== 0 ||
-    b.hide ||
-    b.sp === 2 ||
-    b.fire > 0 ||
-    b.fly ||
-    b.prog < 1 ||
-    (b.isNew && b.prog < 1) ||
-    k < 1
-  ) {
+// buildings that move, burn or are being built are drawn directly, without a sprite
+function bsprLive(b, k) {
+  return b.state !== 0 || b.hide || b.sp === 2 || b.fire > 0 || b.fly || b.prog < 1 || k < 1;
+}
+function bsprFresh(b) {
+  const e = b.spr;
+  return e && e.g === bsprG && e.hp === b.hp && e.wc === b.wallC && e.rc === b.roofC;
+}
+/* draw a building into its own image; null when it is too big for one */
+function bsprMake(b, k) {
+  const old = b.spr;
+  if (old) {
+    bsprPx -= old.px;
+    BSPR.delete(b);
+    b.spr = null;
+  }
+  const top = b.z + b.base + b.h + (b.sp === 1 ? 10 : b.sp === 3 ? 32 : b.spire ? b.spire + 4 : 16);
+  const mnx = b.sMin - 8,
+    mxx = b.sMax + 8,
+    mny = b.dMin - top,
+    mxy = b.dMax - b.z + 5;
+  const ox = Math.floor(mnx * k),
+    oy = Math.floor(mny * k),
+    w = Math.ceil(mxx * k) - ox + 2,
+    h = Math.ceil(mxy * k) - oy + 2;
+  if (w * h > 3e6 || w <= 0 || h <= 0) return null;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  DOX = ox;
+  DOY = oy;
+  DK = k;
+  BAKE = true;
+  drawBld(cv.getContext('2d'), b, 1);
+  const e = (b.spr = {
+    g: bsprG,
+    hp: b.hp,
+    wc: b.wallC,
+    rc: b.roofC,
+    cv,
+    ox,
+    oy,
+    w,
+    h,
+    px: w * h,
+    k,
+    rot: ROT
+  });
+  bsprPx += e.px;
+  BSPR.set(b, e);
+  return e;
+}
+function drawBldC(b, k, c = ctx) {
+  let e = null;
+  if (!bsprLive(b, k)) {
+    e = b.spr;
+    if (!bsprFresh(b)) {
+      // over budget: an older image (slightly different light, or the last zoom level scaled) is fine for a few frames
+      if (!(e && e.rot === ROT && performance.now() > bsprBudget)) e = bsprMake(b, k);
+    }
+  }
+  if (!e) {
     DOX = cx0;
     DOY = cy0;
     DK = k;
-    drawBld(ctx, b, 1);
-    return;
-  }
-  const key = bsprKey(b, k);
-  let e = b.spr;
-  if (!e || e.key !== key) {
-    if (performance.now() > bsprBudget) {
-      if (e && e.k === k && e.rot === ROT) {
-        ctx.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
-        return;
-      }
-      DOX = cx0;
-      DOY = cy0;
-      DK = k;
-      drawBld(ctx, b, 1);
-      return;
-    } // over budget: an older image (slightly different light) is fine for a frame or two
-    if (e) {
-      bsprPx -= e.px;
-      BSPR.delete(b);
-    }
-    const top = b.z + b.base + b.h + (b.sp === 1 ? 10 : b.sp === 3 ? 32 : b.spire ? b.spire + 4 : 16);
-    const mnx = b.sMin - 8,
-      mxx = b.sMax + 8,
-      mny = b.dMin - top,
-      mxy = b.dMax - b.z + 5;
-    const ox = Math.floor(mnx * k),
-      oy = Math.floor(mny * k),
-      w = Math.ceil(mxx * k) - ox + 2,
-      h = Math.ceil(mxy * k) - oy + 2;
-    if (w * h > 3e6 || w <= 0 || h <= 0) {
-      DOX = cx0;
-      DOY = cy0;
-      DK = k;
-      drawBld(ctx, b, 1);
-      return;
-    }
-    const cv = document.createElement('canvas');
-    cv.width = w;
-    cv.height = h;
-    const c = cv.getContext('2d');
-    DOX = ox;
-    DOY = oy;
-    DK = k;
-    BAKE = true;
     drawBld(c, b, 1);
-    e = b.spr = { key, cv, ox, oy, px: w * h, k, rot: ROT };
-    bsprPx += e.px;
+    return;
   }
   BSPR.delete(b);
   BSPR.set(b, e); // most recently used last
-  ctx.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
-  while (bsprPx > BSPR_MAX && BSPR.size) {
+  if (e.k === k) c.drawImage(e.cv, e.ox - cx0, e.oy - cy0);
+  else {
+    const f = k / e.k;
+    c.drawImage(e.cv, Math.round(e.ox * f - cx0), Math.round(e.oy * f - cy0), e.w * f, e.h * f);
+  }
+  while (bsprPx > BSPR_MAX && BSPR.size > 1) {
     const [ob, oe] = BSPR.entries().next().value;
     BSPR.delete(ob);
     bsprPx -= oe.px;
     if (ob.spr === oe) ob.spr = null;
   }
+}
+/* make sprites ahead of time for everything in view, while the turning picture hides the scene: false if some are left */
+function bsprWarm(k, until) {
+  let all = true;
+  bsprFrame(k);
+  const vr = viewRect(30);
+  eachB(BBUCK, vr[0], vr[1], vr[2], vr[3], b => {
+    if (!all || bsprLive(b, k)) return;
+    if (b.rr !== ROT) rotB(b);
+    if (b.sMax * k - cx0 < -5 || b.sMin * k - cx0 > VW + 5) return;
+    if ((b.dMax - b.z) * k - cy0 < -5 || (b.dMin - b.z - b.base - b.h - 30) * k - cy0 > VH + 5) return;
+    if (bsprFresh(b)) return;
+    if (performance.now() > until) all = false;
+    else bsprMake(b, k);
+  });
+  return all;
 }
 function drawBld(c, b, mode) {
   if (b.state === 9 || b.hide) return;

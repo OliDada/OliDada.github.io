@@ -5,7 +5,7 @@
  *
  * Functions: fetchRoadX, applyRoadX, roadxIndices, deckAt, sigPhase, drawRoadMarks, drawBarriers,
  *     drawDecks, junc, RWW, laneOffs, drawRails, drawPortal, drawSignals, drawRoads, liveDecks, eachB2,
- *     cellInF, landTAt, cAt, renderCoarseSmooth, chunkContents, renderBld, lodBld, getChunk, putChunk,
+ *     cellInF, landTAt, cAt, renderCoarseSmooth, chunkContents, renderBld, renderTowns, polyArea, lodBld, getChunk, putChunk,
  *     dropKey, dirtyCell, dirtyWorld, dirtyB
  * State and constants: NDEGD, NDZ, NTUN, NRB, RPTS, RBARS, SIGN, RPB, BARB, RDM, RXRAW, CACHE, cachePx,
  *     CACHE_MAX, frameNo, RS, ckey
@@ -24,7 +24,7 @@ let NDEGD = null,
   RXRAW = null;
 async function fetchRoadX() {
   try {
-    const r = await fetch('roadx.txt');
+    const r = await dl('roadx.txt');
     if (!r.ok) return;
     const b = atob((await r.text()).trim());
     const u = new Uint8Array(b.length);
@@ -712,15 +712,128 @@ function drawSignals() {
   });
 }
 
+/* Roads and rivers from far away (k < 0.03), where only the main roads show and most road segments are smaller than
+   a pixel: whole ways are culled by their bounding box and drawn as one thinned-out line per class. */
+let FARW = null,
+  FARZ = null;
+function farWays() {
+  FARW = { 1: [], 2: [], 3: [], 10: [] };
+  FARZ = new Float32Array(NODE_N).fill(NaN);
+  for (const wy of WAYS) {
+    const L = FARW[wy.cl];
+    if (!L) continue;
+    let a = Infinity,
+      b = Infinity,
+      c = -Infinity,
+      d = -Infinity;
+    for (const n of wy.nodes) {
+      const x = NX[n],
+        y = NY[n];
+      if (x < a) a = x;
+      if (x > c) c = x;
+      if (y < b) b = y;
+      if (y > d) d = y;
+    }
+    L.push({ wy, a, b, c, d });
+  }
+}
+/* rivers that are mapped as an area are already part of the ground: their centre line is only drawn where the water is
+   too narrow for that. Remembered for each segment: 1 drawn, 2 hidden */
+function riverHid(wy, j) {
+  if (!MASKO) return false;
+  if (!wy.hid) wy.hid = new Uint8Array(wy.nodes.length);
+  if (!wy.hid[j]) {
+    const a = wy.nodes[j],
+      b = wy.nodes[j + 1],
+      wet = (x, y) =>
+        inF(x, y)
+          ? isWaterT(F.GT[cellAt(x, y)])
+          : clsFast(Math.floor((x - C.OX) / DCS), Math.floor((y - C.OY) / DCS)) % 3 !== 0;
+    // the line and the area were often traced from different pictures: water within 14 m counts
+    const L = Math.hypot(NX[b] - NX[a], NY[b] - NY[a]) || 1,
+      nx = (-(NY[b] - NY[a]) / L) * 14,
+      ny = ((NX[b] - NX[a]) / L) * 14;
+    let n = 0;
+    for (let q = 0; q < 5; q++) {
+      const x = NX[a] + ((NX[b] - NX[a]) * q) / 4,
+        y = NY[a] + ((NY[b] - NY[a]) * q) / 4;
+      if (wet(x, y) || wet(x + nx, y + ny) || wet(x - nx, y - ny)) n++;
+    }
+    wy.hid[j] = n >= 4 ? 2 : 1;
+  }
+  return wy.hid[j] === 2;
+}
+function drawRoadsFar(c, k, x0, y0, x1, y1, ox, oy, minCl, fineOnly) {
+  if (!FARW) farWays();
+  x0 -= 40;
+  y0 -= 40;
+  x1 += 40;
+  y1 += 40;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  for (const cl of [10, 3, 2, 1]) {
+    const river = cl === 10;
+    if (river ? k < 0.0019 || fineOnly : cl > minCl) continue;
+    c.beginPath();
+    for (const w of FARW[cl]) {
+      if (w.c < x0 || w.a > x1 || w.d < y0 || w.b > y1) continue;
+      const ns = w.wy.nodes;
+      let pen = false, // is the line already at the previous node?
+        lx = 0,
+        ly = 0;
+      for (let j = 0; j + 1 < ns.length; j++) {
+        const a = ns[j],
+          b = ns[j + 1],
+          ax = NX[a],
+          ay = NY[a],
+          bx = NX[b],
+          by = NY[b];
+        if (
+          (ax < x0 && bx < x0) ||
+          (ax > x1 && bx > x1) ||
+          (ay < y0 && by < y0) ||
+          (ay > y1 && by > y1) ||
+          (river ? riverHid(w.wy, j) : NDZ && (NTUN[a] || NTUN[b]))
+        ) {
+          pen = false;
+          continue;
+        }
+        if (!pen) {
+          const z = (FARZ[a] = FARZ[a] === FARZ[a] ? FARZ[a] : hAt(ax, ay));
+          lx = PXw(ax, ay) * k - ox;
+          ly = (PYw(ax, ay) - z) * k - oy;
+          c.moveTo(lx, ly);
+          pen = true;
+        }
+        const z = (FARZ[b] = FARZ[b] === FARZ[b] ? FARZ[b] : hAt(bx, by)),
+          sx = PXw(bx, by) * k - ox,
+          sy = (PYw(bx, by) - z) * k - oy;
+        if (j + 2 < ns.length && Math.abs(sx - lx) + Math.abs(sy - ly) < 1.2) continue;
+        c.lineTo(sx, sy);
+        lx = sx;
+        ly = sy;
+      }
+    }
+    c.lineWidth = Math.max(1, RW[cl] * k * (river ? Math.max(1, 0.012 / k) : 1));
+    c.strokeStyle = N_(river ? [78, 116, 138] : [110, 100, 90], 1);
+    c.globalAlpha = river ? Math.max(0.45, Math.min(0.9, 0.35 + k * 30)) : 1;
+    c.stroke();
+    c.globalAlpha = 1;
+  }
+}
 function drawRoads(c, k, x0, y0, x1, y1, ox, oy, fineOnly) {
   const minCl =
     k < 0.004 ? 1 : k < 0.01 ? 2 : k < 0.03 ? 3 : k < 0.06 ? 4 : k < 0.12 ? 5 : k < 0.2 ? 5 : k < 0.4 ? 6 : 9;
+  if (k < 0.03) {
+    drawRoadsFar(c, k, x0, y0, x1, y1, ox, oy, minCl, fineOnly);
+    return;
+  }
   const live = k >= DIRECT;
   const segs = new Map();
   eachB2(SBUCK, x0 - 40, y0 - 40, x1 + 40, y1 + 40, (w, j) => {
     const wy = WAYS[w];
     if (wy.cl === 10) {
-      if (k < 0.0019 || fineOnly) return;
+      if (k < 0.0019 || fineOnly || riverHid(wy, j)) return;
     } else if (wy.cl > minCl) return;
     let s = segs.get(w);
     if (!s) {
@@ -783,10 +896,10 @@ function drawRoads(c, k, x0, y0, x1, y1, ox, oy, fineOnly) {
         const G = fs.g,
           up = fs.up,
           dn = up === a ? b : a,
-          lx = fs.cx - G.dx * 10,
-          ly = fs.cy - G.dy * 10,
-          bx = fs.cx + G.dx * 10,
-          by = fs.cy + G.dy * 10;
+          lx = fs.cx - G.dx * 9,
+          ly = fs.cy - G.dy * 9,
+          bx = fs.cx + G.dx * 12,
+          by = fs.cy + G.dy * 12;
         P(NX[up], NY[up], zN(up), 1);
         P(lx, ly, hAt(lx, ly) + 0.15);
         P(bx, by, hAt(bx, by) + 0.15, 1);
@@ -927,27 +1040,7 @@ function cellInF(i, j) {
 }
 
 /* mid/far zoom: same splat renderer over the 300 m grid, with 10 m coast/lake/glacier masks and the same warped land cover as the 10 m tiles */
-function landTAt(x, y, h) {
-  let t = coarseLandT(
-    x + (vn(x / 210 + 31, y / 210) - 0.5) * 280,
-    y + (vn(x / 210, y / 210 + 57) - 0.5) * 280
-  );
-  if (t < 0) t = coarseLandT(x, y);
-  if (t < 0) t = GRASS;
-  const pn = vn(x / 55 + 7, y / 55 + 3);
-  if (t === GRASS) {
-    if (h < 140 && pn < 0.2 && HI_R < 25) t = WET;
-    else if (pn > 0.78) t = SCRUB;
-    else if (h > 380 && pn < 0.45) t = HIGH;
-  } else if (t === HIGH) {
-    if (pn < 0.13) t = SAND;
-    else if (pn > 0.86) t = ROCK;
-    else if (h < 260 && pn > 0.62) t = GRASS;
-  } else if (t === ROCK) {
-    if (pn > 0.8) t = HIGH;
-  }
-  return t;
-}
+const landTAt = (x, y, h) => groundT(x, y, h);
 function cAt(i, j) {
   if (i < 0) i = 0;
   if (j < 0) j = 0;
@@ -1014,7 +1107,7 @@ function renderCoarseSmooth(L, cx, cy) {
       const gi = Math.floor((x - C.OX) / 10),
         gj = Math.floor((y - C.OY) / 10);
       let cl;
-      if (stx > 60) {
+      if (stx > 240) {
         const tc = C.GT[cAt(Math.floor((x - C.OX) / 300), Math.floor((y - C.OY) / 300))];
         cl = tc === SEA ? 1 : tc === LAKE ? 2 : tc === GLACIER ? 3 : 0;
       } else cl = clsFast(gi, gj);
@@ -1053,7 +1146,7 @@ function renderCoarseSmooth(L, cx, cy) {
       }
       SZ[si] = Math.max(1, hh);
       let lt = landTAt(x, y, hh);
-      if (stx > 60 && (lt === SAND || lt === WET)) lt = GRASS;
+      if (stx > 60 && lt === WET) lt = GRASS;
       ST[si] = lt;
     }
   }
@@ -1207,6 +1300,8 @@ function renderCoarseSmooth(L, cx, cy) {
   DOY = oy;
   DK = k;
   BAKE = false;
+  drawFieldsFar(c, k, X0, Y0, X0 + Wm, Y0 + Hm, ox, oy);
+  drawDitches(c, k, X0, Y0, X0 + Wm, Y0 + Hm, ox, oy);
   drawRoads(c, k, X0, Y0, X0 + Wm, Y0 + Hm, ox, oy);
   BAKE = true;
   return { cv: cvs, ox, oy, w, h };
@@ -1234,6 +1329,7 @@ function chunkContents(L, cx, cy) {
 function renderBld(L, cx, cy, lights) {
   const k = LEVELS[L],
     cc = chunkContents(L, cx, cy);
+  if (k < TOWNK) return renderTowns(cc.bs, k, lights);
   for (const b of cc.bs) if (b.rr !== ROT) rotB(b);
   if (!cc.bs.length && !cc.ts.length) return { empty: 1 };
   let mnx = 1e12,
@@ -1304,6 +1400,103 @@ function renderBld(L, cx, cy, lights) {
   BAKE = true;
   return { cv: cvs, ox, oy, w: cvs.width, h: cvs.height };
 }
+/* Towns from far away. Every house adds its floor area and roof colour to the pixel it stands in, so a pixel shows how
+   built-up that spot is: a city has its true shape and a lone farm is only a faint dot. With `lights`, their lit windows
+   and a soft glow round them instead. */
+function renderTowns(bs, k, lights) {
+  const pts = [];
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
+  for (const b of bs) {
+    if (b.hide) continue;
+    const x = Math.round(PXw(b.cx, b.cy) * k),
+      y = Math.round((PYw(b.cx, b.cy) - b.z) * k);
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+    pts.push(x, y, b);
+  }
+  const P = lights ? 6 : 0, // room for the glow
+    ox = x0 - P,
+    oy = y0 - P,
+    w = x1 - x0 + 1 + 2 * P,
+    h = y1 - y0 + 1 + 2 * P;
+  if (!pts.length || w > 4096 || h > 4096) return { empty: 1 };
+  const N = w * h,
+    A = new Float32Array(N),
+    R_ = new Float32Array(N),
+    G_ = new Float32Array(N),
+    B_ = new Float32Array(N);
+  for (let q = 0; q < pts.length; q += 3) {
+    const b = pts[q + 2],
+      i = pts[q] - ox + (pts[q + 1] - oy) * w,
+      a = polyArea(b.poly),
+      c = b.state === 2 ? [128, 116, 104] : b.kind <= 1 ? b.roofC : b.wallC;
+    A[i] += a;
+    R_[i] += c[0] * a;
+    G_[i] += c[1] * a;
+    B_[i] += c[2] * a;
+  }
+  // square metres of ground in a pixel; houses count for more than their floor, since yards and streets go with them
+  const px = 1 / (k * k * Math.abs(SXx * SYy - SXy * SYx)),
+    // and more the further out, or small towns would fade away
+    gain = ((lights ? 2 : 7) * Math.max(1, Math.min(5, Math.pow(0.015 / k, 0.8)))) / px,
+    snow = SP.cover > 0 ? 0.4 : Math.min(0.4, snowAcc);
+  const cvs = document.createElement('canvas');
+  cvs.width = w;
+  cvs.height = h;
+  const c = cvs.getContext('2d'),
+    img = c.createImageData(w, h),
+    D = img.data;
+  for (let i = 0; i < N; i++) {
+    const a = A[i];
+    if (!a) continue;
+    const o = i * 4,
+      al = 1 - Math.exp(-a * gain);
+    if (lights) {
+      D[o] = 255;
+      D[o + 1] = 168;
+      D[o + 2] = 74;
+      D[o + 3] = al * 255;
+      continue;
+    }
+    // halfway between the roofs' own colour and the pale grey a town has from the air
+    const mix = (v, grey, white) => {
+      const t = (v / a) * 0.55 + grey * 0.45;
+      return t + (white - t) * snow;
+    };
+    D[o] = mix(R_[i], 222, 236);
+    D[o + 1] = mix(G_[i], 212, 240);
+    D[o + 2] = mix(B_[i], 202, 246);
+    D[o + 3] = Math.min(0.94, al) * 255;
+  }
+  c.putImageData(img, 0, 0);
+  if (lights) {
+    const s = document.createElement('canvas');
+    s.width = Math.ceil(w / 4);
+    s.height = Math.ceil(h / 4);
+    const sc = s.getContext('2d');
+    sc.imageSmoothingEnabled = true;
+    sc.drawImage(cvs, 0, 0, s.width, s.height);
+    c.globalCompositeOperation = 'destination-over';
+    c.globalAlpha = 0.45;
+    c.imageSmoothingEnabled = true;
+    c.drawImage(s, 0, 0, s.width * 4, s.height * 4);
+  }
+  return { cv: cvs, ox, oy, w, h };
+}
+function polyArea(p) {
+  let s = 0;
+  const n = p.length;
+  for (let i = 0; i < n; i += 2) {
+    const j = (i + 2) % n;
+    s += p[i] * p[j + 1] - p[j] * p[i + 1];
+  }
+  return Math.abs(s) / 2;
+}
 function lodBld(c, b) {
   const k = DK;
   if (b.hide) return;
@@ -1315,16 +1508,6 @@ function lodBld(c, b) {
   const P = b.poly,
     n = b.n,
     z1 = b.z + b.base + b.h * b.prog;
-  if (k < 0.06) {
-    c.fillStyle = N_(b.kind <= 1 ? b.roofC : b.wallC, 1);
-    c.fillRect(
-      Math.round(PXw(b.cx, b.cy) * k - DOX),
-      Math.round((PYw(b.cx, b.cy) - z1) * k - DOY),
-      1,
-      Math.max(1, Math.round(b.h * k))
-    );
-    return;
-  }
   c.fillStyle = N_(b.wallC, 0.8);
   c.beginPath();
   for (let j = 0; j < n; j++) {
@@ -1353,9 +1536,20 @@ function lodBld(c, b) {
 }
 
 /* chunk cache */
-const CACHE = new Map();
+let chunkVer = 0; // goes up whenever a chunk is dropped, so draw() knows its still layers are out of date
+class ChunkMap extends Map {
+  delete(k) {
+    chunkVer++;
+    return super.delete(k);
+  }
+  clear() {
+    chunkVer++;
+    super.clear();
+  }
+}
+const CACHE = new ChunkMap();
 let cachePx = 0;
-const CACHE_MAX = 34e6;
+const CACHE_MAX = LOWEND || innerWidth <= 760 ? 34e6 : 64e6; // pixels; computers also keep the next zoom levels
 let frameNo = 0;
 const RS = 1099511627776,
   ckey = (L, t, cx, cy) => ROT * RS + ((L * 8 + t) * 8192 + cx) * 8192 + cy;
@@ -1434,7 +1628,6 @@ function dirtyWorld(x, y, ground, bld) {
   if (bld)
     for (let L = 0; L < LEVELS.length; L++) {
       const k = LEVELS[L];
-      if (k < BMIN) continue;
       const S = CCF(k) * 10,
         cx = Math.floor((x - GOX) / S),
         cy = Math.floor((y - GOY) / S);

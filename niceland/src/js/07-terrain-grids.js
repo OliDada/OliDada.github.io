@@ -7,7 +7,7 @@
  * Functions: initDetail, maskOff, clsFast, vn, fbm, ccH, crm, hInterp, coarseLandT, getTile, seaDist, townW,
  *     shoreCap, genTile, dz, cellAt, dRef, gT, gTfast, gH, gCov, sCov, gLV, sLV, gLH, sLH, sT, gName, nb4,
  *     cellCenter, cvH, hC, hAt, hAtFast
- * State and constants: inF, DT, DCS, DKMIN, DB, DGW, DGH, DTW, DTH, MASKI, MASKB, ALLOWGEN, TILES, CLS_T,
+ * State and constants: inF, DT, DCS, DKMIN, DB, DGW, DGH, DTW, DTH, MASKI, MASKB, MASKO, ALLOWGEN, TILES, CLS_T,
  *     HI_R, SHORE_M, SHORE_D0, SHORE_D1, SHORE_TOWN, SHORE_LAND
  */
 
@@ -23,6 +23,7 @@ let DB = 0,
   DTH = 0,
   MASKI = null,
   MASKB = null,
+  MASKO = null, // where each 300 m cell's mask starts in MASKB, or -1
   ALLOWGEN = false;
 const TILES = new Map();
 function initDetail() {
@@ -33,18 +34,7 @@ function initDetail() {
   DTH = Math.ceil(DGH / DT);
 }
 function maskOff(ci, cj) {
-  if (!MASKI) return -1;
-  const key = ci + cj * C.W;
-  let lo = 0,
-    hi = MASKI.length - 1;
-  while (lo <= hi) {
-    const m = (lo + hi) >> 1,
-      v = MASKI[m];
-    if (v === key) return m * 225;
-    if (v < key) lo = m + 1;
-    else hi = m - 1;
-  }
-  return -1;
+  return MASKO ? MASKO[ci + cj * C.W] : -1;
 }
 function clsFast(gi, gj) {
   const ci = (gi / 30) | 0,
@@ -59,6 +49,7 @@ function clsFast(gi, gj) {
   return t === SEA ? 1 : t === LAKE ? 2 : t === GLACIER ? 3 : 0;
 }
 const CLS_T = [GRASS, SEA, LAKE, GLACIER];
+const VNC = Math.imul(71, 1442695041);
 function vn(x, y) {
   const xi = Math.floor(x),
     yi = Math.floor(y);
@@ -66,10 +57,19 @@ function vn(x, y) {
     v = y - yi;
   u = u * u * (3 - 2 * u);
   v = v * v * (3 - 2 * v);
-  const a = h32(xi, yi, 71),
-    b = h32(xi + 1, yi, 71),
-    c = h32(xi, yi + 1, 71),
-    d = h32(xi + 1, yi + 1, 71);
+  // h32(xi, yi, 71) at the four corners, written out: this runs millions of times while the ground is made
+  const h0 = (Math.imul(xi, 374761393) + Math.imul(yi, 668265263) + VNC) | 0;
+  let h = Math.imul(h0 ^ (h0 >>> 13), 1274126177);
+  const a = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  h = (h0 + 374761393) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  const b = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  h = (h0 + 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  const c = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  h = (h0 + 1043026656) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  const d = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
 function fbm(x, y) {
@@ -218,8 +218,10 @@ function genTile(ti, tj) {
     HT = new Int16Array(N),
     ox = C.OX + ti * DT * DCS,
     oy = C.OY + tj * DT * DCS,
-    SD = seaDist(ti, tj);
-  let LAVC = null;
+    SD = seaDist(ti, tj),
+    SGN = DT / 6 + 1,
+    SG = slopeGrid(ox, oy, SGN),
+    FLOW = new Uint8Array(N); // water that is part of a mapped lake or wide river, whose level is already right
   for (let b = 0; b < DT; b++)
     for (let a = 0; a < DT; a++) {
       const i = a + b * DT,
@@ -235,67 +237,39 @@ function genTile(ti, tj) {
       }
       const h0 = hInterp(x, y),
         h = shoreCap(SD, a, b, x, y, h0),
-        amp = (1.2 + Math.min(11, HI_R / 22) + (h > 300 ? 2 : 0)) * (h < h0 ? h / h0 : 1),
-        n = fbm(x, y);
+        sa = Math.min(SGN - 2, (a / 6) | 0),
+        sb = Math.min(SGN - 2, (b / 6) | 0),
+        su = (a + 0.5) / 6 - sa,
+        sv = (b + 0.5) / 6 - sb,
+        so = (sa + sb * SGN) * 2,
+        w0 = (1 - su) * (1 - sv),
+        w1 = su * (1 - sv),
+        w2 = (1 - su) * sv,
+        w3 = su * sv,
+        sx = SG[so] * w0 + SG[so + 2] * w1 + SG[so + SGN * 2] * w2 + SG[so + SGN * 2 + 2] * w3,
+        sy = SG[so + 1] * w0 + SG[so + 3] * w1 + SG[so + SGN * 2 + 1] * w2 + SG[so + SGN * 2 + 3] * w3;
       if (k === 3) {
         GT[i] = GLACIER;
-        HT[i] = Math.round(Math.max(1, h + n * amp * 0.35));
+        HT[i] = Math.round(Math.max(1, h + fbm(x, y) * (1.2 + Math.min(3, HI_R / 60))));
         continue;
       }
       if (k === 2) {
+        const lv = lakeLevel(x, y);
         GT[i] = LAKE;
-        HT[i] = Math.round(Math.max(1, h));
+        if (lv >= 0) FLOW[i] = 1;
+        // (a river's level from the country grid can be off; water never stands above the ground beside it)
+        HT[i] = Math.round(Math.max(1, lv >= 0 && lv < h + 1.6 ? lv : h));
         continue;
       }
-      let t = coarseLandT(
-        x + (vn(x / 210 + 31, y / 210) - 0.5) * 280,
-        y + (vn(x / 210, y / 210 + 57) - 0.5) * 280
-      );
-      if (t < 0) t = coarseLandT(x, y);
-      const unm = t < 0;
-      if (t < 0) t = GRASS;
-      const pn = vn(x / 55 + 7, y / 55 + 3);
-      // unmapped ground on the Reykjanes peninsula and the Hengill/Hellisheiði uplands is moss-grown lava, not meadow
-      if (
-        (unm || t === GRASS || t === SCRUB || t === HIGH) &&
-        x > -42000 &&
-        x < 34000 &&
-        y > -2000 &&
-        y < 36000 &&
-        h > 35 &&
-        pn < 0.82
-      ) {
-        if (!LAVC) LAVC = new Uint8Array(N);
-        LAVC[i] = 1;
-      }
-      if (t === GRASS) {
-        if (h < 140 && pn < 0.2 && HI_R < 25) t = WET;
-        else if (pn > 0.78) t = SCRUB;
-        else if (h > 380 && pn < 0.45) t = HIGH;
-      } else if (t === HIGH) {
-        if (pn < 0.13) t = SAND;
-        else if (pn > 0.86) t = ROCK;
-        else if (h < 260 && pn > 0.62) t = GRASS;
-      } else if (t === ROCK) {
-        if (pn > 0.8) t = HIGH;
-      }
-      GT[i] = t;
-      HT[i] = Math.round(Math.max(1, h + n * amp));
+      const z = h < h0 ? h + fbm(x, y) * 1.4 * (h / h0) : relief(x, y, h, sx, sy),
+        t = groundT(x, y, h);
+      HT[i] = Math.round(Math.max(1, z));
+      GT[i] =
+        (t === GRASS || t === SCRUB || t === HIGH) &&
+        Math.hypot(sx, sy) > SCREE_S + (vn(x / 40, y / 40) - 0.5) * 0.3
+          ? SCREE
+          : t;
     }
-  if (LAVC) {
-    // …but not inside villages: keep the ground round buildings as it was
-    const BN = new Uint8Array(N);
-    eachB(BBUCK, ox - 150, oy - 150, ox + DT * DCS + 150, oy + DT * DCS + 150, b => {
-      if (b.state > 1 || b.kind >= 3 || b.area > 600) return;
-      const a0 = Math.floor((b.cx - ox) / DCS),
-        b0 = Math.floor((b.cy - oy) / DCS),
-        R = b.area > 800 ? 6 : 12;
-      for (let bb = Math.max(0, b0 - R); bb <= Math.min(DT - 1, b0 + R); bb++)
-        for (let aa = Math.max(0, a0 - R); aa <= Math.min(DT - 1, a0 + R); aa++) BN[aa + bb * DT] = 1;
-    });
-    for (let i = 0; i < N; i++)
-      if (LAVC[i] && !BN[i] && GT[i] !== SEA && GT[i] !== LAKE && GT[i] !== GLACIER) GT[i] = ROCK;
-  }
   const seen = new Uint8Array(N),
     q = [];
   for (let i = 0; i < N; i++) {
@@ -326,7 +300,16 @@ function genTile(ti, tj) {
         q.push(c - DT);
       }
     }
-    for (const c of q) HT[c] = mn;
+    // a pond is level; a narrow river that runs on through the next tile keeps its slope
+    let edge = false;
+    for (const c of q) {
+      const a = c % DT;
+      if (FLOW[c] || a === 0 || a === DT - 1 || c < DT || c >= N - DT) {
+        edge = true;
+        break;
+      }
+    }
+    if (!edge) for (const c of q) HT[c] = mn;
   }
   for (let b = 0; b < DT; b++)
     for (let a = 0; a < DT; a++) {
@@ -342,45 +325,7 @@ function genTile(ti, tj) {
     }
   const x1 = ox + DT * DCS,
     y1 = oy + DT * DCS;
-  {
-    const NEAR = new Uint8Array(N),
-      DEN = new Uint8Array(N);
-    let any = false;
-    const stamp = (A, a0, b0, R) => {
-      for (let b = Math.max(0, b0 - R); b <= Math.min(DT - 1, b0 + R); b++)
-        for (let a = Math.max(0, a0 - R); a <= Math.min(DT - 1, a0 + R); a++) {
-          if ((a - a0) ** 2 + (b - b0) ** 2 > R * R) continue;
-          const i = a + b * DT;
-          if (A[i] < 255) A[i]++;
-        }
-    };
-    eachB(BBUCK, ox - 200, oy - 200, x1 + 200, y1 + 200, b => {
-      if (b.state > 1 || inF(b.cx, b.cy)) return;
-      if (b.kind >= 3 && b.style !== 'barn' && b.style !== 'farm') return;
-      if (b.area > 1500 || /power|industr|plant|warehouse/.test(b.use || '')) return;
-      any = true;
-      /* hayfields only round farmhouses and barns */ const a0 = Math.floor((b.cx - ox) / DCS),
-        b0 = Math.floor((b.cy - oy) / DCS);
-      stamp(NEAR, a0, b0, 15);
-      stamp(DEN, a0, b0, 8);
-    });
-    if (any)
-      for (let b = 1; b < DT - 1; b++)
-        for (let a = 1; a < DT - 1; a++) {
-          const i = a + b * DT,
-            t = GT[i];
-          if (!NEAR[i] || DEN[i] >= 6) continue;
-          if (t !== GRASS && t !== WET && t !== SCRUB && !(t === HIGH && HT[i] < 200)) continue;
-          if (HT[i] > 280) continue;
-          if (Math.abs(HT[i + 1] - HT[i - 1]) > 4 || Math.abs(HT[i + DT] - HT[i - DT]) > 4) continue;
-          const hx = ox + (a + 0.5) * DCS,
-            hy = oy + (b + 0.5) * DCS;
-          if (hayP(hx, hy) > 0.86) continue;
-          if (NEAR[i] === 1 && h32(Math.floor(HU), Math.floor(HV), 78) < 0.4) continue;
-          if (LAVC && LAVC[i]) continue;
-          GT[i] = HAY;
-        }
-  }
+  stampFields(GT, ox, oy, DT, DT);
   const t = {
     ti,
     tj,
