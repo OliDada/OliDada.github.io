@@ -18,7 +18,7 @@ const TRIALS=[
  {k:'clog',g:'waxed',d:'Beat the Blockage',boss:1},
  {k:'hornet',g:'hive',d:'Beat Her Majesty',boss:1},
  {k:'mirror',g:'iris',d:'Make Aunt Iris look at herself'},
- {k:'parry',g:'twin',d:'Open up You, This Morning, by dodging his third blow late'},
+ {k:'parry',g:'twin',d:'Against You, This Morning: dodge the third blow in a row at the last moment'},
  {k:'late',g:'ghosts',d:'Twelve perfect dodges in one region'},
  {k:'rich',g:'magpie',d:'Carry 1000 gold at once'},
  {k:'dry',g:'teapot',d:'Beat four bosses in one journey without drinking a potion in their region'},
@@ -35,7 +35,7 @@ for(const t of TRIALS)if(!didTrial(t.k)&&(t.boss&&META.won.includes(t.k)||t.k=='
 const trialPic=t=>t.sp?spellIcon(t.sp):pic(t.g),prizeOf=t=>t.sp?SPELL[t.sp]:IT[t.g];
 function trial(k){if(didTrial(k)||!playing||P.dev)return;const t=TRIALS.find(t=>t.k==k);META.tr.push(k);saveMeta();if(t.g&&P.pool&&!P.pool.includes(t.g)&&!worn().includes(t.g)&&!P.bag.some(b=>b.ids.includes(t.g)))P.pool.splice(Math.random()*P.pool.length|0,0,t.g);toast(t)}
 // the same card that tells you about a new companion
-{const n0=nextToast;nextToast=function(){const t=toastQ[0];if(t==null||typeof t=='number')return n0();const o=$('toast'),q=prizeOf(t);o.innerHTML=`${trialPic(t)}<div><small>${t.d}. Done</small><b>${q.n}</b><span>${q.d}. ${t.sp?'You may come across this spell now':'It can be found on the road now'}</span></div>`;o.hidden=false;SND.found(3);setTimeout(()=>{o.hidden=true;toastQ.shift();setTimeout(nextToast,300)},5200)}}
+{const n0=nextToast;nextToast=function(){const t=toastQ[0];if(t==null||typeof t=='number')return n0();const o=$('toast'),q=prizeOf(t);o.innerHTML=`${trialPic(t)}<div><small>Challenge done: ${t.d[0].toLowerCase()+t.d.slice(1)}</small><b>${q.n}</b><span>${q.d}.</span><span class="how">${t.sp?'A new spell. It can turn up':'New gear: '+({weapon:'a weapon',helm:'a hat',body:'a coat',hands:'gloves',boots:'boots',charm:'a charm'})[q.t]+'. You can find it'} on the road from now on.</span></div>`;o.hidden=false;SND.found(3);setTimeout(()=>{o.hidden=true;toastQ.shift();setTimeout(nextToast,300)},6800)}}
 // ---------- keeping an eye on things ----------
 let bout=null,killT=[],lateN=[0,0];
 const caughtOut=e=>{if(!bout||bout.e!=e)return;bout.n++;if(bout.n>=4)trial('bait');META.ct=META.ct||[];if(!META.ct.includes(e.k)){META.ct.push(e.k);saveMeta()}if(META.ct.length>=12)trial('all12');if(e.k=='bloom')trial('mirror')};

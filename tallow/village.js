@@ -109,6 +109,8 @@ const vAt=(u,v)=>[VC[0]+.5+(u-v)*.7071,VC[1]+.5+(-u-v)*.7071], // u to the right
   {const[x,z]=vAt(VTOWER[0],VTOWER[1]);fix(PROP.vtower,x,0,z,VTOWER[2],.98);solid(x,z,1.7)}
   // trees between the houses, and a wood behind them
   const tr=DRESS.yard.tree&&new T.Color(DRESS.yard.tree);for(const[u,v,q]of[[-6.6,14.2,.95],[-3.4,15.4,1.1],[-.4,14.8,.9],[2.6,15.6,1.15],[5.6,14.4,.9],[-16.4,-1.6,.8],[17,-7.4,.85],[-9.8,13.6,1],[16.6,8.2,1.05],[14.2,9.6,.9]]){const[x,z]=vAt(u,v);if(Math.abs(x-VC[0])<3.4&&z<VC[1])continue;fix(SCEN.trees,x,0,z,u*7,q,0,0,tr||norm1);solid(x,z,.7)}
+  // a thicket where the land beside the road ends, so that its edge is never seen from the square
+  for(let i=0;i<13;i++)fix(SCEN.trees,VC[0]-11.4+hs(i,5)*.9,-1.15-hs(i,6)*.3,VC[1]-20.5-i*1.25,i*2.3,.95+hs(i,7)*.25,0,0,tr||norm1);
   for(const[u,v,ry]of VSTALL){const[x,z]=vAt(u,v);solid(x,z,1.35)}solid(CST[0],CST[1],1.0);
   for(let i=fixed.length;i--;){const f=fixed[i];if(f[0]!=PROP.leaf&&!f[0].hs_&&f[2]>-1){const k=Math.hypot(f[1]-VC[0]-.5,f[3]-VC[1]-.5);if(f[0]!=PROP['vh0']&&!Object.keys(SCEN).some(q=>q.startsWith('vh')&&SCEN[q]==f[0])&&(k<11.5||f[0]==PROP.flower&&hs(f[1],f[3],6)<.55))fixed.splice(i,1)}}fixAt=-9};
  const f0=furnish;furnish=function(){if(!P.yard)return f0();for(const s of stuff)s.g&&S.remove(s.g);stuff.length=0;ponds=[]}}
@@ -131,7 +133,7 @@ gather=function(){noCrew();const L=ORDER().filter(open_h),keep=HERO,sv=P.gear;fo
  // the ones who have not woken up yet. A snowman is only a snowman
  const shut_=id=>{const i=HEROES.findIndex(h=>h.id==id);return i>=0&&!open_h(i)};if(shut_('isak')){const[x,z]=vAt(-6.4,8.6);pose('snowman',x+ox,0,z+oz,.6,1.2,1.2,1.2,0,0,norm,{})}if(shut_('vane'))A_('vcock',-9.6,9.4,7.35,.785+Math.sin(t*.5)*.4,1.1);if(shut_('wax'))A_('vwick',-9.3,3.0,.49,.5,.8);
  for(const[u,v,f]of[[8.6,3.8,.4],[9.8,4.4,1.6],...(shut_('forty')?[[8.9,5.2,.9]]:[])]){const[x,z]=vAt(u,v);pose('sheep',x+ox,0,z+oz,f,.95,.95,.95,0,0,norm,{h:[Math.max(0,Math.sin(t*.7+u))*.6]})}
- if(here&&!FIN.on&&!DRM.on){const[a,b]=vAt(0,2.95),k=P.yard?0:Math.min(1,(VL.nw=(VL.nw||0)+dt)*1.5),e=k*k*(3-2*k);put(PROP.vstand,a,0,b,.785);if(k<1)put(PROP.vnew,a+(me.x-a)*e,.72+Math.sin(k*Math.PI)*2.2*(1-.4*k)+.3*e,b+(me.z-b)*e,.785+k*7,1.05*(1-.72*e));else if(VL.nw<9){VL.nw=9;ring(me.x,me.z,.3,2.6,.35,'#fff3d6');spray(me.x,1.3,me.z,'#fff3d6',16,3.5,.12,1.6,emb);SND.found?.(1)}}
+ if(here&&!FIN.on&&!DRM.on){const ml=VL.mid||0,ms=1+.3*ml,mh=Math.sin(ml*Math.PI)*.9,[a,b]=vAt(0,2.95*(1-ml)),k=P.yard?0:Math.min(1,(VL.nw=(VL.nw||0)+dt)*1.5),e=k*k*(3-2*k);put(PROP.vstand,a,mh,b,.785,ms);if(k<1)put(PROP.vnew,a+(me.x-a)*e,mh+.72*ms+Math.sin(k*Math.PI)*2.2*(1-.4*k)+.3*e,b+(me.z-b)*e,.785+k*7,1.05*ms*(1-.72*e));else if(VL.nw<9){VL.nw=9;ring(me.x,me.z,.3,2.6,.35,'#fff3d6');spray(me.x,1.3,me.z,'#fff3d6',16,3.5,.12,1.6,emb);SND.found?.(1)}}
  if(PROP.vf0)for(const p of folk_){const x=p.x+ox,z=p.z+oz;if(QL&&p.k%3==0||Math.abs(x-cv.x)>24||Math.abs(z-cv.z)>24)continue;const on=loud>0&&Math.sin(t*1.7+p.ph)>-1+(1-loud)*2,j=on?Math.abs(Math.sin(t*(8+p.ph*.25)+p.ph))*.34*loud:0,near=Math.hypot(me.x-x,me.z-z),f=DRM.on?(DRM.look?Math.atan2(me.x-x,me.z-z):p.f):playing&&near<9?Math.atan2(me.x-x,me.z-z):p.f;p.r=p.r==null?p.f:turn(p.r,f,dt*5);
   const s=p.s,q=DRM.on&&DRM.on<3?0:Math.sin(t*1.6+p.ph)*.014;put(PROP['vf'+p.i+(on&&(p.k%4||loud>.6)?'_up':'')],x,j,z,p.r+(on?Math.sin(t*9+p.ph)*.1:0),[s*(1-q),s*(1+q),s*(1-q)])}
  // everyone you could have sent

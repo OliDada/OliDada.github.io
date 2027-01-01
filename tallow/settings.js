@@ -36,7 +36,7 @@ function readFile(txt){let f;try{f=JSON.parse(txt)}catch(e){return null}if(f?.ga
  for(const k of KEPT){const s=f.data[k];if(s==null)continue;if(typeof s!='string')return null;let v=s;try{v=JSON.parse(s)}catch(e){}if(!clean_(v))return null;d[k]=s}
  const m=JSON.parse(d['tallow-meta']);return{d,at:new Date(f.at),n:HEROES.filter(h=>!h.goal||m.un.includes(h.id)).length,w:Number(m.wins)||0,run:!!d['tallow-run']}}
 // ---------- the screen ----------
-const fstep_=(id,n,v,max)=>`<div class="sr"><b>${n}</b><span class="stp"><button data-s="${id}" data-d="-1" aria-label="${n}, less">&minus;</button><span class="pips" data-p="${id}" role="img" aria-label="${v} of ${max}">${Array.from({length:max},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</span><button data-s="${id}" data-d="1" aria-label="${n}, more">+</button></span></div>`;
+const fstep_=(id,n,v,max)=>`<div class="sr"><b>${n}</b><span class="stp"><button data-s="${id}" data-d="-1" aria-label="${n}, less">&minus;</button><span class="volp" data-p="${id}" role="img" aria-label="${v} of ${max}">${Array.from({length:max},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</span><button data-s="${id}" data-d="1" aria-label="${n}, more">+</button></span></div>`;
 const pick2=(id,n,L,v)=>`<div class="sr"><b>${n}</b><span class="seg">${L.map(([k,t])=>`<button data-c="${id}" data-v="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</span></div>`;
 const zoomV=()=>clamp(Math.round((zoomT-.8)/.2)+1,1,10),musicV=()=>window.tallowMusic?.on===false?0:SET.mu;
 let wait=null; // a key is being asked for

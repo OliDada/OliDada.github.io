@@ -15,3 +15,4 @@ The game does not use anything in this folder. It is here so the models can be c
 Needs Python with `numpy scipy scikit-image libigl bpy`. The scripts have paths from the machine they were made on.
 
 `make.py` is not in this folder: Oli has it as a separate file from the chat. `melt.py` needs it too.
+- `w_bones.py`: the long bones, made with `mkbn.py` and packed into `bones.js`.

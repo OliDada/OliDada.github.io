@@ -39,6 +39,9 @@ the Rendering House comes before it, with the dream on the road there. Every win
 | `beasts.js` | Who lives in the newer places: 14 enemies and seven bosses |
 | `village.js`, `telling.js` | Where the journey starts, and the story in three pictures |
 | `townsfolk.js` | The sculpted people of the village (standing and cheering), what colours they wear (`DYE`), and the man with the ledger |
+| `title.js` | The first screen: the evening, the first press that lights the name, the menu's flames, keys and smoke |
+| `casting.js` | How a spell looks as it is cast (hands, seal, the thing itself) and how a potion is drunk. What spells do is in `finds.js` |
+| `bones.js` | The long bones in the marsh and elsewhere |
 | `marks.js` | What being trapped, frozen, burnt, dizzy or stuck looks like |
 | `story.js` | Openings and endings (`TALE`), what a win opens, and what the newest gear does |
 | `more-foes.js` | Nine more enemies with their thinking (`AI`), and the second boss of every region |

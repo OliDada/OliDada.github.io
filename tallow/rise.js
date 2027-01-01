@@ -6,17 +6,17 @@
 // low: how much the low country rolls. wood, town, hay: what stands in its patches. hang: something green hangs over the ledges
 const RISE={
  hill:{rock:['#8c6a4c','#7a5840','#a07c58','#5e4334'],art:'beds',hilly:.42,step:1.6,top:[2.6,3.6],low:1,wood:['trees','trees','trees','trees','poplar'],town:['cottage','cottage2','cottage','poplar'],mill:'mill',hay:'bale',hang:1,water:['#4484a4','#84bccc'],sand:'#dbb27c',haze:'#b8c094',hz:.29,tint:[.76,.93,1.5]},
- amber:{dim:.86,rock:['#6a4c34','#54402c','#8a6844','#3c2a20'],art:'roots',hilly:.4,step:1.5,top:[2.4,3.2],low:.8,wood:['amber'],town:['stone'],hang:1,water:['#5e4334','#7a5840'],sand:'#8a6844'},
- burnt:{dim:.78,rock:['#433432','#342628','#5a4640','#1c1618'],art:'cracks',glow:'#c8502c',hilly:.32,step:1.9,top:[2.4,3.6],low:.9,wood:['charred'],town:['stone'],stone:'burntrock'},
+ amber:{dim:.86,rock:['#7a503c','#5e3831','#a06c48','#3e2428'],art:'roots',great:'gr_amber',hilly:.28,step:1.5,top:[2.4,3.2],low:.8,wood:['amber'],town:['stone'],hang:1,water:['#5e4334','#7a5840'],sand:'#8a6844'},
+ burnt:{dim:.78,rock:['#433432','#342628','#5a4640','#1c1618'],art:'cracks',glow:'#c8502c',great:'gr_burnt',hilly:.24,step:1.9,top:[2.4,3.6],low:.9,wood:['charred'],town:['stone'],stone:'burntrock'},
  meadow:{rock:['#6c6258','#564e4a','#8a8070','#3e3a3e'],art:'beds',hilly:.26,step:1.5,top:[2.2,2.6],low:.7,wood:['trees'],town:['sunk','reeds','reeds'],hay:'reeds',hang:1},
- marsh:{dim:.8,rock:['#4a4a3a','#3a3c32','#626250','#26302c'],art:'roots',hilly:.2,step:1.4,top:[2.2,2.2],low:.5,wood:['deadtree'],town:['sunk','reeds'],hay:'reeds',mill:'steeple',hang:1},
+ marsh:{dim:.8,rock:['#4a4a3a','#3a3c32','#626250','#26302c'],art:'roots',great:'gr_marsh',hilly:.14,step:1.4,top:[2.2,2.2],low:.5,wood:['deadtree'],town:['sunk','reeds'],hay:'reeds',mill:'steeple',hang:1},
  frozen:{rock:['#94b4cc','#7898b8','#c4dcec','#5a7898'],art:'ice',hilly:.42,step:2.1,top:[2.6,3.8],low:.9,wood:['snowtree'],town:['sunk','floe'],hay:'floe',stone:'snowrock'},
  flats:{rock:['#c8a08c','#b48a78','#e4c4ac','#94705f'],art:'thin',hilly:.24,step:1.0,top:[2.0,2.2],low:.8,wood:['saltst'],town:['boatw','seabones'],stone:'snowrock'},
  garden:{dim:.84,rock:['#8a4c5c','#703a4a','#ac6c76','#4e2636'],art:'folds',hilly:.38,step:2.0,top:[2.4,3.4],low:.9,wood:['stalk'],town:['fang'],hay:'fang',stone:'polyp'},
  orchard:{rock:['#7c5a3e','#664a34','#9c7850','#4a3426'],art:'beds',hilly:.32,step:1.3,top:[2.2,2.8],low:1,wood:['fruit'],town:['cottage','fruit'],hay:'fruit',hang:1,water:['#4484a4','#84bccc'],sand:'#c0a048'},
  fair:{rock:['#8f6a44','#785638','#b08656','#5a3e28'],art:'beds',hilly:.26,step:1.5,top:[2.2,2.8],low:.9,fairy:.4,wood:['trees','trees','trees','marquee'],town:['marquee','marquee','marquee','maypole','bale'],hay:'marquee',hang:1,water:['#4484a4','#84bccc'],sand:'#e4d084'},
- hollow:{dim:.6,rock:['#4a4a68','#34364e','#6c7090','#191b2c'],stC:'#7078a0',art:'roots',hilly:.45,step:1.8,top:[2.8,3.8],low:.8,wood:['hollowt'],town:['glowcap'],hay:'glowcap',hang:1,water:['#24607c','#4aa0a4'],sand:'#22364a'},
- home:{dim:.74,rock:['#40343a','#30262e','#5a464a','#1a141c'],art:'cracks',glow:'#8c2a2c',hilly:.42,step:1.6,top:[2.6,3.6],low:1,wood:['blacktree'],town:['ruincot'],hay:'stalk'},
+ hollow:{dim:.6,rock:['#4a4a68','#34364e','#6c7090','#191b2c'],stC:'#7078a0',art:'roots',great:'gr_hollow',hilly:.3,step:1.8,top:[2.8,3.8],low:.8,wood:['hollowt'],town:['glowcap'],hay:'glowcap',hang:1,water:['#24607c','#4aa0a4'],sand:'#22364a'},
+ home:{dim:.74,rock:['#40343a','#30262e','#5a464a','#1a141c'],art:'cracks',glow:'#8c2a2c',great:'gr_home',hilly:.32,step:1.6,top:[2.6,3.6],low:1,wood:['blacktree'],town:['ruincot'],hay:'stalk'},
  last:{rock:['#e0d6c0','#c8bca4','#f4eede','#a09684'],art:'pages',hilly:.36,step:1.6,top:[2.4,3.6],low:.9,wood:['inktree'],town:['pages'],stone:'papers'},
  wax:{rock:['#c8a870','#ac8c58','#ecd8a4','#8a6a44'],art:'drips',hilly:.4,step:1.7,top:[2.4,3.4],low:.9,wood:['waxcol'],town:['waxcol'],stone:'waxlump'},
  glass:{rock:['#8c7864','#74624f','#b0a088','#544638'],art:'beds',hilly:.24,step:1.2,top:[2.0,2.4],low:.8,wood:['bigpot'],town:['glassh','glassh','bigpot'],hang:1}};
@@ -63,15 +63,19 @@ function riseAt_(K,x,z){const{ps,R_}=K,xi=clamp(x|0,0,N-1),zi=clamp(z|0,0,N-1),i
 // one river through the low country, passing under whatever is in its way
 const riverAt=(K,x,z)=>{const u=(x-z)*.7071,v=(x+z)*.7071-N*.7071;return v-(22*Math.sin(u*.031+K.ps)+9*Math.sin(u*.083+K.ps*2)+10*(K.ps%3-1))};
 // ---------- what it looks like ----------
-function rockArt(g,w){const f=(c,x,y,a,b)=>{for(const o of[0,-w,w]){g.fillStyle=c;g.fillRect((x+o)|0,y|0,Math.ceil(a),Math.ceil(b))}},R_=RISE[TH.rise],C=R_.rock,wv=(x,r)=>Math.round((Math.sin(x/w*TAU*2+r*2)*2.4+Math.sin(x/w*TAU*5+r)*1.4));f(C[0],0,0,w,w);if(ROCKS[R_.art])return ROCKS[R_.art](f,C,w,R_);
+function rockArt(g,w){const f=(c,x,y,a,b)=>{for(const o of[0,-w,w]){g.fillStyle=c;g.fillRect((x+o)|0,y|0,Math.ceil(a),Math.ceil(b))}},R_=RISE[TH.rise],C=R_.rock,wv=(x,r)=>Math.round((Math.sin(x/w*TAU*2+r*2)*2.4+Math.sin(x/w*TAU*5+r)*1.4));f(C[0],0,0,w,w);if(ROCKS[R_.art])return ROCKS[R_.art](f,C,w,R_);beds_(f,C,w,wv)}
+const beds_=(f,C,w,wv)=>{
  // it lies in beds, and each bed has a lit lip, a dark foot and a few cracks. Large quiet shapes: the fight is what should be busy
  const H=[62,40,74,50,84,58,66,78];for(let r=0,y=0;y<w;y+=H[r%8]*w/512,r++){const h=H[r%8]*w/512;for(let x=0;x<w;x+=2){const t=wv(x,r),n=Math.sin(x/w*TAU*2+r*4)+Math.sin(x/w*TAU*5+r);f(r%3==1?C[1]:C[0],x,y+t,2,h+5);if(n>.35)f(C[2],x,y+t,2,n>1.2?4:2);if(n<.2)f(C[3],x,y+t+h-3,2,n<-1?4:2)}
   for(let i=0;i<2;i++){let x=sr(w),q=y+wv(x,r)+4;const e=y+h*sr(.9,.5);while(q<e){f(C[3],x,q,2,3);x+=sr(3,-3);q+=3}}
-  if(r%2)for(let i=0;i<2;i++){const x=sr(w),a=sr(30,14);f(C[2],x,y+h*.35,a,h*.22);f(C[1],x+a*.3,y+h*.57,a*.7,2)}}}
+  if(r%2)for(let i=0;i<2;i++){const x=sr(w),a=sr(30,14);f(C[2],x,y+h*.35,a,h*.22);f(C[1],x+a*.3,y+h*.57,a*.7,2)}}};
 // the other kinds of rock. f fills a rectangle and wraps round the sides; everything has to meet itself at the edges
 const ROCKS={
- // a few thick roots with the dark between them. They fork and lean, but they never tangle
- roots(f,C,w){f(C[3],0,0,w,w);for(let i=0;i<9;i++)f(C[1],sr(w),sr(w),sr(60,24),sr(30,12));const B=[44,22,58,30,50,26],S_=B.reduce((a,b)=>a+b+17,0);let x=0;for(let i=0;i<6;i++){const b=B[i]*w/S_*1.02,gap=17*w/S_,ph=sr(6),k=sr(9,4);for(let y=0;y<w;y+=2){const X=x+Math.sin(y/w*TAU+ph)*k+Math.sin(y/w*TAU*2+ph*2)*k*.4,q=b*(1+.13*Math.sin(y/w*TAU*2+ph));f(C[1],X,y,q,2);f(C[0],X+q*.12,y,q*.62,2);f(C[2],X+q*.18,y,Math.max(2,q*.09),2);if(i%3==0)f(C[1],X+q*.52,y,2,2)}x+=b+gap}},
+ // beds of rock, like a hillside, and here and there a root has come through: it leaves the stone thick, wanders down over it,
+ // forks once and ends in a point. Never side by side and never from top to bottom, or it looks like a curtain
+ roots(f,C,w){const k_=w/512;beds_(f,C,w,(x,r)=>Math.round((Math.sin(x/w*TAU*2+r*2)*3.4+Math.sin(x/w*TAU*5+r)*2)*Math.max(1,k_)));
+  const run=(x,y,L,b,lean,ph)=>{for(let q=0;q<L;q+=2){const u=q/L,X=x+Math.sin(u*5+ph)*9*k_*(.4+u)+lean*q,W=Math.max(2,b*(1-u*.86)),Y=((y+q)%w+w)%w;f(C[3],X-2,Y,W+5,2);f(C[1],X,Y,W,2);f(C[0],X+W*.14,Y,W*.5,2);if(W>5)f(C[2],X+W*.18,Y,Math.max(2,W*.16),2)}f(C[3],x-3,((y-2)%w+w)%w,b+6,3)};
+  for(let i=0;i<5;i++){const x=(i+.2+sr(.5))*w/5,y=sr(w),L=sr(210,120)*k_,b=sr(20,13)*k_,l=sr(.25,-.25),ph=sr(6);run(x,y,L,b,l,ph);run(x+b*.5,y+L*.3,L*.5,b*.5,l+(i%2?.55:-.55),ph+2)}},
  drips(f,C,w){for(let i=0;i<12;i++){const x=sr(w),y=sr(w);f(C[1],x,y,sr(60,24),sr(20,8))}for(let i=0;i<24;i++){const x=i*w/24+sr(8),b=[8,5,11,6][i%4],L=sr(w*.8,w*.3),y0=sr(w);f(C[3],x+b,y0,2,L);f(C[0],x,y0,b,L);f(C[2],x+1,y0,Math.max(2,b*.35),L-6);f(C[2],x-1,y0+L-8,b+2,7);f(C[3],x-1,y0+L-1,b+3,2)}},
  ice(f,C,w){for(let i=0;i<9;i++){const x0=i*w/9,b=w/9;for(let y=0;y<w;y+=2){const k=((y/w*3+hs(i,3))%1+1)%1,j=(k-.5)*22;f(i%3==1?C[1]:C[0],x0+j,y,b+6,2);if(k<.6)f(C[2],x0+j+3,y,k<.2?9:4,2);f(C[3],x0+j,y,2,2);if(k>.95)f(C[2],x0+j,y,b,2)}}},
  cracks(f,C,w,R_){let x=0,i=0;while(x<w){const b=Math.min(w-x,sr(34,14));let y=sr(60);const y1=y+w;while(y<y1){const h=Math.min(y1-y,sr(150,40)),c=C[[0,1,0,0,2][sr(5)|0]];f(c,x,y,b,h);f(C[2],x+2,y,b-6,2);f(C[1],x+b*.62,y+3,b*.38,h-3);f(C[3],x,y+h-2,b,3);y+=h}f(C[3],x+b-2,0,2,w);x+=b;i++}
@@ -99,9 +103,20 @@ const riseY=(F,x,z)=>{const W_=N*2+1,a=clamp(x*2,0,W_-2),b=clamp(z*2,0,W_-2),i=a
 const riseFlat=(F,x,z,r)=>{let a=99,b=-99;for(const[p,q]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]]){const y=riseY(F,x+p,z+q);a=Math.min(a,y);b=Math.max(b,y)}return b-a<.5?a:null};
 // a thing on the hill. What stands inside a region is lifted by the height of its floor when it is drawn, so that is taken off first
 const fixAt_=(p,x,y,z,ry,s,c)=>{const h=h1_(x,z);let v=y-h;if(v<=-2.7)v=y<=-2.7?y:-2.69;fix(p,x,v,z,ry,s,0,0,c||norm1);fixed[fixed.length-1].rise=1};
+// woods have great trees round the back where open country has hills: four times as tall as the others, with roots you could sleep between
+const greatB=(crown,bark,dark,o={})=>grp(g=>{const b=mat(bark),d=mat(dark),H=o.h||3.7,w=o.w||1;mesh(lathe([1.15*w,-.6],[.86*w,.1],[.62*w,.6],[.5*w,1.5],[.45*w,H*.7],[.56*w,H]),b,0,0,0,g);
+ for(let i=0;i<8;i++){const a=i/8*TAU+hs(i,2)*.4,L=1.5+hs(i,3)*.8,q=mesh(cone(.27*w,L,6),i%2?b:d,Math.sin(a)*(.55*w+L*.28),.16,Math.cos(a)*(.55*w+L*.28),g);q.rotation.order='YXZ';q.rotation.set(1.28,a,0);q.scale.z=1.5}
+ for(let i=0;i<7;i++){const a=i*2.4,y=.5+i*.45,q=mesh(cyl(.035,.06,1.5+hs(i,5),4),d,Math.sin(a)*.5*w,y+.5,Math.cos(a)*.5*w,g);q.rotation.z=Math.sin(a)*.12}
+ const L=o.L||[[0,.0,0,1.55],[1.15,-.35,.35,1.2],[-1.1,-.2,.5,1.25],[.35,-.45,-1.1,1.2],[-.55,-.3,-.95,1.15],[.2,-.75,1.15,1.1]];
+ for(const[x,y,z,k]of L){const len=Math.hypot(x,z);if(len>.2){const q=mesh(cyl(.14*w,.26*w,len*1.5,7),b,x*.5,H-.45+y*.3,z*.5,g);q.rotation.order='YXZ';q.rotation.set(1.05,Math.atan2(x,z),0)}const c=crown();if(o.bare){c.position.set(x*.62,H-.15+y*.5,z*.62);c.rotation.order='YXZ';c.rotation.set(len>.2?.55:0,Math.atan2(x,z),0);c.scale.setScalar(k*.95)}else{c.position.set(x,H-.7+y,z);c.scale.setScalar(k);c.rotation.y=x*5+z*3}g.add(c)}});
+{const few=(k,g,c=1)=>{SCEN[k]=bake(g,26);SCH[k]=6.3;if(typeof SCENS!='undefined')SCENS.add(SCEN[k])};
+ few('gr_amber',greatB(()=>oakB(['#8a3a18','#b8601e','#e09a30'],'#4c382c'),'#6a4636','#46302a'));few('gr_burnt',greatB(()=>bareB('#1c1618'),'#2a2022','#171214',{h:3.3,bare:1}));
+ few('gr_marsh',greatB(()=>bareB('#4a443c'),'#4e463a','#383229',{h:2.9,w:1.15,bare:1}));few('gr_home',greatB(()=>oakB(['#17131c','#241d28','#3a2c36'],'#3a2c30'),'#3a2c30','#241c20'));
+ few('gr_hollow',greatB(()=>oakB(['#1c2c3c','#24384a','#2e4a58'],'#2e2a3c'),'#3a3450','#282438',{w:1.1}))}
 function riseDress(F,K){const L=TH.leaf,lc=new T.Color(L[2]),lf=new T.Color(L[3]),lt=DRESS[TH.k].tree?new T.Color(DRESS[TH.k].tree):norm1,bc=new T.Color(DRESS[TH.k].bush),used=new Map(),far_=(x,z,r)=>{const a=x>>2,b=z>>2;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of used.get((a+i)*99+b+j)||[])if(Math.hypot(q[0]-x,q[1]-z)<r+q[2])return false;return true},take=(x,z,r)=>{const k=(x>>2)*99+(z>>2);used.has(k)||used.set(k,[]);used.get(k).push([x,z,r])};
  const R_=K.R_,stC=R_.stC?new T.Color(R_.stC):null,rv_=(x,z)=>R_.water?Math.abs(riverAt(K,x,z)):99,big=k=>/cott|mill|sunk|steep|ruin|glassh|marq|boatw|town/.test(k),stoneP=PROP[R_.stone||'mossrock'],sm=TH.decor.map(k=>PROP[k]).filter(p=>SMALL.has(p)),mt=k=>k==TH.tree||k=='trees'||k=='poplar'?lt:norm1,D=(x,z)=>K.D[ix(x|0,z|0)],cap=(x,z)=>bi_(K.Cp,x,z),secN=(x,z)=>sec&&Math.hypot(x-secAt()[0],z-secAt()[1])<2.4;
  const nearC=[];for(let i=0;i<N*N;i++){const x=i%N,z=i/N|0;if(K.D[i]>=1&&K.D[i]<13&&K.Dr[i]>=4&&K.Db[i]>=2&&x>EDGE-8&&z>EDGE-8&&x<N-EDGE+8&&z<N-EDGE+8)nearC.push(i)}const NC=nearC.length,cel=()=>{const i=nearC[Math.random()*NC|0];return[i%N+Math.random(),(i/N|0)+Math.random()]};
+ if(R_.great){const H=SCH[R_.great];for(let g=0,c=0;g<5200&&c<30;g++){const[x,z]=cel(),d=D(x,z),i=ix(x|0,z|0);if(d<1.7||d>9||K.Bk[i]<.12||K.Dr[i]<5||K.Db[i]<4||secN(x,z)||rv_(x,z)<4.5||ownAt(K,x,z)<.98)continue;const s=rnd(1.18,.82),y=riseFlat(F,x,z,.8);if(y==null||y+H*s*.93>cap(x,z)||!far_(x,z,2.15*s))continue;take(x,z,2.15*s);c++;fixAt_(SCEN[R_.great],x,y-.12,z,rnd(TAU),s,norm1)}}
  // on the ledges: trees in stands, bushes along the lips, a few big stones. The size of the thing counts too, so that nothing is hidden
  for(let g=0;g<NC*.62;g++){const[x,z]=cel(),d=D(x,z);if(d<1.3||K.Db[ix(x|0,z|0)]<3||secN(x,z))continue;const y=riseFlat(F,x,z,.55);if(y==null||y<LAND+.7)continue;const wd=vn_(x*.12,z*.12,K.ps+11),c=cap(x,z);
   if(wd>.44&&y+2.7<c&&far_(x,z,1.05)){const k=TH.k=='hill'&&vn_(x*.3,z*.3,3)>.66?'poplar':R_.wood[0];fixAt_(SCEN[k],x,y-.05,z,rnd(TAU),rnd(1.12,.78),mt(k));take(x,z,1.05)}

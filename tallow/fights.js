@@ -57,3 +57,9 @@ let swarm_=0;const risers=[];
   for(const r of risers){const k=r.t<.8?Math.sin(t*40)*.05:0;pose(r.k,r.x+k,.12,r.z,r.f,1,.42,1,0,1.2,burC_,{})}}}
 const burC_=new T.Color(1.3,.7,.7);
 {const e0=enter;enter=function(w){risers.length=0;return e0(w)}}
+
+// a boss can be frozen too, but not in the middle of a move, not in the air and not while nothing can touch him: it looked like the game
+// had stuck. When it does happen it is said, and there is ice round him
+{const i0=itemStep;itemStep=function(dt){i0(dt);const e=E.find(e=>e.b.boss&&e.hp>0);if(!e)return;if(!(e.froz>0)){e.iced=0;return}if(!e.iced&&(e.shut||e.hide||e.arc||e.mv||e.ram||e.up||e.inv>0||e.want>0)){e.froz=0;e.chill=Math.max(e.chill||0,7);e.chT=2;return}if(!e.iced){e.iced=1;word(e.x,e.z,'Frozen');ring(e.x,e.z,.4,e.r+2.2,.35,'#c0f0ff');SND.pot()}};
+ PROP.ice_=bake(grp(g=>{const a=mat('#a8d8ea'),b=mat('#dff4fa');for(let i=0;i<11;i++){const q=i/11*TAU,h=.5+.45*((i*7)%4)/3,m=mesh(cone(.17,h,5),i%3?a:b,Math.sin(q)*(.95+.1*(i%2)),h*.42,Math.cos(q)*(.95+.1*(i%2)),g);m.rotation.set(Math.cos(q)*.45,0,-Math.sin(q)*.45)}}),4);LIVE_.push('ice_');
+ const d0=drawItems;drawItems=function(dt,t){d0(dt,t);const e=E.find(e=>e.b.boss&&e.hp>0&&e.froz>0&&!e.hide);if(e){const s=(e.r+.45)*Math.min(1,e.froz*5);put(PROP.ice_,e.x,0,e.z,e.ph||0,[s,1.5*Math.min(1,e.froz*5),s])}}}

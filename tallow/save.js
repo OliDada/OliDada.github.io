@@ -32,7 +32,7 @@ for(const ev of['pagehide','beforeunload'])addEventListener(ev,saveRun);document
 const open_h=i=>!HEROES[i].goal||META.un.includes(HEROES[i].id);
 function unlock(id){if(P?.dev||META.un.includes(id))return;const i=HEROES.findIndex(h=>h.id==id);if(i<0)return;META.un.push(id);saveMeta();toast(i)}
 let toastQ=[];function toast(i){toastQ.push(i);if(toastQ.length==1)nextToast()}
-function nextToast(){const i=toastQ[0];if(i==null)return;const h=HEROES[i],o=$('toast');o.innerHTML=`<img src="${face_(i)}" alt=""><div><small>Someone will go with you now</small><b>${h.n}</b><span>${h.d}. ${FOLK[h.id]?h.trait+': '+h.say.toLowerCase():h.gear.map(k=>IT[k].n).join(' and ')+' can now be found on the road'}</span></div>`;o.hidden=false;SND.found(3);setTimeout(()=>{o.hidden=true;toastQ.shift();setTimeout(nextToast,300)},5200)}
+function nextToast(){const i=toastQ[0];if(i==null)return;const h=HEROES[i],o=$('toast');o.innerHTML=`<img src="${face_(i)}" alt=""><div><small>New character. ${h.goal}: done</small><b>${h.n}</b><span>${h.d}.</span><span class="how">Play as ${h.n} the next time you set out from the village.${FOLK[h.id]?'':' '+h.gear.map(k=>IT[k].n).join(' and ')+' can turn up on the road from now on.'}</span></div>`;o.hidden=false;SND.found(3);setTimeout(()=>{o.hidden=true;toastQ.shift();setTimeout(nextToast,300)},6800)}
 // ---------- how much to draw ----------
 // auto starts full and steps down if the picture cannot keep up. 0 full, 1 lighter, 2 lightest. Shadows are always
 // redrawn every frame: skipping frames makes them stutter behind whoever casts them
