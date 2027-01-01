@@ -1061,3 +1061,133 @@ def barm(f,s):
         f.add('pod',f.ell(h+[s*.04,up*.07,.03],(.17,.07,.17),(up*-.35,0,0)),.012);[f.add('thorn',f.chain([h+[np.sin(k)*.15+s*.04,up*.05,.03+np.cos(k)*.15],h+[np.sin(k)*.18+s*.04,-up*.03,.05+np.cos(k)*.19]],[.018,.003],.01),.005) for k in np.linspace(-1.5,1.5,7)]
     f.add('red',f.ell(h+[s*.04,0,.03],(.13,.05,.13)),.004);f.add('leaf',f.chain([(s*.5,.14,.08),(s*.52,.02,.2),(s*.56,-.1,.26)],[.03,.09,.008],.02,flat=(1,1.5,1)),.01)
 Q('bloom',2,A40,lb,.0125)(lambda f:barm(f,-1));Q('bloom',3,A40,lb,.0125)(lambda f:barm(f,1))
+# ---------- people with legs: a jacket, trousers and boots where there used to be a bell of cloth ----------
+def leg_(f,c='legs',b='boot',L=.62,r=.085,top=-.3,bag=0):
+    f.add(c,f.chain([(0,.06,0),(0,-L*.5,.025),(0,-L+.1,0)],[r*1.2,r*(1+bag),r*.85],.05),.04);f.add(b,f.chain([(0,top,0),(0,-L+.07,0)],[r*1.02,r*.92],.03),.02);f.add(b,f.tor((0,top,0),r*.96,.022),.01);f.add(b,f.ell((0,-L+.055,.075),(.078,.06,.15)),.04)
+def legs_(name,i,j,col,**k):
+    for q in(i,j):P(name,q,range(9),col)(lambda f:_l(f,k))
+def _l(f,k):
+    with At(f) as g:leg_(g,**k)
+def jacket(g,c='coat',bot=.66,r=.29,rt=.205,**k):
+    o=dict(bot=bot,r=r,rt=rt,folds=.02,nf=8,hem=.02,yoke=.3);o.update(k);coat(g,c,**o);g.add('legs',g.cone((-.07,.86,0),(.07,.86,0),.16,.16),.03)
+def hat_(g,y=.11,R=.3,c='straw',b='band',h=.1,rc=.15):
+    r=np.sqrt(g.x**2+(g.z+.01)**2);a=np.arctan2(g.x,g.z);e=y-.05*(r/R)**2+.012*np.sin(a*3+1);g.add(c,np.maximum(np.abs(g.y-e)*.8-.014,r-R),.01);g.add(c,g.chain([(0,y+.02,-.01),(0,y+h,-.01)],[rc,rc*.84],.04),.03)
+    if b:g.add(b,g.tor((0,y+.035,-.01),rc+.003,.02),.006)
+nc.update(legs='#4a4250',boot='#33262a',straw='#dcb45a',band='#3a6a84')
+@P('neigh',0,range(9),nc)
+def _(f):
+    with At(f,k=.735) as g:
+        jacket(g,buttons=3);g.add('tie',g.chain([(0,1.42,.14),(0,1.25,.178),(0,1.1,.172)],[.022,.03,.012],.02,flat=(1,1,1.7)),.006)
+        for s in S:g.add('lapel',g.chain([(s*.1,1.44,.11),(s*.085,1.3,.158),(s*.03,1.08,.165)],[.026,.032,.01],.02,flat=(1,1,2)),.006);g.add('lapel',g.box((s*.14,.86,.17),(.05,.012,.02),rot=(0,s*.3,0)),.004)
+legs_('neigh',4,5,nc)
+bc.update(legs='#5a5666',boot='#3a2a24')
+@P('baker',0,range(9),bc)
+def _(f):
+    with At(f,k=.665) as g:
+        jacket(g,bot=.72,r=.38,rt=.3,yoke=.44,yr=.12,shoulder=(.27,.2,.2),waist=(.29,.25,.25),belly=.08,front=False,collar=None,buttons=0)
+        g.add('apron',g.chain([(0,1.32,.2),(0,1.05,.34),(0,.75,.34),(0,.46,.3)],[.13,.19,.23,.23],.06,flat=(1,1,6)),.02)
+        g.paint('jam',np.maximum(np.abs(g.x-.05)-.12,g.y-.92+.12*np.sin(g.x*26)+.5*np.abs(g.x-.03)),['apron']);g.paint('apron',np.where(g.y<.62,-1.,1.),['apron'])
+        g.add('tie',g.tor((0,1.49,.02),.13,.034,rot=(.15,0,0)),.02);g.add('tie',g.cone((0,1.46,.15),(0,1.36,.2),.035,.012),.02)
+legs_('baker',4,5,bc,r=.095)
+pc.update(legs='#5a4a3a',boot='#3a2c20')
+@P('picker',0,range(9),pc)
+def _(f):
+    with At(f,k=.735) as g:
+        jacket(g,bot=.62,r=.33,folds=.04,nf=7,yoke=.34,collar=None,buttons=2,hem=.06);g.add('rope',g.cloth([(1.04,.215),(1.0,.22)],th=.02,sz=.85),.008);g.add('rope',g.chain([(.05,1.0,.19),(.07,.85,.235)],[.018,.022],.01),.008)
+        g.paint('patch',g.box((-.15,.8,.2),(.06,.07,.2),rot=(0,0,.2)),['coat']);g.paint('coatd',g.box((.2,1.25,.1),(.06,.06,.1)),['coat'])
+        for i in range(14):a=i/14*6.283;g.add('straw',g.cone((np.sin(a)*.1,1.5,np.cos(a)*.09),(np.sin(a)*.2,1.42-.03*(i%3),np.cos(a)*.18),.016,.004),.006)
+legs_('picker',5,6,pc,bag=.15)
+# ---------- the shearers ----------
+sc_=dict(coat='#5e7a8a',shirt='#d8ccb4',button='#3a2c24',apron='#eae0ca',blood='#8c2030',wool='#f0e8d8',legs='#6a5238',boot='#3a2a20',skin='#cf9c7a',blush='#c07a5c',white='#241c20',iris='#241c20',brow='#5a3420',mouth='#5a2422',beard='#8a4a26',straw='#dcb050',band='#8c2030',belt='#4a3020')
+@P('shearer',0,range(20),sc_)
+def _(f):
+    with At(f,k=.76) as g:
+        jacket(g,shoulder=(.25,.2,.165),waist=(.22,.22,.16),front=False,buttons=0,collar='shirt',yoke=.32)
+        g.add('apron',g.chain([(0,1.3,.13),(0,1.05,.19),(0,.8,.22),(0,.5,.23)],[.12,.18,.2,.2],.05,flat=(1,1,5)),.02)
+        for x,y,r in((-.08,.72,.06),(.09,.9,.045),(.05,.6,.07),(-.12,.95,.03)):g.paint('blood',g.ell((x,y,.25),(r,r*1.3,.12)),['apron'])
+        g.add('belt',g.cloth([(1.02,.235),(.97,.24)],th=.02,sz=.86),.01)
+        for i in range(8):a=i*.8;g.add('wool',g.ell((np.sin(a)*.2,1.47+.02*(i%2),np.cos(a)*.15-.01),(.085,.065,.08)),.03)
+@P('shearer',2,range(20),sc_,.0095)
+def _(f):
+    with At(f,(0,.14,0),1.3) as g:
+        face(g,w=1.04,jaw=(.11,.1,.108),chin=1,cheek=.048,nose=((.045,.122),(.0,.162),(-.026,.17)),nr=(.014,.024,.028),nw=.018,bt=(.064,.088,.08),bw=(.014,.014,.007),eye=(.016,.017),mouth=None,ears=1.1)
+        for s in S:g.paint('blush',g.ell((s*.085,-.03,.11),(.028,.022,.05)),['skin']);g.add('beard',g.chain([(s*.125,.04,.01),(s*.12,-.06,.05),(s*.07,-.14,.09)],[.026,.036,.03],.02),.02)
+        g.add('mouth',g.chain([(-.04,-.088,.125),(0,-.08,.14),(.04,-.088,.125)],[.006,.009,.006],.01),.004);g.add('skin',g.cone((0,-.1,-.01),(0,-.2,-.01),.07,.07),.03);g.add('beard',np.maximum(g.ell((0,.03,-.03),(.138,.13,.145)),g.z-.0),.01);hat_(g,y=.115,R=.29)
+arms('shearer',3,4,(0,1),sc_,to=(.05,-.36,.16),r=(.095,.085,.08),cuff='shirt')
+legs_('shearer',5,6,sc_,r=.092)
+P('shearer',1,range(40),sc_)(lambda f:_hid(f))
+def _hid(f):
+    # a tuft in the back pocket, so that the part is not empty
+    with At(f,k=.76) as g:g.add('wool',g.ell((.16,.9,-.2),(.075,.07,.06)),.01)
+# ---------- the fiddlers ----------
+fc_=dict(coat='#3e5c8c',shirt='#efe4cc',button='#d8a040',trim='#d8a040',legs='#c8b48c',boot='#3a2c2c',skin='#dcb496',blush='#c8705c',white='#241c28',iris='#241c28',brow='#2c2024',mouth='#5a1c24',teeth='#f4ecdc',stache='#2c2024',hair='#2c2024',hat='#9c2434',feather='#e8b040',belt='#5a3424')
+@P('fiddler',0,range(20),fc_)
+def _(f):
+    with At(f,k=.735) as g:
+        jacket(g,bot=.6,r=.3,rt=.175,shoulder=(.205,.2,.14),waist=(.165,.22,.125),yoke=.27,yr=.085,buttons=3,folds=.03);g.add('belt',g.cloth([(1.04,.185),(.99,.19)],th=.02,sz=.82),.01);g.add('trim',g.box((0,1.015,.165),(.035,.035,.015),rd=.01),.004);g.paint('trim',np.abs(g.y-.64)-.018,['coat'])
+        for i in range(9):a=i*.7;g.add('shirt',g.ell((np.sin(a)*.1,1.52,np.cos(a)*.1),(.05,.035,.05)),.012)
+@P('fiddler',1,range(20),fc_,.009)
+def _(f):
+    with At(f,(0,.13,0),1.24) as g:
+        face(g,w=.9,jaw=(.078,.108,.094),jy=-.065,chin=1,cheek=.034,nose=((.045,.12),(.0,.172),(-.034,.184)),nr=(.012,.019,.02),nw=.013,bt=(.088,.108,.07),bw=(.007,.01,.004),eye=(.017,.014),mouth=None);grin(g,y=-.1,w=.058,up=.03,z=.125)
+        for s in S:g.add('stache',g.chain([(s*.006,-.052,.16),(s*.05,-.062,.145),(s*.1,-.03,.125),(s*.115,.01,.12)],[.009,.012,.007,.003],.01),.006);g.paint('blush',g.ell((s*.08,-.03,.11),(.026,.02,.05)),['skin']);g.add('hair',g.chain([(s*.115,.07,-.01),(s*.13,-.03,-.02),(s*.13,-.12,.0)],[.035,.035,.02],.03),.02)
+        g.add('hair',np.maximum(g.ell((0,.02,-.04),(.135,.16,.14)),g.z+.02),.02);g.add('skin',g.cone((0,-.1,-.01),(0,-.2,-.01),.055,.055),.03)
+        # a soft pointed hat that has fallen to one side
+        g.add('hat',g.chain([(0,.15,-.02),(.02,.28,-.05),(.1,.38,-.09),(.21,.36,-.1)],[.145,.1,.055,.018],.05),.05);g.add('hat',g.tor((0,.105,-.015),.14,.034),.02);P_=[(-.13,.13,.03),(-.19,.25,-.04),(-.17,.37,-.14)];g.add('feather',g.chain(P_,[.014,.036,.008],.03,flat=(2.2,1,1)),.01)
+@P('fiddler',2,(0,),fc_)
+def _(f):
+    with At(f) as g:g.add('coat',g.chain([(.06,.0,0),(-.01,-.02,0),(-.1,-.16,.16),(.03,-.06,.4)],[.08,.078,.07,.06],.04),.03);g.add('shirt',g.ell((.03,-.055,.41),(.062,.05,.035)),.01);g.add('skin',g.ell((.08,-.02,.5),(.05,.052,.055)),.02);[g.add('skin',g.chain([(.08+q*.02,.0,.52+q*.016),(.1+q*.01,.07,.56+q*.02)],[.016,.013],.01),.008) for q in(-1,0,1)]
+@P('fiddler',3,(0,1),fc_)
+def _(f):_a(f,1,dict(to=(.05,-.36,.16),r=(.078,.066,.062),cuff='shirt',big=.95))
+legs_('fiddler',4,5,fc_,r=.074,top=-.28)
+# ---------- the flushers: sewer men in waders ----------
+lc=dict(coat='#6e6e3c',shirt='#4a4a2c',button='#c8a050',legs='#3c4a44',boot='#2c3834',skin='#b8a088',mask='#3c342c',steel='#8a94a0',brass='#c89c40',brow='#3a3026',white='#22201c',iris='#22201c',hat='#8a7434',band='#4a3a22',rope='#a89060',strap='#3c342c',bristle='#c8a868')
+@P('lampman',0,range(20),lc)
+def _(f):
+    with At(f,k=.76) as g:
+        jacket(g,bot=.72,r=.3,rt=.22,shoulder=(.24,.2,.165),waist=(.215,.22,.16),yoke=.32,collar=None,buttons=0,folds=.03)
+        g.add('legs',g.cloth([(1.16,.235),(.95,.25),(.72,.255)],th=.022,sz=.84,solid=False),.02);g.add('boot',g.tor((0,1.16,0),.235,.02,sc=(1,.84)),.01)
+        for s in S:g.add('strap',g.chain([(s*.13,1.16,.18),(s*.15,1.35,.155),(s*.14,1.48,.02)],[.022]*3,.02,flat=(1,1,1.6)),.01);g.add('brass',g.ell((s*.13,1.17,.205),(.022,.022,.014)),.003)
+        g.add('coat',g.tor((0,1.5,0),.125,.05),.03)
+@P('lampman',1,(0,),lc)
+def _(f):
+    # a coil of rope over the shoulder and a flue brush down the back
+    with At(f,k=.76) as g:
+        g.add('rope',g.chain([(.2,1.49,.03),(.05,1.25,.19),(-.16,1.03,.2),(-.26,.95,.02),(-.1,1.15,-.2),(.14,1.45,-.14)],[.034]*6,.02),.01);g.add('strap',g.cone((-.14,.85,-.24),(.12,1.75,-.22),.02,.02),.005);g.add('bristle',g.ell((.14,1.84,-.22),(.13,.1,.13)),.01);g.shade(1-.3*(np.sin(np.arctan2(g.x-.14,g.z+.22)*14)>0),['bristle'])
+@P('lampman',2,(0,1,2,5,6,7),lc,.0095)
+def _(f):
+    with At(f,(0,.12,0),1.28) as g:
+        g.add('skin',g.ell((0,.03,-.01),(.13,.145,.14)),.03);g.add('mask',g.ell((0,-.06,.04),(.112,.095,.11)),.03);g.add('mask',g.chain([(0,-.06,.1),(0,-.075,.18)],[.06,.052],.02),.02);g.add('steel',g.cone((0,-.075,.18),(0,-.08,.225),.05,.05),.006)
+        g.add('strap',g.tor((0,.045,0),.137,.016),.006)
+        for s in S:g.add('skin',g.ell((s*.13,-.0,-.01),(.022,.04,.03)),.015)
+        g.add('coat',g.cone((0,-.12,-.01),(0,-.2,-.01),.085,.1),.03);hat_(g,y=.11,R=.255,c='hat',b='band',h=.09,rc=.155)
+arms('lampman',4,3,(0,1),lc,to=(.05,-.36,.16),r=(.095,.09,.085),hand='mask',cuff='shirt',big=1.1)
+legs_('lampman',5,6,lc,r=.1,top=-.16)
+# ---------- the cuttings: half a gardener, half what he was growing ----------
+ct=dict(coat='#8a9a5a',shirt='#e0d8bc',bib='#5a4a6a',button='#d8a040',legs='#5a4a6a',boot='#4a3626',skin='#c8b890',bark='#7a5a40',leaf='#4f8a3c',leafl='#7fb04a',petal='#e0648c',mid='#f0d060',white='#241c20',iris='#241c20',brow='#5a4630',mouth='#4a2420',wrap='#e8dcc4',pot='#b8623c')
+@P('graftm',0,range(20),ct)
+def _(f):
+    with At(f,k=.75) as g:
+        jacket(g,'shirt',bot=.78,r=.24,rt=.185,shoulder=(.21,.2,.145),waist=(.175,.22,.13),yoke=.28,front=False,collar=None,buttons=0)
+        g.add('bib',g.cloth([(1.06,.205),(.9,.225),(.76,.235)],th=.025,sz=.84,solid=True),.01);g.add('bib',g.chain([(0,1.06,.16),(0,1.28,.16)],[.11,.1],.03,flat=(1,1,4)),.02)
+        for s in S:g.add('bib',g.chain([(s*.09,1.3,.16),(s*.13,1.47,.05),(s*.1,1.3,-.14)],[.024]*3,.02),.01);g.add('button',g.ell((s*.085,1.29,.19),(.02,.02,.014)),.003)
+        # a vine that has come up through him
+        g.add('leaf',g.chain([(-.2,.8,.14),(.02,1.0,.235),(.2,1.18,.13),(.14,1.38,-.1),(-.1,1.5,-.08)],[.022,.024,.024,.02,.016],.02),.01)
+        for x,y,z in((-.1,.93,.24),(.12,1.06,.24),(.22,1.26,.06),(-.02,1.5,.1),(-.18,1.46,.06)):g.add('leafl',g.ell((x,y,z),(.07,.035,.045),(.3,x*3,x*4)),.01)
+        for i in range(8):a=i*.785;g.add('leafl' if i%2 else 'leaf',g.chain([(np.sin(a)*.08,1.5,np.cos(a)*.08),(np.sin(a)*.2,1.47,np.cos(a)*.17)],[.045,.01],.01,flat=(1,2,1)),.01)
+@P('graftm',1,range(20),ct,.0095)
+def _(f):
+    with At(f,(0,.13,0),1.26) as g:
+        face(g,w=.94,jaw=(.084,.105,.098),jy=-.062,chin=1,cheek=.036,nose=((.045,.12),(.0,.16),(-.026,.168)),nr=(.013,.019,.022),nw=.013,bt=(.1,.1,.07),bw=(.008,.011,.005),eye=(.017,.021),mouth=None);g.add('mouth',g.ell((-.01,-.1,.13),(.026,.02,.012)),.003);g.add('skin',g.cone((0,-.1,-.01),(0,-.2,-.01),.055,.055),.03)
+        g.paint('bark',g.x*-1+.045+.02*np.sin(g.y*40),['skin'])
+        for i in range(7):a=i/7*6.283;g.add('petal',g.ell((.062+np.sin(a)*.056,.03+np.cos(a)*.056,.135),(.036,.036,.018)),.006)
+        g.add('mid',g.ell((.062,.03,.155),(.032,.032,.018)),.003)
+        for (x,z,X,Y,Z) in((-.05,0,-.17,.42,-.02),(.03,-.03,.03,.5,-.05),(.07,.02,.22,.38,.0)):
+            g.add('bark',g.chain([(x,.12,z),((x+X)/2+.02,(.12+Y)/2,(z+Z)/2),(X,Y,Z)],[.04,.026,.012],.03),.03)
+            for q in range(5):b=q*1.256;g.add('leaf' if q%2 else 'leafl',g.ell((X+np.sin(b)*.06,Y+.02*np.cos(q*2),Z+np.cos(b)*.05),(.058,.032,.052)),.012)
+        for i in range(6):a=2.4+i*.45;g.add('leaf',g.chain([(np.sin(a)*.1,.13,np.cos(a)*.1),(np.sin(a)*.155,.02,np.cos(a)*.15)],[.045,.012],.01,flat=(1,1,1.4)),.012)
+arms('graftm',2,9,(0,1),ct,c='shirt',to=(.05,-.36,.16),r=(.08,.068,.06),cuff='wrap',big=.95)
+@P('graftm',3,(0,),ct)
+def _(f):
+    with At(f) as g:g.add('shirt',g.chain([(-.07,.0,0),(.01,-.02,0),(.05,-.2,.04),(.05,-.29,.09)],[.08,.075,.066,.07],.03),.03)
+legs_('graftm',4,5,ct,r=.078)

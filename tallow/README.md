@@ -38,6 +38,7 @@ the Rendering House comes before it, with the dream on the road there. Every win
 | `worlds.js` | Every place by name (`WORLD`), which road leads where (`NEXT`, `UNL`, `exitsOf`), signs, and the rule each newer place has (`ruleStep`) |
 | `beasts.js` | Who lives in the newer places: 14 enemies and seven bosses |
 | `village.js`, `telling.js` | Where the journey starts, and the story in three pictures |
+| `townsfolk.js` | The sculpted people of the village (standing and cheering), what colours they wear (`DYE`), and the man with the ledger |
 | `marks.js` | What being trapped, frozen, burnt, dizzy or stuck looks like |
 | `story.js` | Openings and endings (`TALE`), what a win opens, and what the newest gear does |
 | `more-foes.js` | Nine more enemies with their thinking (`AI`), and the second boss of every region |
