@@ -5,7 +5,7 @@
     "source": "/tallow/README.md",
     "aspect": "fill",
     "thumbnail": "data/thumbnails/tallow-thumbnail.png?v=6",
-    "description": "Every year the village sends somebody off with a candle, and nobody has come back. Fight what you meet, wear what you find, and see what it turns you into.",
+    "description": "It's your turn to carry the candle. Don't ask what happened to the last person. A roguelike full of odd gear and odder bosses.",
     "controls": [["WASD", "move"], ["Mouse", "aim / attack"], ["Right click", "second attack"], ["Space", "dodge"], ["Shift", "special, or ride between fights"], ["R", "spell"], ["Q", "potion"], ["E", "pick up / talk"], ["Tab", "gear"]],
     "kind": "adventure",
     "tags": ["game", "roguelike", "pixel"],
