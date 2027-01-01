@@ -16,7 +16,8 @@ def read(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-         '<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">\n')
+         '<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">\n'
+         '<link rel="preload" href="fonts/pixelify-niceland.woff2" as="font" type="font/woff2" crossorigin>\n')
 
 def bundle_js():
     parts = []

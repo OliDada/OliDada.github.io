@@ -172,6 +172,7 @@ and `__ev("...")` runs code inside the game's scope (the tests use these).
 | `poi.txt` | Shops and brands; zoos | `tools/pack/shops.py` |
 | `bus.txt` | Bus routes and stops | `tools/pack/bus.py` |
 | `ground.txt` | Ground cover in 100 m cells: gravel, scree, sand, lava, grass, heath, wetland, woods | `tools/pack/ground.py` |
+| `fonts/pixelify-niceland.woff2` | The game's font: Pixelify Sans with B E T Z e f j 2 5 7 redrawn, the same file as Tallow's (license next to it) | |
 | `geo.txt` | Geysers, hot springs, power plants, waterfalls | `tools/pack/geothermal.py` |
 | `infra.txt` | Power lines, pipelines, street lamps, ski lifts and runs | `tools/pack/infrastructure.py` |
 | `extra.txt` | Lighthouses, greenhouses, masts, chargers, hydrants, viewpoints, cliffs, streams, opening hours | `tools/pack/extras.py` |
