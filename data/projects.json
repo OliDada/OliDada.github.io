@@ -4,7 +4,7 @@
     "path": "/tallow/index.html",
     "source": "/tallow/README.md",
     "aspect": "fill",
-    "thumbnail": "data/thumbnails/tallow-thumbnail.png?v=2",
+    "thumbnail": "data/thumbnails/tallow-thumbnail.png?v=3",
     "description": "Walk a road that gets stranger the further you go. Fight, find odd gear, and turn into something else.",
     "controls": [
       ["WASD", "move"],
