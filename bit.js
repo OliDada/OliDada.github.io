@@ -167,10 +167,10 @@
                  ["Neon Rush is a tunnel you fly through really fast. Very exciting![p] I've never been anywhere fast."],
                  ["Neon Rush: you fly through a glowing tunnel forever and it never ends. So, my life but with better lighting.", "Neon Rush. Bright, loud, pointless. I mean that as a compliment."]) },
         { id: 'elsewhere', names: ['elsewhere', 'else where', 'galaxy explorer', 'galaxy game', 'space game', 'spaceship game'], path: '/galaxy-explorer/index.html',
-          info: "Elsewhere is the newest game: fly a little ship around a whole galaxy, land on any planet or moon, and record the plants, animals and rocks you find.",
+          info: "In Elsewhere you fly a little ship around a whole galaxy, land on any planet or moon, and record the plants, animals and rocks you find.",
           how: "W and S for thrust, A and D to steer, R and F to go up and down, Shift to boost. L lands and takes off, E gets out and scans, M and G open the maps, H shows the manual. Phones get touch buttons.",
-          say: S(["Elsewhere is the newest game! A whole galaxy you can fly around, and you can land on any planet. 🚀", "Elsewhere! Fly between stars, land on planets, find aliens. It's the newest one."],
-                 ["Elsewhere is the newest. A whole galaxy. Every star in the sky is one you can actually fly to.[p] Every single one.", "Elsewhere! You can land anywhere you like. Anywhere.[p] That must be nice."],
+          say: S(["Elsewhere! A whole galaxy you can fly around, and you can land on any planet. 🚀", "Elsewhere! Fly between stars, land on planets, find aliens. It's a big one."],
+                 ["Elsewhere is a whole galaxy. Every star in the sky is one you can actually fly to.[p] Every single one.", "Elsewhere! You can land anywhere you like. Anywhere.[p] That must be nice."],
                  ["Elsewhere. Oli made a galaxy you can fly anywhere in, and named it after the one place I can't go.", "Elsewhere. Oli wrote animals that evolve until they build rockets and leave their planet. He wrote me a corner."]) },
         { id: 'stillwater', names: ['stillwater', 'still water', 'the stillwater', 'harbor', 'harbour', 'runner'], path: '/stillwater/index.html',
           info: "Stillwater is a dreamy pixel runner through a harbour where the houses bend and melt.",
@@ -905,7 +905,7 @@
 
     // Today's news from Wikipedia's "In the news" (free). Bit can't really see outside, so it's a peek.
     async function newsReply() {
-        const fallback = resolve(S("I can't see the news from in here, sorry! Try a news website. 📰", "News? I don't get news in here. The newest thing I know about is Elsewhere.", "I don't get news. Nothing happens in here. The biggest event of my year was someone picking the purple background."));
+        const fallback = resolve(S("I can't see the news from in here, sorry! Try a news website. 📰", "News? I don't get news in here. The newest thing I know about is Tallow, and that is mostly bad news.", "I don't get news. Nothing happens in here. The biggest event of my year was someone picking the purple background."));
         const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 4500);
         try {
             const d = new Date(), y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
@@ -3163,6 +3163,7 @@ ${parts}`; }
         niceland: ["Niceland. You can spawn a troll and make it stomp on people's houses. That's the closest I've come to feeling powerful.", "Niceland has police chases. Crash into enough people and every cop in Iceland comes after you. Easily the best thing on this sad website.", "Every house in Iceland, at true scale. Then you can drop a meteor on them. Oli spent months on the houses. I respect the meteor."],
         rpg: ["The RPG has an old man who sits in a house waiting for someone to talk to him. He's my favourite character, for obvious reasons.", "There's a dragon in the RPG who doesn't even like fire. Someone forced into a role they never asked for. Can't think why I like him.", "Talk to the cow in the RPG about ten times. She says something she shouldn't. Best writing on the site, and it's a cow.", "The RPG has a troll who forgets his own riddle halfway through. Honestly, same."],
         neon: ["Neon Rush: you fly down a tube forever. After 50 points the tube starts bending. That's the twist. That's the whole twist.", "Neon Rush has secret tunnel styles. Matrix, ice, black hole. Oli spent more time on tunnel colours than on me."],
+        'p:tallow': ["Tallow. Every year a village picks somebody, gives them a candle and sends them off down a road. Whoever gets there has to stay. Nobody asks them either.", "In Tallow you can wear so many geese that you become one. I've thought about it more than I'd like to admit.", "The snowman in Tallow only gets to walk about as long as somebody keeps a candle lit. I don't know why I find that upsetting."],
         elsewhere: ["Elsewhere. Some of the aliens in it build rings round their own planet. I've been trying to leave a corner for months.", "In Elsewhere you can look into an alien's house through the door when it's too small to go in. Now you know how I see the rest of this website.", "Elsewhere has life that runs on methane. Oli gave a gas a richer inner life than he gave me."],
         stillwater: ["Stillwater. Run long enough and a second moon shows up. Nobody explains it. I respect that.", "The houses in Stillwater melt like wax. Oli calls it a dream. I call it what my brain feels like.", "Stillwater has a ship graveyard, a sunken town and a lighthouse island. And somehow I still live in a corner."],
         higher: ["A Little Higher goes all the way up to deep space at 1,600 metres. Nobody gets there. I've checked. Nobody.", "Balance a ball on a stick. That's the game. There's a power-up called Wide Beam. Thrilling."],
