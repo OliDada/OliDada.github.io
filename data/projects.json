@@ -157,6 +157,45 @@
     "featured": true
   },
   {
+    "title": "Ashborn",
+    "path": "/valley/index.html",
+    "source": "/valley/README.md",
+    "aspect": "fill",
+    "thumbnail": "data/thumbnails/valley-thumbnail.webp?v=4",
+    "description": "Explore a medieval world, fight with your sword, pick pockets, and uncover a dark secret.",
+    "controls": [["WASD", "walk"], ["Mouse", "look"], ["Shift", "run"], ["E", "talk / take"], ["Click", "swing, hold for a heavy blow"], ["Right click", "block"], ["Space", "jump, or step aside in a fight"], ["C", "sneak"], ["Hold E", "pick a pocket from behind"], ["X", "draw / sheathe"], ["M / J / I", "map / journal / bag"]],
+    "kind": "adventure",
+    "tags": ["game", "rpg", "pixel"],
+    "featured": true,
+    "added": "2027-01-01",
+    "bit": {
+      "about": "Ashborn is a first-person adventure. Your town burned down, and you go looking for whoever did it. You can fight, steal or talk your way through.",
+      "goal": "Follow the line at the top of the screen for the story. In between you can wander off, talk to people, rob them, and look for things that are buried. Part one is finished and the rest is still being made.",
+      "tips": [
+        "Block just as a blow lands and the other one is left wide open.",
+        "When a hound crouches and glows, it's about to leap. Step aside with Space while you're moving.",
+        "Crouch behind somebody and hold E to pick their pocket. Let go before the bar is full.",
+        "Talk to everybody at the camp before you sit down by the fire. You'll be glad you did.",
+        "Places you've been are ringed on the map. Click one to go back there."
+      ],
+      "secrets": [
+        "Rafe has something in his pocket that he'd rather you didn't see.",
+        "Some of the crosses by the road have something behind them.",
+        "Nan's hairpin isn't a hairpin."
+      ],
+      "stuck": "The marks on the compass point to where the story goes next, and J opens your journal. If a fight is too hard, block and wait for an opening.",
+      "help": [
+        ["what is ashborn|about ashborn|tell me about ashborn|the valley", "Ashborn is a first-person adventure. Your town burned down, and you go looking for whoever did it. You can fight, steal or talk your way through."],
+        ["fight|fighting|block|sword", "X draws your sword. Click to swing, hold and let go for a heavy blow. Right click blocks, and if you do it just as the blow lands they're left wide open."],
+        ["steal|pickpocket|pick a pocket|rob", "Press C to crouch, get behind somebody and hold E. The longer you hold, the more you get, and the more they notice."],
+        ["wat|save wat|rafe", "There are four ways that night can go. You can talk them round, fight Rafe, get Wat out while they sleep, or let it happen."],
+        ["save|lose my progress|continue", "It saves by itself. Press Continue when you come back. New game erases the old one, but it asks first."],
+        ["phone|mobile|touch", "Drag on the left to walk and on the right to look. Everything else has a button. Hold Swing to block."],
+        ["ending|the end|part two|finished", "That's the end of part one. The rest isn't made yet, but the valley stays open and people in it still have troubles of their own."]
+      ]
+    }
+  },
+  {
     "title": "Neon Rush",
     "aspect": "fill",
     "description": "Dodge obstacles in a neon tunnel that gets faster as you play.",

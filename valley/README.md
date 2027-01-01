@@ -1,4 +1,6 @@
-# The Valley
+# Ashborn
+
+Called The Valley until January 2027. The folder, the address (`/valley/`), the song slots and the save keys keep the old name so links and saves still work. "The Valley" is still the name of the place in the game.
 
 Serve the repository root with `python3 -m http.server 8765 --bind 127.0.0.1`, then open `/valley/`.
 
@@ -44,7 +46,7 @@ Open `/valley/editor.html` from the local server. Brushes raise, lower, smooth a
 
 ## The story
 
-`story.js` holds the first act of the main story, The Blight. Refugees from Ashford camp beside the village; Maud Fletcher sends you to King Aldric; the king sends you east; in burnt Ashford, Father Aldous asks you to find what became of Captain Ranulf's patrol (three clues glint among the ruins and the dead woods); he names the Blight; the king sends you to Old Wenna, and the act ends at her door. Progress is saved under `story` in the save. Story lines appear first, in gold, in the people they belong to, and the journal, compass (✦) and map follow the current step. Blight hounds hunt round Ashford and the Blight's heart.
+`story.js` holds the first act of the main story, The Blight. Refugees from Ashford camp beside the village; Maud Fletcher sends you to King Aldric; the king sends you east; in burnt Ashford, Father Aldous asks you to find what became of Captain Ranulf's patrol (three clues glint among the ruins and the dead woods); he names the Blight and sends you to Old Wenna, whose cottage is on the road back; the act ends when you bring what she knows to the king. (Before December 2026 the king came first; `story.ord` marks the new order and older saves are carried over.) Progress is saved under `story` in the save. Story lines appear first, in gold, in the people they belong to, and the journal, compass (✦) and map follow the current step. Blight hounds hunt round Ashford and the Blight's heart.
 
 ## The opening (intro.js)
 
@@ -68,3 +70,22 @@ Roads and paths are painted into the terrain, not laid on it as strips. `RMASK` 
 ## On the road (encounters.js)
 
 Six hand-placed moments, each with something you can see from the road: Jory the carter with a wheel off on the south road; a gallows at a fork with a notice that points to the reeve's stash under a milestone; bandits charging a toll on a bridge between Oakhurst and the monastery; a hermit with a riddle by a wayside shrine on the north-west lane; a dead knight with crows over him and a blood trail to the great wolf that killed him; and smoke from a bandit camp off the Ashford–Oakhurst lane, with a strongbox for whoever reaches it unseen. Every minute or two on a world road, something may turn up: a traveller who wants company, a pedlar, deer bolting across, or (in the east) a wounded Blight hound. Old Wenna brews a healing draught from 3 herbs and 2 mushrooms. Progress is saved under `enc`.
+
+## The painted look
+
+The picture passes through one extra shader (`paintMat` in `index.html`) between drawing the world and drawing the hands. It uses depth to do what a landscape painter does: near things at the edges fall into cool shade and frame the view, cloud shadows drift over the land, distance turns blue and violet, and the air turns purple toward the Blight. Browsers without depth textures skip it. `MOOD` is how deep in the Blight's country you stand. Along every road `drifts()` plants banks of flowers, each stretch one colour (`BEDS`), and pairs of big trees frame the way ahead.
+
+## The land
+
+The game squeezes the outer world to half the size the map editor draws (`WARP`): hills, rivers, roads and towns move together, the hand-built valley and Ashford stay put. `world.js` is untouched, so the editor shows the larger land. Other changes made at load (town lanes, Ashford's through road, Westmill, a few road bends) are in the same block, just before `LOCK`. Towns stand on levelled ground (`TERR`) and are laid out by `planned()`. Bridges have walkable stone approaches (`APRON`).
+
+## People, travel and things to do
+
+- `moves.js`: fighting (heavy swing, side step, timed block, how hounds and armed people behave) and picking pockets.
+- `camp.js`: the first mission, the night at the camp, and the scenes where several people argue and take sides.
+- `hall.js`: the end of part one, in the throne room with Captain Ranulf, and the card that says the rest is still being made.
+- The dev tools (gear button, or the key left of 1) only show on localhost, or with `?dev` in the address.
+- `tales.js`: named people with a story of their own (`T`), small moments for everyone else (`CH`: who, what you notice, what they say, two answers), and overheard talk (`OV`). Options starting with `t:` belong to it. Words in (brackets) are shown as what someone does. Progress is saved under `tales`.
+- `travel.js`: places you have reached are ringed on the map; clicking one takes you back, and time passes. Sometimes the road stops you half way. Saved under `known`.
+- `activities.js`: three drawings behind roadside crosses (pictures in `finds/`, dig where the painter stood), three standing stones with one lasting gift at a time, and axe throwing in Oakhurst. Saved under `acts`.
+- `encounters.js`: road events now come about every half minute to a minute, on every road, including a dropped purse and a running thief.

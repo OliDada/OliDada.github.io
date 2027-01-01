@@ -15,7 +15,7 @@ const coins=n=>n+(n===1?' coin':' coins');
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 function where(n){const d=c=>Math.hypot(n.x-c[0],n.z-c[1]);
   if(n.court||V.inCourt(n.x,n.z))return 'at the castle';if(d(V.INN)<45)return 'at the inn';if(d(V.V)<130)return 'in the village';
-  if(d(V.TOWN_C)<160)return 'in Lake Town';if(d(V.RUIN)<60)return 'by the ruined tower';if(n.x>250)return 'in the Old Wood';return 'out in the valley';}
+  if(d(V.TOWN_C)<160)return 'in Lake Town';if(d(V.RUIN)<60)return 'by the ruined tower';for(const p of V.WD?V.WD.places:[])if(p.kind!=='region'&&d([p.x,p.z])<Math.max(50,p.r*1.3))return p.kind==='town'?'in '+p.name:p.kind==='monastery'?'at the monastery':p.kind==='farm'?'at '+p.name:p.kind==='camp'?'at the refugee camp':'near the '+p.name.toLowerCase();if(n.x>250)return 'in the Old Wood';return 'out in the valley';}
 
 /* ---------- what people ask for ---------- */
 const NAMES={herb:['bundle of meadow herbs','bundles of meadow herbs'],mushroom:['mushroom','mushrooms'],flower:['bunch of wildflowers','bunches of wildflowers'],berries:['handful of berries','handfuls of berries'],apple:['apple','apples'],
@@ -232,7 +232,7 @@ const css=document.createElement('style');css.textContent=`
 #vgQuest i{font-style:normal;color:#f2c860;margin-right:.35rem;font-size:.7em;vertical-align:.12em}
 body:has(#vgWrap[style*="display: flex"]) :is(#vgQuest,#vgCompass),body:has(#wmap[style*="display: flex"]) :is(#vgQuest,#vgCompass){visibility:hidden}`;
 document.head.appendChild(css);
-function journal(){const d=data();let h='<div class="top"><h2>Journal</h2><div class="purse">'+Q.img('coin')+S().coins+' coins</div></div>'+(G.story?G.story.journal():'')+'<h3>Tasks in hand</h3>';
+function journal(){const d=data();let h='<div class="top"><h2>Journal</h2><div class="purse">'+Q.img('coin')+S().coins+' coins</div></div>'+(G.story?G.story.journal():'')+(G.tales?G.tales.journal():'')+'<h3>Tasks in hand</h3>';
   if(!d.active.length)h+='<div class="none">You have promised nothing to anyone. Ask people for the news to hear who needs a hand. Anyone nearby with work for you shows as a small ring on the compass.</div>';
   d.active.forEach((q,i)=>{const hint=hintOf(q),on=d.track===q.id;
     h+='<div class="q"><div class="qt"><b>'+(i+1)+'</b><span>'+q.title+' <small>for '+q.from+'</small></span></div><div class="qo">'+objective(q)+'</div>'+(hint?'<div class="qh">'+hint+'</div>':'')
@@ -269,6 +269,7 @@ function targets(q){const g=who(q.id);if(q.type==='deliver'){const m=who(q.to);r
 function refresh(){if(!folk()[0]||!folk()[0].person)return;const d=data();POINTS=[];
   for(const q of d.active){if(q.type==='bring'){if(ready(q)){if(!q.told){q.told=true;Q.tell('scroll',q.title+': return to '+q.first+'.');}}else q.told=false;}
     for(const t of targets(q))POINTS.push({t,kind:d.track===q.id?'track':'task'});}
+  if(G.tales)for(const e of G.tales.errands())if(e.to)POINTS.push({t:e.to,kind:'task'});
   const storyOn=G.story&&(d.track==='story'||!d.active.some(q=>q.id===d.track));if(G.story)for(const t of G.story.targets())POINTS.push({t,kind:storyOn?'track':'task'});
   for(const n of folk()){if(!n.person||n.sleep||n.down||n.dead)continue;const dd=Math.hypot(n.x-P.x,n.z-P.z);if(dd<45&&Math.abs(n.y-P.y)<8&&available(n)){d.known[n.person.id]=1;POINTS.push({t:n,kind:'giver'});}}
   const c=V.NPCS[0]&&V.NPCS[0].sp.material.color;if(c)keepMat.color.copy(c).lerp(WHITE,.55);
@@ -319,6 +320,7 @@ G.mapMarks=function(g,proj,fs,W,H){if(!folk()[0]||!folk()[0].person)return;const
         g.fillStyle='rgba(124,36,25,.16)';g.strokeStyle='#7c2419';g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();g.ellipse(px,py,pr,pr*.6,0,0,6.283);g.fill();g.stroke();g.setLineDash([]);seal(q.area[0],q.area[1],i,true,on);}
       if(q.type==='bring'&&q.item==='pelt')for(const s of nearest(G.dens||[],1))seal(s[0],s[1],i,true,on);}
     if(giver)seal(giver.x,giver.z,i,rd,on&&rd);});
+  if(G.tales)for(const e of G.tales.errands())if(e.to){const [px,py]=proj(e.to.x,e.to.z);g.beginPath();g.arc(px,py,r*.8,0,6.283);g.fillStyle='rgba(236,222,186,.9)';g.fill();g.strokeStyle='#2e1c10';g.lineWidth=2;g.stroke();}
   if(G.story)for(const t of G.story.targets()){const [px,py]=proj(t.x,t.z);g.fillStyle='#2e1c10';g.beginPath();g.arc(px,py,r*1.05,0,6.283);g.fill();g.fillStyle='#f2c860';g.font='bold '+Math.round(r*1.3)+'px Georgia,serif';g.fillText('✦',px,py+1);}
   const y=H-fs*1.3,txt='✦  the story      !  someone you know has work      ●  a task from your journal';g.textAlign='left';g.font='italic '+fs+'px "IM Fell English",Georgia,serif';g.lineWidth=3;g.strokeStyle='rgba(236,222,186,.9)';
   g.strokeText(txt,fs,y);g.fillStyle='#2e1c10';g.fillText(txt,fs,y);};

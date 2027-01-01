@@ -14,26 +14,41 @@
 #start:has(#menuControls:not([hidden])) h1{margin-bottom:20px;}
 body:has(#start:not([style*="display: none"])) #devBtn{display:none;}
 /* No backdrop and no scroll, rods, status labels or action cards over the NPC. */
-#vgWrap.talking{inset:auto 0 max(18px,env(safe-area-inset-bottom));padding:0 16px;align-items:flex-end;background:none;pointer-events:none;}
-#vgWrap.talking #vg.dialogue{display:block;width:min(700px,100%);max-height:46dvh;overflow:auto;padding:14px 18px 12px;background:linear-gradient(rgba(34,24,14,.94),rgba(20,14,9,.95));border:3px solid #5a4028;box-shadow:0 0 0 1px #c8a868,inset 0 0 0 1px rgba(200,168,104,.25),0 10px 30px rgba(0,0,0,.55);filter:none;color:#f0e6cf;pointer-events:auto;touch-action:pan-y;}
-#vg.dialogue .dialogue-main{display:flex;gap:14px;align-items:flex-start;}
-#vg.dialogue .face{flex:none;width:72px;height:72px;background:linear-gradient(#7d8f86,#4a5a48);border:2px solid #5a4028;box-shadow:0 0 0 1px #c8a868;overflow:hidden;}
-#vg.dialogue .face img{display:block;width:100%;height:100%;image-rendering:pixelated;}
-#vg.dialogue .dialogue-body{flex:1;min-width:0;}
-#vg.dialogue .dialogue-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
-#vg.dialogue h2{font:400 13px/1.5 ValleyPixel,monospace;color:#e8c884;margin:2px 0 0;text-shadow:2px 2px #120c06;}
-#vg.dialogue .who{display:block;font:italic 13px/1.3 Georgia,serif;color:#a89a7c;margin-top:1px;}
-#vg.dialogue .conversation{font:normal 18px/1.5 Georgia,serif;margin:8px 0 2px;color:#f4ead2;}
-#vg.dialogue .topics{display:grid;grid-template-columns:1fr 1fr;gap:1px 18px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(200,168,104,.3);}
-#vg.dialogue button{display:flex;align-items:baseline;gap:8px;text-align:left;font:normal 15px/1.35 Georgia,serif;padding:4px 6px;margin:0 -6px;min-width:0;background:none;border:0;color:#cfc4a8;box-shadow:none;transform:none;border-radius:2px;}
-#vg.dialogue button:hover,#vg.dialogue button:focus-visible{color:#fff0c8;background:rgba(200,168,104,.16);outline:none;}
-#vg.dialogue button.gold{color:#f2c860;}
-#vg.dialogue .dialog-key{flex:none;font:400 9px/1 ValleyPixel,monospace;color:#a89a7c;border:1px solid rgba(200,168,104,.45);padding:2px 4px 1px;min-width:8px;text-align:center;position:relative;top:-1px;}
-#vg.dialogue .dialogue-head button{flex:none;font-size:13px;font-style:italic;color:#a89a7c;padding:2px 6px;margin:0;}
-#vg.dialogue button small{font-size:10px;opacity:.65;margin-left:4px;font-style:normal;}
-body:has(#vgWrap.talking[style*="display: flex"]) :is(#hint,#talkBtn,#jump,#swing,#vgSneak){visibility:hidden;}
-@media(max-width:600px){#start .title-menu h1{font-size:48px;margin-bottom:48px;}#vgWrap.talking{padding:0 9px;bottom:max(8px,env(safe-area-inset-bottom));}#vgWrap.talking #vg.dialogue{padding:10px 12px;max-height:52dvh;}#vg.dialogue .conversation{font-size:16px;}#vg.dialogue .topics{grid-template-columns:1fr;}#vg.dialogue button{padding:6px;}#vg.dialogue .face{width:52px;height:52px;}#vg.dialogue h2{font-size:11px;}}
-@media(max-height:550px){#start{align-items:flex-start;}#start .title-menu h1{font-size:40px;margin-bottom:22px;}#start .title-menu h1 span{font-size:14px;margin-bottom:2px;}.menu-options{gap:2px;}#vgWrap.talking #vg.dialogue{max-height:62dvh;}}
+#vgWrap.talking{inset:auto 0 0 0;padding:0;align-items:flex-end;justify-content:center;background:var(--dusk) 0 100%/64px 100% repeat-x;image-rendering:pixelated;pointer-events:none;min-height:46dvh;padding-top:90px!important;}
+#vgWrap.talking #vg.dialogue{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,352px);gap:12px 44px;align-items:end;width:min(1060px,100%);max-height:none;overflow:visible;padding:0 26px max(26px,env(safe-area-inset-bottom));background:none;border:0;box-shadow:none;filter:none;color:#f4ead2;pointer-events:auto;}
+#vg.dialogue .says{align-self:end;min-width:0;padding-bottom:10px;cursor:default;}
+#vg.dialogue .dialogue-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 9px;}
+#vg.dialogue h2{font:400 15px/1.4 ValleyPixel,monospace;color:#f2c860;margin:0;text-shadow:2px 2px #120c06;}
+#vg.dialogue .who{font:italic 15px/1.3 Georgia,serif;color:#cdbf9f;text-shadow:0 1px 3px #000;}
+#vg.dialogue .conversation{font:normal 21px/1.5 Georgia,serif;margin:0;max-width:35em;color:#fbf3df;text-shadow:0 1px 2px #000,0 0 14px rgba(0,0,0,.75);text-wrap:pretty;}
+#vg.dialogue .conversation em{color:#cdbf9f;font-size:.92em;}
+#vg.dialogue .slip{position:relative;padding:16px 20px 13px 22px;background:#d8bf8a var(--parch) 0 0/256px 256px;image-rendering:pixelated;clip-path:var(--ragged);color:var(--ink);transform:rotate(-.6deg);animation:slip .22s ease-out;}
+@keyframes slip{from{transform:translateY(5px) rotate(-.6deg)}}
+#vg.dialogue .topics{display:flex;flex-direction:column;gap:0;margin:0;padding:0;border:0;}
+#vg.dialogue .slip button{display:flex;align-items:baseline;gap:10px;width:100%;margin:0;padding:6px 6px;min-width:0;background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;box-shadow:none;transform:none;text-align:left;font:normal 17px/1.3 Georgia,serif;color:var(--ink);cursor:pointer;touch-action:manipulation;}
+#vg.dialogue .slip button:last-child{border-bottom:0;}
+#vg.dialogue .slip button i{flex:none;width:15px;font:400 10px/1 ValleyPixel,monospace;color:var(--ink2);text-align:center;}
+#vg.dialogue .slip button.gold{color:var(--wax);}
+#vg.dialogue .slip button.gold i{color:var(--wax);}
+#vg.dialogue .slip button:hover,#vg.dialogue .slip button:focus-visible{background:rgba(124,36,25,.13);color:#1d1206;outline:none;}
+#vg.dialogue .slip button.bye{color:var(--ink2);font-style:italic;font-size:15px;}
+#vg.dialogue .slip button small{font-size:11px;opacity:.7;margin-left:4px;font-style:normal;}
+body:has(#vgWrap.talking[style*="display: flex"]) :is(#vgQuest,#vgCompass,#vgHud,#mapBtn,#msg){visibility:hidden;}
+body:has(#vgWrap.talking[style*="display: flex"]) :is(#hint,#talkBtn,#torchBtn,#torch,#jump,#swing,#vgSneak){visibility:hidden;}
+@media(max-width:600px){#vgWrap.talking{padding-top:150px!important;}#start .title-menu h1{font-size:min(48px,12vw);margin-bottom:48px;}#vgWrap.talking #vg.dialogue{grid-template-columns:1fr;gap:8px;padding:0 12px max(12px,env(safe-area-inset-bottom));}#vg.dialogue .conversation{font-size:18px;line-height:1.42;}#vg.dialogue .says{padding-bottom:2px;}#vg.dialogue .slip{padding:11px 16px 9px;transform:none;}#vg.dialogue .slip button{padding:9px 5px;font-size:16px;}#vg.dialogue h2{font-size:13px;}}
+@media(max-height:550px){#start{align-items:flex-start;}#start .title-menu h1{font-size:40px;margin-bottom:22px;}#start .title-menu h1 span{font-size:14px;margin-bottom:2px;}.menu-options{gap:2px;}#vg.dialogue .conversation{font-size:17px;}#vg.dialogue .slip button{padding:3px 5px;font-size:15px;}}
 
 #vg.dialogue:focus{outline:none;}
 
+
+/* an argument with sides: who stands with whom, as faces */
+#vg.dialogue .sides{display:flex;gap:26px;margin:0 0 16px;}
+#vg.dialogue .sides b{display:block;font:400 10px/1 ValleyPixel,monospace;color:#cdbf9f;margin:0 0 7px;text-shadow:1px 1px #120c06;}
+#vg.dialogue .sides .w b{color:#f2c860;}
+#vg.dialogue .sides span{display:flex;gap:5px;min-height:44px;flex-wrap:wrap;}
+#vg.dialogue .sides img{width:44px;height:44px;image-rendering:pixelated;background:#3a2c1a;box-shadow:0 0 0 2px #7a5c30;}
+#vg.dialogue .sides .g img{background:#1a1716;box-shadow:0 0 0 2px #453c36;filter:saturate(.45) brightness(.72);}
+#vg.dialogue .sides .mv{animation:cross .5s ease-out;}
+@keyframes cross{from{transform:translateY(-14px);opacity:0}}
+#vg.dialogue .slip em{font-style:italic;}
+@media(max-width:600px){#vg.dialogue .sides{gap:14px;margin-bottom:10px;}#vg.dialogue .sides img{width:30px;height:30px;}#vg.dialogue .sides span{min-height:30px;gap:3px;}}

@@ -29,7 +29,7 @@ a.G.social.trade(guard);const trust=a.G.social.memory(guard).trust;a.G.social.tr
 const b=simulation(JSON.parse(JSON.stringify(a.state)));assert.deepEqual(b.folks.map(n=>n.name),a.folks.map(n=>n.name));assert.equal(b.G.social.memory(b.folks[0]).trust,improved,'memory survives reload');
 // A threatened person never abandons the incident to run a social errand.
 b.folks[0].avenge={};b.folks[0].x=20;b.G.tick(3,3);assert.equal(b.folks[0].drive,undefined);
-assert.match(b.G.social.panel(b.folks[0]),/data-topic="family"/);
+assert.match(b.G.social.panel(b.folks[0]),/data-topic="work"/);
 console.log('Valley people: stable identities, kinship, individual reactions, bounded memory, private knowledge, dialogue, gifts, apology, trade, persistence and danger priority passed.');
 // Information must travel through a nearby actual relationship, one hop only.
 const gossip=simulation(),[witness,kin,listener,farAway]=gossip.folks;
@@ -43,7 +43,7 @@ console.log('Nearby gossip, one-hop provenance, gradual recovery and night watch
 // Contextual options, trust boundaries, and concrete promises are persistent state.
 const deep=simulation(),speaker=deep.folks[0];deep.G.social.meet(speaker);
 assert.match(deep.G.social.panel(speaker),/data-dialog-key="1"/);
-assert.match(deep.G.social.panel(speaker),/What do you do here/);
+assert.match(deep.G.social.panel(speaker),/How did you end up doing this/);
 deep.G.social.topic(speaker,'work');assert.match(deep.G.social.panel(speaker),/How did you get into this work/);
 deep.G.social.topic(speaker,'background');assert.equal(deep.G.social.memory(speaker).dialogue.lastTopic,'background');
 speaker.person.traits.warmth=.1;deep.G.social.memory(speaker).trust=0;deep.G.social.topic(speaker,'private');assert.equal(deep.G.social.memory(speaker).dialogue.heard.includes('private'),false,'reserved NPC withholds private details');

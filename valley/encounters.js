@@ -157,37 +157,50 @@ function knightTick(){const K=ENC.knight;if(!K||!K.grey||done('grey'))return;if(
 const HIDE=[6000,6000];
 function pooled(role,o){const n=V.spawn(role,HIDE[0],HIDE[1],Object.assign({type:'stand',talk:false},o));n.enc=true;n.sp.visible=false;n.pool=true;return n;}
 const POOL={traveller:pooled('woman',{name:'Traveller',fixedY:0}),pedlar:pooled('merchant',{name:'Pedlar',fixedY:0}),deer:[0,1,2].map(i=>pooled('deer',{anim:'deer',stag:i===0,fixedY:0}))};
-POOL.pedlar.shop='pedlar';
+POOL.pedlar.shop='pedlar';POOL.runner=pooled('traveller',{name:'Someone in a hurry',fixedY:0,talk:false});POOL.owner=pooled('merchant',{name:'Worried man',fixedY:0});
+const purse=(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const t=new THREE.CanvasTexture(Q.ICON.coin);t.magFilter=t.minFilter=THREE.NearestFilter;return t;})(),alphaTest:.5,fog:true}));s.center.set(.5,0);s.scale.set(.42,.42,1);s.visible=false;V.scene.add(s);return s;})();
+SPOTS.push({get x(){return EV&&EV.kind==='purse'?EV.x:1e6;},get z(){return EV&&EV.kind==='purse'?EV.z:1e6;},reach:2.6,label:'pick up a dropped purse',btn:'Take',ok:()=>EV&&EV.kind==='purse'&&EV.state===0,act(){EV.state=1;EV.t=0;purse.visible=false;Q.coins(24);Q.tell('coin','A purse, heavy and not yours. +24 coins');}});
+const WATCHED=()=>!!(G.foes&&G.foes.some(f=>f.angry));
 function show(n,x,z){n.x=x;n.z=z;n.fixedY=undefined;n.sp.visible=true;n.route=null;n.routeGo=0;}
 function hide(n){n.x=HIDE[0];n.z=HIDE[1];n.fixedY=0;n.sp.visible=false;n.route=null;n.routeGo=0;n.talk=false;}
 const RUMOURS=['They say the monks at the monastery have stopped ringing for vespers. Nobody knows why.','My cousin in Amberley swears the trees there turned gold in a single night, years back, and never turned back.',
   'If you see lights in the Old Wood, do not follow them. That is all I will say about that.','There is a hermit up the north road who will not give you a thing unless you can answer him.',
   'A knight rode out toward Amberley a week ago, alone. Too proud for company, my husband said.','The reeve of Westmill hanged a man at the crossroads. Half the town says he deserved it. The other half will not talk about it.'];
-let EV=null,evT=60+R(0,60),cool={};
-function onWorldRoad(){return V.roadDist(P.x,P.z)<7&&(V.lockW?V.lockW(P.x,P.z)<.5:true)&&!nearTown(P.x,P.z);}
+let EV=null,evT=25+R(0,20),cool={};
+function onWorldRoad(){return V.roadDist(P.x,P.z)<7&&P.x>-1e6&&!V.inCourt(P.x,P.z)&&V.floorH(P.x,P.z)<-1e8&&!nearTown(P.x,P.z);}
 function roadAhead(dist){// the nearest world road point, and the way you are heading along it
-  let best=null;for(const r of V.WD.roads){const R0=V.roads[r.id];if(!R0)continue;for(let i=0;i<R0.length;i+=2){const d=Math.hypot(R0[i][0]-P.x,R0[i][1]-P.z);if(!best||d<best.d)best={d,R0,i};}}
+  let best=null;for(const id in V.roads){const R0=V.roads[id];if(!R0)continue;for(let i=0;i<R0.length;i+=2){const d=Math.hypot(R0[i][0]-P.x,R0[i][1]-P.z);if(!best||d<best.d)best={d,R0,i};}}
   if(!best||best.d>9)return null;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),R0=best.R0,i=best.i,j=Math.min(R0.length-1,i+3),dx=R0[j][0]-R0[i][0],dz=R0[j][1]-R0[i][1];
   const dir=(dx*fx+dz*fz)>=0?1:-1;let k=i,acc=0;while(acc<dist&&k+dir>0&&k+dir<R0.length-1){acc+=Math.hypot(R0[k+dir][0]-R0[k][0],R0[k+dir][1]-R0[k][1]);k+=dir;}
   if(acc<dist*.8)return null;const a=R0[Math.max(0,k-1)],b=R0[Math.min(R0.length-1,k+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
   return {x:R0[k][0],z:R0[k][1],dx:(b[0]-a[0])/l*dir,dz:(b[1]-a[1])/l*dir,k,dir,R0};}
 function startEvent(){const night=V.DN.tod<.23||V.DN.tod>.8,east=P.x>820;
-  const opts=east?[['hound',night?6:3],['traveller',1]]:[['traveller',night?.5:3],['pedlar',night?0:2],['deer',night?1:3]];
+  const opts=east?[['hound',night?6:3],['traveller',1]]:[['traveller',night?.5:3],['pedlar',night?0:2],['deer',night?1:3],['purse',done('purse')?0:2.5],['thief',night?3:1.2]];
   const pool=opts.filter(([k])=>!(cool[k]>0));let tot=pool.reduce((a,b)=>a+b[1],0);if(!tot)return;let q=rnd()*tot,kind=pool[0][0];for(const [k,w] of pool){q-=w;if(q<=0){kind=k;break;}}
-  const ra=roadAhead(kind==='deer'?32:kind==='hound'?40:46);if(!ra)return;cool[kind]=kind==='pedlar'?600:240;
+  const ra=roadAhead(kind==='deer'?32:kind==='hound'?40:46);if(!ra)return;cool[kind]=kind==='pedlar'?420:kind==='purse'||kind==='thief'?500:110;
   if(kind==='traveller'){const n=POOL.traveller;show(n,ra.x-ra.dz*1.2,ra.z+ra.dx*1.2);n.talk=true;const pts=[];for(let k=ra.k,c=0;k>0&&k<ra.R0.length-1&&c<120;k+=ra.dir,c++)if(c%3===0)pts.push([ra.R0[k][0]-ra.dz*1.2,ra.R0[k][1]+ra.dx*1.2]);
     n.route=pts;n.routeGo=0;n.speed=1.3;EV={kind,n,walked:0,lx:P.x,lz:P.z,said:0,t:0};}
   else if(kind==='pedlar'){const n=POOL.pedlar,x=ra.x-ra.dz*3.4,z=ra.z+ra.dx*3.4;show(n,x,z);n.fixedY=TH(x,z);n.face=n.face0=Math.atan2(-ra.dz*-1,ra.dx*-1);n.face0=n.face=Math.atan2(ra.x-x,ra.z-z);n.talk=true;EV={kind,n,t:0,said:0};}
+  else if(kind==='purse'){purse.position.set(ra.x+1,TH(ra.x+1,ra.z)+.02,ra.z);purse.visible=true;EV={kind,x:ra.x+1,z:ra.z,t:0,state:0,ra};}
+  else if(kind==='thief'){// someone running, someone shouting
+    const n=POOL.runner;show(n,ra.x,ra.z);n.talk=false;n.speed=5.4;const pts=[];for(let k=ra.k,c=0;k>0&&k<ra.R0.length-1&&c<90;k-=ra.dir,c++)if(c%3===0)pts.push([ra.R0[k][0]+ra.dz*1.4,ra.R0[k][1]-ra.dx*1.4]);n.route=pts;n.routeGo=0;speak(n,'Out of the way! Out of the way!');EV={kind,n,t:0,state:0};}
   else if(kind==='deer'){const s=rnd()<.5?1:-1,list=POOL.deer.slice(0,2+(rnd()<.5?1:0));list.forEach((n,i)=>{const x=ra.x-ra.dz*s*16+ra.dx*i*2.2,z=ra.z+ra.dx*s*16+ra.dz*i*2.2;show(n,x,z);n.speed=0;n.wait=.4+i*.35;n.goal=[ra.x+ra.dz*s*26+ra.dx*(i*2.2+4),ra.z-ra.dx*s*26+ra.dz*(i*2.2+4)];});EV={kind,list,t:0};}
   else if(kind==='hound'){const x=ra.x-ra.dz*5,z=ra.z+ra.dx*5;const n=V.spawn('sheep',x,z,{anim:'sheep',type:'stand',talk:false,r:.55,name:'Wounded hound'});if(G.paintHound)G.paintHound(n);
     Object.assign(n,{foe:'hound',hp:35,maxhp:75,dmg:11,run:5,walk:.4,r0:.55,enc:true});n.home=[x+900,z+900];if(G.addFoe)G.addFoe(n);n.sp.scale.set(1.2,.85,1);EV={kind,n,t:0,x,z};}}
-function eventTick(dt){if(!EV){if(!V.started||G.modal)return;evT-=dt;for(const k in cool)cool[k]-=dt;if(evT<=0){evT=70+R(0,90);if(onWorldRoad()&&rnd()<.75)startEvent();}return;}
+function eventTick(dt){if(!EV){if(!V.started||G.modal||G.busy)return;evT-=dt;for(const k in cool)cool[k]-=dt;if(evT<=0){evT=6;if(onWorldRoad()&&!WATCHED()){evT=34+R(0,34);startEvent();}}return;}
   const e=EV;e.t+=dt;
   if(e.kind==='traveller'){const n=e.n,d=Math.hypot(n.x-P.x,n.z-P.z);
     if(d<14){e.walked+=Math.hypot(P.x-e.lx,P.z-e.lz);if(!e.said&&d<6){e.said=1;speak(n,'Oh! You gave me a fright. Going my way? Walk with me a while, the road is long and I talk too much.');}
       if(e.said===1&&e.walked>60){e.said=2;speak(n,RUMOURS[(rnd()*RUMOURS.length)|0]);}
       if(e.said===2&&e.walked>170){e.said=3;speak(n,'Here is where I leave the road. Thank you for the company. Take this, for your trouble.');Q.coins(6);Q.give('apple');Q.tell('coin','+6 coins, +1 apple');n.route=null;}}
     e.lx=P.x;e.lz=P.z;if((d>110||e.t>420)&&!onScreen(n)){hide(n);EV=null;}}
+  else if(e.kind==='purse'){const d=Math.hypot(e.x-P.x,e.z-P.z);if(e.state===0&&d>140){purse.visible=false;EV=null;}
+    if(e.state===1&&e.t>7){e.state=2;const ra=roadAhead(30),n=POOL.owner;if(!ra){e.t=0;e.state=1;return;}show(n,ra.x,ra.z);n.talk=true;n.encKey='owner';n.fixedY=TH(ra.x,ra.z);n.face=n.face0=Math.atan2(P.x-n.x,P.z-n.z);e.n=n;}
+    if(e.state===3){const n=e.n;if(Math.hypot(n.x-P.x,n.z-P.z)>45&&!onScreen(n)){hide(n);EV=null;}}
+    if(e.state===2){const n=e.n,q=Math.hypot(n.x-P.x,n.z-P.z);if(!e.said&&q<13){e.said=1;speak(n,'You there! Have you seen a purse? Brown leather, with a bad stitch in one corner.');}if(q>90&&!onScreen(n)){hide(n);EV=null;}}}
+  else if(e.kind==='thief'){const n=e.n,d=Math.hypot(n.x-P.x,n.z-P.z);
+    if(e.state===0&&d<2.1){e.state=1;n.route=null;Q.coins(9);Q.give('ring');Q.tell('coin','He ran straight into you, dropped everything and fled. +9 coins, +1 ring');speak(n,'Take it! Take it, I never liked it anyway!');n.route=[[P.x+30,P.z+30]];n.routeGo=0;}
+    if((d>95||e.t>40)&&!onScreen(n)){hide(n);EV=null;}}
   else if(e.kind==='pedlar'){const n=e.n,d=Math.hypot(n.x-P.x,n.z-P.z);if(!e.said&&d<9){e.said=1;speak(n,'Needles, picks, a draught for the road! Come and look, it costs nothing to look.');}if(d>160&&!onScreen(n)){hide(n);EV=null;}}
   else if(e.kind==='deer'){for(const n of e.list){if(n.wait>0){n.wait-=dt;if(n.wait<=0){n.route=[n.goal];n.routeGo=0;n.speed=9.5;n.routeEnd=m=>{m.sp.visible=false;};}}}
     if(e.t>9){e.list.forEach(hide);EV=null;}}
@@ -206,10 +219,13 @@ const HL={
   brew1:'Give them here. Mind, it is bitter. There. Drink it when you need it, not before.'};
 function wire(){if(!G.story||G.story._enc)return;G.story._enc=true;const S0=G.story;const o0=S0.options,f0=S0.followups,c0=S0.choose;
   S0.options=function(n){const out=o0(n);if(n&&n.encKey==='hermit'){if(!done('hermit'))out.unshift(['s:e_h1','Good day, father.']);else out.unshift(['s:e_hlife','How do you live out here?']);}
+    if(n&&n.encKey==='owner'&&EV&&EV.state===2)out.unshift(['s:e_pgive','Is this it? I found it back there.'],['s:e_plie','A purse? No. Bad luck.']);
     if(n&&n.role==='witch')out.push(['s:e_brew','Could you brew something from what I have gathered?']);return out;};
   S0.followups=function(n,t){if(t==='s:e_h1'||t==='s:e_hno')return [['s:e_hA','A mountain.'],['s:e_hB','An old oak.'],['s:e_hC','A church tower.']];
     if(t.startsWith('s:e_'))return [['return','Ask about something else.']];return f0(n,t);};
   S0.choose=function(n,t){switch(t){
+    case 's:e_pgive':EV.state=3;mark('purse');{const c=S().coins>=24;if(c)Q.coins(-24);Q.give('ring');Q.tell('ring',(c?'-24 coins, ':'')+'+1 ring');}return 'It is. All of it, too. I counted it this morning and I have just counted it again in my head. Here. My wife’s ring. She threw it at me last week, so I doubt she wants it back. You do.';
+    case 's:e_plie':EV.state=3;mark('purse','lie');return 'No. No, of course. It was for the midwife, that is all. I will walk it again. Perhaps I missed it.';
     case 's:e_h1':return HL.h1;
     case 's:e_hA':if(!done('hermit')){mark('hermit');Q.give('draught',2);Q.tell('draught','+2 healing draughts');}return HL.hyes;
     case 's:e_hB':case 's:e_hC':return HL.hno;

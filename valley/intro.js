@@ -210,8 +210,8 @@ function dawn(){const d=G.story.data();d.seen.intro=1;if(d.stage==='start')d.sta
   const path=roadWest();
   if(path&&path.length>2){const cum=[0];for(let k=1;k<path.length;k++)cum.push(cum[k-1]+Math.hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]));
     const [x,z,yaw]=pathAt(path,cum,6);V.tp(x,z,yaw+Math.PI,.04);
-    // the ones still walking: Maud, her boy, Hob, Wat, and a few whose names you did not know yet
-    const crew=[['maud',10,-1.3],['refugee1',7,1.8],['refugee2',17,1.4],[null,13,.3,'child'],[null,-6,-1.2,'woman'],[null,23,-1.1,'villager'],[null,-12,1.1,'villager']];
+    // the ones still walking: Maud, her boys, and a few whose names you did not know yet
+    const crew=[['maud',10,-1.3],['refugee1',7,1.8],['tib',13,.3],['isolt',-6,-1.2],['alder',23,-1.1],['perrin',-12,1.1]];   // Rafe, and Wat with Nan in his cart, are there already
     const W=[];for(const [k,o,lat,role] of crew){let n=k&&V.NPCS.find(m=>m.story===k);
       if(!n&&k)continue;if(!n){const at=CAMP;n=V.spawn(role,at.x,at.z,{type:'stand',talk:false,name:'Refugee',face:RR(0,6)});n.extra=1;}
       W.push({n,o,lat,s:6+o,home:[n.x,n.z],fy:n.fixedY,face:n.face0,spot:n.extra?[CAMP.x+RR(-14,14),CAMP.z+RR(-10,10)]:[n.x,n.z]});n.fixedY=undefined;}
@@ -247,5 +247,5 @@ const tick0=G.tick;G.tick=function(dt,T){tick0(dt,T);if(V.started&&!G.modal)walk
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#go');if(!b||NO||on||V.started)return;
   const s=G.state(),d=G.story.data();if(s.pos||d.seen.intro||d.stage!=='start')return;
   e.stopImmediatePropagation();e.preventDefault();document.querySelector('#start').style.display='none';start();},true);
-window.__intro={start,finish,get S(){return S;},seek(t){if(S){S.t=t;S.manual=1;}},get walk(){return WALK;},roadWest};
+window.__intro={lamp:TORCH,get on(){return on;},start,finish,get S(){return S;},seek(t){if(S){S.t=t;S.manual=1;}},get walk(){return WALK;},roadWest};
 })();

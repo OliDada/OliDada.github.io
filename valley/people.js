@@ -38,6 +38,7 @@ function related(n,victim){return victim&&!!C.relation(n.person,victim.person?.i
 const tone=(n,lines)=>lines[n.person.voice]||lines.thoughtful;
 function greeting(n){const s=memory(n),m=C.salient(s),who=m?.subject&&byId.get(m.subject),source=m?.source&&byId.get(m.source);
  if(!G.sheathed)return n.person.traits.courage>.6?'Put the blade away. We can speak without it.':'Please put that away first. You are making me nervous.';
+ if(G.tales&&s.trust>=0){const l=G.tales.hello(n);if(l)return l;}
  if(m&&m.impact<0&&s.trust<0){if(m.heard)return `${source?.first||'Someone I trust'} told me ${m.kind==='assault'?'you hurt '+(who?.first||'someone here'):'what happened'}. I would like to hear your side.`;
    if(m.kind==='assault')return who===n?'I remember your blade. Keep your distance.':`I saw what you did${who?' to '+who.first:''}. I have not forgotten.`;
    return 'I saw you taking what was not yours. Have you come to put things right?';}
@@ -105,13 +106,14 @@ function followup(n,t){const s=memory(n),d=dialogueState(n),p=n.person,k=relativ
  if(t==='help'){if(s.trust<-15)return 'I need some distance from you. Start with that.';if(s.lastGift===day())return 'You have done enough for today. Keep something for yourself.';if(d.promise?.status==='open')return 'Just the food you mentioned. Bread, an apple, anything you can spare.';return p.job==='child'?'An apple would be nice. Only if you have a spare one.':'If you have some food to spare, I would be grateful. I have not stopped to eat.';}
  if(t==='promise'){if(s.trust<-15||s.lastGift===day())return 'There is no need to promise me anything just now.';if(d.promise?.status==='open')return 'You already said you would. I will leave it with you.';d.promise={status:'open',at:data().time};return 'Thank you. If you cannot manage it, come and tell me. I would rather know.';}
  if(t==='release'){if(d.promise?.status==='open'){d.promise.status='released';return p.traits.warmth>.4?'All right. Thank you for telling me. I will sort something out.':'All right. Next time, be sure before you promise.';}return 'You do not owe me anything.';}
- if(t==='return')return 'What else did you want to ask?';
+ if(t==='return')return tone(n,{kind:'Of course. What is it?',blunt:'Go on.',reserved:'Mm?',wry:'There is more? Good. It is that or work.',thoughtful:'Ask away.'});
  if(t==='more')return 'Go on. I am listening.';
  return null;
 }
 function choices(n){const d=dialogueState(n),s=memory(n),k=relative(n),friend=byId.get(n.person.friends[0]?.id);let opts;
+ if(topic.startsWith('t:')&&G.tales)return G.tales.followups(n,topic);
  if((topic.startsWith('q:')||topic.startsWith('s:'))&&G.quests)opts=G.quests.followups(n,topic);
- else if(['work','background','ambition','private'].includes(topic))opts=[['background','How did you get into this work?'],['ambition','What would you like to change?'],['private','What do most people not know about you?'],['return','Ask about something else.']];
+ else if(['work','background','ambition','private'].includes(topic))opts=[['background','How did you get into this work?'],['ambition','What would you like to change?'],['private','What do most people not know about you?'],['family','Do you have family here?'],['return','Ask about something else.']];
  else if(['family','kinstory','friends','friendstory'].includes(topic))opts=[...(k?.person?[['kinstory',`What are you and ${k.person.first} like together?`]]:[]),...(friend?[['friendstory',`How do you get along with ${friend.first}?`]]:[]),['listen','Thank you for telling me.'],['return','Ask about something else.']];
  else if(['thoughts','concern','listen'].includes(topic))opts=[['concern','Is something worrying you?'],['help','Is there anything I can do?'],['listen','I am happy to listen.'],['return','Ask about something else.']];
  else if(['help','promise','gift','release','more','apology'].includes(topic)){
@@ -121,12 +123,19 @@ function choices(n){const d=dialogueState(n),s=memory(n),k=relative(n),friend=by
  if(s.memories.some(e=>e.impact<0))opts.push(['apology','I am sorry for what happened.']);
  if(n.shop)opts.push(['trade','Show me what you have for sale.']);
  opts.push(['return','Ask about something else.']);
- }else opts=[['work','What do you do here?'],['family','Do you have family in the valley?'],['thoughts','How have things been lately?'],[n.shop?'more':'help',n.shop?'May we trade, or can I help?':'Can I do anything for you?']];
+ }else{   // the way in: whatever this person in particular has to say comes first, and never more than six things at once
+  const q=G.quests?G.quests.options(n):[],lead=q.filter(o=>/^(s:|q:(ask|done|about|deliver)$)/.test(o[0])),tale=G.tales?G.tales.options(n):[];
+  const sorry=s.memories.some(e=>e.impact<0),food=['bread','apple','cheese','berries'].some(k=>A.count(k)>A.hot(k)),help=['help',sorry?'About what happened between us.':d.promise?.status==='open'?'About that food I promised.':'You look hungry. Have you eaten?'];
+  opts=lead.filter(o=>o[0].startsWith('s:')).concat(tale,lead.filter(o=>!o[0].startsWith('s:')));if(n.shop)opts.push(['trade','Show me what you have for sale.']);if(sorry||d.promise?.status==='open'||(food&&s.lastGift!==day()))opts.push(help);
+  if(G.camp&&G.camp.mine(n))return opts.filter(([k])=>k!=='help'&&k!==topic).slice(0,6);
+  return opts.concat(q.filter(o=>!lead.includes(o)),[['work',n.person.job==='child'?'What do you do all day?':'How did you end up doing this?']]).filter(([k])=>k!==topic||k==='trade').slice(0,6);
+ }
  if(G.quests&&!topic.startsWith('q:')&&!topic.startsWith('s:')&&!['work','background','ambition','private','family','kinstory','friends','friendstory','thoughts','concern','listen','help','promise','gift','release','more','apology'].includes(topic)){const q=G.quests.options(n),lead=q.filter(o=>/^(s:|q:(ask|done|about|deliver)$)/.test(o[0]));opts=lead.concat(q.filter(o=>!lead.includes(o)),opts);}
  return opts.filter(([key])=>key!==topic);
 }
-function choose(n,t){const d=dialogueState(n),giftedBefore=memory(n).lastGift;topic=t;
+function choose(n,t){if(G.scene){G.scene.pick(t);return;}const d=dialogueState(n),giftedBefore=memory(n).lastGift;topic=t;
  if(!G.sheathed){line=greeting(n);A.save();return;}
+ if(t.startsWith('t:')&&G.tales){line=G.tales.choose(n,t);A.save();return;}
  if((t.startsWith('q:')||t.startsWith('s:'))&&G.quests){line=G.quests.choose(n,t);A.save();return;}
  const detailed=followup(n,t);line=detailed===null?answer(n,t):detailed;
  if(t==='gift'&&giftedBefore!==day()&&memory(n).lastGift===day()&&d.promise?.status==='open'){d.promise.status='kept';d.promise.at=data().time;memory(n).trust=Math.min(100,memory(n).trust+3);line+=' You remembered what you promised. Thank you.';}
@@ -143,8 +152,12 @@ const MOOD={afraid:'afraid of you',wary:'wary of you',fond:'fond of you',familia
 function face(n){if(n._face!==undefined)return n._face;n._face='';try{const src=n.skin0||(n.t&&n.t.image);if(!src||typeof document==='undefined')return '';
   const fw=src.width/6,fh=src.height/3,sz=Math.round(fh*.42),c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   g.drawImage(src,Math.round(fw/2-sz/2),0,sz,sz,0,0,sz,sz);n._face=c.toDataURL();}catch(e){}return n._face;}
-function panel(n){if(current!==n)meet(n);const opts=choices(n),f=face(n),mood=MOOD[C.disposition(n.person,memory(n))]||'';
- return '<div class="dialogue-main">'+(f?'<div class="face"><img alt="" src="'+f+'"></div>':'')+'<div class="dialogue-body"><div class="dialogue-head"><div><h2>'+esc(n.name)+'</h2><span class="who">'+esc(n.person.job)+(mood?' · '+mood:'')+'</span></div><button type="button" data-close="1" aria-label="End conversation">Farewell'+(!V.coarse?' <small>Esc</small>':'')+'</button></div><p class="conversation" aria-live="polite">'+esc(line)+'</p></div></div><div class="topics" aria-label="Conversation choices">'+opts.map(([k,label],i)=>'<button type="button" '+(k==='trade'?'data-trade="1"':'data-topic="'+k+'"')+(/^(q:(ask|yes|done|deliver)$|s:)/.test(k)?' class="gold"':'')+(!V.coarse?' data-dialog-key="'+(i+1)+'" aria-keyshortcuts="'+(i+1)+'"':'')+'>'+(!V.coarse?'<span class="dialog-key" aria-hidden="true">'+(i+1)+'</span>':'')+'<span>'+esc(label)+'</span></button>').join('')+'</div>';}
+// their words, with what they do set apart from what they say
+const spoken=t=>esc(t).replace(/\(([^)]*)\)/g,'<em>$1</em>');
+function panel(n){if(G.scene)return G.scene.panel(n);if(current!==n)meet(n);const opts=choices(n),mood=MOOD[C.disposition(n.person,memory(n))]||'';
+ return '<div class="says"><div class="dialogue-head"><h2>'+esc(n.name)+'</h2><span class="who">'+esc(n.person.job)+(mood?', '+mood:'')+'</span></div><p class="conversation" aria-live="polite">'+spoken(line)+'</p></div>'
+  +'<div class="slip"><div class="topics" aria-label="What you could say">'+opts.map(([k,label],i)=>'<button type="button" '+(k==='trade'?'data-trade="1"':'data-topic="'+k+'"')+(/^(q:(ask|yes|done|deliver)$|s:|t:[a-z0-9]+:start$)/.test(k)?' class="gold"':'')+(!V.coarse?' data-dialog-key="'+(i+1)+'" aria-keyshortcuts="'+(i+1)+'"':'')+'><i aria-hidden="true">'+(V.coarse?'':i+1)+'</i><span>'+esc(label)+'</span></button>').join('')
+  +'<button type="button" class="bye" data-close="1"><i aria-hidden="true"></i><span>Farewell.'+(!V.coarse?' <small>Esc</small>':'')+'</span></button></div></div>';}
 
 function trade(n){if(!n?.person)return;const s=memory(n);if(s.lastTrade===day())return;s.lastTrade=day();event('trade',[n],{impact:2});}
 function socialize(){const d=data();for(const n of people){updatePromise(n);C.recover(n.person,memory(n),d.time);if(!safe(n))continue;
@@ -156,9 +169,10 @@ function homeLine(n){const s=memory(n);if(s.trust>10)return tone(n,{kind:'Come i
 // Delivery work follows the actual switchback road, in both directions.
 let greetingWait=10,deliveryWorkers=null;
 function passing(dt){greetingWait-=dt;if(greetingWait>0||current||!A.ambient)return;
- const n=people.find(n=>safe(n)&&!n.conversing&&distance(n,V.P)<7&&distance(n,V.P)>2&&(n.lastHail===undefined||data().time-n.lastHail>.08)&&n.person.traits.sociability>.35);
+ const ok=n=>!n.camp&&safe(n)&&!n.conversing&&distance(n,V.P)<7&&distance(n,V.P)>2&&(n.lastHail===undefined||data().time-n.lastHail>.08)&&(n.tale||n.person.traits.sociability>.35);const n=people.find(n=>n.tale&&ok(n))||people.find(ok);
  if(!n)return;
- const text=n.errand?'I have a delivery for the castle. A long climb today.':memory(n).trust<0?'I remember you. Best keep moving.':memory(n).met?'Good to see you again.':tone(n,{kind:'Good day. There is room on the road for both of us.',blunt:'Mind your footing on the hill.',reserved:'Good day.',wry:'If you are climbing that hill, save your breath.',thoughtful:'A fine day to be out walking.'});
+ const own=G.tales&&memory(n).trust>=0&&G.tales.hail(n);
+ const text=own?own:n.errand?'I have a delivery for the castle. A long climb today.':memory(n).trust<0?'I remember you. Best keep moving.':memory(n).met?'Good to see you again.':tone(n,{kind:'Good day. There is room on the road for both of us.',blunt:'Mind your footing on the hill.',reserved:'Good day.',wry:'If you are climbing that hill, save your breath.',thoughtful:'A fine day to be out walking.'});
  if(A.ambient(n,text)){n.lastHail=data().time;greetingWait=18+C.hash(n.person.id)%17;n.face=Math.atan2(V.P.x-n.x,V.P.z-n.z);}
 }
 function deliveries(){if(!V.roads?.castle)return;
@@ -189,5 +203,5 @@ function routines(){for(const n of people){if(!safe(n)||n.errand||n.conversing||
 const tick=G.tick;
 G.tick=function(dt,T){tick(dt,T);if(!V.started)return;if(!ready)init();const d=data();if(lastTod!==null){let change=V.DN.tod-lastTod;if(change<-.1)change+=1;if(change>0)d.time+=change;}lastTod=V.DN.tod;
  passing(dt);elapsed+=dt;if(elapsed<2||G.modal)return;elapsed=0;socialize();deliveries();routines();};
-G.social={init,panel,meet,weaponLine,homeLine,willTrade(n){return memory(n).trust>=-35;},end(){if(current)current.conversing=false;current=null;},topic:choose,choices,trade,crime,reaction,related,phase(n,t){return n.person?C.phase(n.person,t):(t>=.27&&t<.77?'day':t>=.77&&t<.88?'eve':'night');},memory,all:people};
+G.social={face,spoken,esc,init,panel,meet,weaponLine,homeLine,willTrade(n){return memory(n).trust>=-35;},end(){if(current)current.conversing=false;current=null;},topic:choose,choices,trade,crime,reaction,related,phase(n,t){return n.person?C.phase(n.person,t):(t>=.27&&t<.77?'day':t>=.77&&t<.88?'eve':'night');},memory,all:people};
 })();
