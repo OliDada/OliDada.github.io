@@ -4,7 +4,7 @@
     "path": "/tallow/index.html",
     "source": "/tallow/README.md",
     "aspect": "fill",
-    "thumbnail": "data/thumbnails/tallow-thumbnail.png?v=5",
+    "thumbnail": "data/thumbnails/tallow-thumbnail.png?v=6",
     "description": "Walk a road that gets stranger the further you go. Fight, find odd gear, and turn into something else.",
     "controls": [["WASD", "move"], ["Mouse", "aim / attack"], ["Right click", "second attack"], ["Space", "dodge"], ["Shift", "special, or ride between fights"], ["R", "spell"], ["Q", "potion"], ["E", "pick up / talk"], ["Tab", "gear"]],
     "kind": "adventure",
