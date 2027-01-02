@@ -1,9 +1,9 @@
 // The street: sky, weather, houses, the cat. Everything is measured in street pixels and drawn twice as fine (F),
 // then scaled up by S. The houses are in houses.js.
 Styles.add('street', (root, data) => {
-  root.innerHTML = `<canvas id="scene" aria-hidden="true"></canvas><div id="walk"><div id="lots"></div></div><button type="button" id="cat" aria-label="The cat. Press for a joke."></button><div id="say" lang="is" role="status" hidden></div>${Styles.nav}<div id="road"><div><h2></h2><p></p></div><a href="#">Play</a></div>`;
+  root.innerHTML = `<canvas id="scene" aria-hidden="true"></canvas><div id="walk"><div id="lots"><div id="row"><div id="slide"></div></div></div></div><button type="button" id="cat" aria-label="The cat. Press for a joke."></button><div id="say" lang="is" role="status" hidden></div><div id="road"><div><h2></h2><p></p></div><a href="#">Play</a></div>`;
   const $ = s => root.querySelector(s), calm = Styles.calm, { esc, link } = Styles, F = 2;
-  const cv = $('#scene'), g = cv.getContext('2d'), sc = $('#walk'), lots = $('#lots'), catEl = $('#cat'), say = $('#say'), go = $('#road a');
+  const cv = $('#scene'), g = cv.getContext('2d'), sc = $('#walk'), lots = $('#lots'), slide = $('#slide'), catEl = $('#cat'), say = $('#say'), go = $('#road a');
   const M = 24, TALL = 210;                       // spare room round each house drawing
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w * F); c.height = Math.round(h * F); return c; };
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), rgb = c => `rgb(${c.map(v => Math.round(Math.max(0, Math.min(255, v))))})`, hex = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -80,15 +80,15 @@ Styles.add('street', (root, data) => {
   function size() {
     if (!on) return; const keep = width ? sc.scrollLeft / S : 0, small = innerWidth < 641;
     S = Math.max(2, clamp(Math.floor(innerHeight / 205), 2, 6) + (opt.far || 0)); W = Math.ceil(innerWidth / S); H = Math.ceil(innerHeight / S); ROAD = Math.ceil((small ? 168 : 128) / S); GY = H - ROAD - 11; cv.width = W * F; cv.height = H * F;
-    let x = Math.max(16, small ? (W - 98) / 2 : 22); lots.innerHTML = ''; props.length = 0; const GAP = small ? 26 : 30;
+    let x = Math.max(16, small ? (W - 98) / 2 : 22); slide.innerHTML = ''; props.length = 0; const GAP = small ? 26 : 30;
     list.forEach((l, i) => {
       l.x = Math.round(x); x += l.h.w + GAP; const P = PROPS[i % 2 ? 0 : 1 + (i / 2) % (PROPS.length - 1)]; props.push({ h: P, x: Math.round(l.x + l.h.w + GAP / 2 - P.w / 2), base: null });
-      const a = document.createElement('div'); a.innerHTML = l.gm.path ? `<a ${link(l.gm)}></a>` : '<button type="button" data-allgames></button>'; const el = a.firstChild, px = v => v * S + 'px', top = 118; el.classList.add('lot'); el.draggable = false; el.setAttribute('aria-label', `${l.gm.name}. ${l.gm.text}`);
+      const a = document.createElement('div'); a.innerHTML = l.gm.path ? `<a ${link(l.gm)}></a>` : '<button type="button" data-other></button>'; const el = a.firstChild, px = v => v * S + 'px', top = 118; el.classList.add('lot'); el.draggable = false; el.setAttribute('aria-label', `${l.gm.name}. ${l.gm.text}`);
       el.style.cssText = `left:${px(l.x)};top:${px(GY - top)};width:${px(l.h.w)};height:${px(top)};position:absolute`;
       el.innerHTML = `<span class="sign" style="left:${px(l.h.sx - 3)};top:${px(top - SHOP.signY - SHOP.signH)};width:${px(SHOP.w + 6)};height:${px(SHOP.signH)};font-size:${px(l.gm.name.length > 13 ? Math.max(6, 125 / l.gm.name.length) : 11)};color:${l.h.sign[1]}">${esc(l.gm.name)}</span>` + (l.pic && l.gm.id !== 'other' ? `<img alt="" src="${esc(l.gm.thumb)}" style="left:${px(l.h.sx)};top:${px(top - SHOP.y - SHOP.h)};width:${px(SHOP.w)};height:${px(SHOP.h)}">` : '');
       el.onpointerenter = e => { if (e.pointerType === 'mouse') { hover = i; pick(i); } }; el.onpointerleave = () => { hover = -1; }; el.onfocus = () => { if (el.matches(':focus-visible')) { pick(i); centre(i); } };
       // a swipe is not a press, and on a phone the first press only walks over to the house
-      el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } else if (touch && active !== i) { e.preventDefault(); e.stopPropagation(); pick(i); centre(i); } }); lots.append(el); l.el = el;
+      el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } else if (touch && active !== i) { e.preventDefault(); e.stopPropagation(); pick(i); centre(i); } }); slide.append(el); l.el = el;
     });
     props.forEach(p => paint(p, p.winter = snow)); things = [...list, ...props]; width = x + (small ? (W - 104) / 2 - GAP : 6); lots.style.width = Math.max(width, W) * S + 'px'; $('#road').style.height = ROAD * S + 'px'; catEl.style.cssText = `width:${24 * S}px;height:${16 * S}px;bottom:${(ROAD + 1) * S}px`; sc.scrollLeft = keep * S; light(); pick(active, true);
   }
@@ -137,7 +137,7 @@ Styles.add('street', (root, data) => {
   const roomAt = (x, R, off) => { let m = 0; for (const l of list) { const X = l.x - off - M; if (!l.sky || X > x + R || X + l.sky.length < x - R) continue; for (let i = Math.max(0, Math.round(x - R - X)); i < Math.min(l.sky.length, x + R - X); i += 2) m = Math.max(m, l.sky[i]); } return m; };
   function drawO(t) {
     const R = clamp(Math.round(H * .095), 15, 23), off = sc.scrollLeft / S; if (!(ot++ % 8)) { let best = 1e9; const now = goal || W * .4; for (let x = W * .24; x < W * .76; x += 5) { const c = roomAt(x, R, off) + Math.abs(x - now) * .12; if (c < best) { best = c; goal = x; } } if (!ox || calm) ox = goal; } ox += (goal - ox) * .06;
-    const x = Math.round(ox * 2) / 2, y = Math.round(R * 1.9 + 4), n = dark > .5, P = n ? ['#ff9dcb', '#ffc4e0', '#d9649f', '#c2508b'] : ['#ff6fb1', '#ffa3cf', '#e04a90', '#c93a7c'];
+    const x = Math.round(ox * 2) / 2, y = Math.round((innerWidth < 641 ? 62 : 74) / S + R * 1.75 + 2), n = dark > .5, P = n ? ['#ff9dcb', '#ffc4e0', '#d9649f', '#c2508b'] : ['#ff6fb1', '#ffa3cf', '#e04a90', '#c93a7c'];
     if (dark > .1) { const q = g.createRadialGradient(x, y, R * .6, x, y, R * 3.4); q.addColorStop(0, `rgba(255,150,205,${.34 * dark})`); q.addColorStop(1, 'rgba(255,150,205,0)'); g.fillStyle = q; g.fillRect(x - R * 4, y - R * 4, R * 8, R * 8); }
     const disc = (r, c, dx = 0, dy = 0) => { g.fillStyle = c; for (let j = -r; j < r; j += .5) { const k = Math.round(Math.sqrt(Math.max(0, r * r - (j + .25) ** 2)) * 2) / 2; if (k) g.fillRect(x + dx - k, y + dy + j, k * 2, .5); } }, ir = Math.round(R * .46);
     disc(R, P[3]); disc(R - .5, P[2]); disc(R - 2, P[0], -1, -1); g.fillStyle = P[1]; for (let a = 3.5; a < 4.6; a += .02) g.fillRect(Math.round((x + Math.cos(a) * R * .76) * 2) / 2, Math.round((y + Math.sin(a) * R * .76) * 2) / 2, 2, 2); disc(ir + 1, P[2]); disc(ir, n ? '#1a2048' : '#fffaf0');
@@ -155,9 +155,10 @@ Styles.add('street', (root, data) => {
   let paveC = null;
   function pavement() { const c = mk(280, 12), q = c.getContext('2d'); q.scale(F, F); const base = snow ? [226, 234, 248] : [158, 156, 166], T = (k, v) => rgb(k.map((n, i) => (n + v) * amb[i] / 255)); for (let x = 0; x < 280; x += .5) for (let y = 0; y < 11; y += .5) { const row = y < 4.5 ? 0 : 1, slab = Math.floor((x + row * 7) / 14), joint = (x + row * 7) % 14 < .5 || y === 4.5, kerb = y >= 9, n = noise(x * 2, y * 2 + 40), v = kerb ? (y < 9.5 ? 16 : -44) : joint ? -32 : (noise(slab, row + 9) - .5) * 20 + (n - .5) * 10 - Math.max(0, 2.5 - y) * 14; q.fillStyle = T(base, snow && !kerb ? v * .45 : v); q.fillRect(x, y, .5, .5); } return c; }
 
-  let last = 0, tick = 0;
+  let last = 0, tick = 0, seen = -1;
   function frame(ms) {
-    if (!on) return; raf = requestAnimationFrame(frame); if (ms - last < 30) return; const dt = Math.min(.06, (ms - last) / 1000); last = ms; const t = calm ? 1 : ms / 1000, off = Math.round(sc.scrollLeft / S * 2) / 2, img = (c, x, y) => g.drawImage(c, x, y, c.width / F, c.height / F);
+    if (!on) return; raf = requestAnimationFrame(frame); if (ms - last < 30 && seen === sc.scrollLeft) return; seen = sc.scrollLeft; const dt = Math.min(.06, (ms - last) / 1000); last = ms; const t = calm ? 1 : ms / 1000, off = Math.round(seen / S * 2) / 2, img = (c, x, y) => g.drawImage(c, x, y, c.width / F, c.height / F);
+    slide.style.transform = `translateX(${-off * S}px)`; // the names and pictures move in the same step as the drawing, never by themselves
     if (follow && (tick += dt) > 20) { tick = 0; const d = new Date(), m = d.getUTCHours() * 60 + d.getUTCMinutes(); if (m !== min) { min = m; light(); } } g.setTransform(F, 0, 0, F, 0, 0); g.imageSmoothingEnabled = false; img(skyC, 0, 0);
     if (dark > .5 && !rain) for (const [x, y, k] of stars) { g.globalAlpha = (dark - .5) * 2 * (.35 + .65 * Math.abs(Math.sin(k * 9 + t * k))); g.fillStyle = '#fff'; const z = k > .85 ? 1 : .5; g.fillRect(x * W, y * GY * .8, z, z); } g.globalAlpha = 1;
     aurora(t); if (opt.moon) drawO(t); img(hillC, -(off * .05 % 200), 0); drawFire(calm ? .03 : dt); const ty = Math.round(off * .6) / 2 % 1200; img(townC, -ty, 0); if (ty + W > 1200) img(townC, 1200 - ty, 0);

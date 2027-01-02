@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="studio">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,41 +10,75 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
 <script>/* the note editor is pro.html: old share links (#s=) and /music/?pro open there */
   if (/[?&]pro\b/.test(location.search) || location.hash.startsWith('#s=')) location.replace('pro.html' + location.search + location.hash);
-  try { const c = localStorage.getItem('backgroundColor') || ''; if (/^#[0-9a-f]{6}$/i.test(c)) document.documentElement.style.setProperty('--flat', c); } catch (e) {}
 </script>
-<link rel="stylesheet" href="play.css?v=20270102g">
+<link href="/site.css?v=20270102u" rel="stylesheet">
+<link href="/styles/styles.css?v=20270102w" rel="stylesheet">
+<link href="play.css?v=20270102u" rel="stylesheet">
+<link href="/styles/wear.css?v=20270102w" rel="stylesheet">
+<script>/* the style is set before anything is drawn, so the page never flashes in another look (see styles/README.md) */
+      (() => { let L = {}; try { L = JSON.parse(localStorage.getItem('look') || '{}') || {}; } catch (e) {} const s = L.style || 'main', d = document.documentElement, w = L.wear; d.dataset.style = s === 'core' ? s : 'main'; d.dataset.look = s === 'core' ? 'core' : 'main';
+        let c = ''; try { c = localStorage.getItem('backgroundColor') || ''; } catch (e) {} if (/^#[0-9a-f]{6}$/i.test(c)) d.style.setProperty('--flat', c);
+        if (s !== 'main' && s !== 'core') { d.dataset.wear = s; if (w && w.id === s) { if (w.bg) d.style.setProperty('--w-bg', w.bg); if (w.ink) d.style.setProperty('--w-ink', w.ink); if (w.time) d.dataset.time = w.time; if (w.pair) d.dataset.pair = w.pair; if (w.one) d.dataset.one = 'yes'; } } })();
+</script>
+<script src="/script.js?v=20270102u" defer></script>
+<script src="/styles/style.js?v=20270102w" defer></script>
+<script src="/site.js?v=20270102u" defer></script>
+<script src="/styles/main.js?v=20270102u" defer></script>
 </head>
 <body>
-<header class="top">
-  <a class="home" href="/"><img src="/images/logo.svg" alt="">OliD.is</a>
-  <a class="mine" href="pro.html" hidden>Your own songs</a>
-</header>
-<main id="wall">
+<canvas id="three-canvas" class="three-canvas" aria-hidden="true"></canvas>
+<div class="wrap top">
+<header class="site-header">
+        <a class="brand" href="/">
+          <img src="/images/logo.svg" alt="">
+          <span>
+            <span class="brand-name disp">OliD.is</span>
+            <span class="brand-tag">Games and stuff</span>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a class="btn" href="/">Games</a>
+          <a class="btn" href="/jokes.html">Jokes</a>
+          <a class="btn" href="/daily.html">Daily</a>
+          <a class="btn nav-studio" href="/music/" aria-current="page">Studio</a>
+        </nav>
+      </header>
+</div>
+<main id="shelf">
   <h1>Studio</h1>
-  <p class="lead">Pick a song and mess with it.</p>
+  <p class="lead">Pick a song and mess with it. <a class="mine" href="pro.html" hidden>Your own songs</a></p>
   <ul id="songs"></ul>
 </main>
 <section id="song" hidden aria-label="Song">
-  <button type="button" id="pic" aria-label="Play or pause"><span id="film"></span><i class="pp" aria-hidden="true"></i></button>
-  <button type="button" id="back">All songs</button>
-  <div id="desk">
-    <div class="name">
-      <button type="button" class="step" data-step="-1" aria-label="The song before"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
-      <h2><b id="title"></b><span id="from"></span></h2>
-      <button type="button" class="step" data-step="1" aria-label="The next song"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
-    </div>
-    <div id="moods" role="group" aria-label="Mood"></div>
+  <button type="button" id="pic" aria-label="Play or stop"><span id="film"></span><i class="pp" aria-hidden="true"></i></button>
+  <div class="name">
+    <button type="button" class="step" data-step="-1" aria-label="The song before"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <h2><b id="title"></b><span id="from"></span></h2>
+    <button type="button" class="step" data-step="1" aria-label="The next song"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+    <button type="button" id="back"><i data-pix="songs"></i>All songs</button>
+  </div>
+  <div id="moods" role="group" aria-label="Mood"></div>
+  <div class="tune">
+    <label class="speed"><i data-pix="snail" title="Slow"></i><input type="range" id="speed" min="0.5" max="1.7" step="0.01" aria-label="Speed"><i data-pix="hare" title="Fast"></i></label>
+    <button type="button" id="dice"><i data-pix="dice"></i>Surprise me</button>
+    <button type="button" id="reset" hidden><i data-pix="rewind"></i>Start over</button>
+  </div>
+  <p id="hint"></p>
+  <div class="notes">
     <div id="band" role="group" aria-label="Instruments"></div>
-    <label class="speed"><span>Slow</span><input type="range" id="speed" min="0.5" max="1.7" step="0.01" aria-label="Speed"><span>Fast</span></label>
-    <div class="ends">
-      <button type="button" id="dice">Surprise me</button>
-      <button type="button" id="share">Share</button>
-      <button type="button" id="play" class="go"></button>
-      <button type="button" id="reset" hidden>Back to the original</button>
-    </div>
+    <div class="sheet"><canvas id="roll" aria-label="The notes of the song"></canvas></div>
+  </div>
+  <div class="bar">
+    <button type="button" id="go"><i aria-hidden="true"></i></button>
+    <canvas id="map" aria-label="The whole song. Press a part to go there."></canvas>
+    <button type="button" id="hold" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12V9a3 3 0 0 1 3-3h12M15.5 2.5L19 6l-3.5 3.5M20 12v3a3 3 0 0 1-3 3H5M8.5 21.5L5 18l3.5-3.5"/></svg>Repeat</button>
+    <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L4 9l5 5M4 9h10a6 6 0 0 1 0 12h-4"/></svg>Undo</button>
+    <button type="button" id="play"></button>
   </div>
 </section>
+<!-- the same two buttons, in the same corner, in every style -->
+<div id="dock"><button type="button" data-random>Random</button><button type="button" id="customiseBtn" aria-expanded="false" aria-controls="customise">Customise</button></div>
 <div id="toast" role="status" hidden></div>
-<script type="module" src="play.js?v=20270102g"></script>
+<script type="module" src="play.js?v=20270102u"></script>
 </body>
 </html>

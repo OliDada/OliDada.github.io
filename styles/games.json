@@ -11,5 +11,5 @@
   "/balance-game/index.html": { "id": "higher", "clip": "higher", "tint": "#bfe3ea", "hole": [0.916, 0.208, 0.056] },
   "/farm-frenzy/index.html": { "id": "farm", "clip": "farm", "tint": "#54b948", "hole": [0.59, 0.2, 0.075] },
   "/deepwood/index.html": { "id": "deep", "clip": "deep", "tint": "#1f5a1b", "hole": [0.5, 0.83, 0.086], "scene": "styles/scenes/deepwood.webp" },
-  "/music/": { "id": "studio", "tint": "#7a55f0", "hole": [0.478, 0.86, 0.04] }
+  "/music/": { "id": "studio", "tint": "#7a55f0", "hole": [0.584, 0.281, 0.024] }
 }

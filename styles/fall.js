@@ -2,7 +2,7 @@
 // picture into the next one. The holes are in styles/games.json. Everything is drawn by one small WebGL shader, so a
 // frame costs the graphics card a few textured rectangles and the processor next to nothing.
 Styles.add('fall', (root, data) => {
-  root.innerHTML = `<canvas aria-hidden="true"></canvas>${Styles.nav}<div id="fallText" aria-live="polite"><h2></h2><p></p><a href="#">Play</a></div>`;
+  root.innerHTML = `<canvas aria-hidden="true"></canvas><div id="fallText" aria-live="polite"><h2></h2><p></p><a href="#">Play</a></div>`;
   const $ = s => root.querySelector(s), cv = $('canvas'), gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }), text = $('#fallText'), calm = Styles.calm;
   if (!gl) throw new Error('no WebGL 2');
   const TOP = { top: true, name: 'Games and stuff', text: 'Scroll, swipe or press the hole to fall in.' }, games = data.places.filter(x => x.path);

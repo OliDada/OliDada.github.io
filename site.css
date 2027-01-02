@@ -96,6 +96,7 @@ img { max-width: 100%; }
 .brand-name { display: block; font-size: 42px; line-height: 1; }
 .brand-tag { display: block; font-size: 16px; font-weight: 700; }
 .site-nav { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+@media (max-width: 720px) { .site-nav .nav-studio { display: none; } }
 .site-nav .btn[aria-current="page"] { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 
 .hero h1 { margin: 0; font-size: clamp(48px, 7vw, 76px); line-height: 1; }
@@ -142,6 +143,7 @@ img { max-width: 100%; }
   transform: rotate(-1.5deg);
 }
 .joke-note .label, .panel .label { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin: 0; }
+.joke-note .paper { display: contents; } .joke-text b { font-weight: inherit; } .joke-text i { font-style: normal; }
 .joke-text { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.35; white-space: pre-line; flex-grow: 1; }
 .shelf { padding: 28px; display: flex; flex-direction: column; gap: 18px; }
 .shelf h2 { margin: 0; font-size: 36px; }

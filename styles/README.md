@@ -13,13 +13,17 @@ Customise (top right, the same place everywhere) lets a visitor pick how the who
 | fall | Down the Ó: fall through the logo from picture to picture | `fall.js` |
 | arcade, dolphins, school | Older versions from the git history: October 2025, September 2025 and March 2021. They have nothing to set in Customise, and Random never picks them (`old: true` in `LIST`). | `old.js` |
 
-**main and core are the same page** (`index.html`, filled in by `site.js`). Only the CSS differs, so Pip's story, the player and the jokes work the same in both. `html[data-look=main]` in `styles.css` is the new look; without it nothing in `site.css` changes. `daily.html`, `jokes.html` and `programs.html` follow along.
+**main and core are the same page** (`index.html`, filled in by `site.js`). Only the CSS differs, so Pip's story, the player and the jokes work the same in both. `html[data-look=main]` in `styles.css` is the new look; without it nothing in `site.css` changes. `daily.html`, `jokes.html`, `programs.html` and the Studio (`music/index.html`) follow along.
 
 **What can be changed in main** is in two places: the settings in `main.js` (pattern, letters, corners, size, moving pictures), which become `data-` attributes on `<html>` that `styles.css` acts on, and the background, floating things and themes in `site.js` (`MAIN_THEMES`: a theme sets everything at once). Main and core each remember their own floating things (`floaties-main` and `floaties`). The page is always the colour the visitor chose, and never takes one from a game.
 
 **The others are places of their own.** Their file is only downloaded when somebody picks them. A game fills the window. The style it was opened from stays behind it, standing still (`off()` is called, and `on()` again when the game closes), and gives the bar over the game its colours with `stage(game)`, which returns `{ bar, ink }`. Down the Ó needs WebGL 2; without it the main style is used.
 
+**The header is the same everywhere.** Heap, Loud, the street and Down the Ó have the site's ordinary header lying over them (`HEAD` in `style.js`), in their own letters and colours from `wear.css`. "Other stuff" opens a page with only the smaller things.
+
 **No setting may change the colours of the games' pictures**, in any style. Page 100 is the one exception, because teletext only has eight colours.
+
+**The other pages put a style on.** Jokes, Daily, Programs and the Studio keep their own layout in every style. `style.js` sets `data-wear` on `<html>` with the style's colours (`wearing()`: they follow what was chosen for that style on the front page), and `wear.css` does the rest: letters, buttons, corners, and what the style is known by. The houses and the heap at the bottom of the page are pictures in `wear/`, taken from the real street and heap. A style's own settings can only be changed on the front page.
 
 ## Adding a game
 
@@ -37,8 +41,9 @@ Add it to `data/projects.json` as always. It then shows up in every style: an or
 2. Write the file: `Styles.add('name', (root, data) => ({ on, off, set, controls }))`. `root` is an empty element that fills the screen, `data` has `games`, `daily`, `other`, `places` and `jokes`.
 3. A choice in `opts` can have a small picture as its third part (`Styles.icon` for a line drawing, `Styles.chip` for a coloured dot); then the choices are shown as pictures. `controls` is a list, and Customise draws it: `range`, `pick`, `toggle`, `colour` or `hidden`. Randomise picks among the same values, so only offer values that still can be read.
 4. Put a 400 x 250 picture of it in `previews/`.
+5. Give it its colours in `wearing()` in `style.js` and its looks in `wear.css`, for the other pages.
 
-Use `Styles.link(game)` or `Styles.open(game)` to open games, `Styles.nav` for the name and the list, and `Styles.free(event)` before reacting to keys. Leave the top right corner to Customise and the bottom right one to Pip.
+Use `Styles.link(game)` or `Styles.open(game)` to open games, and `Styles.free(event)` before reacting to keys. Leave the top right corner to Customise and the bottom right one to Pip.
 
 ## The letters
 
@@ -46,6 +51,6 @@ Use `Styles.link(game)` or `Styles.open(game)` to open games, `Styles.nav` for t
 
 ## After a change
 
-Raise `V` in `style.js` and the `?v=` on `styles.css`, `style.js`, `main.js`, `site.js` and `script.js` in the four pages, or browsers keep the old files.
+Raise `V` in `style.js` and the `?v=` on `styles.css`, `style.js`, `main.js`, `site.js` and `script.js` and `wear.css` in the five pages, or browsers keep the old files.
 
 What a visitor chose is kept in `localStorage.look`. To see the site as a new visitor: `localStorage.removeItem('look')`.

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page="daily">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,18 +13,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Baloo+2:wght@600;700;800&family=Bungee&family=Comic+Neue:wght@700&family=Nunito:wght@500;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
-    <link href="site.css?v=20261114" rel="stylesheet">
-    <link href="bit.css?v=20270102h" rel="stylesheet">
-    <link href="styles/styles.css?v=20270102h" rel="stylesheet">
+    <link href="site.css?v=20270102u" rel="stylesheet">
+    <link href="bit.css?v=20270102u" rel="stylesheet">
+    <link href="styles/styles.css?v=20270102w" rel="stylesheet">
+    <link href="styles/wear.css?v=20270102w" rel="stylesheet">
     <script>/* the style is set before anything is drawn, so the page never flashes in another look (see styles/README.md) */
-      (() => { let s = 'main'; try { s = JSON.parse(localStorage.getItem('look') || '{}').style || 'main'; } catch (e) {} const d = document.documentElement; d.dataset.style = s; d.dataset.look = s === 'core' ? 'core' : 'main';
-        let c = ''; try { c = localStorage.getItem('backgroundColor') || ''; } catch (e) {} if (/^#[0-9a-f]{6}$/i.test(c)) d.style.setProperty('--flat', c); })();
+      (() => { let L = {}; try { L = JSON.parse(localStorage.getItem('look') || '{}') || {}; } catch (e) {} const s = L.style || 'main', d = document.documentElement, w = L.wear; d.dataset.style = s === 'core' ? s : 'main'; d.dataset.look = s === 'core' ? 'core' : 'main';
+        let c = ''; try { c = localStorage.getItem('backgroundColor') || ''; } catch (e) {} if (/^#[0-9a-f]{6}$/i.test(c)) d.style.setProperty('--flat', c);
+        if (s !== 'main' && s !== 'core') { d.dataset.wear = s; if (w && w.id === s) { if (w.bg) d.style.setProperty('--w-bg', w.bg); if (w.ink) d.style.setProperty('--w-ink', w.ink); if (w.time) d.dataset.time = w.time; if (w.pair) d.dataset.pair = w.pair; if (w.one) d.dataset.one = 'yes'; } } })();
     </script>
-    <script src="script.js?v=20270102h" defer></script>
-    <script src="styles/style.js?v=20270102h" defer></script>
-    <script src="site.js?v=20270102h" defer></script>
-    <script src="styles/main.js?v=20270102h" defer></script>
-    <script src="bit.js?v=20270102h" defer></script>
+    <script src="script.js?v=20270102u" defer></script>
+    <script src="styles/style.js?v=20270102w" defer></script>
+    <script src="site.js?v=20270102u" defer></script>
+    <script src="styles/main.js?v=20270102u" defer></script>
+    <script src="bit.js?v=20270102u" defer></script>
     <style>
       /* Daily page: each game is its thumbnail with a slim strip underneath showing today's squares, score and streak. */
       .dg-hero p { font-size: 18px; }
@@ -44,7 +46,7 @@
       @media (max-width: 860px) { .daily-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       @media (max-width: 620px) { .daily-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
     </style>
-    <title>OliD.is – Daily games</title>
+    <title>Daily games · olid.is</title>
   </head>
   <body>
     <canvas id="three-canvas" class="three-canvas" aria-hidden="true"></canvas>
@@ -61,6 +63,7 @@
           <a class="btn" href="/">Games</a>
           <a class="btn" href="/jokes.html">Jokes</a>
           <a class="btn" href="/daily.html" aria-current="page">Daily</a>
+          <a class="btn nav-studio" href="/music/">Studio</a>
         </nav>
       </header>
 

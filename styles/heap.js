@@ -2,7 +2,7 @@
 // A game gets its own thing if THINGS has its id (see styles/games.json), or else a parcel with its name on.
 Styles.add('heap', (root, data) => {
   const GAMES = data.places, $ = s => root.querySelector(s);
-  root.innerHTML = `<canvas aria-hidden="true"></canvas>${Styles.nav}<div id="wall"><div aria-live="polite"><h2></h2><p></p></div><a id="heapGo" href="#">Play</a> <button type="button" id="shake">Shake</button></div>`;
+  root.innerHTML = `<canvas aria-hidden="true"></canvas><div id="wall"><div aria-live="polite"><h2></h2><p></p></div><a id="heapGo" href="#">Play</a> <button type="button" id="shake">Shake</button></div>`;
   const cv = root.querySelector('canvas'), g = cv.getContext('2d'), M = Matter, calm = Styles.calm;
   const FONT = "'Dela Gothic One'"; let w = 0, h = 0, D = 1, u = 1, on = false, eng, things = [], picked = null, hold = null, mouse = [0, 0], o = {}, raf = 0, last = 0, built = '';
   const box = (x, y, a, b, c, r = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, a, b, r); g.fill(); }, disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }, poly = (p, c) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };

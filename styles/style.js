@@ -3,7 +3,7 @@
 // own: each has a file here, which is only downloaded when somebody picks that style.
 (() => {
   'use strict';
-  const V = '20270102h', root = document.documentElement, $ = (s, r) => (r || document).querySelector(s);
+  const V = '20270102w', root = document.documentElement, $ = (s, r) => (r || document).querySelector(s);
   const home = !!$('#gameGrid') || /^\/(index\.html)?$/.test(location.pathname);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,10 +20,12 @@
     school: { name: 'School, 2021', blurb: 'The very first one, in Icelandic.', files: ['old.js'], old: true }
   };
   const own = id => !!LIST[id].files;           // a place of its own, not the ordinary page
+  const HEAD = ['heap', 'loud', 'street', 'fall']; // these have the site's ordinary header over them, in their own letters (wear.css)
+  const worn = id => own(id) && !home;          // Jokes, Daily and the Studio keep their layout and put the style on (wear.css)
 
   // ---------- what is remembered: { style, set: { style: settings } }
   let mem = {}; try { mem = JSON.parse(localStorage.getItem('look') || '{}') || {}; } catch (e) { }
-  mem.set = mem.set || {}; const save = () => { try { localStorage.setItem('look', JSON.stringify(mem)); } catch (e) { } };
+  mem.set = mem.set || {}; const save = () => { mem.wear = own(mem.style || 'main') ? wearing(mem.style) : undefined; try { localStorage.setItem('look', JSON.stringify(mem)); } catch (e) { } };
   const val = x => Array.isArray(x) ? x[0] : x, controls = id => LIST[id].controls || [];
   const get = id => Object.assign(Object.fromEntries(controls(id).map(c => [c.k, c.def])), mem.set[id]);
   const roll = id => Object.fromEntries(controls(id).map(c => [c.k, c.stay ? get(id)[c.k] : c.type === 'toggle' ? Math.random() < (c.p == null ? .5 : c.p) : c.type === 'range' ? c.min + Math.round(Math.random() * (c.max - c.min)) : c.type === 'hidden' ? 1 + Math.floor(Math.random() * 99999) : val(c.opts[Math.floor(Math.random() * c.opts.length)])]));
@@ -47,14 +49,42 @@
   const picture = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   // the attributes that make something open a game: inside the page's own player, or as a page of its own
   const link = g => g.link || g.page ? `href="${esc(g.path)}"` : `class="play-link" href="${esc(g.path)}" data-path="${esc(g.raw)}"`;
-  function open(g) { if (!g.path) return openAll(); if (g.link || g.page) { location.href = g.path; return; } const a = document.createElement('a'); a.href = g.path; a.dataset.path = g.raw; window.playFromAnchor(a); }
+  function open(g) { if (!g.path) return openOther(); if (g.link || g.page) { location.href = g.path; return; } const a = document.createElement('a'); a.href = g.path; a.dataset.path = g.raw; window.playFromAnchor(a); }
 
   // ---------- switching
   let now = root.dataset.style && LIST[root.dataset.style] ? root.dataset.style : 'main', past = [], turn = 0;
   const script = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `/styles/${f}?v=${V}`; s.onload = ok; s.onerror = no; document.head.append(s); });
   const ready = id => LIST[id].ready || (LIST[id].ready = (async () => { if (!own(id) || LIST[id].made) return; for (const f of LIST[id].files) await script(f); const d = await data(); const el = document.createElement('div'); el.id = 'style-' + id; el.className = 'style-root'; el.hidden = true; document.body.append(el); Object.assign(LIST[id], LIST[id].make(el, d), { el, made: true }); })().catch(e => { LIST[id].ready = null; throw e; }));
   const playing = () => document.body.classList.contains('is-playing');
-  function paint(id) { root.dataset.style = id; root.dataset.look = id === 'core' ? 'core' : 'main'; }
+  function paint(id) { root.dataset.style = worn(id) ? 'main' : id; root.dataset.look = id === 'core' ? 'core' : 'main'; wear(id); }
+
+  // ---------- the other pages in a style: its colours, letters and what it is known by. wear.css does the looks.
+  // The colours come from what was chosen for that style on the front page. They are kept in `look` too, so the page has them from the start.
+  const AMBER = { amber: ['#1a0f00', '#ffb000'], green: ['#001a06', '#33ff66'], ice: ['#001420', '#9fe8ff'], flip: ['#0000ff', '#ffffff'] };
+  function wearing(id) {
+    const s = mem.set[id] || {}, w = { id, pattern: 'plain', bg: '#ffa500' };
+    if (id === 'heap') { w.bg = s.wall || '#1f3fe0'; w.pattern = s.pattern || 'plain'; }
+    if (id === 'fall') w.bg = s.wall || '#ffa500';
+    if (id === 'loud') { w.pattern = s.back || 'plain'; w.pair = s.pair || 'own'; w.bg = ''; }
+    if (id === 'page100') { const a = AMBER[s.colours]; w.bg = a ? a[0] : s.paper && s.paper.length > 4 ? s.paper : '#000000'; if (a) w.one = a[1]; }
+    if (id === 'street') { // the sun over Reykjavík, as in street.js
+      const d = new Date(), live = s.now !== false, min = live ? d.getUTCHours() * 60 + d.getUTCMinutes() : s.time == null ? 1260 : s.time, month = live ? d.getUTCMonth() : s.month || 0, day = month * 30.4 + (live ? d.getUTCDate() : 15), R = Math.PI / 180;
+      const dec = -23.44 * Math.cos((day + 10) / 365 * 2 * Math.PI) * R, l = 64.1 * R, ha = ((min - 21.9 * 4) / 4 - 180) * R, sun = Math.asin(Math.sin(l) * Math.sin(dec) + Math.cos(l) * Math.cos(dec) * Math.cos(ha)) / R;
+      w.time = sun < -5 ? 'night' : sun < 1.5 ? 'dusk' : 'day'; w.snow = s.weather === 'snow' || (!s.weather || s.weather === 'season') && (month > 9 || month < 3); w.bg = { night: '#0d1230', dusk: '#3a3470', day: '#8cc4ee' }[w.time];
+    }
+    if (id === 'arcade' || id === 'dolphins') w.bg = '#ff9d3f'; if (id === 'school') w.bg = '#e1bf4c';
+    w.ink = w.one || (w.bg ? ink(w.bg) : ''); return w;
+  }
+  let foot = null;
+  function wear(id) {
+    const on = home ? HEAD.includes(id) : own(id), was = root.dataset.wear, w = on ? wearing(id) : null, set = (k, v) => v ? root.dataset[k] = v : delete root.dataset[k];
+    set('wear', on && id); set('time', w && w.time); set('snow', w && w.snow && 'yes'); set('pair', w && w.pair); set('one', w && w.one && 'yes');
+    for (const [k, v] of [['--w-bg', w && w.bg], ['--w-ink', w && w.ink]]) v ? root.style.setProperty(k, v) : root.style.removeProperty(k);
+    if (on) { root.dataset.pattern = w.pattern; if (w.ink) root.dataset.ink = w.ink === '#1d1a2b' ? 'dark' : 'light'; }
+    if (was && !on) dispatchEvent(new Event('site-background')); // main.js puts its own ink back
+    // the heap and the street go on at the bottom of the page
+    if (!foot && on && !home) { foot = document.createElement('div'); foot.className = 'wear-foot'; foot.setAttribute('aria-hidden', 'true'); document.body.append(foot); }
+  }
   function show() { for (const k in LIST) { const s = LIST[k]; if (!s.made) continue; const here = k === now, on = here && !playing(); s.el.hidden = !here; s.el.inert = here && !on; if (!!s.runs !== on) { s.runs = on; on ? s.on() : s.off(); } } stage(); if (LIST.main.on) LIST.main.on(now === 'main' && !playing()); }
   // while a game is open the style stands still behind it, and the bar over the game takes the style's colours
   async function stage() {
@@ -64,20 +94,19 @@
   const ink = h => { const m = /^#([0-9a-f]{6})$/i.exec(h); if (!m) return '#1d1a2b'; const [r, g, b] = [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16) / 255).map(v => v <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b > .17 ? '#1d1a2b' : '#ffffff'; };
   async function use(id, settings) {
     if (!LIST[id]) id = 'main'; if (settings) mem.set[id] = settings; mem.style = id; save();
-    if (own(id) && !home) { location.href = '/'; return; }
-    const t = ++turn; if (own(id)) { root.classList.add('style-loading'); try { await ready(id); } catch (e) { console.warn('Could not load the style', id, e); id = mem.style = 'main'; save(); } root.classList.remove('style-loading'); if (t !== turn) return; }
+    const t = ++turn; if (own(id) && home) { root.classList.add('style-loading'); try { await ready(id); } catch (e) { console.warn('Could not load the style', id, e); id = mem.style = 'main'; save(); } root.classList.remove('style-loading'); if (t !== turn) return; }
     const was = now; now = id; if (LIST[id].set) LIST[id].set(get(id)); paint(id);
-    if (own(id) !== own(was)) scrollTo({ top: 0, behavior: 'instant' });
+    if (home && own(id) !== own(was)) scrollTo({ top: 0, behavior: 'instant' });
     if (window.siteFloaties) window.siteFloaties(!own(id)); show(); draw();
   }
-  function change(k, v, also) { mem.set[now] = Object.assign(get(now), also || {}, { [k]: v }); save(); if (LIST[now].set) LIST[now].set(get(now)); if (window.siteSync) window.siteSync(); }
+  function change(k, v, also) { mem.set[now] = Object.assign(get(now), also || {}, { [k]: v }); save(); if (LIST[now].set) LIST[now].set(get(now)); if (own(now)) wear(now); if (window.siteSync) window.siteSync(); }
   const note = () => { past.push([now, JSON.stringify(get(now)), window.siteLook ? window.siteLook.get() : null]); if (past.length > 40) past.shift(); };
   // several settings at once, for the themes in site.js
   function put(s) { mem.set[now] = Object.assign(get(now), s); save(); if (LIST[now].set) LIST[now].set(get(now)); draw(); }
   // main and core keep their colour, font and floaties where the site always has (site.js), so those are rolled there
   async function random(id) {
-    if (!id) { const ids = Object.keys(LIST).filter(k => k !== now && !LIST[k].old && (home || !own(k))); id = ids[Math.floor(Math.random() * ids.length)]; }
-    note(); if (own(id) && home) { try { await ready(id); } catch (e) { } } if (!own(id) && window.siteLook) window.siteLook.random(id); return use(id, roll(id));
+    if (!id) { const ids = Object.keys(LIST).filter(k => k !== now && !LIST[k].old); id = ids[Math.floor(Math.random() * ids.length)]; }
+    note(); if (own(id) && home) { try { await ready(id); } catch (e) { } } if (!own(id) && window.siteLook) window.siteLook.random(id); return worn(id) ? use(id) : use(id, roll(id)); // away from the front page a style keeps what was chosen for it
   }
   function undo() { const p = past.pop(); if (!p) return; if (p[2] && !own(p[0])) window.siteLook.put(p[2]); use(p[0], JSON.parse(p[1])); }
 
@@ -101,7 +130,7 @@
     draw();
   }
   function draw() {
-    if (!panel || !panel.isConnected) return; const s = get(now), C = controls(now);
+    if (!panel || !panel.isConnected) return; const s = get(now), C = worn(now) ? [] : controls(now);
     $('[data-undo]', panel).disabled = !past.length; $('[data-one]', panel).hidden = own(now) && !C.length;
     panel.querySelectorAll('[data-style-id]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.styleId === now)));
     panel.querySelectorAll('[data-for]').forEach(b => { b.hidden = !b.dataset.for.split(' ').includes(now); });
@@ -111,26 +140,23 @@
       if (c.type === 'range') return `<div class="ctl"><span class="ctl-l"><label for="c-${c.k}">${c.label}</label><output>${esc(c.fmt(v))}</output></span><input type="range" id="c-${c.k}" data-i="${i}" min="${c.min}" max="${c.max}" value="${v}"></div>`;
       if (c.opts[0][2] && c.type === 'pick') return `<div class="ctl" role="group" aria-label="${c.label}"><span class="ctl-l">${c.label}</span><div class="vis${c.look ? ' ' + c.look : ''}">${c.opts.map((x, j) => `<button type="button" data-i="${i}" data-j="${j}" aria-pressed="${x[0] === v}" title="${esc(x[1])}" aria-label="${esc(x[1])}">${x[2]}<small>${esc(x[1])}</small></button>`).join('')}</div></div>`;
       return `<div class="ctl" role="group" aria-label="${c.label}"><span class="ctl-l">${c.label}</span><div class="ctl-o">${c.opts.map((x, j) => { const sw = c.type === 'colour' && !Array.isArray(x); return `<button type="button" data-i="${i}" data-j="${j}" aria-pressed="${val(x) === v}" ${sw ? `class="swatch" style="background:${x}" aria-label="${x}"` : ''}>${sw ? '' : esc(x[1])}</button>`; }).join('')}</div></div>`;
-    }).join('');
+    }).join('') + (worn(now) && !LIST[now].old ? `<p class="wear-more">${LIST[now].name} has more to change on the <a href="/">front page</a>.</p>` : '');
   }
 
-  // ---------- every game on one page, as pictures
-  // the daily games are read from the daily page, so the list is always the same as there
-  let dailyP = null;
-  const dailies = () => dailyP || (dailyP = fetch('/daily.html').then(r => r.text()).then(t => [...new DOMParser().parseFromString(t, 'text/html').querySelectorAll('.dg-card')].map(c => ({ name: (c.getAttribute('aria-label') || '').split('.')[0], path: c.getAttribute('href'), thumb: c.querySelector('img').getAttribute('src'), link: true }))).catch(() => { dailyP = null; return []; }));
-  async function openAll() {
-    const [d, daily] = await Promise.all([data(), dailies()]); let s = $('#allGames'); if (!s) { s = document.createElement('section'); s.id = 'allGames'; s.setAttribute('aria-label', 'All games'); document.body.append(s); s.addEventListener('click', e => { if (e.target.closest('a,[data-x]')) s.hidden = true; }); }
-    const ul = (a, big) => `<ul${big ? ' class="big"' : ''}>${a.map(g => `<li><a ${link(g)}>${g.thumb && g.thumb !== '/' ? `<img src="${esc(g.thumb)}" alt="" loading="lazy">` : '<i></i>'}${esc(g.name)}</a></li>`).join('')}</ul>`;
-    s.innerHTML = `<header><h2>All games</h2><button type="button" data-x>Close</button></header>${ul(d.games, true)}<h3>Daily games</h3>${ul(daily.length ? daily : d.daily)}<h3>Other stuff</h3>${ul(d.other)}<p><a href="/jokes.html">Jokes</a></p>`; s.hidden = false; s.scrollTop = 0; $('[data-x]', s).focus({ preventScroll: true });
+  // ---------- the smaller things, behind the last house, parcel or word
+  async function openOther() {
+    const d = await data(); let s = $('#otherStuff'); if (!s) { s = document.createElement('section'); s.id = 'otherStuff'; s.setAttribute('aria-label', 'Other stuff'); document.body.append(s); s.addEventListener('click', e => { if (e.target.closest('a,[data-x]')) s.hidden = true; }); }
+    s.innerHTML = `<header><h2>Other stuff</h2><button type="button" data-x>Back</button></header><ul>${d.other.map(g => `<li><a ${link(g)}>${g.thumb && g.thumb !== '/' ? `<img src="${esc(g.thumb)}" alt="" loading="lazy">` : '<i></i>'}${esc(g.name)}</a></li>`).join('')}</ul>`; s.hidden = false; s.scrollTop = 0; $('[data-x]', s).focus({ preventScroll: true });
   }
-  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-random],[data-allgames]'); if (!t) return; if (t.hasAttribute('data-random')) random(); else openAll(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') { const s = $('#allGames'); if (s) s.hidden = true; } });
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-random],[data-other]'); if (!t) return; if (t.hasAttribute('data-random')) random(); else openOther(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { const s = $('#otherStuff'); if (s) s.hidden = true; } });
   // when a game opens in the player the style steps aside, and comes back when it closes
   new MutationObserver(show).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   // keys belong to the style only when nothing else is open
-  const free = e => !playing() && !(panel && !panel.hidden) && !($('#allGames') && !$('#allGames').hidden) && !(e && e.target.closest && e.target.closest('input,textarea,select,.bit'));
+  const free = e => !playing() && !(panel && !panel.hidden) && !($('#otherStuff') && !$('#otherStuff').hidden) && !(e && e.target.closest && e.target.closest('input,textarea,select,.bit'));
 
-  window.Styles = { add: (id, make) => { LIST[id].make = make; }, main: m => { Object.assign(LIST.main, m); LIST.main.set(get('main')); if (window.siteSync) window.siteSync(); if (now === 'main') show(); draw(); }, mount, use, random, undo, put, icon, chip, note: () => { note(); draw(); }, get settings() { return get(now); }, data, picture, link, open, openAll, esc, calm, free, ink, get now() { return now; }, nav: '<div class="style-nav"><b>OliD.is</b><button type="button" data-allgames>All<span class="xs"> games</span></button></div>' };
-  const start = () => { if (own(now) && home) use(now); else if (own(now)) paint('main'), now = 'main'; else paint(now); };
+  window.Styles = { add: (id, make) => { LIST[id].make = make; }, main: m => { Object.assign(LIST.main, m); LIST.main.set(get('main')); if (!home) paint(now); if (window.siteSync) window.siteSync(); if (now === 'main') show(); draw(); }, mount, use, random, undo, put, icon, chip, note: () => { note(); draw(); }, get settings() { return get(now); }, data, picture, link, open, openOther, esc, calm, free, ink, get now() { return now; } };
+  if (!home && LIST[mem.style]) now = mem.style; // the page itself says main (see the script in its head)
+  const start = () => { if (own(now) && home) use(now); else paint(now); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

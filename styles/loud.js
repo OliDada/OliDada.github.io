@@ -23,9 +23,9 @@ Styles.add('loud', (root, data) => {
   };
   const ruler = document.createElement('canvas').getContext('2d'), ROOM = { tallow: [.74, .02], elsewhere: [.8, .1], higher: [.74, .14], other: [.8, .1], ever: [.84, .08], farm: [.8, .18], daily: [.9, .05], deep: [.9, .07], neon: [.86, .07] };
   const SPARE = [['#ff5436', '#fff3b0'], ['#38b6ff', '#1e1645'], ['#1e1645', '#ffe14d'], ['#ffc8dd', '#a01545']]; GAMES.forEach((x, i) => { if (!COL[x.id]) COL[x.id] = SPARE[i % 4]; if (!MOVE[x.id]) MOVE[x.id] = MOVE.ever; });
-  root.innerHTML = Styles.nav; let o = {}, on = false, secs = [], raf = 0;
+  let o = {}, on = false, secs = [], raf = 0;
   const lines = n => innerWidth / innerHeight < 1.05 && n.includes(' ') ? n.split(' ') : n.length > 12 ? n.split(' ').reduce((a, x, i, l) => (i < l.length - 1 ? a[0] = (a[0] + ' ' + x).trim() : a.push(x), a), ['']) : [n];
-  GAMES.forEach(x => { const s = document.createElement('section'), go = x.id === 'studio' ? 'Open' : 'Play', l = Styles.link(x); s.innerHTML = x.path ? `<a ${l.replace('class="', 'class="word ')} ${l.startsWith('class') ? '' : 'class="word"'} aria-label="${esc(x.name)}"></a><div class="foot"><p>${esc(x.text)}</p><a ${l}>${go}</a></div>` : `<button type="button" class="word" data-allgames aria-label="${esc(x.name)}"></button><div class="foot"><p>${esc(x.text)}</p><button type="button" data-allgames>Look inside</button></div>`; root.append(s); secs.push({ x, s, word: s.querySelector('.word') }); });
+  GAMES.forEach(x => { const s = document.createElement('section'), go = x.id === 'studio' ? 'Open' : 'Play', l = Styles.link(x); s.innerHTML = x.path ? `<a ${l.replace('class="', 'class="word ')} ${l.startsWith('class') ? '' : 'class="word"'} aria-label="${esc(x.name)}"></a><div class="foot"><p>${esc(x.text)}</p><a ${l}>${go}</a></div>` : `<button type="button" class="word" data-other aria-label="${esc(x.name)}"></button><div class="foot"><p>${esc(x.text)}</p><button type="button" data-other>Look inside</button></div>`; root.append(s); secs.push({ x, s, word: s.querySelector('.word') }); });
   function fit() {
     if (!on) return; const fw = o.fat; secs.forEach(q => {
       const L = lines(o.caps === 'big' ? q.x.name.toUpperCase() : o.caps === 'small' ? q.x.name.toLowerCase() : q.x.name), W = q.word.clientWidth, H = q.word.clientHeight, still = q.x.id === 'still'; q.word.innerHTML = ''; q.L = [];
@@ -38,7 +38,9 @@ Styles.add('loud', (root, data) => {
       if (q.x.id === 'crucible') q.L.forEach(l => l.e.classList.add('pour'));
     });
   }
-  function colours() { let s = o.seed || 1; const r = () => (s = s * 16807 % 2147483647) / 2147483647, P = Object.values(COL), one = P[r() * P.length | 0]; secs.forEach(({ x, s: e }, i) => { let [b, f] = COL[x.id]; if (o.pair === 'bw') [b, f] = i % 2 ? ['#ffffff', '#000000'] : ['#000000', '#ffffff']; if (o.pair === 'flip') [b, f] = [f, b]; if (o.pair === 'swap') [b, f] = P[r() * P.length | 0]; if (o.pair === 'one') [b, f] = one; e.style.setProperty('--b', b); e.style.setProperty('--f', f); }); }
+  // the header is the colour of the letters under it
+  const head = () => { const q = secs.find(x => { const r = x.s.getBoundingClientRect(); return r.top <= 42 && r.bottom > 42; }); if (q) document.documentElement.style.setProperty('--head', q.s.style.getPropertyValue('--f')); }; root.addEventListener('scroll', head, { passive: true });
+  function colours() { let s = o.seed || 1; const r = () => (s = s * 16807 % 2147483647) / 2147483647, P = Object.values(COL), one = P[r() * P.length | 0]; secs.forEach(({ x, s: e }, i) => { let [b, f] = COL[x.id]; if (o.pair === 'bw') [b, f] = i % 2 ? ['#ffffff', '#000000'] : ['#000000', '#ffffff']; if (o.pair === 'flip') [b, f] = [f, b]; if (o.pair === 'swap') [b, f] = P[r() * P.length | 0]; if (o.pair === 'one') [b, f] = one; e.style.setProperty('--b', b); e.style.setProperty('--f', f); }); head(); }
   function frame(ms) {
     if (!on) return; raf = requestAnimationFrame(frame); const t = ms / 1000 * (o.move > 1 ? 1.9 : 1) * (o.pace || 1), a = o.move, top = root.scrollTop, H = root.clientHeight;
     secs.forEach((q, k) => { if (abs(k * H - top) > H || !q.L) return; const id = q.x.id; let base = 0; const n = q.L.reduce((c, l) => c + l.it.length, 0);

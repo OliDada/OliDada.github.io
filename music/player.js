@@ -611,12 +611,13 @@ export function createPlayer({ context, destination, volume = 1 } = {}) {
         // Studio helpers: swap in an edited copy of the song, change what loops, or jump.
         replaceSong(song) { if (state) state.song = normalizeSong(song); },
         setPattern(name) { if (state) state.pattern = name; },
-        seek(index, step = 0) {
+        // keep: carry on at the next step without touching the beat (the Studio, when it cuts the song up differently)
+        seek(index, step = 0, keep = false) {
             if (!state) return;
             state.pattern = null;
             state.index = Math.max(0, Math.min(index, state.song.arrangement.length - 1));
             state.step = step;
-            state.nextTime = ctx.currentTime + 0.05;
+            if (!keep) state.nextTime = ctx.currentTime + 0.05;
         },
         setMix({ muted = mix.muted, soloed = mix.soloed } = {}) {
             mix = { muted: new Set(muted), soloed: new Set(soloed) };

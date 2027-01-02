@@ -114,7 +114,7 @@
     async function showFloaties() {
         syncPanel();
         document.documentElement.toggleAttribute('data-floating', floaties.shape !== 'none');
-        if (!['main', 'core'].includes(document.documentElement.dataset.style)) return; // the other styles have their own backgrounds
+        if (!['main', 'core'].includes(document.documentElement.dataset.style) || document.documentElement.dataset.wear) return; // the other styles have their own backgrounds
         try {
             if (floaties.shape === 'none') {
                 if (typeof enableDecorative3D === 'function') await enableDecorative3D(false);
@@ -437,10 +437,10 @@
     let jokes = null, jokeIdx = -1;
     async function loadJokes() {
         if (jokes) return jokes;
-        try { jokes = await (await fetch('data/jokes.json')).json(); } catch (e) { jokes = []; }
+        try { jokes = await (await fetch('/data/jokes.json')).json(); } catch (e) { jokes = []; }
         return jokes;
     }
-    async function nextJoke() {
+    async function nextJoke(e) {
         const el = $('#jokeText');
         if (!el) return;
         const list = await loadJokes();
@@ -448,7 +448,14 @@
         let i;
         do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === jokeIdx);
         jokeIdx = i;
-        el.textContent = list[i];
+        // on the front page it is written on a note: the old one comes off the pile and falls
+        const paper = el.closest('.paper'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (e && paper && !calm && getComputedStyle(paper).position === 'relative') {
+            const c = paper.cloneNode(true); c.classList.add('off'); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.style.height = paper.offsetHeight + 'px'; paper.after(c);
+            c.animate([{ transform: 'rotate(-2deg)' }, { transform: 'translate(20px, -26px) rotate(5deg)', offset: .28, easing: 'ease-in' }, { transform: 'translate(90px, 620px) rotate(28deg)', opacity: 1, offset: .9 }, { transform: 'translate(95px, 680px) rotate(30deg)', opacity: 0 }], { duration: 720, easing: 'ease-out' }).onfinish = () => c.remove();
+        }
+        const at = list[i].lastIndexOf('\n'), a = list[i].slice(at + 1).trim();
+        el.innerHTML = at < 0 ? esc(list[i]) : `${esc(list[i].slice(0, at))}\n<b>${a.startsWith('- ') ? '<i>- </i>' : ''}${esc(a.replace(/^- /, ''))}</b>`;
     }
     async function allJokes() {
         const box = $('#allJokes');
@@ -482,7 +489,7 @@
             if (p && !p.hidden && !inside) togglePanel(false);
             if (!inside) poke();
         });
-        if (document.documentElement.dataset.style === 'main' && floaties.shape !== 'none' && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(showFloaties, 300);
+        if (document.documentElement.dataset.style === 'main' && !document.documentElement.dataset.wear && floaties.shape !== 'none' && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(showFloaties, 300);
         renderHome();
         const jb = $('#jokeBtn');
         if (jb) jb.addEventListener('click', nextJoke);
