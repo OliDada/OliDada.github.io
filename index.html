@@ -14,10 +14,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Baloo+2:wght@600;700;800&family=Bungee&family=Comic+Neue:wght@700&family=Nunito:wght@500;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
     <link href="site.css?v=20261114" rel="stylesheet">
-    <link href="bit.css" rel="stylesheet">
-    <script src="script.js?v=20261114" defer></script>
-    <script src="site.js?v=20261114" defer></script>
-    <script src="bit.js?v=20270101" defer></script>
+    <link href="bit.css?v=20270102h" rel="stylesheet">
+    <link href="styles/styles.css?v=20270102h" rel="stylesheet">
+    <script>/* the style is set before anything is drawn, so the page never flashes in another look (see styles/README.md) */
+      (() => { let s = 'main'; try { s = JSON.parse(localStorage.getItem('look') || '{}').style || 'main'; } catch (e) {} const d = document.documentElement; d.dataset.style = s; d.dataset.look = s === 'core' ? 'core' : 'main';
+        let c = ''; try { c = localStorage.getItem('backgroundColor') || ''; } catch (e) {} if (/^#[0-9a-f]{6}$/i.test(c)) d.style.setProperty('--flat', c); })();
+    </script>
+    <script src="script.js?v=20270102h" defer></script>
+    <script src="styles/style.js?v=20270102h" defer></script>
+    <script src="site.js?v=20270102h" defer></script>
+    <script src="styles/main.js?v=20270102h" defer></script>
+    <script src="bit.js?v=20270102h" defer></script>
     <title>OliD.is</title>
   </head>
   <body>
@@ -35,10 +42,6 @@
           <a class="btn" href="/" aria-current="page">Games</a>
           <a class="btn" href="/jokes.html">Jokes</a>
           <a class="btn" href="/daily.html">Daily</a>
-          <button type="button" id="customiseBtn" class="btn btn-yellow" aria-expanded="false" aria-controls="customise">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>
-            <span class="btn-label">Customise</span>
-          </button>
         </nav>
       </header>
       <main style="display:flex;flex-direction:column;gap:44px">
@@ -80,6 +83,9 @@
           <div id="gameGrid" class="grid"></div>
         </section>
 
+        <!-- only in the main style: the daily games as pictures (styles/main.js reads them from daily.html) -->
+        <section id="dailyPart"><h2><a href="/daily.html">Daily games</a></h2><p>Short puzzles that change every day. Everyone gets the same set.</p><div id="dailyRow" class="minis"></div></section>
+
         <div class="duo">
           <a class="daily-banner stk" href="/daily.html">
             <span class="daily-banner-body">
@@ -97,13 +103,15 @@
 
           <!-- The Studio is not a game: it sits beside the daily games, dressed like the Studio itself, and opens as its own page -->
           <a class="studio-strip" href="/music/">
-            <img class="studio-strip-art" src="data/thumbnails/studio-band.png" alt="">
+            <img class="studio-strip-art" src="data/thumbnails/studio-songs.png" alt="">
             <span class="studio-strip-body">
               <span class="studio-strip-title disp">Studio</span>
-              <span class="studio-strip-text">Change the music in the games, or make your own song with a little band.</span>
+              <span class="studio-strip-text">Every song from the games. Make one spooky, take out the drums, speed it up, and play the game with your version.</span>
               <span class="studio-strip-btn"><span aria-hidden="true">♪</span> Open the Studio</span>
             </span>
           </a>
+          <!-- only in the main style: the games' songs, filled in by styles/main.js from music/songs/index.json -->
+          <ul id="studioSongs" aria-label="Music in the games"></ul>
         </div>
 
         <section class="bottom-row">
@@ -132,5 +140,7 @@
         <iframe id="projectFrame" src="about:blank" title="Project preview"></iframe>
       </div>
     </div>
+    <!-- the same two buttons, in the same corner, in every style -->
+    <div id="dock"><button type="button" data-random>Random</button><button type="button" id="customiseBtn" aria-expanded="false" aria-controls="customise">Customise</button></div>
   </body>
 </html>

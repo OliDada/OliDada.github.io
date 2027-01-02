@@ -377,7 +377,7 @@ body.landing-open { overflow: hidden; }
   font-size: clamp(44px, 9vw, 76px); font-weight: 800; letter-spacing: -.03em; line-height: 1;
   background: linear-gradient(120deg, #c9bfff, #9b87ff 40%, #ff9ec0 70%, #7fe3d8); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.l-hero p { color: var(--muted); font-size: 16px; font-weight: 600; max-width: 440px; margin: 12px auto 0; }
+.l-hero p { color: var(--muted); font-size: 16px; font-weight: 600; max-width: 540px; margin: 12px auto 0; }
 .landing h3 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 26px 0 10px; font-weight: 800; }
 .l-continue {
   display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 12px;
@@ -411,6 +411,15 @@ body.landing-open { overflow: hidden; }
 .s-dreamy .l-card-art { background: radial-gradient(circle at 30% 40%, #c9bfff 0 6%, transparent 7%), radial-gradient(circle at 70% 30%, #ffd1e4 0 4%, transparent 5%), radial-gradient(circle at 55% 70%, #b6f1ea 0 5%, transparent 6%), linear-gradient(160deg, #2e2a55, #1d2440); }
 .s-synth .l-card-art { background: linear-gradient(180deg, #2a1240 0 55%, #ff7aa8 55% 57%, #1a0f2c 57%), linear-gradient(90deg, transparent 49%, #ff7aa8 50%, transparent 51%); }
 .s-fairy .l-card-art { background: radial-gradient(ellipse at 50% 120%, #2f5b3c 0 45%, transparent 46%), linear-gradient(180deg, #33305f, #6b5aa8); }
+.l-songs { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 10px; align-items: start; }
+.l-game { display: flex; gap: 14px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 14px; padding: 12px; } .l-game.many { grid-column: 1 / -1; }
+.l-pic { flex: none; width: 112px; height: 76px; border-radius: 9px; background: #2a2440 var(--img) center / cover; } .l-game > div { flex: 1; min-width: 0; }
+.l-game h4 { margin: 0 0 2px; font-size: 13px; font-weight: 700; color: var(--muted); } .l-game ul { list-style: none; margin: 0; padding: 0; } .l-game.many ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 0 22px; }
+.l-game li { display: flex; align-items: center; gap: 10px; min-height: 48px; } .l-game li span { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.25; } .l-game li small { display: block; color: var(--accent-2); font-size: 12px; }
+.l-hear { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); position: relative; padding: 0; } .l-hear:hover, .l-hear[aria-pressed=true] { background: var(--accent); }
+.l-hear::after { content: ""; position: absolute; inset: 13px 12px 13px 15px; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); } .l-hear[aria-pressed=true]::after { inset: 14px; clip-path: none; border-radius: 2px; }
+.l-open { flex: none; border: 0; border-radius: 99px; background: rgba(155, 135, 255, .2); color: inherit; font-weight: 800; font-size: 14px; min-height: 40px; padding: 0 16px; } .l-open:hover { background: var(--accent); }
+.l-game summary { cursor: pointer; padding: 11px 0; font-weight: 700; font-size: 14px; color: var(--muted); } .l-game summary:hover { color: #fff; }
 .l-mine { display: flex; flex-wrap: wrap; gap: 6px; }
 .l-mine button { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 8px 12px; font-weight: 700; display: flex; gap: 8px; align-items: baseline; }
 .l-mine button:hover { border-color: var(--accent); }
@@ -486,6 +495,7 @@ body.landing-open { overflow: hidden; }
   .e-pop.sheet .pop-grid button, .e-pop.sheet .pop-list button { padding: 11px 6px; font-size: 13px; }
 
   .l-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .l-songs { grid-template-columns: minmax(0, 1fr); } .l-pic { width: 64px; height: 64px; } .l-game.many ul { grid-template-columns: minmax(0, 1fr); } .l-note { margin-top: 0; }
   .l-card-art { height: 72px; }
   .l-hero { margin: 8px 0 16px; }
   .landing h3 { margin: 20px 0 8px; }
@@ -1401,3 +1411,20 @@ body.scr-edit .e-band .member[data-member]:not(.sel) .m-mute { display: none; }
 .e-remix .e-part.all.sel { background: var(--accent); border-color: transparent; color: #15121f; box-shadow: none; }
 .e-remix .e-part.sel::after { content: "↻"; position: absolute; right: 26px; top: 4px; font-size: 12px; font-weight: 800; color: var(--c); }
 .e-remix .e-part.all.sel::after { content: none; }
+
+/* ---------- The band of monsters (band.js) ---------- */
+.creature .mouth { transform-origin: center top; }
+.creature.r-pad .mouth { transform-origin: center; }
+.creature .stick-l { transform-origin: 9.5px 36px; }
+.creature .stick-r { transform-origin: 54.5px 36px; }
+.creature .flair { transform-origin: center bottom; }
+.creature .shade, .creature .tint { filter: none; }
+.creature .tint { filter: brightness(1.2) saturate(1.15); }
+.member.sleep .creature .pupil { opacity: 0; }
+
+/* the band on the front page, and the styles shown by who would play them */
+.l-band { display: flex; justify-content: center; align-items: flex-end; gap: clamp(2px, 1.6vw, 18px); padding-top: 34px; } .l-band span { width: clamp(58px, 15vw, 132px); aspect-ratio: 1; } .l-band span:nth-child(3) { width: clamp(70px, 18vw, 164px); }
+.l-title { background: none; color: #fff; margin-top: 14px; }
+.landing .l-card.style .l-card-art { height: 138px; display: flex; align-items: flex-end; justify-content: center; gap: 4px; overflow: hidden; background: radial-gradient(circle, rgba(0, 0, 0, .2) 1.3px, transparent 1.6px) 0 0 / 7px 7px, var(--wall); }
+.landing .l-card.style .l-card-art::after { content: none; } .l-card.style .l-card-art > span { width: 82px; height: 82px; margin-bottom: 9px; flex: none; } .l-card .creature * { animation: none !important; }
+.s-chip { --wall: #2f6bff; } .s-lofi { --wall: #e2552f; } .s-dreamy { --wall: #3a2f9e; } .s-synth { --wall: #e0217f; } .s-fairy { --wall: #1f9d5b; }

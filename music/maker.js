@@ -1226,6 +1226,11 @@ let manifestCache = null;
 async function manifest() {
     if (!manifestCache) {
         try { manifestCache = await (await fetch("songs/index.json")).json(); } catch { manifestCache = { songs: [], slots: [] }; }
+        // what a slot is called in lists: the game, and the song too when the game has more than one
+        for (const s of manifestCache.slots) {
+            s.song = manifestCache.songs.find((x) => x.file === s.default)?.title ?? s.label;
+            s.name = manifestCache.slots.filter((x) => x.gameTitle === s.gameTitle).length > 1 ? `${s.gameTitle}: ${s.song}` : s.gameTitle;
+        }
     }
     return manifestCache;
 }
@@ -1345,7 +1350,7 @@ async function openUseInGameDialog() {
         $("#modalBody").innerHTML = `<h2>Use in a game</h2><p>Swap a game's music for "${esc(song().title)}". This only changes the game in your browser.</p>
             <div class="list">${m.slots.map((slot, i) => {
                 const mine = getGameSongOverride(slot.id);
-                return `<div class="list-item"><span class="grow">${esc(slot.gameTitle)} · ${esc(slot.label)}<div class="sub">Now playing: ${mine ? esc(mine.title) + " (yours)" : "original"}</div></span>
+                return `<div class="list-item"><span class="grow">${esc(slot.name)}<div class="sub">Now playing: ${mine ? esc(mine.title) + " (yours)" : "original"}</div></span>
                     <button class="btn small-btn primary" data-use="${i}">Use this song</button>${mine ? `<button class="btn small-btn ghost" data-reset="${i}">Reset</button>` : ""}</div>`;
             }).join("")}</div>`;
         document.querySelectorAll("#modalBody [data-use]").forEach((b) => (b.onclick = () => {

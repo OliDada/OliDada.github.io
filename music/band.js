@@ -1,256 +1,251 @@
-// The band: one character per kind of instrument, drawn as small SVGs. Each has its own shape,
-// its own eyes and its own way of being:
-//   lead → Bird, the diva: crest, lashes, a beak that opens when it sings
-//   keys → Cat, the clever one: big head, round glasses, slit pupils
-//   pad  → Ghost, the shy dreamer: big dark eyes, floats, blushes
-//   bass → Bear, the laid-back giant: tiny sleepy eyes, big snout
-//   drum → Bunny, the excitable one: mismatched wide eyes, buck teeth, one floppy ear
-// What they hold follows the sound (preset or drum kit), their expression follows the song's mood,
-// and the whole band dresses for the song's style.
+// The band: five odd monsters, drawn as small SVGs. Each is built around how it plays, and the number of eyes tells them apart:
+//   lead → one huge eye on a long neck. A diva, in platform boots
+//   keys → two eyes on stalks that look at different things, and too many arms, one of them always holding coffee
+//   pad  → a pile of hair with something shy inside it
+//   bass → a slab with tiny eyes, a big jaw, and a small bird asleep on its head
+//   drum → three eyes, mostly teeth, hair that stands on end
+// What they hold follows the sound (preset or drum kit), their expression follows the song's mood, and the whole band
+// dresses for the song's style. Two singers in one song do not look the same: look.seed picks hair, markings and so on.
 //
 // Class names the Studio animates: .bob .squash .mouth .pupil .eyes .lids .ears .flair .stick-l .stick-r
 
-const INK = "#1a1626";
-const MOUTH = "#2a1630";
-const PINK = "#ff9ec0";
+const INK = "#1a1322";
+const BONE = "#fff3d9";
+const MOUTH = "#3a0f24";
+const TONGUE = "#ff6f6a";
 
 const MOOD_OF = {
     major: "happy", pentatonic: "happy", mixolydian: "sunny", lydian: "dreamy", dorian: "cool", blues: "cool",
     minorPentatonic: "cool", minor: "sad", harmonic: "spooky", phrygian: "spooky",
 };
-// how the pupils sit for each mood: size, and where they look
-const GAZE = { happy: [1, 0.6, 0.6], sunny: [1.05, 0.5, 0.2], dreamy: [1.3, 0.3, -0.9], cool: [1, 0.9, 0.7], sad: [1.05, 0, 1.5], spooky: [0.55, 0, 0] };
+// what a mood does to an eye: how much the upper and the lower lid cover, how the upper one tilts (outer end down is
+// sad), the size of the pupil, and where it looks (parts of the eye's radius)
+const EYES = {
+    happy: [.1, 0, 0, 1, .12, .1], sunny: [0, .3, 0, 1.1, 0, -.1], dreamy: [.34, 0, 6, 1.2, .1, -.28],
+    cool: [.5, .04, 0, .95, .3, .12], sad: [.3, 0, 20, 1.05, -.05, .34], spooky: [0, 0, 0, .5, 0, 0],
+};
 const n = (v) => Math.round(v * 100) / 100;
+const O = `stroke="${INK}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"`; // the ink line round things
+const shape = (d, fill = "var(--c)", more = "") => `<path d="${d}" fill="${fill}" ${O} ${more}/>`;
+const line = (d, w = 1.3, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+// an arm, a leg or a neck: a thick line with ink round it
+const limb = (d, w, c = "var(--c)") => line(d, w + 2.6) + line(d, w, c);
+const dot = (x, y, r, fill, more = "") => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${fill}" ${more}/>`;
+const hand = (x, y, r = 3) => dot(x, y, r, "var(--c)", O);
 
-// ----- shared pieces of an expression. Eyes are [{x, y, r}] (left, right). -----
-const lid = (e) => `<path class="body" d="M${n(e.x - e.r - .7)} ${n(e.y - e.r * .12)}a${n(e.r + .7)} ${n(e.r + .7)} 0 0 1 ${n(2 * e.r + 1.4)} 0z"/><path d="M${n(e.x - e.r - .2)} ${n(e.y - e.r * .12)}h${n(2 * e.r + .4)}" stroke="${INK}" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>`;
+// An eye with real lids. o.shadow: colour of the upper lid. side: -1 left, 1 right, 0 alone in the middle
+function eye(x, y, r, mood, side, o = {}) {
+    const [up, low, tilt, size, dx, dy] = EYES[mood] ?? EYES.happy, pr = r * (o.pupil ?? .46) * size;
+    const px = x + r * (dx + (o.dx ?? 0)), py = y + r * (dy + (o.dy ?? 0));
+    const lid = (f, turn, fill) => {
+        if (f <= 0) return "";
+        const R = r + .2, h = R * (1 - 2 * f), w = Math.sqrt(R * R - h * h);
+        return `<g transform="translate(${x} ${y}) rotate(${n(turn)})"><path d="M${n(-w)} ${n(-h)}A${n(R)} ${n(R)} 0 ${h < 0 ? 1 : 0} 1 ${n(w)} ${n(-h)}Z" fill="${fill}" ${O}/></g>`;
+    };
+    return dot(x, y, r, o.white ?? BONE, O) + `<g class="pupil">${dot(px, py, pr, INK)}${dot(px + pr * .35, py - pr * .4, pr * .28, "#fff")}</g>`
+        + lid(up + (o.up ?? 0), side ? side * tilt : 0, o.shadow ?? "var(--c)") + lid(low, 180, "var(--c)");
+}
+const asleep = (eyes) => `<g class="lids">${eyes.map(([x, y, r]) => dot(x, y, r, "var(--c)", O) + line(`M${n(x - r * .8)} ${n(y + r * .15)}q${n(r * .8)} ${n(r * .7)} ${n(r * 1.6)} 0`, 1.5)).join("")}</g>`;
+const tear = (x, y) => `<path class="tear" d="M${x} ${y}q2.6 3.8 0 5.400q-2.6-1.6 0-5.400z" fill="#8fd3ff" stroke="${INK}" stroke-width=".9"/>`;
 
-function brows(mood, eyes) {
-    const d = eyes.map((e, i) => {
-        const s = i ? 1 : -1; // towards the outside of the face
-        if (mood === "sad") return `M${n(e.x + s * e.r * .95)} ${n(e.y - e.r - 1)}L${n(e.x - s * e.r * .7)} ${n(e.y - e.r - 4.4)}`;
-        if (mood === "spooky") return `M${n(e.x + s * e.r * .75)} ${n(e.y - e.r - 2.4)}L${n(e.x - s * e.r * .5)} ${n(e.y - e.r - 4.8)}`;
-        if (mood === "sunny") return `M${n(e.x - e.r * .8)} ${n(e.y - e.r - 2.4)}q${n(e.r * .8)}-2.8 ${n(e.r * 1.6)} 0`;
-        if (mood === "cool") return i ? `M${n(e.x - e.r * .8)} ${n(e.y - e.r - 3)}q${n(e.r * .8)}-2.4 ${n(e.r * 1.6)} .6` : `M${n(e.x - e.r * .8)} ${n(e.y - e.r - 1)}h${n(e.r * 1.6)}`;
-        return "";
-    }).join("");
-    return d ? `<path d="${d}" stroke="${INK}" stroke-width="1.9" fill="none" stroke-linecap="round" opacity=".8"/>` : "";
+// A mouth that opens when they play. w: half its width, teeth: pointed ones along the top
+function mouth(x, y, w, mood, teeth = 0) {
+    const open = { happy: .75, sunny: 1.15, dreamy: .45, cool: .3, sad: .4, spooky: .8 }[mood] ?? .7, h = w * open, q = 2 * w / (teeth || 1);
+    if (mood === "sad") return `<g class="mouth">${shape(`M${n(x - w * .8)} ${n(y + h + 1)}Q${x} ${n(y - h - 1.5)} ${n(x + w * .8)} ${n(y + h + 1)}Q${x} ${n(y + h * .4)} ${n(x - w * .8)} ${n(y + h + 1)}Z`, MOUTH)}</g>`;
+    if (mood === "spooky") return `<g class="mouth"><ellipse cx="${x}" cy="${n(y + h * .6)}" rx="${n(w * .62)}" ry="${n(h)}" fill="${MOUTH}" ${O}/></g>`;
+    const tilt = mood === "cool" ? -w * .35 : 0;
+    return `<g class="mouth">${shape(`M${n(x - w)} ${y}Q${x} ${n(y + 1)} ${n(x + w)} ${n(y + tilt)}Q${n(x + w * .7)} ${n(y + h * 1.9)} ${x} ${n(y + h * 1.9)}Q${n(x - w * .7)} ${n(y + h * 1.9)} ${n(x - w)} ${y}Z`, MOUTH)}`
+        + (h > 2.4 ? `<ellipse cx="${n(x + w * .1)}" cy="${n(y + h * 1.45)}" rx="${n(w * .42)}" ry="${n(h * .32)}" fill="${TONGUE}"/>` : "")
+        + (teeth ? `<path d="M${n(x - w * .9)} ${n(y + .3)}${Array.from({ length: teeth }, () => `l${n(q * .45)} ${n(Math.min(3, h * .8))}l${n(q * .45)} ${n(-Math.min(3, h * .8))}`).join("")}z" fill="${BONE}"/>` : "") + `</g>`;
 }
 
-function extras(mood, eyes) {
-    const [a, b] = eyes;
-    if (mood === "sad") return `<path class="tear" d="M${n(b.x + b.r * .4)} ${n(b.y + b.r + .6)}q2.2 3.2 0 4.800q-2.2-1.6 0-4.800z" fill="#8fd3ff"/>`;
-    if (mood === "spooky") return `<path class="tear" d="M${n(b.x + b.r + 3)} ${n(b.y - b.r - 3)}q2 3 0 4.400q-2-1.4 0-4.400z" fill="#bfe6ff"/>`;
-    if (mood === "dreamy") {
-        const star = (x, y, k) => `<path d="M${n(x)} ${n(y - 2.6 * k)}l${n(.8 * k)} ${n(1.8 * k)}l${n(1.8 * k)} ${n(.8 * k)}l${n(-1.8 * k)} ${n(.8 * k)}l${n(-.8 * k)} ${n(1.8 * k)}l${n(-.8 * k)} ${n(-1.8 * k)}l${n(-1.8 * k)} ${n(-.8 * k)}l${n(1.8 * k)} ${n(-.8 * k)}z" fill="#fff6c9"/>`;
-        return `<g class="sparkle">${star(a.x - a.r - 3.5, a.y - a.r - 1, 1)}${star(b.x + b.r + 4, b.y - b.r - 4, .7)}</g>`;
-    }
-    return "";
-}
-
-// A mouth: the line is the expression, the little dark shape (.mouth) is what opens when they sing.
-function mouth(cx, y, w, mood) {
-    const line = (d) => `<path d="${d}" stroke="${MOUTH}" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const hole = (x, yy, rx, ry) => `<ellipse class="mouth" cx="${n(x)}" cy="${n(yy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${MOUTH}"/>`;
-    if (mood === "sunny") return `<g class="mouth"><path d="M${n(cx - w - 1)} ${n(y - 1)}q${n(w + 1)} ${n(w * 1.9 + 1)} ${n(2 * w + 2)} 0z" fill="${MOUTH}"/><ellipse cx="${cx}" cy="${n(y + w * .62)}" rx="${n(w * .5)}" ry="${n(w * .3)}" fill="#ff7a9c"/></g>`;
-    if (mood === "dreamy") return line(`M${n(cx - w * .6)} ${y}q${n(w * .6)} 2 ${n(w * 1.2)} 0`) + hole(cx, y + 1.2, w * .42, 1);
-    if (mood === "cool") return line(`M${n(cx - w)} ${n(y + .6)}q${n(w * 1.2)} 2.6 ${n(2 * w)}-1.6`) + hole(cx + w * .35, y + 1.1, w * .4, .8);
-    if (mood === "sad") return line(`M${n(cx - w)} ${n(y + 2.6)}q${w}-3.8 ${n(2 * w)} 0`) + hole(cx, y + 1.3, w * .4, .7);
-    if (mood === "spooky") { const q = n(w / 2); return `<g class="mouth">${line(`M${n(cx - w)} ${n(y + 1)}q${n(q / 2)}-2.6 ${q} 0t${q} 0t${q} 0t${q} 0`)}</g>`; }
-    return line(`M${n(cx - w)} ${y}q${w} ${n(w * .95)} ${n(2 * w)} 0`) + hole(cx, y + w * .5, w * .5, 1.1);
-}
-
-const cheeks = (y, x1 = 15.5, x2 = 48.5, o = .5) => `<ellipse cx="${x1}" cy="${y}" rx="3.4" ry="2.4" fill="${PINK}" opacity="${o}"/><ellipse cx="${x2}" cy="${y}" rx="3.4" ry="2.4" fill="${PINK}" opacity="${o}"/>`;
-const sleepLids = (eyes) => `<g class="lids"><path d="${eyes.map((e) => `M${n(e.x - e.r)} ${n(e.y)}q${n(e.r)} ${n(e.r * .7)} ${n(2 * e.r)} 0`).join("")}" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`;
-
-// classic eyes: a white with a pupil that looks around
-function whiteEyes(eyes, pr, mood, slit = false) {
-    const [s, dx, dy] = GAZE[mood] ?? GAZE.happy;
-    return eyes.map((e) => {
-        const r = mood === "spooky" ? e.r + .5 : e.r, px = e.x + dx, py = e.y + dy;
-        const pupil = slit
-            ? `<ellipse class="pupil" cx="${n(px)}" cy="${n(py)}" rx="${n(pr * .72 * s)}" ry="${n(pr * 1.15 * s)}" fill="${INK}"/>`
-            : `<circle class="pupil" cx="${n(px)}" cy="${n(py)}" r="${n(pr * s)}" fill="${INK}"/>`;
-        return `<circle cx="${e.x}" cy="${e.y}" r="${n(r)}" fill="#fff"/>${pupil}<circle cx="${n(px + pr * .42)}" cy="${n(py - pr * .48)}" r="${n(pr * .36)}" fill="#fff"/>${mood === "dreamy" || mood === "sad" ? `<circle cx="${n(px - pr * .5)}" cy="${n(py + pr * .5)}" r="${n(pr * .2)}" fill="#fff"/>` : ""}`;
-    }).join("");
-}
-
-// ----- the five characters -----
+// ----- the five characters. v: 0, 1 or 2, which of its looks this one has. shade(d): a printed shadow inside outline d -----
 const SPECIES = {
-    lead(mood) {
-        const eyes = [{ x: 25, y: 24, r: 5.6 }, { x: 39, y: 24, r: 5.6 }];
-        const open = mood === "sunny" ? 2.4 : mood === "spooky" ? 1.6 : .9;
-        const lashes = eyes.map((e, i) => { const s = i ? 1 : -1; return `M${n(e.x + s * 4)} ${n(e.y - 4.2)}l${s * 2.2}-2.400M${n(e.x + s * 5.3)} ${n(e.y - 1.8)}l${s * 2.8}-1.3`; }).join("");
+    lead(mood, v, look, shade) {
+        const hair = [
+            `<path class="tint" d="M25 0C17-3 16-11 22-14C21-10 24-8 27-8C25-14 30-18 36-16C32-13 34-10 37-8C40-12 46-11 47-6C43-7 42-3 41 0Z" fill="var(--c)" ${O}/>`,
+            `<path class="tint" d="M27 0C22-4 12-4 8 4C6 10 9 14 6 19C12 19 16 14 16 8C18 4 24 4 29 4ZM38-2C34-10 24-12 19-8C26-8 28-4 29 1Z" fill="var(--c)" ${O}/>`,
+            line("M28-2C26-9 22-10 20-14M39-2C42-9 46-9 47-14", 1.7) + dot(20, -14.5, 3, "#ffe14d", O) + dot(47.5, -14.5, 3, "#ffe14d", O),
+        ][v];
+        const body = "M21 50C16 43 22 37 26 31C29 26 29 21 28 15L40 15C39 21 40 26 42 31C46 37 50 43 45 50C40 54 26 54 21 50Z";
+        const head = "M17 9C16 1 24-3 33-3C43-3 52 1 51 9C50 17 43 20 34 20C25 20 18 17 17 9Z";
+        const marks = [line("M29 24q5 2 10 0M27.500 29q6.500 2.5 13 0M25 34q9 3 17 0", 1.6), dot(28, 41, 1.6, INK) + dot(34, 45, 2, INK) + dot(39, 39, 1.3, INK) + dot(33, 35, 1.2, INK), line("M33 22v22M37 23v18M29.500 27v14", 1.1)][v];
+        const E = [34, 2, 8.4];
         return {
-            faceY: 24, top: 10, hat: .9, above: -4,
-            back: `<path class="body shade" d="M13 47q-11-1-11-10q6 1 11 5zM13 51q-10 3-12-4q6-1 12 1z"/>
-                <path d="M26 56v4M38 56v4" stroke="#f08a24" stroke-width="2"/><ellipse cx="25" cy="60" rx="4.5" ry="1.8" fill="#ffb547"/><ellipse cx="39" cy="60" rx="4.5" ry="1.8" fill="#ffb547"/>`,
-            body: `<g class="flair"><path class="body tint" d="M28 12C21 8 21 2 25-1C25 4 28 7 31 9Z"/><path class="body tint" d="M31 11C26 3 29-3 35-4C32 1 33 6 35 9Z"/><path class="body tint" d="M35 11C35 4 39 0 44 1C41 4 41 8 39 12Z"/></g>
-                <path class="body" d="M32 9C44 9 50 18 50 28C50 33 55 38 55 45C55 54 45 58 32 58C19 58 9 54 9 45C9 38 14 33 14 28C14 18 20 9 32 9Z"/>
-                <ellipse cx="32" cy="47" rx="14" ry="9" fill="#fff" opacity=".2"/>
-                <ellipse class="body shade" cx="10" cy="44" rx="4.2" ry="8" transform="rotate(12 10 44)"/><ellipse class="body shade" cx="54" cy="44" rx="4.2" ry="8" transform="rotate(-12 54 44)"/>`,
-            face: `<g class="eyes">${whiteEyes(eyes, 2.9, mood)}${mood === "cool" ? eyes.map(lid).join("") : ""}<path d="${lashes}" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/>${brows(mood, eyes)}${extras(mood, eyes)}</g>${sleepLids(eyes)}
-                ${cheeks(31, 18.5, 45.5)}
-                <path d="M29 33.300h6l-3 ${n(3.2 + open)}z" fill="#f08a24"/><ellipse class="mouth" cx="32" cy="33.4" rx="2.7" ry="${open}" fill="${MOUTH}"/>
-                <path d="M27 29.600Q32 26.2 37 29.600L32 ${mood === "sad" ? 33.2 : 34}Z" fill="#ffb547"/>`,
+            hx: 34, top: -4, hat: .8, above: -13, visor: [24, -3.5, 20, 10],
+            back: limb("M28 50L27 57", 3.2) + limb("M39 50L40 57", 3.2) + shape("M20 61C20 57 24 55 30 56V61Z", "#ff3d7f") + shape("M37 61V56C43 55 47 57 47 61Z", "#ff3d7f") + limb("M23 39C13 39 12 47 20 48", 3) ,
+            body: `<g class="flair">${hair}</g>${shape(body)}${shade(body)}<g opacity=".55">${marks}</g>${shape(head)}${shade(head)}
+                ${shape("M21 36q3 4 6 1q3 4 7 1q4 3 7 0q3 2 6-1q1 5-3 6q-4 3-7 0q-4 3-7 0q-4 2-6-1q-4-1-3-6z", "#ffe14d")}`,
+            face: `<g class="eyes">${eye(...E, mood, 0, { shadow: "#4b2fd0", up: .12 })}${line("M26.500-1.500l-3.200-2.200M28-4l-2.400-3M41.500-1.500l3.200-2.200M40-4l2.400-3", 1.5)}</g>${asleep([E])}
+                ${mood === "sad" ? tear(41, 7) : ""}${mouth(34, 12.4, 6.6, mood)}`,
         };
     },
-    keys(mood) {
-        const eyes = [{ x: 23, y: 28, r: 6.6 }, { x: 41, y: 28, r: 6.6 }];
-        const m = mood === "happy" || mood === "dreamy" || mood === "sunny"
-            ? `<path d="M28.4 38.400q1.8 2.5 3.6 0q1.8 2.5 3.6 0" stroke="${MOUTH}" stroke-width="1.5" fill="none" stroke-linecap="round"/><ellipse class="mouth" cx="32" cy="${mood === "sunny" ? 41 : 40.5}" rx="${mood === "sunny" ? 2.4 : 1.7}" ry="${mood === "sunny" ? 1.9 : .7}" fill="${MOUTH}"/>`
-            : mouth(32, 39, 3, mood);
+    keys(mood, v, look, shade) {
+        const body = "M15 60C13 44 13 27 24 23C29 21 36 21 41 23C51 27 51 44 49 60Z";
+        const A = [[20, 10, 6.6], [18, 12, 6.6], [22, 7, 6]][v], B = [[43, 4, 5.4], [44, 9, 6.6], [44, 12, 7]][v];
+        const marks = [dot(20, 31, 1.7, INK) + dot(44, 29, 2, INK) + dot(41, 34, 1.1, INK) + dot(23.5, 27.5, 1, INK), line("M18 30q3-2 5 0M41 28q3-2 5 0M17.500 34q3-2 5 0M42 32.500q3-2 5 0", 1.3), line("M26 25v4M32 23v4M38 25v4", 1.7)][v];
         return {
-            faceY: 28, top: 11.5, hat: 1, above: 1,
-            back: `<path class="tail" d="M47 52q13 0 12-13q-1-6-5-4" stroke="var(--c)" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-            body: `<g class="flair ears"><path class="body" d="M9 25L10 1L27 12Z"/><path class="body" d="M55 25L54 1L37 12Z"/><path d="M13 17L13.5 6.500L21.5 12Z" fill="${PINK}" opacity=".85"/><path d="M51 17L50.5 6.500L42.5 12Z" fill="${PINK}" opacity=".85"/></g>
-                <rect class="body" x="17" y="38" width="30" height="21" rx="10"/>
-                <rect class="body" x="7" y="10" width="50" height="37" rx="18"/>
-                <ellipse cx="32" cy="52" rx="8" ry="5" fill="#fff" opacity=".18"/>
-                <path d="M9 36l-8-1.500M9 39.500l-8 2M55 36l8-1.500M55 39.500l8 2" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>`,
-            face: `<g class="eyes">${whiteEyes(eyes, 2.9, mood, true)}${mood === "cool" ? eyes.map(lid).join("") : ""}${brows(mood, eyes)}${extras(mood, eyes)}</g>${sleepLids(eyes)}
-                <g fill="none" stroke="#2a2440" stroke-width="1.7"><circle cx="23" cy="28" r="7.3"/><circle cx="41" cy="28" r="7.3"/><path d="M30.3 28q1.7-1.6 3.4 0M15.7 27.500l-5.5-1.500M48.3 27.500l5.5-1.5" stroke-linecap="round"/></g>
-                ${cheeks(37, 14.5, 49.5, .45)}<path d="M30.3 35.400h3.400l-1.7 2.100z" fill="#ff8fb3"/>${m}`,
+            hx: 32, top: 21.5, hat: .95, above: -4, visor: [A[0] - 7, Math.min(A[1], B[1]) - 4, B[0] - A[0] + 14, Math.abs(A[1] - B[1]) + 9],
+            back: limb("M18 36C6 38 3 32 5 25", 3.2) + `<g class="mug">${line("M2 19q-4 .5-3 4q1 2.500 4 1.5", 2.6)}${shape("M1.500 16h8.500l-.8 9h-7z", BONE)}${line("M4 13q-1.500-2 0-3.500t0-3.5M7.500 13q-1.500-2 0-3.500", 1, "#ffffff88")}</g>${hand(6, 26, 2.8)}`
+                + limb("M46 36C58 39 61 31 59 24", 3.2) + shape("M57 10l3.200.4l-1.600 15l-3.200-.4z", "#ffc23d") + shape("M57 10l2-4l1.200 4.400z", BONE) + hand(58.5, 23, 2.8),
+            body: `<g class="flair">${limb(`M26 26C25 20 ${A[0]} 20 ${A[0]} ${A[1]}`, 4)}${limb(`M38 26C39 18 ${B[0]} 18 ${B[0]} ${B[1]}`, 4)}</g>${shape(body)}${shade(body)}<g opacity=".55">${marks}</g>`,
+            face: `<g class="eyes">${eye(...A, mood, -1, { dx: -.12, dy: .12 })}${eye(...B, mood, 1, { dx: .2, dy: -.05 })}</g>${asleep([A, B])}
+                ${mood === "sad" ? tear(A[0] + 3, A[1] + 5) : ""}${mouth(32, 31.5, 5.4, mood)}
+                ${shape("M32 43l-7-3.500v7zM32 43l7-3.500v7z", "#ff3d5a")}${dot(32, 43, 1.7, "#ff3d5a", O)}`,
         };
     },
-    pad(mood) {
-        const eyes = [{ x: 25, y: 26, r: 5.2 }, { x: 39, y: 26, r: 5.2 }];
-        const big = mood === "spooky" || mood === "dreamy";
-        const hollow = eyes.map((e, i) => `<ellipse cx="${e.x}" cy="${e.y}" rx="${big ? 4.7 : 4.1}" ry="${big ? 6.3 : 5.5}" fill="${INK}"${mood === "sad" ? ` transform="rotate(${i ? -14 : 14} ${e.x} ${e.y})"` : ""}/>` + (mood === "spooky"
-            ? `<circle class="pupil" cx="${e.x}" cy="${e.y}" r="1.3" fill="#fff"/>`
-            : `<circle class="pupil" cx="${n(e.x - 1.2)}" cy="${n(e.y - 2.2)}" r="${mood === "dreamy" ? 2 : 1.6}" fill="#fff"/><circle cx="${n(e.x + 1.3)}" cy="${n(e.y + 2)}" r="${mood === "dreamy" ? 1.1 : .7}" fill="#fff" opacity=".9"/>`)).join("");
+    pad(mood, v, look, shade) {
+        const top = ["M32 3C28-2 31-7 36-6", "M30 3C24 0 24-7 29-9M34 3C36-2 41-3 44-6", "M26 5C20 2 19-3 22-6M32 3C31-2 33-6 32-9M39 5C43 2 45-3 42-6"][v];
+        const body = "M32 2C48 2 54 14 55 28C56 38 60 46 62 57C58 59 55 57 53 54C53 59 48 61 45 56C43 61 37 62 35 57C33 62 27 62 26 57C23 61 17 61 16 56C13 60 8 59 9 54C7 57 4 58 2 56C6 46 8 38 9 28C10 14 16 2 32 2Z";
+        const glow = "#ffe36e", s = { spooky: .6, dreamy: 1.2, sad: .95 }[mood] ?? 1, peep = (x, i) => {
+            const c = `<circle cx="${x}" cy="28" r="${n(4.1 * s)}" fill="${glow}"/><circle class="pupil" cx="${x + .5}" cy="${mood === "dreamy" ? 26.6 : 28.6}" r="${n(1.9 * s)}" fill="${INK}"/>`, cut = (d) => `<path d="${d}" fill="#150d20"/>`;
+            if (mood === "cool") return c + cut(`M${x - 6} 22h12v5.400h-12z`); if (mood === "sunny") return c + cut(`M${x - 6} 30.500q6-3.500 12 0v4h-12z`);
+            if (mood === "sad") return c + cut(i ? `M${x - 6} 21h12v8z` : `M${x + 6} 21h-12v8z`); return c; };
         return {
-            faceY: 26, top: 8, hat: .9, above: 2,
-            back: ``,
-            body: `<path d="M32 8q-1-6 5-6" stroke="var(--c)" stroke-width="3" fill="none" stroke-linecap="round"/>
-                <path class="body" opacity=".95" d="M10 33C10 16 20 7 32 7C44 7 54 16 54 33V58L47.5 52L40 58L32 52L24 58L16.5 52L10 58Z"/>
-                <path d="M16 30C16 19 22 12 30 11" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".28"/>
-                <g class="flair"><ellipse class="body shade" cx="8" cy="38" rx="5" ry="3.2" transform="rotate(-28 8 38)"/><ellipse class="body shade" cx="56" cy="38" rx="5" ry="3.2" transform="rotate(28 56 38)"/></g>`,
-            face: `<g class="eyes">${hollow}${mood === "cool" ? eyes.map(lid).join("") : ""}${brows(mood, eyes)}${extras(mood, eyes)}</g>${sleepLids(eyes)}
-                ${cheeks(34, 18.5, 45.5, .6)}${mouth(32, 35.5, 2.6, mood)}`,
+            hx: 32, top: 4, hat: 1, above: -6, visor: [16, 23, 32, 10],
+            back: "",
+            body: `<g class="flair">${limb(top, 2.6)}</g>${shape(body)}${shade(body)}
+                <g opacity=".5">${line("M14 44q-1 6-4 10M21 45q0 6-3 10M43 45q0 6 2 10M50 43q1 6 4 10M30 46q0 6-2 9M36 46q0 5 2 9M14 20q-1 4-1 8M50 19q2 4 2 9", 1.2)}</g>
+                <path d="M15 28C15 19 23 17 32 17C41 17 49 19 49 28C49 37 41 40 32 40C23 40 15 37 15 28Z" fill="#150d20" ${O}/>`,
+            face: `<g class="eyes">${peep(24.5, 0)}${peep(39.5, 1)}</g><g class="lids">${line("M21 29q3.500 2.400 7 0M36 29q3.500 2.400 7 0", 1.6, glow)}</g>
+                <ellipse class="mouth" cx="32" cy="35.2" rx="${mood === "sunny" ? 3 : 2}" ry="${mood === "spooky" ? 2 : 1.1}" fill="#ff8a5c"/>
+                ${shape(["M13 24C14 12 24 9 32 9C41 9 50 12 51 24C48 23 46 20 45 18C44 23 40 24 38 19C36 24 32 24 31 19C29 25 25 24 24 19C22 23 18 25 13 24Z", "M13 25C13 12 24 9 32 9C42 9 50 12 51 22C45 23 41 20 39 18C38 23 33 27 29 25C31 23 30 20 29 19C27 26 19 29 13 25Z", "M13 23C14 12 24 9 32 9C40 9 50 12 51 23C47 24 41 22 33 15C28 22 20 25 13 23Z"][v], "var(--c)")}
+                ${hand(12, 42, 3.4)}${hand(52, 42, 3.4)}${mood === "sad" ? tear(43, 33) : ""}`,
         };
     },
-    bass(mood) {
-        const eyes = [{ x: 21.5, y: 35, r: 3.6 }, { x: 42.5, y: 35, r: 3.6 }];
-        const [s, dx, dy] = GAZE[mood] ?? GAZE.happy;
-        const wide = mood === "spooky" || mood === "dreamy";
-        const dots = eyes.map((e) => `${wide ? `<circle cx="${e.x}" cy="${e.y}" r="4.6" fill="#fff"/>` : ""}<circle class="pupil" cx="${n(e.x + dx * .5)}" cy="${n(e.y + dy * .5)}" r="${n(2.6 * (mood === "spooky" ? .6 : mood === "dreamy" ? 1.25 : 1))}" fill="${INK}"/><circle cx="${n(e.x + dx * .5 + .9)}" cy="${n(e.y + dy * .5 - 1)}" r=".85" fill="#fff"/>`).join("");
-        const heavy = wide ? "" : `<path d="${eyes.map((e) => `M${n(e.x - 4.4)} ${n(e.y - 2.5)}h8.8`).join("")}" stroke="${INK}" stroke-width="2.3" stroke-linecap="round" opacity=".8"/>`;
+    bass(mood, v, look, shade) {
+        const body = ["M2 60C0 42 1 25 9 20C18 15 40 15 51 19C61 23 64 42 62 60Z", "M3 60C0 46 6 22 15 17C24 13 36 14 44 16C57 20 64 42 62 60Z", "M2 60C2 44 2 24 6 19C16 16 46 15 57 18C62 24 62 44 62 60Z"][v];
+        const top = [17, 15, 17][v], horn = [
+            shape("M9 21C3 18 2 12 4 8C7 11 11 13 15 17Z", BONE) + shape("M52 20C59 17 61 11 59 7C56 10 51 12 47 17Z", BONE),
+            shape("M13 20C6 20 2 24 2 29C7 30 11 27 14 24Z") + shape("M49 19C57 19 62 23 62 28C57 29 52 27 49 24Z"),
+            shape("M8 20l2-7l4 6l4-8l3 7Z", "var(--c)") + shape("M43 17l4-7l3 8l4-6l2 8Z", "var(--c)"),
+        ][v];
+        const marks = [line("M50 30l6 5M56 30l-6 5", 1.5), dot(53, 28, 2.4, INK) + dot(56, 34, 1.4, INK) + dot(8, 47, 2, INK), line("M5 48h8M4.500 52h7M51 27h7M52 31h6", 1.5)][v];
+        const E = [[15, 29, 4.2], [37, 29, 4.2]];
         return {
-            faceY: 35, top: 21, hat: 1.15, above: 15,
-            back: ``,
-            body: `<g class="flair ears"><circle class="body" cx="12.5" cy="23.5" r="7.5"/><circle class="body" cx="51.5" cy="23.5" r="7.5"/><circle cx="12.5" cy="23.5" r="3.8" fill="${PINK}" opacity=".55"/><circle cx="51.5" cy="23.5" r="3.8" fill="${PINK}" opacity=".55"/></g>
-                <path class="body" d="M4 42C4 27 16 19.5 32 19.500C48 19.5 60 27 60 42C60 54 50 59 32 59C14 59 4 54 4 42Z"/>
-                <ellipse cx="32" cy="45" rx="10.5" ry="8" fill="#fff" opacity=".32"/>`,
-            face: `<g class="eyes">${dots}${heavy}${brows(mood, eyes)}${extras(mood, eyes)}</g>${sleepLids(eyes.map((e) => ({ ...e, r: 4.4 })))}
-                ${cheeks(42, 13.5, 50.5, .4)}
-                <ellipse cx="32" cy="40.6" rx="3.6" ry="2.4" fill="${MOUTH}"/><ellipse cx="31" cy="39.9" rx="1.1" ry=".6" fill="#fff" opacity=".5"/><path d="M32 43v2" stroke="${MOUTH}" stroke-width="1.5" stroke-linecap="round"/>
-                ${mouth(32, 45.2, 3.6, mood)}`,
+            hx: 23, top: top + .5, hat: 1.05, above: 8, visor: [8, 24.5, 36, 9],
+            back: "",
+            body: `<g class="ears">${horn}</g>${shape(body)}${shade(body)}<g opacity=".55">${marks}</g>
+                ${look.style && look.style !== "synth" && look.style !== "chip" ? "" : `<g class="flair" transform="translate(${v === 1 ? 29 : 31} ${top - 1})">${line("M-2 0v2M1 0v2", 1)}${shape("M-7-3.500C-7-8-3-9.500 0-9C3-8.500 4-6 7.500-7C7-1.500 3 .5-1 .5C-4 .5-7-.5-7-3.500Z", "#ffe14d")}${shape("M-7-5.500l-3 1.500l3 1z", "#ff7a2f")}${line("M-5-5.600q1 .9 2 0", 1)}${line("M0-4q2 2 4.500 0", 1)}</g>`}`,
+            face: `<g class="eyes">${eye(...E[0], mood, -1, { up: .16, pupil: .5 })}${eye(...E[1], mood, 1, { up: .16, pupil: .5 })}</g>${asleep(E)}
+                ${shape({ sad: "M9 23.500q8-4 17-2q9-2 17 2l-1 2.500q-8-3-16-1.500q-8-1.500-16 1.500z", spooky: "M9 19q8-3 17-1q9-2 17 1l-1 2.800q-8-2-16-.8q-8-1.200-16 .8z" }[mood] ?? "M8 22.500q9-2.500 18-.5q9-2 18 .5l-.5 3q-9-2-17.500-.5q-9-1.500-17.500.5z", INK)}
+                ${mood === "sad" ? tear(40, 32) : ""}
+                <g class="mouth">${shape({ happy: "M8 39Q26 44 44 39Q42 49 26 49Q10 49 8 39Z", sunny: "M7 38Q26 42 45 38Q43 52 26 52Q9 52 7 38Z", dreamy: "M12 41Q26 44 40 41Q36 47 26 47Q16 47 12 41Z", cool: "M10 42Q26 45 43 39Q40 47 26 47Q14 47 10 42Z", sad: "M10 47Q26 36 42 47Q26 43 10 47Z", spooky: "M8 41Q14 38 20 41T32 41T44 41Q42 49 26 49Q10 49 8 41Z" }[mood], MOUTH)}
+                ${mood === "sad" ? shape("M15 45.500l1.500-5l3 3.500z", BONE) + shape("M37 45.500l-1.500-5l-3 3.500z", BONE) : shape("M13 46.500l1-8l4.500 9z", BONE) + shape("M39 46.500l-1-8l-4.500 9z", BONE)}</g>`,
         };
     },
-    drum(mood, look) {
-        const eyes = [{ x: 23.5, y: 27, r: 7 }, { x: 41, y: 28, r: 5.6 }];
-        const band = { retro: "#5ce06a", soft: "#f3d9b1", big: "#ffd166" }[look.kit] ?? "#ff5f6d";
-        const grin = mood === "happy" || mood === "sunny" || mood === "dreamy";
-        const m = grin
-            ? `<g class="mouth"><path d="M26 36.500q6 ${mood === "dreamy" ? 6 : 9} 12 0z" fill="${MOUTH}"/><ellipse cx="32" cy="${mood === "dreamy" ? 38.8 : 40.2}" rx="2.6" ry="1.3" fill="#ff7a9c"/></g>`
-            : mouth(32, 37.5, 4, mood);
+    drum(mood, v, look, shade) {
+        const hair = [
+            "M12 34L2 30L11 26L1 17L13 18L8 5L20 13L22-2L30 10L38-5L42 10L54 1L51 15L63 12L54 23L63 28L52 33Z",
+            "M14 30C4 30 1 22 5 17C0 11 6 4 13 7C13-1 23-4 28 3C32-5 43-3 44 4C52 0 60 7 56 14C63 18 62 28 52 30Z",
+            "M14 24L6 20L16 14L13 2L25 9L30-8L37 9L50 2L48 14L58 20L50 24Z",
+        ][v];
+        const body = "M32 11C44 11 52 19 53 31C54 44 45 52 32 52C19 52 10 44 11 31C12 19 20 11 32 11Z";
+        const E = [[21, 23.5, 5.6], [33, 19.5, 6.8], [45, 24, 5]];
+        const grin = { happy: [32, 46], sunny: [31, 49], dreamy: [33, 42], cool: [34, 42], sad: [37, 43], spooky: [32, 47] }[mood];
+        const [a, b] = grin, up = mood === "sad", d = up ? `M17 ${b}Q32 ${a - 6} 47 ${b}Q32 ${a + 2} 17 ${b}Z` : `M15 ${a}Q32 ${a + 3} 49 ${a - (mood === "cool" ? 3 : 0)}Q47 ${b} 32 ${b}Q17 ${b} 15 ${a}Z`;
         return {
-            faceY: 27.5, top: 12.5, hat: .85, above: -4,
-            back: `<g class="flair ears"><ellipse class="body" cx="23" cy="7" rx="4.6" ry="11.5" transform="rotate(-9 23 16)"/><ellipse cx="23" cy="7.5" rx="2" ry="7.5" fill="#ffc2d6" transform="rotate(-9 23 16)"/>
-                <ellipse class="body" cx="43" cy="6" rx="4.6" ry="11.5" transform="rotate(52 41 16)"/><ellipse cx="43" cy="6.5" rx="2" ry="7.5" fill="#ffc2d6" transform="rotate(52 41 16)"/></g>`,
-            body: `<path class="body" d="M32 11C45.5 11 53 20 53 31C53 43 44.5 49 32 49C19.5 49 11 43 11 31C11 20 18.5 11 32 11Z"/>
-                <path class="body tint" d="M28 13q0-6 4-8q-1 4 0 6q2-4 6-4q-3 3-3 7z"/>
-                <path d="M12.5 22.500q19.5-7.5 39 0" stroke="${band}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`,
-            face: `<g class="eyes">${whiteEyes(eyes, 2.1, mood)}${mood === "cool" ? eyes.map(lid).join("") : ""}${brows(mood, eyes)}${extras(mood, eyes)}</g>${sleepLids(eyes)}
-                ${cheeks(36, 15, 49, .55)}${m}
-                <rect x="29.3" y="${grin ? 36.2 : 38.6}" width="2.6" height="3.6" rx=".7" fill="#fff"/><rect x="32.1" y="${grin ? 36.2 : 38.6}" width="2.6" height="3.6" rx=".7" fill="#fff"/>`,
+            hx: 32, top: 13, hat: .95, above: -8, visor: [14, 15, 37, 13],
+            back: `<g class="flair ears"><path class="tint" d="${hair}" fill="var(--c)" ${O}/></g>` + limb("M15 42C8 44 8 40 9 36", 3.4) + limb("M49 42C56 44 56 40 55 36", 3.4),
+            body: `${shape(body)}${shade(body)}`,
+            face: `<g class="eyes">${E.map((e, i) => eye(...e, mood, i - 1, { pupil: [.36, .5, .42][i], dx: [-.1, 0, .15][i] })).join("")}</g>${asleep(E)}
+                <g class="mouth">${shape(d, BONE)}${up ? line("M25 40.500v3.500M32 39v3M39 40.500v3.500", 1.1) : line(`M15.500 ${n((a + b) / 2)}Q32 ${n((a + b) / 2 + 2.5)} 48.500 ${n((a + b) / 2 - 1)}M21 ${a + .8}L23 ${b - 2.5}M26.500 ${a + 1.2}L27.500 ${b - .6}M32 ${a + 1.4}V${b}M37.500 ${a + 1.2}L36.500 ${b - .6}M43 ${a + .8}L41 ${b - 2.5}`, 1.1)}</g>
+                ${mood === "sad" ? tear(24, 28) : ""}`,
         };
     },
 };
 
-// ----- what the band wears: the style -----
+// ----- what the band wears: the style. Returns what goes behind the eyes (hats) and what goes over them -----
 function outfit(style, sp) {
     const hat = {
-        lofi: `<path d="M-13 0q0-14 13-14q13 0 13 14z" fill="#f3d9b1"/><rect x="-14.5" y="-3.5" width="29" height="5.5" rx="2.75" fill="#e2a878"/><circle cx="0" cy="-15" r="3.2" fill="#fff7ea"/>`,
-        dreamy: `<g class="sparkle"><path d="M4-17a7 7 0 1 0 8 9.5a5.6 5.6 0 1 1-8-9.5z" fill="#ffe9a8"/><path d="M-10-12l.9 2.1l2.1.9l-2.1.9l-.9 2.1l-.9-2.1l-2.1-.9l2.1-.9z" fill="#fff"/></g>`,
-        fairy: `<path d="M-13 0q13-7 26 0" stroke="#6fcf7f" stroke-width="2.6" fill="none" stroke-linecap="round"/>${[[-11, -1, "#ff9ec0"], [-5.5, -3.2, "#fff"], [0, -4, "#ffd166"], [5.5, -3.2, "#fff"], [11, -1, "#ff9ec0"]].map(([x, yy, c]) => `<circle cx="${x}" cy="${yy}" r="2.7" fill="${c}"/><circle cx="${x}" cy="${yy}" r="1" fill="#ffb547"/>`).join("")}`,
+        lofi: shape("M-12 0Q-12-13 0-13Q12-13 12 0Z", "#d9583b") + line("M-7-3v-7M-2.500-3v-9M2.500-3v-9M7-3v-7", 1, "#8f2f1d") + shape("M-13.500-3h27v5h-27z", "#f0b64a") + dot(0, -14.5, 3, BONE, O),
+        dreamy: shape("M-10 1L4-20L10 1Z", "#3d35a8") + dot(-2, -4, 1.1, "#ffe36e") + dot(4, -9, .9, "#ffe36e") + dot(5, -3, .9, "#ffe36e") + `<g class="sparkle">${shape("M4-25l1.400 3l3.300.4l-2.400 2.300l.6 3.300l-2.900-1.600l-2.900 1.600l.6-3.300l-2.400-2.300l3.300-.4z", "#ffe36e")}</g>`,
+        fairy: shape("M-12-1l2-10l5 5l5-8l5 8l5-5l2 10q-12 4-24 0z", "#ffc93d") + dot(-5, -3, 1.4, "#ff3d7f") + dot(0, -3.5, 1.6, "#35c9ff") + dot(5, -3, 1.4, "#ff3d7f"),
     }[style];
-    const y = sp.faceY;
+    const [x, y, w, h] = sp.visor;
     const visor = style === "synth"
-        ? `<rect x="14.5" y="${y - 5.5}" width="35" height="10" rx="5" fill="#ff5fd2" opacity=".34"/><rect x="14.5" y="${y - 5.5}" width="35" height="10" rx="5" fill="none" stroke="#ff7ae0" stroke-width="1.3"/><path d="M19 ${y - 3}h7" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`
-        : "";
+        ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#17102b" fill-opacity=".82" ${O}/>${[.28, .5, .72].map((k, i) => `<path d="M${x + 1.5} ${n(y + h * k)}h${w - 3}" stroke="${["#ffd23d", "#ff6a5a", "#ff3fb0"][i]}" stroke-width="${n(h * .11)}"/>`).join("")}` : "";
     // chiptune: a pixel heart floats over everyone's head, like lives in an old game
     const rows = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."], u = 1.15;
     const heart = style === "chip"
-        ? `<g class="pixel-heart" shape-rendering="crispEdges" transform="translate(${32 - 3.5 * u} ${sp.above - 6 * u - 1.5})">${rows.map((row, y) => [...row].map((ch, x) => (ch === "X" ? `<rect x="${n(x * u)}" y="${n(y * u)}" width="${n(u + .05)}" height="${n(u + .05)}" fill="${x === 1 && y === 1 ? "#ffd3da" : "#ff4d6d"}"/>` : "")).join("")).join("")}</g>`
-        : "";
-    return (hat ? `<g class="hat" transform="translate(32 ${sp.top}) scale(${sp.hat})">${hat}</g>` : "") + visor + heart;
+        ? `<g class="pixel-heart" shape-rendering="crispEdges" transform="translate(${sp.hx - 3.5 * u} ${sp.above - 6 * u - 1.5})">${rows.map((row, yy) => [...row].map((ch, xx) => (ch === "X" ? `<rect x="${n(xx * u)}" y="${n(yy * u)}" width="${n(u + .05)}" height="${n(u + .05)}" fill="${xx === 1 && yy === 1 ? "#ffd3da" : "#ff4d6d"}"/>` : "")).join("")).join("")}</g>` : "";
+    return [(hat ? `<g class="hat" transform="translate(${sp.hx} ${sp.top}) scale(${sp.hat}) rotate(-5)">${hat}</g>` : ""), visor + heart];
 }
 
 // ----- what they play: the sound -----
-const MIC = `<rect x="45" y="42" width="3.5" height="16" rx="1.75" fill="#4a4a5a"/><circle cx="46.75" cy="40" r="5" fill="#b9b8c9"/><circle cx="46.75" cy="40" r="5" fill="none" stroke="#7a7990" stroke-dasharray="1.5 1.5"/>`;
-const KEYBED = `<rect x="3" y="49" width="58" height="12" rx="3" fill="#ecebf5"/>${[9, 16, 27, 34, 41, 52].map((x) => `<rect x="${x}" y="49" width="4" height="7" rx="1" fill="#2a2a35"/>`).join("")}`;
-const PAWS = `<ellipse class="body shade" cx="20" cy="49.5" rx="4.5" ry="3"/><ellipse class="body shade" cx="44" cy="49.5" rx="4.5" ry="3"/>`;
-const UPRIGHT = `<rect x="47" y="2" width="4" height="34" rx="2" fill="#8a6a4f" transform="rotate(28 49 19)"/><ellipse cx="42" cy="44" rx="9" ry="7" fill="#a5805f" transform="rotate(28 42 44)"/>`;
-const STICKS = `<g class="stick stick-l"><rect x="5" y="33" width="19" height="3.2" rx="1.6" fill="#f0d2a8"/></g><g class="stick stick-r"><rect x="40" y="33" width="19" height="3.2" rx="1.6" fill="#f0d2a8"/></g>`;
-const SNARE = (fill, top, line) => `<rect x="12" y="48" width="40" height="13" rx="3" fill="${fill}"/><ellipse cx="32" cy="48" rx="20" ry="4.5" fill="${top}"/><path d="M12 52h40M12 57h40" stroke="${line}" stroke-width="1"/>`;
+const wood = "#a8552c", darkWood = "#6b2f1c", steel = "#cfd3e6";
+const ARM = limb("M44 39C54 39 56 31 52 24", 3);
+const MIC = ARM + `<g transform="rotate(-38 52 23)">${shape("M50.400 20h3.200l-.7 11h-1.800z", "#3a3350")}${dot(52, 17.5, 3.9, steel, O)}${line("M49 16.200h6M49 19h6M52 14v7", .7)}</g>` + hand(52, 24.5);
+const keyRow = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${BONE}" ${O}/>${line(Array.from({ length: 9 }, (_, i) => `M${n(x + (i + 1) * w / 10)} ${y}v${h}`).join(""), .7)}${[1, 2, 4, 5, 6, 8, 9].map((i) => `<rect x="${n(x + i * w / 10 - 1.3)}" y="${y}" width="2.6" height="${n(h * .58)}" fill="${INK}"/>`).join("")}`;
+const TOPHANDS = limb("M17 42C9 44 10 50 16 50", 3) + limb("M47 42C55 44 54 50 48 50", 3) + hand(17, 50, 2.9) + hand(47, 50, 2.9);
+const board = (fill, more = "") => shape("M0 47h64v5h-64z", fill) + more + keyRow(1.5, 52, 61, 8.5) + TOPHANDS;
+// a real double bass, leaning on the shoulder of whoever holds it
+const bassFiddle = (fill) => `<g transform="rotate(9 52 40)">${line("M52-3V40", 5.2)}${line("M52-3V40", 2.8, darkWood)}${dot(52, -5, 2.6, darkWood, O)}${line("M48-1h8M48 3h8", 1.5)}
+    ${shape("M52 30C45 30 43 34 44 38C45 41 43 43 41 46C38 53 43 61 52 61C61 61 66 53 63 46C61 43 59 41 60 38C61 34 59 30 52 30Z", fill)}${line("M47 42q-2 4 0 8M57 42q2 4 0 8", 1.1)}${line("M50.800 4V55M53.200 4V55", .5, "#f5e6c8")}<path d="M48.500 50h7" stroke="${INK}" stroke-width="1.6"/></g>` + limb("M60 30C66 26 64 20 56 19", 4.4) + hand(55, 19.5, 3.6) + limb("M8 52C18 60 34 58 44 51", 4.4) + hand(45, 50.5, 3.6);
+const STICKS = `<g class="stick stick-l">${line("M9 36L25 31", 3.6)}${line("M9 36L25 31", 1.8, "#f0c98a")}${hand(9.500, 36, 2.9)}</g><g class="stick stick-r">${line("M55 36L39 31", 3.6)}${line("M55 36L39 31", 1.8, "#f0c98a")}${hand(54.500, 36, 2.9)}</g>`;
+const tub = (x, y, w, h, fill, skin = BONE) => shape(`M${x} ${y}h${w}v${h - 2}q${-w / 2} 4 ${-w} 0z`, fill) + `<ellipse cx="${x + w / 2}" cy="${y}" rx="${w / 2}" ry="${n(Math.min(3.4, w * .13))}" fill="${skin}" ${O}/>` + line(`M${x + w * .2} ${y + 4}v${h - 6}M${x + w * .5} ${y + 5}v${h - 6}M${x + w * .8} ${y + 4}v${h - 6}`, 1);
+const cymbal = (x, y, r) => line(`M${x} ${y}V61`, 1.6) + `<ellipse cx="${x}" cy="${y}" rx="8" ry="1.9" fill="#ffc93d" ${O} transform="rotate(${r} ${x} ${y})"/>`;
 
 const PROPS = {
     lead: {
         "": MIC,
-        "Chip Lead": `<rect x="45" y="44" width="3.5" height="14" fill="#4a4a5a"/><g shape-rendering="crispEdges"><rect x="41.5" y="35" width="10" height="10" fill="#b9b8c9"/><rect x="43.5" y="37" width="2" height="2" fill="#5ce06a"/><rect x="47.5" y="39" width="2" height="2" fill="#5ce06a"/><rect x="43.5" y="41" width="2" height="2" fill="#5ce06a"/></g>`,
-        "Saw Lead": `<rect x="22" y="47" width="34" height="3" rx="1.2" fill="#3a2a35" transform="rotate(-24 22 48)"/><path d="M10 54l12-10l7 7l-10 9z" fill="#ff5f6d"/><path d="M15 53l8-6" stroke="#fff" stroke-width="1" opacity=".7"/><path d="M52 31l3-5l-1 4l3-1l-4 5z" fill="#ffe14d"/>`,
-        "Flute": `<rect x="20" y="46.5" width="40" height="3.4" rx="1.7" fill="#dfe3ee"/><circle cx="36" cy="48.2" r=".9" fill="#7a7990"/><circle cx="43" cy="48.2" r=".9" fill="#7a7990"/><circle cx="50" cy="48.2" r=".9" fill="#7a7990"/><rect x="20" y="46.5" width="5" height="3.4" rx="1.7" fill="#ffd166"/>`,
-        "Pluck": `<rect x="26" y="49" width="30" height="2.6" rx="1.2" fill="#6b4423" transform="rotate(-22 26 50)"/><ellipse cx="22" cy="52" rx="9" ry="6.5" fill="#dba066"/><circle cx="23" cy="52" r="2.2" fill="#6b4423"/>`,
-        "Wind": `<g class="sparkle" fill="none" stroke="#d6ecff" stroke-width="1.8" stroke-linecap="round"><path d="M2 20q6-4 9 0t-3 3"/><path d="M52 14q7-3 9 2t-4 2"/><path d="M50 52q6-2 9 1"/></g>`,
-        "Laser": `<path d="M46 44l-2 14" stroke="#4a4a5a" stroke-width="3" stroke-linecap="round"/><g class="sparkle"><path d="M47 34l1.6 3.9l3.9 1.6l-3.9 1.6L47 45l-1.6-3.9l-3.9-1.6l3.9-1.6z" fill="#7df9ff"/></g>`,
+        "Chip Lead": ARM + `<g shape-rendering="crispEdges"><rect x="50" y="21" width="4" height="10" fill="#3a3350"/><rect x="46" y="11" width="12" height="11" fill="${INK}"/><rect x="47.500" y="12.500" width="9" height="8" fill="#5ce06a"/><path d="M49 14h2v2h-2zM53 14h2v2h-2zM51 16h2v2h-2zM49 18h2v2h-2zM53 18h2v2h-2z" fill="${INK}"/></g>` + hand(52, 27),
+        "Saw Lead": shape("M33 46L60 26l2.600 3.400L36 50z", darkWood) + shape("M60 26l5-5l3 3l-5 5.500z", "#ff3d5a") + shape("M39 45L26 37L29 46L14 47L25 52L18 61L33 56L43 52Z", "#ff3d5a") + line("M28 51L62 27", .7, BONE) + limb("M44 39C52 38 54 35 52 33", 3) + hand(51, 33.5) + hand(27, 48),
+        "Flute": line("M30 15.500L60 20", 4.4) + line("M30 15.500L60 20", 2.2, steel) + `<path d="M42 17.300h.1M47 18.100h.1M52 18.800h.1" stroke="${INK}" stroke-width="1.400" stroke-linecap="round"/>` + limb("M44 39C54 38 56 30 53 22", 3) + limb("M42 36C47 34 48 27 45 21", 3) + hand(45, 20.5, 2.6) + hand(54, 21.5, 2.6),
+        "Pluck": shape("M30 46L60 27l2 3L34 50z", darkWood) + shape("M59 24l6-3l1.500 5l-5 4z", darkWood) + `<g transform="rotate(-32 28 49)">${shape("M14 49C14 43 20 42 24 44C27 45 29 45 31 44C36 43 39 46 39 49C39 53 36 56 31 54C29 53 27 53 24 54C20 56 14 55 14 49Z", "#e08a3c")}${dot(30, 49, 2.3, INK)}</g>` + line("M22 53L61 27.500", .6, BONE) + limb("M44 39C52 38 53 36 51 34", 3) + hand(50, 34.5) + hand(27, 50),
+        "Wind": ARM + hand(52, 24) + `<g class="sparkle">${line("M50 11h9q4 0 4-3.500t-3.500-3.500t-3 2.500M52 15.500h14M51 20h9q4 0 4 3t-3 3t-2.500-2", 1.9, "#d6ecff")}</g>`,
+        "Laser": ARM + line("M52 27L48 12", 3.4) + line("M52 27L48 12", 1.4, "#fff") + `<g class="sparkle">${shape("M47 1l2.300 5.700l5.700 2.300l-5.700 2.300L47 17l-2.300-5.700l-5.700-2.300l5.700-2.300z", "#7df9ff")}</g>` + hand(52, 25),
     },
     keys: {
-        "": KEYBED + PAWS,
-        "Electric Piano": `<rect x="3" y="45.5" width="58" height="5" rx="2" fill="#e0485a"/><circle cx="9" cy="48" r="1.1" fill="#fff"/><circle cx="13" cy="48" r="1.1" fill="#fff"/>` + KEYBED.replace(/y="49"/g, `y="50"`) + PAWS,
-        "Organ": KEYBED + PAWS,
-        "Bell": `${["#ff7a7a", "#ffb547", "#ffe14d", "#7fe08a", "#6fb6ff", "#9b87ff", "#ff8fd0"].map((c, i) => `<rect x="${5 + i * 7.9}" y="${48 + i * 0.5}" width="6.4" height="${13 - i}" rx="1.6" fill="${c}"/>`).join("")}<path d="M45 40l8 8" stroke="#f0d2a8" stroke-width="2" stroke-linecap="round"/><circle cx="53.5" cy="48.5" r="2.4" fill="#ff8fb3"/>` + `<ellipse class="body shade" cx="20" cy="48.5" rx="4.5" ry="3"/>`,
-        "Music Box": `<rect x="12" y="48" width="36" height="13" rx="3" fill="#c98b5a"/><rect x="12" y="48" width="36" height="4" rx="2" fill="#e2ad7c"/><circle cx="22" cy="56" r="1" fill="#fff3d6"/><circle cx="28" cy="57.5" r="1" fill="#fff3d6"/><circle cx="34" cy="55.5" r="1" fill="#fff3d6"/><circle cx="40" cy="57" r="1" fill="#fff3d6"/><path d="M48 55h6v-5" stroke="#8a8aa0" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="54" cy="49" r="2" fill="#ffd166"/>` + PAWS,
+        "": board("#2c2547", dot(6, 49.5, 1, "#ff3d5a") + dot(10, 49.5, 1, "#5ce06a") + dot(58, 49.5, 1, "#ffe14d")),
+        "Electric Piano": board("#e23a3a", `<path d="M5 49.500h10M49 49.500h10" stroke="${BONE}" stroke-width="1.400"/>`),
+        "Organ": shape("M-2 44h68v4h-68z", darkWood) + board(wood, [22, 27, 32, 37, 42].map((x, i) => `<rect x="${x - 1.2}" y="47.500" width="2.400" height="${i % 2 ? 3.6 : 2.4}" fill="${i % 2 ? "#ff3d5a" : BONE}"/>`).join("")),
+        "Bell": shape("M0 50L64 52L62 56L2 60Z", darkWood) + ["#ff4d4d", "#ff9a2f", "#ffe14d", "#54d06a", "#35a8ff", "#8a63ff", "#ff6fc4"].map((c, i) => `<rect x="${3 + i * 8.5}" y="${n(47 + i * .6)}" width="7" height="${n(14.5 - i * 1.1)}" rx="1.200" fill="${c}" ${O}/>`).join("") + limb("M17 42C9 42 8 46 14 46", 3) + limb("M47 42C55 41 54 46 48 46", 3) + line("M15 46L25 50M47 46L39 50", 1.5) + dot(26, 50.5, 2.2, "#ff3d5a", O) + dot(38, 50.5, 2.2, "#ff3d5a", O) + hand(14, 46, 2.9) + hand(48, 46, 2.9),
+        "Music Box": shape("M13 46h36v15h-36z", wood) + shape("M11 43h40v5h-40z", darkWood) + `<path d="M22 53h.1M27 57h.1M32 52h.1M37 56h.1M42 53h.1" stroke="#ffe14d" stroke-width="2.400" stroke-linecap="round"/>` + line("M49 54h7v-6", 2.8) + line("M49 54h7v-6", 1.2, steel) + dot(56, 47, 2, "#ff3d5a", O) + limb("M17 42C8 44 8 51 13 52", 3) + hand(13.5, 52, 2.9) + limb("M47 40C56 38 60 42 57 46", 3) + hand(57, 46.5, 2.9),
     },
     pad: {
-        "": `<g class="sparkle"><path d="M7 10l1.2 2.8L11 14l-2.8 1.2L7 18l-1.2-2.8L3 14l2.8-1.2z" fill="#fff"/><circle cx="58" cy="20" r="1.6" fill="#fff"/><circle cx="54" cy="5" r="1.1" fill="#fff"/></g>`,
-        "Warm Pad": `<g class="sparkle"><circle cx="32" cy="47" r="7" fill="#ffb37a" opacity=".35"/></g><path d="M32 51.5c-6-4-6-8-3-8.6c1.6-.3 2.6.8 3 1.8c.4-1 1.4-2.1 3-1.8c3 .6 3 4.6-3 8.600z" fill="#ff8f7a"/>`,
-        "Glass Pad": `<g class="sparkle" fill="#c8f4ff"><path d="M6 16l3-5l3 5l-3 5z"/><path d="M55 8l2.4-4l2.4 4l-2.4 4z"/><path d="M56 44l2-3.400l2 3.400l-2 3.400z"/></g>`,
-        "Strings": `<path d="M40 30l18 26" stroke="#f3e6c8" stroke-width="1.6" stroke-linecap="round"/><rect x="47.8" y="30" width="2.4" height="14" rx="1" fill="#5a3418"/><circle cx="49" cy="46" r="4.2" fill="#b5651d"/><circle cx="49" cy="52" r="5.4" fill="#b5651d"/><path d="M47.5 49h3" stroke="#5a3418" stroke-width="1"/>`,
-        "Choir": `<path d="M20 46l12 2.500v10L20 56z" fill="#fff"/><path d="M44 46l-12 2.500v10L44 56z" fill="#f1eeff"/><path d="M23 50l6 1.200M23 53l6 1.200M41 50l-6 1.200M41 53l-6 1.2" stroke="#9b87ff" stroke-width=".9"/><g class="sparkle"><circle cx="57" cy="14" r="1.5" fill="#fff"/><circle cx="8" cy="18" r="1.2" fill="#fff"/></g>`,
+        "": `<g class="sparkle">${shape("M6 6l1.700 4.300L12 12l-4.300 1.700L6 18l-1.700-4.300L0 12l4.300-1.700z", "#ffe36e")}${shape("M59 8l1 2.500l2.500 1l-2.500 1l-1 2.500l-1-2.500l-2.500-1l2.500-1z", "#ffe36e")}</g>`,
+        "Warm Pad": shape("M22 47h20v10q-10 5-20 0z", "#ff7a2f") + shape("M24 46C22 40 28 39 28 34C33 37 32 40 34 40C36 39 36 37 36 36C41 40 41 44 40 46Z", "#ffe14d") + hand(21, 51, 3.2) + hand(43, 51, 3.2),
+        "Glass Pad": `<g class="sparkle">${shape("M6 17l4-7l4 7l-4 7z", "#c8f4ff")}${shape("M54 11l3-6l3 6l-3 6z", "#c8f4ff")}</g>` + shape("M25 57L23 46L32 39L41 46L39 57Z", "#c8f4ff") + line("M23 46h18M32 39v18M28 46l4 11l4-11", .9) + hand(21.5, 51, 3.2) + hand(42.5, 51, 3.2),
+        "Strings": `<g transform="rotate(38 40 46)">${line("M40 22V42", 4.6)}${line("M40 22V42", 2.2, darkWood)}${shape("M40 36C36 36 35 39 36 41C37 43 35 44 34 46C32 51 36 55 40 55C44 55 48 51 46 46C45 44 43 43 44 41C45 39 44 36 40 36Z", "#c8622c")}${line("M39.200 24V51M40.800 24V51", .5, BONE)}</g>` + line("M16 54L50 38", 2.6) + line("M16 54L50 38", 1, BONE) + hand(16, 53.5, 3.4) + hand(50, 33, 3.4),
+        "Choir": shape("M15 43l17 3.500v13L15 55z", BONE) + shape("M49 43l-17 3.500v13L49 55z", BONE) + line("M19 47.500l9 1.800M19 51.500l9 1.800M45 47.500l-9 1.800M45 51.500l-9 1.800", 1, "#8a63ff") + hand(14, 50, 3.4) + hand(50, 50, 3.4),
     },
     bass: {
-        "": UPRIGHT,
-        "Sub Bass": `<path d="M8 40q0-23 24-23q24 0 24 23" stroke="#2f2f3d" stroke-width="3.2" fill="none" stroke-linecap="round"/><rect x="2.5" y="36" width="8" height="13" rx="3.5" fill="#2f2f3d"/><rect x="53.5" y="36" width="8" height="13" rx="3.5" fill="#2f2f3d"/><rect x="4.5" y="39" width="2" height="7" rx="1" fill="#7df9ff"/><rect x="57.5" y="39" width="2" height="7" rx="1" fill="#7df9ff"/>`,
-        "Synth Bass": `<g transform="rotate(-10 32 53)"><rect x="40" y="49" width="20" height="3.4" rx="1.5" fill="#3a2a55"/><rect x="8" y="46" width="36" height="11" rx="3" fill="#7f6bff"/><rect x="11" y="50" width="30" height="5" rx="1" fill="#f4f2ff"/>${[15, 19, 27, 31, 35].map((x) => `<rect x="${x}" y="50" width="2.2" height="3" fill="#2a2a35"/>`).join("")}</g>`,
-        "Chip Bass": `<g shape-rendering="crispEdges"><rect x="21" y="45" width="22" height="15" fill="#c9c9d6"/><rect x="24" y="47" width="16" height="6" fill="#5ce06a"/><rect x="25" y="55" width="5" height="2" fill="#2f2f3d"/><rect x="26.5" y="53.5" width="2" height="5" fill="#2f2f3d"/><rect x="36" y="55" width="3" height="3" fill="#ff5f6d"/></g>`,
-        "Pluck Bass": UPRIGHT,
+        "": bassFiddle("#b8622f"),
+        "Pluck Bass": bassFiddle("#d98a3a"),
+        "Sub Bass": shape("M35 36h30v25h-30z", "#2c2547") + dot(50, 51, 7.6, "#171024", O) + dot(50, 51, 4.6, "#5b5080", O) + dot(50, 51, 1.7, INK) + dot(50, 40, 2.3, "#171024", O) + limb("M58 28C69 26 69 38 62 38", 4.4) + hand(61, 37, 3.6) + limb("M8 52C16 58 26 57 33 51", 4.4) + hand(34, 50.5, 3.6),
+        "Synth Bass": `<g transform="rotate(-14 34 52)">${shape("M44 46h26l-2 6h-24z", "#3a2ad0")}${shape("M4 45h42v13h-42z", "#5a3cff")}${keyRow(8, 49, 34, 8)}</g>` + limb("M58 30C67 32 66 42 58 42", 4.4) + hand(57, 42.5, 3.6) + limb("M6 46C8 54 14 55 19 53", 4.4) + hand(20, 53, 3.6),
+        "Chip Bass": `<g shape-rendering="crispEdges"><rect x="21" y="41" width="28" height="21" fill="${INK}"/><rect x="22.500" y="42.500" width="25" height="18" fill="#d6d3c4"/><rect x="26" y="44.500" width="18" height="8" fill="#5ce06a"/><path d="M28 49h2v2h-2zM31 47h2v4h-2zM34 46h2v5h-2zM37 48h2v3h-2zM40 47h2v4h-2z" fill="#14532b"/><path d="M27 56h6v2h-6zM29 54h2v6h-2z" fill="${INK}"/><path d="M38 56h3v3h-3zM43 54.500h3v3h-3z" fill="#ff3d5a"/></g>` + limb("M8 50C12 57 16 56 20 54", 4.4) + hand(20.5, 53.5, 3.6) + limb("M60 40C62 52 56 55 51 54", 4.4) + hand(50.5, 54, 3.6),
     },
     drum: {
-        "": STICKS + SNARE("#d9d2ff", "#f4f2ff", "#b9aaff"),
-        retro: STICKS + `<path d="M8 50l6-3.500h10l6 3.500v8H8z" fill="#2a2a3d" stroke="#5ce06a" stroke-width="1.3"/><path d="M34 50l6-3.500h10l6 3.500v8H34z" fill="#2a2a3d" stroke="#ff5fd2" stroke-width="1.3"/>`,
-        soft: STICKS + `<rect x="9" y="49" width="20" height="12" rx="4" fill="#c98b5a"/><ellipse cx="19" cy="49" rx="10" ry="3.2" fill="#f6e7cf"/><rect x="33" y="47" width="23" height="14" rx="4" fill="#b87a4c"/><ellipse cx="44.5" cy="47" rx="11.5" ry="3.5" fill="#f6e7cf"/>`,
-        big: `<path d="M57 30v30" stroke="#8a8aa0" stroke-width="1.6"/><ellipse cx="57" cy="30" rx="7" ry="2" fill="#ffd166" transform="rotate(-10 57 30)"/>` + STICKS + SNARE("#ff8fb3", "#fff0f5", "#ff5f8f").replace(`x="12" y="48" width="40" height="13"`, `x="8" y="48" width="44" height="14"`).replace(`cx="32" cy="48" rx="20"`, `cx="30" cy="48" rx="22"`),
+        "": cymbal(60, 41, -12) + tub(13, 50, 38, 12, "#e23a3a") + STICKS,
+        retro: [[6, "#5ce06a"], [34, "#ff3fb0"]].map(([x, c]) => shape(`M${x} 51l5-4h14l5 4v9h-24z`, "#221a3a") + shape(`M${x + 2.500} 51.500l3.500-2.800h12l3.500 2.800z`, c)).join("") + STICKS,
+        soft: tub(5, 50, 23, 12, wood, "#f6dfb8") + tub(31, 48, 28, 14, "#c8622c", "#f6dfb8") + STICKS,
+        big: cymbal(62, 36, -14) + cymbal(2, 40, 12) + tub(7, 49, 50, 13, "#ffc93d") + `<path d="M32 54l1.300 2.600l2.900.4l-2.100 2l.5 2.800l-2.600-1.300l-2.600 1.300l.5-2.800l-2.100-2l2.900-.4z" fill="${INK}"/>` + STICKS,
     },
 };
 const BACK_PROPS = {
-    keys: { "Organ": `${[[4, 20], [9, 12], [14, 24], [47, 24], [52, 12], [57, 20]].map(([x, y]) => `<rect x="${x}" y="${y}" width="3.6" height="${52 - y}" rx="1.8" fill="#d9c27a"/><ellipse cx="${x + 1.8}" cy="${y + 4}" rx="1" ry="1.8" fill="#7a6a35"/>`).join("")}` },
+    keys: { "Organ": [[0, 18], [6, 8], [12, -2], [47, -2], [53, 8], [59, 18]].map(([x, y]) => `<rect x="${x}" y="${y}" width="5" height="${50 - y}" rx="1.500" fill="#e0b84a" ${O}/>${shape(`M${x + 1} ${y + 7}h3l-1.500 3z`, INK)}`).join("") },
 };
 
-// look: { preset, kit, scale, style }
+// look: { preset, kit, scale, style, seed }. seed is anything that stays the same for one band member, like its name
+let made = 0;
 export function creature(role, look = {}) {
-    const r = SPECIES[role] ? role : "lead";
+    const r = SPECIES[role] ? role : "lead", id = `cr${++made}`;
     const mood = MOOD_OF[look.scale] ?? "happy";
-    const sp = SPECIES[r](mood, look);
+    const v = typeof look.seed === "number" ? Math.abs(look.seed) % 3 : [...String(look.seed ?? "")].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 0) % 3;
+    // the shadow side is printed on: dots, with a flat part along the edge
+    let k = 0; const shade = (d) => `<clipPath id="${id}-${++k}"><path d="${d}"/></clipPath><g clip-path="url(#${id}-${k})" fill="none"><path d="${d}" stroke="${INK}" stroke-opacity=".2" stroke-width="7" transform="translate(-1.800 -1)"/><path d="${d}" stroke="url(#${id}-p)" stroke-width="14" transform="translate(-4.500 -2.500)"/><path d="${d}" stroke="#fff" stroke-opacity=".42" stroke-width="1.500" transform="translate(2.300 2.300)"/></g>`;
+    const sp = SPECIES[r](mood, v, look, shade);
     const variant = r === "drum" ? look.kit : look.preset;
-    const prop = PROPS[r][variant] ?? PROPS[r][""];
-    const backProp = BACK_PROPS[r]?.[variant] ?? "";
+    const prop = PROPS[r][variant] ?? PROPS[r][""], backProp = BACK_PROPS[r]?.[variant] ?? "";
+    const [hat, over] = outfit(look.style, sp);
     return `<svg viewBox="0 0 64 64" class="creature r-${r} m-${mood}" aria-hidden="true">
-      <ellipse class="ground" cx="32" cy="61" rx="20" ry="2.6" fill="rgba(0,0,0,.35)"/>
+      <defs><pattern id="${id}-p" width="2.200" height="2.200" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><circle cx="1.100" cy="1.100" r=".62" fill="${INK}" fill-opacity=".34"/></pattern></defs>
+      <ellipse class="ground" cx="32" cy="61" rx="24" ry="2.6" fill="rgba(0,0,0,.35)"/>
       <g class="idle"><g class="bob"><g class="breath"><g class="squash">
-        ${backProp}${sp.back}${sp.body}
+        ${backProp}${sp.back}${sp.body}${hat}
         <g class="face">${sp.face}</g>
-        ${outfit(look.style, sp)}
+        ${over}
       </g></g></g></g><g class="prop">${prop}</g></svg>`;
 }

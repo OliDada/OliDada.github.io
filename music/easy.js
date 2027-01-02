@@ -7,9 +7,9 @@ import {
     patternColor, mySongs, confirmDiscard, openSongDialog, openUseInGameDialog, shareLink, exportWav, esc, ago,
     openHelp, openModal, closeModal, store, setMode, togglePlay, play,
 } from "./maker.js";
-import { normalizeSong, serializeSong, withDefaults, DRUM_KINDS, getGameSongOverride, setGameSong } from "./player.js";
+import { createPlayer, normalizeSong, serializeSong, withDefaults, DRUM_KINDS, getGameSongOverride, setGameSong } from "./player.js";
 import { encodeShare, decodeShare } from "./share.js";
-import { creature } from "./band.js";
+import { instrument as creature } from "./icons.js?v=1";
 import {
     PRESETS, findPreset, KEYS, SCALES, MOODS, STYLES, KITS, kitDrum, BEATS, PROGRESSIONS, safeDegrees, degreeOf,
     isSafe, degreeToMidi, remapNote, chordPcs, roleOf, ROLE_NAMES, inScale, TRACK_COLORS,
@@ -362,9 +362,8 @@ function render() {
     $("#eSpeedOut").textContent = s.bpm;
     renderGameBar();
     renderBand();
+    if (es.screen === "remix") return; // the whole song screen is drawn by renderRemix, which renderBand calls
     renderRemix();
-    renderParts();
-    if (es.screen === "remix") return;
     renderTools();
     renderJam();
     renderChordsView();
@@ -394,9 +393,9 @@ function setSound(m, choice) {
     hop(m.id);
 }
 
-function originalStyle() {
+function originalStyle(run = edit) {
     const s = song(), o = es.orig;
-    edit(() => {
+    run(() => {
         for (const t of trackNames()) if (o.instruments[t]) s.instruments[t] = { ...structuredClone(o.instruments[t]), color: inst(t).color };
         s.swing = o.swing;
         s.style = o.style;
@@ -436,7 +435,7 @@ function beatChipsHTML() {
 function stayOnPart() {
     if (es.screen !== "remix" || state.mode !== "song") return;
     setMode("pattern");
-    toast(`Staying on Part ${state.selPattern} while you change it`);
+    toast(`Staying on ${partName(state.selPattern)} while you change it`);
 }
 function wireBeatChips(box) {
     box.querySelectorAll("[data-beat]").forEach((b) => (b.onclick = () => {
@@ -607,11 +606,11 @@ function stepSound(m, dir) {
 // Every instrument a member can play, as pictures. Opens from the instrument's name under them.
 function memberMenu(id) {
     const m = bandMembers().find((x) => x.id === id);
-    const anchor = document.querySelector("#eDock .m-cur");
+    const anchor = document.querySelector("#eSide .m-cur");
     if (!m || !anchor) return;
     const cur = currentSound(m);
     openPop(anchor, `<div class="mp" style="--c:${m.color}">
-        <div class="mp-head"><b>${m.r === "drum" ? "Drum kits" : `${esc(m.name)}'s instruments`}</b></div>
+        <div class="mp-head"><b>${m.r === "drum" ? "Drum kits" : `${esc(m.name)}'s sounds`}</b></div>
         <div class="mp-sounds">${soundChoices(m).map((c) => `<button data-sound="${esc(c)}" class="${c === cur ? "on" : ""}"><span class="r-thumb">${creature(m.r, lookOf(m, { preset: c, kit: c }))}</span><small>${esc(m.r === "drum" ? KITS[c].name : c)}</small></button>`).join("")}</div>
         <button class="mp-more" data-more>${m.r === "drum" ? "Tune each drum…" : "All sounds…"}</button></div>`);
     pop.querySelectorAll("[data-sound]").forEach((b) => (b.onclick = () => { setSound(m, b.dataset.sound); memberMenu(id); }));
@@ -619,55 +618,238 @@ function memberMenu(id) {
 }
 
 const partsEl = $("#eParts");
+// One choice for how the whole song feels: a mood and a set of sounds together.
+const FEELS = [
+    { name: "Arcade", scale: "major", style: "chip", tint: "#a3e05f" },
+    { name: "Cosy", scale: "dorian", style: "lofi", tint: "#ff9a5c" },
+    { name: "Dreamy", scale: "lydian", style: "dreamy", tint: "#9b87ff" },
+    { name: "Neon", scale: "minor", style: "synth", tint: "#ff6fb1" },
+    { name: "Fairytale", scale: "mixolydian", style: "fairy", tint: "#5fd68b" },
+    { name: "Sad", scale: "minor", style: "fairy", tint: "#6fb6ff" },
+    { name: "Spooky", scale: "harmonic", style: "dreamy", tint: "#4fd1c5" },
+];
+const styleOf = (id) => STYLES.find((x) => x.id === id);
+const isOriginalFeel = () => song().scale === es.orig.scale && (song().style ?? "") === (es.orig.style ?? "");
+
+function setFeel(scale, style) { // style: one of STYLES, "__orig" for the song's own sounds, or null to leave the sounds
+    pushHistory();
+    if (scale) setMood(scale, now);
+    if (style === "__orig") originalStyle(now); else if (style) setStyle(style, now);
+    markChanged();
+    render();
+    cheer();
+    if (!player.playing) previewChord();
+}
+
+function wireSpeed(sp) {
+    sp.addEventListener("pointerdown", () => pushHistory());
+    sp.addEventListener("input", () => { song().bpm = Number(sp.value); $("#eSpeed").value = sp.value; $("#eSpeedOut").textContent = sp.value; });
+    sp.addEventListener("change", () => { markChanged(); sp.blur(); });
+}
+
+// For those who want to choose the two halves of a feel separately.
+function mixMenu(anchor) {
+    const s = song(), o = es.orig;
+    const b = (attr, id, name, on) => `<button data-${attr}="${esc(id)}" class="${on ? "on" : ""}">${esc(name)}</button>`;
+    openPop(anchor, `<div class="pop-title">Mood</div>
+        <div class="pop-grid">${MOODS.some((x) => x.scale === o.scale) ? "" : b("mood", o.scale, "Original", s.scale === o.scale)}${MOODS.map((x) => b("mood", x.scale, x.name, x.scale === s.scale)).join("")}</div>
+        <div class="pop-title">Sounds</div>
+        <div class="pop-grid">${b("style", "__orig", "Original", (s.style ?? "") === (o.style ?? ""))}${STYLES.filter((x) => x.id !== o.style).map((x) => b("style", x.id, x.name, x.id === s.style)).join("")}</div>
+        <label class="pop-speed"><span class="pop-title">Speed</span><input type="range" min="50" max="180" step="1" value="${s.bpm}"></label>`);
+    wireSpeed(pop.querySelector(".pop-speed input"));
+    const again = () => mixMenu($("#rMix"));
+    pop.querySelectorAll("[data-mood]").forEach((x) => (x.onclick = () => { setFeel(x.dataset.mood, null); again(); }));
+    pop.querySelectorAll("[data-style]").forEach((x) => (x.onclick = () => { setFeel(null, x.dataset.style === "__orig" ? "__orig" : styleOf(x.dataset.style)); again(); }));
+}
+
+const CHORDS_ID = "__chords"; // the harmony has a lane of its own, for picking; it is not an instrument
+
+// The whole song screen: how it feels, the board (a lane per instrument), the one you picked, and the song's parts.
 function renderRemix() {
     const box = $("#eRemix");
     if (es.screen !== "remix") {
-        const parts = partsEl;
-        if (!parts.isConnected || box.contains(parts)) $("#easyApp").append(parts); // parked (hidden) while a member's notes are open
+        if (!partsEl.isConnected || box.contains(partsEl)) $("#easyApp").append(partsEl); // parked (hidden) while one instrument's notes are open
         box.innerHTML = "";
         return;
     }
-    const s = song(), o = es.orig ?? s;
-    const chip = (attr, id, name, on) => `<button data-${attr}="${esc(id)}" class="${on ? "on" : ""}">${esc(name)}</button>`;
-    // "Original" only appears when the song's own mood, style or beat isn't one of the choices.
-    const orig = (attr, listed, on) => (listed ? "" : `<button data-${attr}="__orig" class="orig${on ? " on" : ""}">Original</button>`);
-    const parts = partsEl;
-    parts.remove(); // lives inside this panel; taken out while the panel is rebuilt
+    const s = song(), members = bandMembers();
+    if (es.pick !== CHORDS_ID && !members.some((m) => m.id === es.pick)) {
+        const plays = members.filter((m) => m.tracks.some((t) => (pattern().tracks[t] ?? []).length));
+        es.pick = (plays.find((m) => m.r === "lead") ?? plays[0] ?? members[0])?.id ?? null;
+    }
     es.remixFor = state.selPattern;
-    const many = s.arrangement.length > 1 || Object.keys(s.patterns).length > 1;
-    box.innerHTML = `<div class="r-cols">
-      <div class="r-col">
-        <div class="r-row"><span class="r-label">Mood</span><div class="r-chips">${orig("mood", MOODS.some((x) => x.scale === o.scale), s.scale === o.scale)}${MOODS.map((x) => chip("mood", x.scale, x.name, x.scale === s.scale)).join("")}</div></div>
-        <div class="r-row"><span class="r-label">Style</span><div class="r-chips">${orig("style", STYLES.some((x) => x.id === o.style), (s.style ?? "") === (o.style ?? ""))}${STYLES.map((x) => chip("style", x.id, x.name, x.id === s.style)).join("")}</div></div>
-        <div class="r-row"><span class="r-label">Speed</span><div class="r-speed"><span>Slow</span><input type="range" id="rSpeed" min="50" max="180" step="1" value="${s.bpm}" aria-label="Speed"><span>Fast</span></div></div>
-        <div class="r-actions">
-          <button id="rDice" class="e-tool hero r-dice" title="A new mood and style at random"><span class="spark">✦</span> Surprise me</button>
-          <button id="rReset" class="e-tool r-reset" title="${es.game ? "Back to the game's own music" : "Back to the song as you opened it"}">↺ Reset</button>
+    const keep = [".feel-chips", ".board", "#eParts", ".side"].map((q) => [q, document.querySelector(q)?.scrollLeft ?? 0, document.querySelector(q)?.scrollTop ?? 0]);
+    partsEl.remove();
+    const own = isOriginalFeel(), feel = own ? null : FEELS.find((f) => f.scale === s.scale && f.style === s.style);
+    box.innerHTML = `
+      <div class="feel">
+        <b class="feel-h">Feel</b>
+        <div class="feel-chips">
+          <button data-feel="__orig" class="${own ? "on" : ""}" style="--t:#fff" aria-pressed="${own}">Original</button>
+          ${FEELS.map((f, i) => `<button data-feel="${i}" class="${f === feel ? "on" : ""}" style="--t:${f.tint}" aria-pressed="${f === feel}">${f.name}</button>`).join("")}
+          <button id="rMix" data-pop class="${!own && !feel ? "on" : "quiet"}" style="--t:#fff">Mix your own…</button>
         </div>
+        <label class="feel-speed"><span>Slow</span><input type="range" id="rSpeed" min="50" max="180" step="1" value="${s.bpm}" aria-label="Speed"><span>Fast</span></label>
+        <button id="rDice" class="feel-dice" title="A new feel and speed at random">Surprise me</button>
       </div>
-      <div class="r-col r-part" style="--c:${patternColor(state.selPattern)}">
-        <div class="r-row r-songrow"><span class="r-label">Song</span><div id="rPartsSlot" class="r-parts"></div></div>
-        <div class="r-row"><span class="r-label">Beat</span><div class="r-chips" id="rBeats">${beatChipsHTML()}</div></div>
-        <div class="r-row"><span class="r-label">Harmony</span><div class="r-chips" id="rHarmony">${harmonyChipsHTML()}</div></div>
-        ${harmonyStripHTML()}
-      </div></div>`;
-    $("#rPartsSlot").append(parts);
-    box.querySelectorAll("[data-mood]").forEach((b) => (b.onclick = () => { setMood(b.dataset.mood === "__orig" ? o.scale : b.dataset.mood); cheer(); if (!player.playing) previewChord(); }));
-    box.querySelectorAll("[data-style]").forEach((b) => (b.onclick = () => {
-        if (b.dataset.style === "__orig") originalStyle(); else setStyle(STYLES.find((x) => x.id === b.dataset.style));
-        cheer();
-        if (!player.playing) previewChord();
+      <div class="work">
+        <div class="board">
+          ${(displayChords(pattern()) ?? []).length ? `<div class="lane chords${es.pick === CHORDS_ID ? " pick" : ""}" style="--c:#cfc8f2">
+            <button class="lane-head" data-pick="${CHORDS_ID}" title="Change the harmony"><span class="lane-pic">${creature("chords")}</span><span class="lane-txt"><b>Harmony</b><small>${esc(harmonyName())}</small></span></button>
+            ${harmonyStripHTML()}</div>` : ""}
+          ${members.map((m) => {
+        const off = m.tracks.every((t) => !audible(t));
+        return `<div class="lane${m.id === es.pick ? " pick" : ""}${off ? " sleep" : ""}${m.r === "drum" ? " drums" : ""}" data-member="${esc(m.id)}" style="--c:${m.color}">
+            <button class="lane-head" data-pick="${esc(m.id)}" title="Change ${esc(m.name)}"><span class="lane-pic m-body">${creature(m.r, lookOf(m))}</span><span class="lane-txt"><b>${esc(m.name)}</b><small>${off ? "Muted" : esc(m.sub)}</small></span></button>
+            <canvas data-pick="${esc(m.id)}"></canvas></div>`;
+    }).join("")}
+          <button class="lane-add" id="rAdd" data-pop>+ Add an instrument</button>
+        </div>
+        <aside class="side" id="eSide"></aside>
+      </div>`;
+    box.append(partsEl);
+    renderParts();
+    box.querySelectorAll("[data-feel]").forEach((b) => (b.onclick = () => {
+        if (b.dataset.feel === "__orig") return setFeel(es.orig.scale, "__orig");
+        const f = FEELS[Number(b.dataset.feel)];
+        setFeel(f.scale, styleOf(f.style));
     }));
-    wireBeatChips($("#rBeats"));
-    wireHarmonyChips($("#rHarmony"));
-    wireHarmonyStrip();
-    const sp = $("#rSpeed");
-    sp.addEventListener("pointerdown", () => pushHistory());
-    sp.addEventListener("input", () => { song().bpm = Number(sp.value); $("#eSpeed").value = sp.value; $("#eSpeedOut").textContent = sp.value; });
-    sp.addEventListener("change", markChanged);
+    $("#rMix").onclick = (e) => mixMenu(e.currentTarget);
     $("#rDice").onclick = surprise;
-    $("#rReset").onclick = resetSong;
+    $("#rAdd").onclick = (e) => addMenu(e.currentTarget);
+    wireSpeed($("#rSpeed"));
+    box.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => pickLane(b.dataset.pick)));
+    wireHarmonyStrip();
+    renderSide();
+    for (const [q, x, y] of keep) { const el = document.querySelector(q); if (el) { el.scrollLeft = x; el.scrollTop = y; } }
+    drawBoard();
 }
+
+function harmonyName() {
+    const cur = (displayChords(pattern()) ?? []).join(), n = chordCount(pattern());
+    return harmonyChoices().find((h) => spread(h.degs, n).join() === cur)?.name ?? (cur === es.origChords?.[state.selPattern]?.join() ? "Original" : "Your own");
+}
+
+function pickLane(id) {
+    const m = bandMembers().find((x) => x.id === id);
+    if (m) {
+        if (!player.playing) player.preview(song(), m.tracks[0], m.r === "drum" ? 60 : defaultCenter(m.id), m.r === "drum" ? 1 : 4);
+        if (state.mix.soloed.size) { state.mix.soloed = new Set(m.tracks); player.setMix(state.mix); } // the solo follows the one you tap
+    }
+    es.pick = id;
+    renderRemix();
+    if (m) hop(id);
+}
+
+// Everything you can do to the lane you picked, and nothing else.
+function renderSide() {
+    const side = $("#eSide");
+    if (es.pick === CHORDS_ID && (displayChords(pattern()) ?? []).length) {
+        side.style.setProperty("--c", "#cfc8f2");
+        side.innerHTML = `<div class="side-top"><span class="side-pic">${creature("chords")}</span><div><h3>Harmony</h3><p>The chords under ${many() ? esc(partName(state.selPattern)) : "the song"}. Every instrument follows them.</p></div></div>
+          <div class="side-grid" id="rHarmony">${harmonyChipsHTML()}</div>`;
+        wireHarmonyChips($("#rHarmony"));
+        return;
+    }
+    const m = bandMembers().find((x) => x.id === es.pick);
+    if (!m) { side.innerHTML = `<p class="side-empty">Add an instrument to begin.</p>`; return; }
+    const off = m.tracks.every((t) => !audible(t)), solo = m.tracks.some((t) => state.mix.soloed.has(t));
+    side.style.setProperty("--c", m.color);
+    side.innerHTML = `
+      <div class="side-top"><span class="side-pic">${creature(m.r, lookOf(m))}</span><div><h3>${esc(m.name)}</h3>
+        <div class="m-inst"><button class="m-step" data-dir="-1" aria-label="Previous sound">‹</button><button class="m-cur" data-pop title="See all the sounds">${esc(m.sub)}</button><button class="m-step" data-dir="1" aria-label="Next sound">›</button></div></div></div>
+      <button class="side-edit">Edit<span> the ${m.r === "drum" ? "beat" : "notes"}</span></button>
+      <div class="side-mix"><label><span>Volume</span><input type="range" class="m-fader" min="0" max="1.5" step="0.01" value="${groupLevel(m.tracks).toFixed(2)}" aria-label="${esc(m.name)} volume"></label>
+        <button class="side-mute${off ? " on" : ""}" aria-pressed="${off}">${off ? "Unmute" : "Mute"}</button><button class="side-solo${solo ? " on" : ""}" aria-pressed="${solo}" title="Hear only this one">Solo</button></div>
+      ${m.r === "drum" ? `<h4>Beat${many() ? ` in ${esc(partName(state.selPattern))}` : ""}</h4><div class="side-grid" id="rBeats">${beatChipsHTML()}</div>` : ""}`;
+    side.querySelectorAll(".m-step").forEach((b) => (b.onclick = () => stepSound(m, Number(b.dataset.dir))));
+    side.querySelector(".m-cur").onclick = () => memberMenu(m.id);
+    side.querySelector(".side-edit").onclick = () => enterEdit(m.id);
+    side.querySelector(".side-solo").onclick = () => {
+        state.mix.soloed = solo ? new Set() : new Set(m.tracks);
+        if (!solo) for (const t of m.tracks) state.mix.muted.delete(t);
+        player.setMix(state.mix);
+        renderRemix();
+    };
+    side.querySelector(".side-mute").onclick = () => {
+        if (off) { for (const t of m.tracks) state.mix.muted.delete(t); if (!solo) state.mix.soloed = new Set(); }
+        else for (const t of m.tracks) state.mix.muted.add(t);
+        player.setMix(state.mix);
+        renderRemix();
+    };
+    wireFader(side.querySelector(".m-fader"), m, drawBoard);
+    if (m.r === "drum") wireBeatChips($("#rBeats"));
+}
+const many = () => Object.keys(song().patterns).length > 1;
+
+// ---------- The board ----------
+// Each lane draws the notes its instrument plays in the part you are on. A note lights up while it sounds.
+let boardPos = null; // { step, at, dur }: the step that sounded last, when, and how long a step is (ms)
+let boardFrame = 0;
+function boardStep(info) {
+    if (es.screen !== "remix" || !state.song) return;
+    const was = boardPos;
+    boardPos = info && info.pattern === state.selPattern ? { step: info.step, at: performance.now(), dur: 60000 / song().bpm / song().stepsPerBeat } : null;
+    if ((boardPos || was) && !boardFrame) boardFrame = requestAnimationFrame(boardLoop);
+}
+function boardLoop() {
+    boardFrame = 0;
+    drawBoard();
+    if (boardPos && es.screen === "remix" && player.playing) boardFrame = requestAnimationFrame(boardLoop);
+}
+function drawBoard() {
+    if (es.screen !== "remix" || !state.song) return;
+    const p = pattern(), dpr = Math.min(2, devicePixelRatio || 1);
+    const pos = boardPos && player.playing ? boardPos.step + Math.min(1, (performance.now() - boardPos.at) / boardPos.dur) : -1;
+    for (const m of bandMembers()) {
+        const cv = memberEl(m.id)?.querySelector("canvas");
+        if (!cv) continue;
+        const w = cv.clientWidth, h = cv.clientHeight;
+        if (!w || !h) continue;
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+        const c = cv.getContext("2d");
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.clearRect(0, 0, w, h);
+        const sx = w / p.steps, beat = song().stepsPerBeat;
+        for (let b = beat; b < p.steps; b += beat) { c.fillStyle = b % (beat * 4) ? "rgba(255,255,255,.045)" : "rgba(255,255,255,.13)"; c.fillRect(b * sx, 0, 1, h); }
+        const loud = clamp(groupLevel(m.tracks), 0, 1.5), base = 0.3 + 0.55 * Math.min(1, loud);
+        const color = m.color;
+        if (m.r === "drum") {
+            // kick at the bottom, hats at the top, whatever is in between in between
+            const order = ["kick", "tom", "snare", "clap", "perc", "hat", "openhat"];
+            const used = m.tracks.filter((t) => (p.tracks[t] ?? []).length).sort((a, b) => order.indexOf(inst(a).kind) - order.indexOf(inst(b).kind));
+            const rh = (h - 10) / Math.max(3, used.length);
+            used.forEach((t, k) => {
+                const y = h - 5 - rh * (k + 0.5), big = { kick: 1, tom: 0.9, snare: 0.85, clap: 0.8 }[inst(t).kind] ?? 0.55;
+                for (const n of p.tracks[t]) {
+                    const since = pos - n.step, hit = pos >= 0 && since >= 0 && since < 2 ? 1 - since / 2 : 0;
+                    const r = Math.min(rh * 0.46, sx * 0.62, 9) * big * (1 + hit * 0.7);
+                    c.globalAlpha = Math.min(1, (base * (n.velocity < 0.7 ? 0.55 : 1)) + hit);
+                    c.fillStyle = hit > 0.35 ? "#fff" : color;
+                    c.beginPath(); c.arc((n.step + 0.5) * sx, y, r, 0, 7); c.fill();
+                }
+            });
+        } else {
+            const ns = p.tracks[m.id] ?? [];
+            if (!ns.length) { c.globalAlpha = 0.5; c.fillStyle = "#cfc8f2"; c.font = "600 13px Nunito, sans-serif"; c.textBaseline = "middle"; c.fillText("Nothing here in this part", 14, h / 2); c.globalAlpha = 1; continue; }
+            let lo = 127, hi = 0;
+            for (const n of ns) { lo = Math.min(lo, n.note); hi = Math.max(hi, n.note); }
+            const nh = clamp((h - 12) / Math.max(5, (hi - lo) * 0.6 + 1), 5, 11), room = h - 12 - nh, span = Math.max(1, hi - lo);
+            for (const n of ns) {
+                const on = pos >= n.step && pos < n.step + n.length, fresh = on ? Math.max(0, 1 - (pos - n.step) / 2) : 0;
+                const y = hi === lo ? (h - nh) / 2 : 6 + room * (1 - (n.note - lo) / span), grow = fresh * 3;
+                c.globalAlpha = on ? 1 : base;
+                c.fillStyle = on ? "#fff" : color;
+                if (on) { c.shadowColor = color; c.shadowBlur = 14; }
+                c.beginPath(); c.roundRect(n.step * sx + 1, y - grow / 2, Math.max(4, n.length * sx - 2), nh + grow, (nh + grow) / 2); c.fill();
+                c.shadowBlur = 0;
+            }
+        }
+        c.globalAlpha = 1;
+        if (pos >= 0) { c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(pos * sx - 1, 0, 2, h); }
+    }
+}
+new ResizeObserver(() => drawBoard()).observe($("#eRemix"));
 
 function surprise() {
     const s = song();
@@ -680,7 +862,7 @@ function surprise() {
     markChanged();
     render();
     cheer();
-    toast(`${mood.name} ${style.name}`);
+    toast(`${mood.name}, with ${style.name} sounds`);
 }
 
 function enterEdit(id) {
@@ -702,7 +884,7 @@ function flyTo(id, change) {
     const el = memberEl(id);
     const body = el?.querySelector(".m-body");
     if (!body) return;
-    el.scrollIntoView({ inline: "center", block: "nearest" });
+    el.scrollIntoView({ inline: "nearest", block: "nearest" });
     const to = body.getBoundingClientRect();
     if (!from || !to.width || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const box = $("#eChips");
@@ -733,7 +915,7 @@ function renderTools() {
     const beats = $("#eBeats");
     beats.hidden = !drumsMode;
     if (drumsMode) { beats.innerHTML = `<span class="r-label">Beat</span>${beatChipsHTML()}`; wireBeatChips(beats); }
-    $("#ePartTag").textContent = Object.keys(song().patterns).length > 1 ? `Part ${state.selPattern}` : "";
+    $("#ePartTag").textContent = Object.keys(song().patterns).length > 1 ? partName(state.selPattern) : "";
     const touch = matchMedia("(pointer: coarse)").matches;
     const rec = $("#eRec");
     rec.classList.toggle("on", es.jam.rec);
@@ -748,60 +930,119 @@ function renderTools() {
                 : "Click the grid to add a note, drag to make it longer, click a note to remove it. The lit rows fit the chord shown above them. The letters on the piano keys play them.";
 }
 
+// "treetops" → "Treetops", "B" → "Part B"
+const partName = (n) => (n.length <= 2 ? `Part ${n}` : n[0].toUpperCase() + n.slice(1));
+
 function renderParts() {
-    const box = $("#eParts");
+    const box = partsEl;
     box.innerHTML = "";
+    if (es.screen !== "remix") return;
     const arr = song().arrangement;
-    const remix = es.screen === "remix";
-    const whole = remix && state.mode === "song";
-    if (remix) {
-        const all = document.createElement("button");
-        all.className = `e-part all${whole ? " sel" : ""}`;
-        all.innerHTML = `<b>▶</b><span>Whole song</span>`;
-        all.title = "Play every part in order";
-        all.onclick = () => { setMode("song"); render(); };
-        box.append(all);
-    }
+    const whole = state.mode === "song";
+    const all = document.createElement("button");
+    all.className = `e-part all${whole ? " sel" : ""}`;
+    all.textContent = "Whole song";
+    all.title = "Play every part in order";
+    all.onclick = () => { setMode("song"); render(); };
+    box.append(all);
     arr.forEach((name, idx) => {
         const card = document.createElement("div");
-        const playingHere = player.playing && state.mode === "song" && state.playPos?.index === idx;
         const blockOk = arr[state.selBlock] === state.selPattern;
-        const isSel = blockOk ? idx === state.selBlock : name === state.selPattern && arr.indexOf(name) === idx;
-        card.className = `e-part${isSel && !whole ? " sel" : ""}${playingHere || (isSel && whole) ? " now" : ""}`;
-        if (remix) card.title = "Stay on this part: it loops while you change its beat and harmony";
+        const isSel = !whole && (blockOk ? idx === state.selBlock : name === state.selPattern && arr.indexOf(name) === idx);
+        card.className = `e-part${isSel ? " sel" : ""}`;
         card.dataset.index = idx;
-        card.draggable = true;
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.title = "Tap to stay on this part. Drag to move it";
         card.style.setProperty("--c", patternColor(name));
-        card.innerHTML = `<span class="e-part-label">Part ${esc(name)}</span><button class="e-part-x" title="Remove this part">×</button><canvas></canvas>`;
-        card.onclick = (e) => {
-            if (e.target.closest("button")) return;
+        card.style.setProperty("--len", song().patterns[name].steps / 64);
+        card.innerHTML = `<span class="e-part-label">${esc(partName(name))}</span>${arr.length > 1 ? `<button class="e-part-x" title="Remove this part" aria-label="Remove ${esc(partName(name))}">×</button>` : ""}<canvas></canvas>`;
+        const choose = () => {
             state.selBlock = idx;
-            if (remix) { state.selPattern = name; setMode("pattern"); }
-            if (player.playing && state.mode === "song") player.seek(idx);
+            state.selPattern = name;
+            setMode("pattern");
             selectPattern(name);
             es.center = {};
             es.page = 0;
             render();
         };
-        card.querySelector(".e-part-x").onclick = () => removePart(idx);
-        card.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", String(idx)));
-        card.addEventListener("dragover", (e) => { e.preventDefault(); card.classList.add("drag-over"); });
-        card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
-        card.addEventListener("drop", (e) => {
-            e.preventDefault();
-            const from = Number(e.dataTransfer.getData("text/plain"));
-            if (Number.isNaN(from) || from === idx) return renderParts();
-            edit(() => { const [m] = arr.splice(from, 1); arr.splice(idx, 0, m); });
-        });
+        card.onkeydown = (e) => { if (e.target === card && e.key === "Enter") choose(); };
+        const x = card.querySelector(".e-part-x");
+        if (x) x.onclick = (e) => { e.stopPropagation(); removePart(idx); };
+        dragPart(card, idx, choose);
         box.append(card);
         miniDraw(card.querySelector("canvas"), song().patterns[name]);
     });
     const add = document.createElement("button");
     add.className = "e-part add";
-    add.innerHTML = "<b>+</b><span>Add a part</span>";
-    add.title = "Adds a copy of the part you're editing, ready to change";
+    add.textContent = "+ Add a part";
+    add.title = "Adds a copy of the part you're on, ready to change";
     add.onclick = addPart;
     box.append(add);
+    partStep(null);
+}
+function partStep(info) {
+    const at = state.mode === "song" && player.playing ? (info ?? state.playPos)?.index : -1;
+    partsEl.querySelectorAll(".e-part[data-index]").forEach((c) => c.classList.toggle("now", Number(c.dataset.index) === at));
+}
+
+// Drag a part to another place in the song. A mouse lifts it at once; a finger has to rest on it first, so the row can still be swiped.
+function dragPart(card, idx, tap) {
+    let x0 = 0, y0 = 0, down = false, lifted = false, moved = false, timer = 0, to = idx;
+    const cards = () => [...partsEl.querySelectorAll(".e-part[data-index]")];
+    const lift = () => { lifted = true; card.classList.add("lifted"); navigator.vibrate?.(12); };
+    const stop = () => {
+        clearTimeout(timer);
+        down = false; lifted = false;
+        cards().forEach((c) => { c.style.translate = ""; c.classList.remove("lifted"); });
+    };
+    card.addEventListener("pointerdown", (e) => {
+        if (e.button || e.target.closest("button")) return;
+        down = true; moved = false; to = idx; x0 = e.clientX; y0 = e.clientY;
+        if (e.pointerType !== "mouse") timer = setTimeout(lift, 260);
+        else card.setPointerCapture(e.pointerId);
+    });
+    card.addEventListener("pointermove", (e) => {
+        if (!down) return;
+        const dx = e.clientX - x0;
+        if (!lifted) {
+            if (Math.hypot(dx, e.clientY - y0) < 6) return;
+            moved = true;
+            if (e.pointerType !== "mouse") { clearTimeout(timer); down = false; return; } // a swipe
+            lift();
+        }
+        if (Math.abs(dx) > 4) moved = true;
+        card.style.translate = `${dx}px`;
+        const list = cards(), mid = card.offsetLeft + card.offsetWidth / 2 + dx, step = card.offsetWidth + 8;
+        to = idx;
+        list.forEach((c, i) => {
+            if (c === card) return;
+            const m = c.offsetLeft + c.offsetWidth / 2;
+            const shift = i > idx && mid > m ? -1 : i < idx && mid < m ? 1 : 0;
+            if (shift) to = shift < 0 ? Math.max(to, i) : Math.min(to, i);
+            c.style.translate = shift ? `${shift * step}px` : "";
+        });
+    });
+    card.addEventListener("touchmove", (e) => { if (lifted) e.preventDefault(); }, { passive: false });
+    card.addEventListener("contextmenu", (e) => { if (lifted) e.preventDefault(); });
+    card.addEventListener("pointercancel", stop);
+    card.addEventListener("pointerup", () => {
+        const go = down && !moved, move = lifted && to !== idx ? to : -1;
+        stop();
+        if (move >= 0) return movePart(idx, move);
+        if (go) tap();
+    });
+}
+function movePart(from, to) {
+    const s = song(), sel = state.selBlock, loop = s.loopFrom ?? 0;
+    const after = (i) => (i === from ? to : from < i && i <= to ? i - 1 : to <= i && i < from ? i + 1 : i);
+    state.selBlock = after(sel);
+    edit(() => {
+        const [m] = s.arrangement.splice(from, 1);
+        s.arrangement.splice(to, 0, m);
+        // what came before the loop (an intro) stays as long as it was
+        s.loopFrom = Math.min(loop, s.arrangement.length - 1);
+    });
 }
 
 function miniDraw(canvas, p) {
@@ -835,7 +1076,7 @@ function addPart() {
     es.page = 0;
     if (player.playing && state.mode === "pattern") player.setPattern(name);
     requestAnimationFrame(() => { const b = $("#eParts"); b.scrollLeft = b.scrollWidth; });
-    toast(`Part ${name} added. It's a copy, so change it however you like`);
+    toast(`${partName(name)} added. It's a copy, so change it however you like`);
 }
 
 function removePart(idx) {
@@ -1112,14 +1353,16 @@ function moreMenu(anchor) {
     openPop(anchor, `<div class="pop-list">
         <button data-a="home">Studio home</button>
         <button data-a="open">Open a song…</button>
+        ${$("#gShare") ? `<button data-a="gshare" class="phone-only">Share the game with this music</button>` : ""}
         <button data-a="share">Copy share link</button>
         <button data-a="game">Use in a game…</button>
+        ${es.orig ? `<button data-a="reset">Start over from the original</button>` : ""}
         <button data-a="wav">Export .wav</button>
         <button data-a="help">How it works</button>
         <button data-a="pro" class="phone-only">Switch to Pro editor</button></div>`);
     pop.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => {
         closePop();
-        ({ home: showLanding, open: () => openSongDialog(), share: shareLink, game: openUseInGameDialog, wav: exportWav, help: easyHelp, pro: () => setUi("pro") })[b.dataset.a]();
+        ({ home: showLanding, open: () => openSongDialog(), share: shareLink, gshare: () => $("#gShare").click(), game: openUseInGameDialog, wav: exportWav, reset: resetSong, help: easyHelp, pro: () => setUi("pro") })[b.dataset.a]();
     }));
 }
 
@@ -1127,10 +1370,10 @@ function easyHelp() {
     openModal(`<h2>How it works</h2>
         <div class="help-grid">
           <b>Squares</b><span>Each row is a note, each column a moment in time. Click to place a note; higher rows are higher notes. Only notes that fit the song are shown, so nothing sounds wrong.</span>
-          <b>Instruments</b><span>The chips along the top. Pick one to write its notes; the others show as faint outlines. "Sound" swaps how it sounds.</span>
+          <b>Instruments</b><span>Each coloured lane is one instrument and the notes it plays. Tap a lane to change its sound, its volume or its notes.</span>
           <b>✦ Make</b><span>Writes something for the selected instrument that fits the chords. Press again for another idea, or undo.</span>
           <b>Parts</b><span>A song is a row of parts. Add a part to copy the one you're on, then change it to make a chorus or a bridge.</span>
-          <b>Vibe</b><span>Mood changes the scale (happy, sad, spooky…), Style swaps all the sounds. Great for remixing a game song.</span>
+          <b>Feel</b><span>Changes the mood and all the sounds of the whole song at once. Mix your own lets you choose the two separately.</span>
           <b>Pro</b><span>The full editor, for exact control. Same song, so you can switch back and forth.</span>
           <span class="kbd">Space</span><span>Play / stop</span>
         </div>`);
@@ -2102,13 +2345,13 @@ function followPlayhead(info) {
 }
 
 // ---------- The band ----------
-// Every instrument is a little character on stage. They bop on the beat, sing their notes and
-// fall asleep when muted. The drummer covers all the drum tracks.
+// The instruments of the song. All the drum tracks count as one. On the edit screen they stand in a row
+// along the top; on the whole song screen they are the lanes of the board.
 
 const DRUMS_ID = "__drums";
 const audible = (t) => !state.mix.muted.has(t) && (state.mix.soloed.size === 0 || state.mix.soloed.has(t));
 const memberId = (t) => (inst(t)?.type === "drum" ? DRUMS_ID : t);
-const memberEl = (id) => document.querySelector(`#eChips .member[data-member="${CSS.escape(id)}"]`);
+const memberEl = (id) => document.querySelector(`:is(#eChips .member, #eRemix .lane)[data-member="${CSS.escape(id)}"]`);
 const SPEAKER = `<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><path d="M2 6h3l4-3v10L5 10H2z"/><path d="M11 5.5c1 .7 1.5 1.5 1.5 2.5s-.5 1.8-1.5 2.5" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`;
 const SPEAKER_OFF = `<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><path d="M2 6h3l4-3v10L5 10H2z"/><path d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
 
@@ -2121,57 +2364,35 @@ function bandMembers() {
     }
     return members;
 }
-const lookOf = (m, over = {}) => ({ preset: inst(m.tracks[0]).preset, kit: inst(m.tracks[0]).kit ?? "classic", scale: song().scale, style: song().style, ...over });
+// members of the same kind get the character's different looks in turn, so two singers are never the same one
+const lookNumber = (m) => Math.max(0, bandMembers().filter((x) => x.r === m.r).findIndex((x) => x.id === m.id));
+const lookOf = (m, over = {}) => ({ preset: inst(m.tracks[0]).preset, kit: inst(m.tracks[0]).kit ?? "classic", scale: song().scale, style: song().style, seed: lookNumber(m), ...over });
 
 function renderBand() {
     const box = $("#eChips");
     box.innerHTML = "";
+    if (es.screen === "remix") return renderRemix();
     const sel = melodyTrack();
     const members = bandMembers();
     const drums = drumTracks();
-    if (es.screen === "remix" && !members.some((m) => m.id === es.pick)) es.pick = members[0]?.id ?? null;
-    // On the remix screen the band stands in formation: a back row (drums in the middle, keys either side)
-    // on a riser, and a front row (the singer in the middle) on the stage. Their controls live in one dock.
-    const remixing = es.screen === "remix";
     const focusId = es.editing === DRUMS_ID ? DRUMS_ID : sel;
-    const rows = remixing ? formation(members) : [es.screen === "edit" ? centredOn(members, focusId) : members];
-    const rowEls = rows.map((row, k) => {
-        if (!remixing) return box;
-        const el = document.createElement("div");
-        el.className = `row ${rows.length > 1 && k === 0 ? "back" : "front"}`;
-        return el;
-    });
-    if (remixing) {
-        const crew = document.createElement("div");
-        crew.className = `crew${rows.length > 1 ? " two" : ""}`;
-        box.style.setProperty("--n", Math.max(...rows.map((r) => r.length)));
-        box.style.setProperty("--nb", rows[0].length);
-        crew.innerHTML = `${rows.length > 1 ? `<i class="plat riser"></i>` : ""}<i class="plat floor"></i>`;
-        crew.append(...rowEls);
-        box.append(crew);
-    }
     if (es.screen === "edit") {
         const back = document.createElement("button");
         back.className = "member back";
-        back.title = "Back to the whole band";
-        back.innerHTML = `<span class="back-arrow">←</span><span>Back to<br>the band</span>`;
+        back.title = "Back to the whole song";
+        back.innerHTML = `<span class="back-arrow">←</span><span>Back to the song</span>`;
         back.onclick = exitEdit;
         box.append(back);
     }
-    const place = new Map();
-    rows.forEach((row, k) => row.forEach((m, i) => place.set(m.id, { crew: rowEls[k], t: row.length > 1 ? (i - (row.length - 1) / 2) / ((row.length - 1) / 2) : 0 })));
-    for (const m of rows.flat()) {
-        const { crew, t } = place.get(m.id);
+    for (const m of members) {
         const asleep = m.tracks.every((t) => !audible(t));
         const el = document.createElement("div");
-        const remix = es.screen === "remix";
-        const isSel = remix ? false : es.editing === DRUMS_ID ? m.id === DRUMS_ID : m.id === sel;
-        el.className = `member${isSel ? " sel" : ""}${asleep ? " sleep" : ""}${remix && m.id === es.pick ? " pick" : ""}`;
+        const isSel = es.editing === DRUMS_ID ? m.id === DRUMS_ID : m.id === sel;
+        el.className = `member${isSel ? " sel" : ""}${asleep ? " sleep" : ""}`;
         el.dataset.member = m.id;
         el.style.setProperty("--c", m.color);
-        el.style.setProperty("--t", t.toFixed(3)); // -1 (left end of their row) … 1 (right end)
-        el.innerHTML = `<button class="m-mute" title="${asleep ? "Wake up (unmute)" : "Mute"}">${asleep ? SPEAKER_OFF : SPEAKER}</button>
-            <button class="m-body" title="${remix ? `Hear ${esc(m.name)}` : `Change what ${esc(m.name)} plays`}">${creature(m.r, lookOf(m))}</button>
+        el.innerHTML = `<button class="m-mute" title="${asleep ? "Unmute" : "Mute"}">${asleep ? SPEAKER_OFF : SPEAKER}</button>
+            <button class="m-body" title="Change what ${esc(m.name)} plays">${creature(m.r, lookOf(m))}</button>
             <div class="m-name"><b></b><small></small></div>
             <button class="m-sound" data-pop>${m.id === DRUMS_ID ? "Kit" : "Sound"} ▾</button>
             <input type="range" class="m-fader" min="0" max="1.5" step="0.01" value="${groupLevel(m.tracks).toFixed(2)}" title="Volume" aria-label="${esc(m.name)} volume">`;
@@ -2180,21 +2401,11 @@ function renderBand() {
             for (const t of m.tracks) allMuted ? state.mix.muted.delete(t) : state.mix.muted.add(t);
             player.setMix(state.mix);
             renderBand();
-            renderRemix();
-            if (allMuted) hop(m.id); // just woke up
+            if (allMuted) hop(m.id);
         };
         el.querySelector("b").textContent = m.name;
         el.querySelector("small").textContent = m.sub;
         el.querySelector(".m-body").onclick = () => {
-            if (remix) { // say hello, and step forward: the dock now works for them
-                if (m.id === DRUMS_ID) { player.preview(song(), drums[0], 60, 1); } else { player.preview(song(), m.id, defaultCenter(m.id), 4); }
-                hop(m.id);
-                es.pick = m.id;
-                if (state.mix.soloed.size) { state.mix.soloed = new Set(m.tracks); player.setMix(state.mix); return renderBand(); } // the solo follows whoever you tap
-                box.querySelectorAll(".member[data-member]").forEach((x) => x.classList.toggle("pick", x.dataset.member === m.id));
-                renderDock();
-                return;
-            }
             if (m.id === DRUMS_ID) {
                 player.preview(song(), drums[0], 60, 1);
                 if (es.editing !== DRUMS_ID) return enterEdit(DRUMS_ID);
@@ -2208,90 +2419,35 @@ function renderBand() {
             sing(m.id, { note: n }, 0.5);
         };
         el.querySelector(".m-sound").onclick = (e) => (m.id === DRUMS_ID ? kitMenu(e.currentTarget) : soundMenu(e.currentTarget, m.id));
-        const fader = el.querySelector(".m-fader");
-        let start = null;
-        const begin = sliderHistory(fader);
-        fader.addEventListener("pointerdown", () => { start = m.tracks.map((t) => inst(t).gain ?? 1); });
-        fader.addEventListener("input", () => {
-            begin();
-            start ??= m.tracks.map((t) => inst(t).gain ?? 1);
-            const v = Number(fader.value);
-            const avg = start.reduce((a, b) => a + b, 0) / start.length;
-            // a group (the drums) keeps its balance: every drum moves by the same ratio
-            m.tracks.forEach((t, k) => { inst(t).gain = clamp(avg > 0.001 ? start[k] * (v / avg) : v, 0, 1.5); });
-            player.setMix(state.mix);
-            el.classList.toggle("quiet", v < 0.02);
-        });
-        fader.addEventListener("change", () => { start = null; });
+        wireFader(el.querySelector(".m-fader"), m, (v) => el.classList.toggle("quiet", v < 0.02));
         el.classList.toggle("quiet", groupLevel(m.tracks) < 0.02);
         el.querySelector(".m-mute").onclick = toggleMute;
-        crew.append(el);
+        box.append(el);
     }
     const add = document.createElement("button");
     add.className = "member add";
     add.dataset.pop = "";
-    add.innerHTML = `<span class="add-plus">+</span><span>Join the band</span>`;
+    add.innerHTML = `<span class="add-plus">+</span><span>Add an instrument</span>`;
     add.onclick = (e) => addMenu(e.currentTarget);
-    if (remixing) { const dock = document.createElement("div"); dock.className = "dock"; dock.id = "eDock"; box.append(dock); renderDock(); }
     box.append(add);
 }
 
-// Who stands where. Back row: the drums in the middle with the keys either side. Front row: everyone else, the lead in the middle.
-function formation(members) {
-    if (members.length <= 3) return [centred(members, "lead")];
-    let back = members.filter((m) => m.r === "drum" || m.r === "keys");
-    let front = members.filter((m) => !back.includes(m));
-    const most = Math.ceil(members.length / 2) + 1;
-    while (back.length > most || !front.length) front.push(back.pop());
-    while (front.length > most || !back.length) back.push(front.pop());
-    return [centred(back, "drum"), centred(front, "lead")];
-}
-function centredOn(list, id) {
-    const i = list.findIndex((m) => m.id === id);
-    if (i < 0) return list;
-    const rest = list.filter((_, k) => k !== i);
-    rest.splice(Math.ceil(rest.length / 2), 0, list[i]);
-    return rest;
-}
-function centred(list, r) {
-    const i = list.findIndex((m) => m.r === r);
-    if (i < 0) return list;
-    const rest = list.filter((_, k) => k !== i);
-    rest.splice(Math.floor(rest.length / 2), 0, list[i]);
-    return rest;
-}
-
-// The dock under the stage: one set of controls, for whoever was tapped last.
-function renderDock() {
-    const dock = $("#eDock");
-    const m = bandMembers().find((x) => x.id === es.pick);
-    if (!dock || !m) return;
-    const asleep = m.tracks.every((t) => !audible(t));
-    const solo = m.tracks.some((t) => state.mix.soloed.has(t));
-    dock.style.setProperty("--c", m.color);
-    dock.innerHTML = `<span class="d-who"><i></i><b>${esc(m.name)}</b></span>
-        <div class="m-inst"><button class="m-step" data-dir="-1" aria-label="Previous instrument">‹</button><button class="m-cur" data-pop title="See them all">${esc(m.sub)}</button><button class="m-step" data-dir="1" aria-label="Next instrument">›</button></div>
-        <button class="m-act m-quiet${asleep ? " on" : ""}" title="${asleep ? "Let them play again" : "Send them to sleep"}">${asleep ? SPEAKER_OFF : SPEAKER}<span>${asleep ? "Unmute" : "Mute"}</span></button>
-        <button class="m-act m-solo${solo ? " on" : ""}" title="${solo ? "Bring the rest of the band back" : `Hear only ${esc(m.name)}`}">${solo ? "Everyone" : "Solo"}</button>
-        <button class="m-act m-notes" title="See and change what ${esc(m.name)} plays">✎ <span>Edit ${m.r === "pad" ? "chords" : m.r === "drum" ? "beat" : "notes"}</span></button>`;
-    dock.querySelector(".m-solo").onclick = () => {
-        state.mix.soloed = solo ? new Set() : new Set(m.tracks);
-        if (!solo) for (const t of m.tracks) state.mix.muted.delete(t);
+// A volume slider for one instrument, or for all the drums together.
+function wireFader(fader, m, after) {
+    let start = null;
+    const begin = sliderHistory(fader);
+    fader.addEventListener("pointerdown", () => { start = m.tracks.map((t) => inst(t).gain ?? 1); });
+    fader.addEventListener("input", () => {
+        begin();
+        start ??= m.tracks.map((t) => inst(t).gain ?? 1);
+        const v = Number(fader.value);
+        const avg = start.reduce((a, b) => a + b, 0) / start.length;
+        // a group (the drums) keeps its balance: every drum moves by the same ratio
+        m.tracks.forEach((t, k) => { inst(t).gain = clamp(avg > 0.001 ? start[k] * (v / avg) : v, 0, 1.5); });
         player.setMix(state.mix);
-        renderBand();
-        if (solo) cheer(); else hop(m.id);
-    };
-    dock.querySelectorAll(".m-step").forEach((b) => (b.onclick = () => stepSound(m, Number(b.dataset.dir))));
-    dock.querySelector(".m-cur").onclick = () => memberMenu(m.id);
-    dock.querySelector(".m-quiet").onclick = () => {
-        const allMuted = m.tracks.every((t) => state.mix.muted.has(t));
-        for (const t of m.tracks) allMuted ? state.mix.muted.delete(t) : state.mix.muted.add(t);
-        player.setMix(state.mix);
-        renderBand();
-        renderRemix();
-        if (allMuted) hop(m.id);
-    };
-    dock.querySelector(".m-notes").onclick = () => enterEdit(m.id);
+        after?.(v);
+    });
+    fader.addEventListener("change", () => { start = null; fader.blur(); });
 }
 
 function groupLevel(tracks) {
@@ -2313,7 +2469,6 @@ function sing(track, n, durSec) {
     if (!el || el.classList.contains("sleep")) return;
     const ins = inst(track);
     const squash = el.querySelector(".squash");
-    puff(el, ins?.type === "drum" ? null : n.note, ins?.type === "drum" ? ins.kind : null);
     if (ins?.type === "drum") {
         const k = ins.kind;
         if (k === "kick" || k === "tom") el.querySelector(".ears")?.animate([{ transform: "rotate(0deg) scaleY(1)" }, { transform: "rotate(0deg) scaleY(.78)" }, { transform: "rotate(0deg) scaleY(1.06)" }, { transform: "rotate(0deg) scaleY(1)" }], { duration: 260, easing: "ease-out" });
@@ -2335,45 +2490,11 @@ function sing(track, n, durSec) {
     const high = n.note === null || n.note === undefined ? 0.5 : clamp((n.note - 55) / 26, 0, 1);
     el.querySelector(".mouth").animate([
         { transform: "scale(1,1)" },
-        { transform: `scale(1.25,${2.2 + high * 1.6})`, offset: 0.12 },
-        { transform: `scale(1.15,${1.8 + high * 1.2})`, offset: 0.8 },
+        { transform: `scale(1.08,${1.35 + high * 0.5})`, offset: 0.12 },
+        { transform: `scale(1.04,${1.22 + high * 0.35})`, offset: 0.8 },
         { transform: "scale(1,1)" },
     ], { duration: d, easing: "ease-out" });
     el.querySelectorAll(".pupil").forEach((p) => p.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-2.2 * high}px)` }, { transform: "translateY(0)" }], { duration: d }));
-}
-
-// Every note someone plays floats up out of them in their own colour (higher notes fly higher), so you can see who makes which sound.
-const NOTE_GLYPHS = ["♪", "♫", "♩", "♬"];
-function puff(el, note, drum) {
-    const now = performance.now();
-    if (now - (el._puff ?? 0) < 90 || document.hidden) return;
-    el._puff = now;
-    const size = el.querySelector(".m-body")?.offsetWidth ?? 66;
-    const high = note === null || note === undefined ? 0.4 : clamp((note - 43) / 40, 0, 1);
-    const s = document.createElement("span");
-    s.className = `m-note${drum ? " hit" : ""}`;
-    s.textContent = drum ? (drum === "kick" || drum === "tom" ? "●" : "✦") : NOTE_GLYPHS[Math.floor(Math.random() * NOTE_GLYPHS.length)];
-    el.append(s);
-    const side = Math.random() < 0.5 ? -1 : 1, x0 = side * size * (0.18 + Math.random() * 0.2), x1 = x0 + side * size * (0.1 + Math.random() * 0.25);
-    const rise = drum ? size * 0.28 : size * (0.3 + high * 0.6);
-    s.animate([
-        { transform: `translate(${x0}px, 0) scale(.4)`, opacity: 0 },
-        { transform: `translate(${(x0 + x1) / 2}px, ${-rise * 0.5}px) scale(1.1) rotate(${side * 8}deg)`, opacity: 1, offset: 0.2 },
-        { transform: `translate(${(x0 + 3 * x1) / 4}px, ${-rise * 0.88}px) scale(1) rotate(${side * -6}deg)`, opacity: 1, offset: 0.75 },
-        { transform: `translate(${x1}px, ${-rise}px) scale(.9) rotate(${side * -10}deg)`, opacity: 0 },
-    ], { duration: drum ? 520 : 1100, easing: "ease-out" }).onfinish = () => s.remove();
-}
-
-// On the beat everyone bounces, leaning left then right; each kind of character leans its own amount.
-const LEAN = { lead: 4, keys: 2.5, pad: 3, bass: 1.5, drum: 5 };
-function bob(id, beat = 0) {
-    const el = memberEl(id);
-    if (!el || el.classList.contains("sleep")) return;
-    const r = id === DRUMS_ID ? "drum" : role(id);
-    const lean = (LEAN[r] ?? 3) * (beat % 2 ? 1 : -1);
-    el.querySelector(".bob").animate(
-        [{ transform: "translateY(0) rotate(0deg)" }, { transform: `translateY(-4px) rotate(${lean}deg)` }, { transform: "translateY(0) rotate(0deg)" }],
-        { duration: 230, easing: "ease-out" });
 }
 
 // A little jump: waking up, or the whole band reacting to a new mood or style.
@@ -2382,11 +2503,11 @@ function hop(id, delay = 0) {
     if (!el || el.classList.contains("sleep")) return;
     el.querySelector(".bob").animate([
         { transform: "translateY(0) scale(1,1)" }, { transform: "translateY(2px) scale(1.12,.85)", offset: 0.18 },
-        { transform: "translateY(-13px) scale(.92,1.1)", offset: 0.5 }, { transform: "translateY(0) scale(1.08,.92)", offset: 0.85 }, { transform: "translateY(0) scale(1,1)" },
+        { transform: "translateY(-6px) scale(.96,1.05)", offset: 0.5 }, { transform: "translateY(0) scale(1.08,.92)", offset: 0.85 }, { transform: "translateY(0) scale(1,1)" },
     ], { duration: 520, delay, easing: "ease-out" });
 }
 function cheer() {
-    document.querySelectorAll("#eChips .member[data-member]").forEach((el, i) => hop(el.dataset.member, i * 70));
+    document.querySelectorAll(":is(#eChips .member, #eRemix .lane)[data-member]").forEach((el, i) => hop(el.dataset.member, i * 50));
 }
 
 function bandStep(info) {
@@ -2395,27 +2516,12 @@ function bandStep(info) {
     const p = s.patterns[info.pattern];
     if (!p) return;
     const st = 60 / s.bpm / s.stepsPerBeat;
-    const busy = new Set();
     for (const [t, notes] of Object.entries(p.tracks)) {
         if (!inst(t) || !notes.length) continue;
-        busy.add(memberId(t));
         if (!audible(t)) continue;
         for (const n of notes) if (n.step === info.step) sing(t, n, n.length * st);
     }
-    if (info.step % s.stepsPerBeat === 0) for (const id of busy) bob(id, Math.floor(info.step / s.stepsPerBeat));
 }
-
-// Now and then someone blinks.
-setInterval(() => {
-    const eyes = document.querySelectorAll("#eChips .member:not(.sleep) .eyes");
-    if (!eyes.length || document.hidden) return;
-    const who = eyes[Math.floor(Math.random() * eyes.length)];
-    if (Math.random() < 0.3) {
-        // a glance at a bandmate
-        const dx = Math.random() < 0.5 ? -2 : 2;
-        who.querySelectorAll(".pupil").forEach((p) => p.animate([{ transform: "translateX(0)" }, { transform: `translateX(${dx}px)`, offset: 0.2 }, { transform: `translateX(${dx}px)`, offset: 0.8 }, { transform: "translateX(0)" }], { duration: 1100 }));
-    } else who.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(.1)" }, { transform: "scaleY(1)" }], { duration: 160 });
-}, 1300);
 
 // ---------- Jam mode ----------
 // Big pads to play along with the loop. With Record on, what you play snaps into the part.
@@ -3109,7 +3215,7 @@ async function openGame(slot, { shared } = {}) {
     const started = navigator.userActivation?.hasBeenActive && !player.playing;
     if (started) { play(); renderRemix(); }
     toast(shared ? "Someone sent you this song. Change it, or play the game with it"
-        : `This is the music in ${slot.gameTitle}.${started ? "" : " Press play, then"} ${started ? "Tap" : "tap"} the band or change the mood`);
+        : `This is the music in ${slot.gameTitle}.${started ? "" : " Press play, then"} ${started ? "Tap" : "tap"} an instrument or pick a feel`);
 }
 
 function leaveGame() {
@@ -3130,7 +3236,7 @@ function renderGameBar() {
         $("#gPick").onclick = async (e) => {
             const anchor = e.currentTarget;
             const m = await manifest();
-            openPop(anchor, `<div class="pop-title">Which game?</div><div class="pop-list">${m.slots.map((x, i) => `<button data-g="${i}">${esc(x.gameTitle)}</button>`).join("")}</div>`);
+            openPop(anchor, `<div class="pop-title">Which game?</div><div class="pop-list">${m.slots.map((x, i) => `<button data-g="${i}">${esc(x.name)}</button>`).join("")}</div>`);
             pop.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => {
                 const slot = m.slots[Number(b.dataset.g)];
                 if (!setGameSong(slot.id, song())) { toast("Couldn't save, browser storage is blocked"); return; }
@@ -3146,10 +3252,10 @@ function renderGameBar() {
     bar.hidden = false;
     bar.innerHTML = `
       <span class="g-art" style="${slot.thumbnail ? `--img:url('${esc(slot.thumbnail)}')` : ""}"></span>
-      <span class="g-txt"><small>Music for</small><b>${esc(slot.gameTitle)}</b></span>
+      <span class="g-txt"><small>Music for</small><b>${esc(slot.name)}</b></span>
       <span class="g-grow"></span>
       ${mine ? `<button class="btn ghost small-btn" id="gReset" title="Go back to the game's original music">Original</button>` : ""}
-      <button class="btn ghost small-btn" id="gShare" title="Copy a link: friends play the game with your music">Share</button>
+      ${slot.link === false ? "" : `<button class="btn ghost small-btn" id="gShare" title="Copy a link: friends play the game with your music">Share</button>`}
       <button class="btn primary g-play" id="gPlay">▶ Play ${esc(slot.gameTitle)} with it</button>
       <button class="g-x" id="gLeave" title="Stop making music for this game" aria-label="Close">×</button>`;
     $("#gPlay").onclick = () => {
@@ -3158,7 +3264,7 @@ function renderGameBar() {
         player.stop();
         location.href = slot.path;
     };
-    $("#gShare").onclick = async () => {
+    if ($("#gShare")) $("#gShare").onclick = async () => {
         const code = await encodeShare(JSON.stringify(JSON.parse(serializeSong(song()))));
         const url = new URL(slot.path, location.href);
         url.searchParams.set("music", code);
@@ -3270,6 +3376,31 @@ async function remix(entry) {
     }
 }
 
+// Listening on the front page. It has a player of its own, so the song that is open stays as it is.
+let listener = null, hearing = null, hearTurn = 0;
+function hushLanding() {
+    hearTurn++;
+    listener?.stop();
+    hearing?.setAttribute("aria-pressed", "false");
+    hearing = null;
+}
+async function listen(button, slot) {
+    const same = button === hearing;
+    hushLanding();
+    if (same) return;
+    player.stop();
+    hearing = button;
+    button.setAttribute("aria-pressed", "true");
+    const turn = hearTurn;
+    try {
+        listener ??= createPlayer({ volume: 0.7 });
+        const s = getGameSongOverride(slot.id) ?? await slotDefault(slot);
+        if (turn === hearTurn) await listener.play(s);
+    } catch (err) {
+        if (turn === hearTurn) { hushLanding(); toast("Couldn't play that: " + err.message); }
+    }
+}
+
 const landing = $("#landing");
 async function showLanding() {
     closePop();
@@ -3280,17 +3411,20 @@ async function showLanding() {
     $("#lContinue").innerHTML = hasWork
         ? `<button class="l-continue"><span>Keep going</span><b>${esc(draft.title || "Untitled")}</b></button>` : "";
     $("#lContinue").querySelector("button")?.addEventListener("click", hideLanding);
-    $("#lGames").innerHTML = m.slots.map((s, i) => `
-        <button class="l-card game" data-i="${i}" style="${s.thumbnail ? `--img:url('${esc(s.thumbnail)}')` : ""}">
-          <span class="l-card-art${s.thumbnail ? " img" : ""}"></span>
-          <span class="l-card-text"><b>${esc(s.gameTitle)}</b><small>${getGameSongOverride(s.id) ? "Playing your music" : "Change its music"}</small></span>
-        </button>`).join("") || `<div class="list-empty">Games will show up here.</div>`;
-    $("#lGames").querySelectorAll("[data-i]").forEach((b) => (b.onclick = async () => {
+    const groups = [...new Set(m.slots.map((x) => x.gameTitle))].map((g) => m.slots.filter((x) => x.gameTitle === g));
+    const row = (s) => { const mineToo = getGameSongOverride(s.id); return `<li><button class="l-hear" data-hear="${esc(s.id)}" aria-pressed="false" aria-label="Listen to ${esc(s.song)}"></button><span>${esc(mineToo ? mineToo.title || s.song : s.song)}${mineToo ? "<small>Your version</small>" : ""}</span><button class="l-open" data-slot="${esc(s.id)}" aria-label="Open ${esc(s.song)}">Open</button></li>`; };
+    $("#lGames").innerHTML = groups.map((g) => `
+        <section class="l-game${g.length > 3 ? " many" : ""}"><span class="l-pic" style="${g[0].thumbnail ? `--img:url('${esc(g[0].thumbnail)}')` : ""}"></span>
+          <div><h4>${esc(g[0].gameTitle)}</h4><ul>${g.slice(0, 3).map(row).join("")}</ul>
+          ${g.length > 3 ? `<details><summary>${g.length - 3} more songs</summary><ul>${g.slice(3).map(row).join("")}</ul></details>` : ""}</div></section>`).join("") || `<div class="list-empty">Games will show up here.</div>`;
+    const bySlot = (id) => m.slots.find((x) => x.id === id);
+    $("#lGames").querySelectorAll("[data-slot]").forEach((b) => (b.onclick = async () => {
         if (!(await confirmDiscard())) return;
-        openGame(m.slots[Number(b.dataset.i)]).catch((err) => toast("Couldn't open that: " + err.message));
+        openGame(bySlot(b.dataset.slot)).catch((err) => toast("Couldn't open that: " + err.message));
     }));
+    $("#lGames").querySelectorAll("[data-hear]").forEach((b) => (b.onclick = () => listen(b, bySlot(b.dataset.hear))));
     $("#lStyles").innerHTML = STYLES.map((s) => `
-        <button class="l-card style s-${s.id}" data-s="${s.id}"><span class="l-card-art"></span>
+        <button class="l-card style s-${s.id}" data-s="${s.id}"><span class="l-card-art" aria-hidden="true">${[["lead", s.sounds.lead, "#ff8fc4"], ["keys", s.sounds.keys, "#ffc23d"], ["bass", s.sounds.bass, "#4fd1c5"]].map(([r, preset, c]) => `<span style="--c:${c}">${creature(r, { preset })}</span>`).join("")}</span>
           <span class="l-card-text"><b>${esc(s.name)}</b><small>${esc({ chip: "Retro game bleeps", lofi: "Slow and cosy", dreamy: "Bells and soft pads", synth: "80s neon", fairy: "Flutes and strings" }[s.id])}</small></span></button>`).join("");
     $("#lStyles").querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => startFresh(STYLES.find((x) => x.id === b.dataset.s))));
     $("#lMine").innerHTML = mine.length ? `<h3>Your songs</h3><div class="l-mine">${mine.map(([id, s]) => `<button data-id="${id}">${esc(s.title)}<small>${ago(s.updated)}</small></button>`).join("")}</div>` : "";
@@ -3306,6 +3440,7 @@ async function showLanding() {
 }
 
 function hideLanding() {
+    hushLanding();
     landing.hidden = true;
     document.body.classList.remove("landing-open");
     requestDraw();
@@ -3362,8 +3497,9 @@ hooks.newSong = () => { es.orig = null; es.pick = null; };
 hooks.onStep = (info) => {
     if (state.ui !== "easy") return;
     bandStep(info);
-    if (state.song && es.screen === "remix" && es.remixFor !== state.selPattern && !document.activeElement?.closest?.("#eRemix input")) { renderRemix(); renderParts(); }
-    if (es.screen === "remix" && state.song) stripStep(info);
+    boardStep(info);
+    if (state.song && es.screen === "remix" && es.remixFor !== state.selPattern && !document.activeElement?.closest?.("#eRemix input")) renderRemix();
+    if (es.screen === "remix" && state.song) { stripStep(info); partStep(info); }
     if (es.screen !== "edit") return;
     if (es.cards) {
         const p = pattern();

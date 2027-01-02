@@ -14,10 +14,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Baloo+2:wght@600;700;800&family=Bungee&family=Comic+Neue:wght@700&family=Nunito:wght@500;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
     <link href="site.css?v=20261114" rel="stylesheet">
-    <link href="bit.css" rel="stylesheet">
-    <script src="script.js?v=20261114" defer></script>
-    <script src="site.js?v=20261114" defer></script>
-    <script src="bit.js?v=20270101" defer></script>
+    <link href="bit.css?v=20270102h" rel="stylesheet">
+    <link href="styles/styles.css?v=20270102h" rel="stylesheet">
+    <script>/* the style is set before anything is drawn, so the page never flashes in another look (see styles/README.md) */
+      (() => { let s = 'main'; try { s = JSON.parse(localStorage.getItem('look') || '{}').style || 'main'; } catch (e) {} const d = document.documentElement; d.dataset.style = s; d.dataset.look = s === 'core' ? 'core' : 'main';
+        let c = ''; try { c = localStorage.getItem('backgroundColor') || ''; } catch (e) {} if (/^#[0-9a-f]{6}$/i.test(c)) d.style.setProperty('--flat', c); })();
+    </script>
+    <script src="script.js?v=20270102h" defer></script>
+    <script src="styles/style.js?v=20270102h" defer></script>
+    <script src="site.js?v=20270102h" defer></script>
+    <script src="styles/main.js?v=20270102h" defer></script>
+    <script src="bit.js?v=20270102h" defer></script>
     <title>OliD.is – Jokes</title>
   </head>
   <body>
@@ -35,10 +42,6 @@
           <a class="btn" href="/">Games</a>
           <a class="btn" href="/jokes.html" aria-current="page">Jokes</a>
           <a class="btn" href="/daily.html">Daily</a>
-          <button type="button" id="customiseBtn" class="btn btn-yellow" aria-expanded="false" aria-controls="customise">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>
-            <span class="btn-label">Customise</span>
-          </button>
         </nav>
       </header>
       <main style="display:flex;flex-direction:column;gap:36px">
@@ -53,11 +56,10 @@
             <button type="button" id="jokeBtn" class="btn">Annan!</button>
           </div>
         </div>
-        <div class="jokes-more">
-          <button type="button" id="allJokesBtn" class="btn btn-yellow" aria-expanded="false" aria-controls="allJokes">Show all jokes</button>
-        </div>
-        <div id="allJokes" class="all-jokes text-panel stk" lang="is" hidden aria-live="polite"></div>
+        <div id="allJokes" class="all-jokes text-panel stk" lang="is"></div>
       </main>
     </div>
+    <!-- the same two buttons, in the same corner, in every style -->
+    <div id="dock"><button type="button" data-random>Random</button><button type="button" id="customiseBtn" aria-expanded="false" aria-controls="customise">Customise</button></div>
   </body>
 </html>

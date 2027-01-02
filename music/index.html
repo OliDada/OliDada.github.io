@@ -2,192 +2,49 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Studio · olid.is</title>
-<meta name="description" content="Make music in your browser, remix the songs from the games on olid.is, or start from scratch.">
+<meta name="description" content="Play the songs from the games on olid.is, and change them: a new mood, other instruments, faster or slower.">
+<meta name="theme-color" content="#ffa500">
 <link rel="icon" href="/images/logo-favicon.png?v=4" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="maker.css">
+<script>/* the note editor is pro.html: old share links (#s=) and /music/?pro open there */
+  if (/[?&]pro\b/.test(location.search) || location.hash.startsWith('#s=')) location.replace('pro.html' + location.search + location.hash);
+  try { const c = localStorage.getItem('backgroundColor') || ''; if (/^#[0-9a-f]{6}$/i.test(c)) document.documentElement.style.setProperty('--flat', c); } catch (e) {}
+</script>
+<link rel="stylesheet" href="play.css?v=20270102g">
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <a class="home" href="/" title="Back to olid.is">←</a>
-    <div class="brand">Studio</div>
-    <input id="songTitle" class="title-input" spellcheck="false" aria-label="Song title">
-    <div class="transport">
-      <button class="play" data-play title="Play / stop (Space)"><span class="icon"></span></button>
-      <div class="seg" role="radiogroup" aria-label="What to play">
-        <button data-mode="pattern" title="Loop the pattern you're editing">Pattern</button>
-        <button data-mode="song" title="Play the whole arrangement">Song</button>
-      </div>
-      <label class="field small" title="Tempo">
-        <span>BPM</span><input id="bpm" type="number" min="40" max="240" step="1">
-      </label>
-      <label class="field small hide-narrow" title="Delays every other step for a shuffled feel">
-        <span>Swing</span><input id="swing" type="range" min="0" max="0.6" step="0.05">
-      </label>
+<header class="top">
+  <a class="home" href="/"><img src="/images/logo.svg" alt="">OliD.is</a>
+  <a class="mine" href="pro.html" hidden>Your own songs</a>
+</header>
+<main id="wall">
+  <h1>Studio</h1>
+  <p class="lead">Pick a song and mess with it.</p>
+  <ul id="songs"></ul>
+</main>
+<section id="song" hidden aria-label="Song">
+  <button type="button" id="pic" aria-label="Play or pause"><span id="film"></span><i class="pp" aria-hidden="true"></i></button>
+  <button type="button" id="back">All songs</button>
+  <div id="desk">
+    <div class="name">
+      <button type="button" class="step" data-step="-1" aria-label="The song before"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <h2><b id="title"></b><span id="from"></span></h2>
+      <button type="button" class="step" data-step="1" aria-label="The next song"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
     </div>
-    <div class="spacer"></div>
-    <div class="actions">
-    <button class="icon-btn" data-undo title="Undo (Ctrl/Cmd+Z)">↶</button>
-    <button class="icon-btn" data-redo title="Redo (Shift+Ctrl/Cmd+Z)">↷</button>
-    <button id="openBtn" class="btn">Open</button>
-    <button class="btn primary" data-save title="Save to My songs (Ctrl/Cmd+S)">Save</button>
-    <div class="menu-wrap">
-      <button id="moreBtn" class="icon-btn" title="More" aria-haspopup="true">⋯</button>
-      <div id="moreMenu" class="menu" hidden>
-        <button data-action="new">New song…</button>
-        <button data-action="share">Copy share link</button>
-        <button data-action="useInGame">Use in a game…</button>
-        <hr>
-        <button data-action="download">Download .json</button>
-        <button data-action="import">Import .json…</button>
-        <button data-action="wav">Export .wav</button>
-        <hr>
-        <button data-action="help">Shortcuts &amp; tips</button>
-      </div>
+    <div id="moods" role="group" aria-label="Mood"></div>
+    <div id="band" role="group" aria-label="Instruments"></div>
+    <label class="speed"><span>Slow</span><input type="range" id="speed" min="0.5" max="1.7" step="0.01" aria-label="Speed"><span>Fast</span></label>
+    <div class="ends">
+      <button type="button" id="dice">Surprise me</button>
+      <button type="button" id="share">Share</button>
+      <button type="button" id="play" class="go"></button>
+      <button type="button" id="reset" hidden>Back to the original</button>
     </div>
-    <div class="seg ui-seg" aria-label="Editor"><button data-ui="easy" title="Simple, playful editor">Easy</button><button data-ui="pro">Pro</button></div>
-    </div>
-  </header>
-
-  <aside class="tracks panel">
-    <div class="panel-head">Tracks</div>
-    <div id="trackList" class="track-list"></div>
-    <div class="menu-wrap add-wrap">
-      <button id="addTrackBtn" class="btn ghost full">+ Add track</button>
-      <div id="addTrackMenu" class="menu presets-menu" hidden></div>
-    </div>
-  </aside>
-
-  <main class="editor panel">
-    <div class="editor-bar">
-      <input id="patternName" class="pattern-name" maxlength="12" spellcheck="false" aria-label="Pattern name">
-      <label class="field small"><span>Length</span>
-        <select id="patternSteps">
-          <option value="16">1 bar</option><option value="32">2 bars</option>
-          <option value="48">3 bars</option><option value="64">4 bars</option>
-        </select>
-      </label>
-      <span class="divider"></span>
-      <label class="field small"><span>Key</span><select id="songKey"></select></label>
-      <select id="songScale" aria-label="Scale"></select>
-      <button id="scaleOnly" class="toggle" title="Only show notes that fit the key">In key</button>
-      <span class="divider synth-only"></span>
-      <label class="field small synth-only" title="Length of new notes"><span>Note</span>
-        <select id="noteLen">
-          <option value="1">1/16</option><option value="2">1/8</option><option value="4">1/4</option>
-          <option value="8">1/2</option><option value="16">1 bar</option>
-        </select>
-      </label>
-      <div class="spacer"></div>
-      <button id="clearPattern" class="btn ghost small-btn" title="Remove this track's notes from the pattern">Clear</button>
-    </div>
-    <div id="roll" class="roll">
-      <div class="roll-inner">
-        <canvas id="keysCanvas" class="keys"></canvas>
-        <canvas id="gridCanvas" class="grid"></canvas>
-      </div>
-    </div>
-    <div id="editorHint" class="editor-hint"></div>
-  </main>
-
-  <aside class="inspector panel" id="inspector"></aside>
-
-  <section class="arrange panel">
-    <div class="arrange-head">
-      <div class="panel-head">Patterns</div>
-      <div id="patternBank" class="pattern-bank"></div>
-      <button id="newPattern" class="btn ghost small-btn" title="New empty pattern">+ New</button>
-      <button id="dupPattern" class="btn ghost small-btn" title="Copy this pattern">Duplicate</button>
-      <button id="delPattern" class="btn ghost small-btn danger" title="Delete this pattern">Delete</button>
-    </div>
-    <div class="arrange-head">
-      <div class="panel-head">Song</div>
-      <div id="timeline" class="timeline"></div>
-    </div>
-  </section>
-</div>
-
-<div id="easyApp" class="easy">
-  <div id="eGameBar" class="e-gamebar" hidden></div>
-  <header class="e-top">
-    <a class="home" href="/" title="Back to olid.is">←</a>
-    <button class="e-brand" id="eHome" title="Studio home">Studio</button>
-    <input id="eTitle" class="title-input" spellcheck="false" aria-label="Song title">
-    <div class="e-transport">
-      <button class="play big" data-play title="Play / stop (Space)"><span class="icon"></span></button>
-      <div class="seg" aria-label="What to play">
-        <button data-mode="pattern" title="Loop the part you're editing">This part</button>
-        <button data-mode="song" title="Play all the parts in order">Whole song</button>
-      </div>
-      <label class="field e-speed" title="How fast the song plays (beats per minute)">
-        <span>Speed</span><input id="eSpeed" type="range" min="50" max="180" step="1"><output id="eSpeedOut"></output>
-      </label>
-    </div>
-    <div class="spacer"></div>
-    <div class="actions">
-      <button class="icon-btn" data-undo title="Undo (Ctrl/Cmd+Z)">↶</button>
-      <button class="icon-btn" data-redo title="Redo">↷</button>
-      <button class="btn primary" data-save>Save</button>
-      <button id="eMoreBtn" class="icon-btn" data-pop title="More">⋯</button>
-      <div class="seg ui-seg" aria-label="Editor"><button data-ui="easy">Easy</button><button data-ui="pro" title="The full editor, for exact control">Pro</button></div>
-    </div>
-  </header>
-  <div class="e-band" id="eChips"></div>
-  <div class="e-remix" id="eRemix"></div>
-  <div class="e-stage" id="eStage"><canvas id="eGrid"></canvas><div id="eDrawView" class="e-draw" hidden><div class="d-bar" id="eDrawBar"></div><canvas id="eDraw"></canvas></div><div id="eJam" class="e-jam" hidden></div><div id="eChordsView" class="e-cv" hidden></div><div id="eCards" class="e-cards" hidden></div></div>
-  <div class="e-pager" id="ePager" hidden></div>
-  <div class="e-tools">
-    <div class="e-main-tools">
-      <button id="eGen" class="e-tool hero"></button>
-      <button id="eRec" class="e-tool e-rec"></button>
-      <button id="eBeat" class="e-tool gone"></button>
-      <button id="eVibe" class="e-tool cv-btn gone"></button>
-      <div id="eBeats" class="r-chips e-beats" hidden></div>
-    </div>
-    <span id="ePartTag" class="e-parttag"></span>
-    <div class="spacer"></div>
-    <button id="eSafe" class="toggle gone">Safe notes</button>
-    <button id="eUp" class="icon-btn" title="Show higher notes">▲</button>
-    <button id="eDown" class="icon-btn" title="Show lower notes">▼</button>
-    <button id="eClear" class="btn ghost small-btn" title="Remove this member's notes from this part">Clear</button>
   </div>
-  <div class="e-hint" id="eHint"></div>
-  <div class="e-parts" id="eParts"></div>
-</div>
-<div id="ePop" class="e-pop" hidden></div>
-
-<div id="landing" class="landing" hidden>
-  <div class="l-inner">
-    <button class="l-close" id="lClose" aria-label="Close">×</button>
-    <div class="l-hero">
-      <div class="l-title">Studio</div>
-      <p>Change the music in the games on this site, or make your own. Everything you play fits the song, so it's hard to sound wrong.</p>
-    </div>
-    <div id="lContinue"></div>
-    <h3>Change the music in a game</h3>
-    <p class="l-note">Make it your own, then play the game with your music.</p>
-    <div class="l-grid" id="lGames"></div>
-    <h3>Start something new</h3>
-    <div class="l-grid" id="lStyles"></div>
-    <div id="lMine"></div>
-  </div>
-</div>
-
-<div id="modal" class="modal" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true">
-    <button class="modal-close" aria-label="Close">×</button>
-    <div id="modalBody"></div>
-  </div>
-</div>
-<div id="toast" class="toast" hidden></div>
-<input id="fileInput" type="file" accept=".json,application/json" hidden>
-
-<script type="module" src="easy.js"></script>
+</section>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="play.js?v=20270102g"></script>
 </body>
 </html>

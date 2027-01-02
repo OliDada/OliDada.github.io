@@ -1,0 +1,37 @@
+/* The Studio (index.html, play.js). The note editor has its own: maker.css and studio.css. */
+@font-face { font-family: 'OliD Soft'; src: url(/styles/fonts/OliDSoft.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: OliD; src: url(/styles/fonts/OliD.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Nunito V'; font-weight: 200 1000; src: url(/styles/fonts/nunito.woff2) format('woff2'); font-display: swap; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html { --ink: #1d1a2b; background: var(--flat, #ffa500); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 600 17px/1.4 'Nunito V', system-ui, sans-serif; color: var(--ink); }
+button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; } a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 14px clamp(16px, 3.2vw, 52px); }
+.home { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 30px/1 OliD, sans-serif; } .home img { width: 58px; }
+#wall { padding: 10px clamp(16px, 3.2vw, 52px) 90px; max-width: 1500px; margin: 0 auto; } h1, h2 { font: 400 clamp(54px, 7vw, 104px)/1 'OliD Soft', sans-serif; margin: 0; } .lead { font-size: 21px; margin: 8px 0 30px; }
+#songs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 34px 26px; } #songs a { text-decoration: none; display: block; }
+#songs .p { position: relative; display: block; } #songs img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 18px; } #songs b { display: block; font: 400 27px/1.1 'OliD Soft', sans-serif; margin: 12px 0 2px; } #songs small { font-size: 16px; }
+/* the play sign */
+.pp { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px; border-radius: 50%; background: #fff; transition: transform .15s, opacity .15s; } .pp::after { content: ''; position: absolute; inset: 0; margin: auto; width: 32px; height: 36px; left: 7px; background: var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+#songs .pp { left: 14px; top: auto; bottom: 14px; width: 54px; height: 54px; margin: 0; } #songs .pp::after { width: 20px; height: 23px; left: 4px; } #songs a:hover .pp { transform: scale(1.18); background: #ff6fb1; }
+/* one song: the picture on top, and everything to press under it */
+#song { height: 100vh; height: 100dvh; display: flex; flex-direction: column; min-height: 620px; }
+#pic { position: relative; flex: 1 1 0; min-height: 190px; overflow: hidden; background: #000; display: block; width: 100%; } #film > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; } #film video { opacity: 0; transition: opacity .4s; } #film video.on { opacity: 1; }
+#pic:focus-visible { outline-offset: -6px; outline-color: #fff; } .playing #pic .pp { opacity: 0; transform: scale(1.3); } #pic:hover .pp { transform: scale(1.08); } .playing #pic:hover .pp { transform: scale(1.3); }
+#back { position: absolute; left: 20px; top: 20px; background: var(--ink); color: #fff; border-radius: 99px; padding: 0 20px; min-height: 46px; font-weight: 800; }
+#desk { padding: 20px clamp(16px, 3vw, 44px) calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 18px; align-items: center; }
+.name { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; } .name h2 { text-align: center; font-size: clamp(34px, 4vw, 54px); min-width: 0; } .name h2 b { font-weight: 400; display: block; } .name h2 span { display: block; font: 700 17px/1.3 'Nunito V', sans-serif; margin-top: 2px; }
+.step { width: 48px; height: 48px; flex: none; border-radius: 50%; } .step:hover { background: #0002; } .step svg { width: 30px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; display: block; margin: auto; }
+#moods { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; } #moods button { font: 400 23px/1 'OliD Soft', sans-serif; background: var(--c); border-radius: 99px; min-height: 52px; padding: 0 22px 2px; } #moods button:hover { transform: translateY(-2px); } #moods button[aria-pressed=true] { background: var(--ink); color: var(--c); }
+#band { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 14px; } #band button { width: 92px; text-align: center; font-weight: 800; font-size: 15px; line-height: 1.2; } .pad { display: block; width: 76px; margin: 0 auto 6px; } .pad svg { display: block; width: 100%; } #band button[aria-pressed=false] { color: color-mix(in srgb, currentColor 62%, transparent); text-decoration: line-through; } #band button[aria-pressed=false] .pad { --c: transparent; opacity: .4; box-shadow: inset 0 0 0 3px var(--ink); border-radius: 21px; }
+.speed { display: flex; align-items: center; gap: 16px; width: min(520px, 100%); font: 400 21px/1 'OliD Soft', sans-serif; } input[type=range] { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; height: 44px; margin: 0; cursor: pointer; background: linear-gradient(var(--ink), var(--ink)) 41.67% 50% / 4px 22px no-repeat, linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 6px no-repeat; border-radius: 9px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 38px; height: 38px; border-radius: 50%; background: #fff; border: 5px solid var(--ink); } input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 5px solid var(--ink); }
+.ends { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } .ends button { min-height: 50px; border-radius: 99px; padding: 0 22px; font-weight: 800; background: #ffffff8c; } .ends button:hover { background: #fff; } .ends .go { background: #ff6fb1; } #reset { background: none !important; text-decoration: underline; text-underline-offset: 4px; }
+#toast { position: fixed; left: 50%; top: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 16px; padding: 13px 22px; max-width: calc(100vw - 32px); z-index: 9; }
+@media (max-width: 640px) {
+  .home { font-size: 25px; } .home img { width: 46px; } #songs { grid-template-columns: 1fr 1fr; gap: 24px 14px; } #songs img { border-radius: 13px; } #songs b { font-size: 21px; } #songs small { font-size: 14.5px; } #songs .pp { width: 44px; height: 44px; left: 9px; bottom: 9px; } #songs .pp::after { width: 16px; height: 18px; }
+  #song { height: auto; min-height: 100dvh; } #pic { flex: none; aspect-ratio: 16/10; min-height: 0; } #back { left: 12px; top: 12px; } #desk { gap: 16px; padding-top: 14px; } #moods { gap: 7px; } #moods button { font-size: 19px; min-height: 46px; padding: 0 15px 2px; } #band { gap: 10px 4px; } #band button { width: 78px; font-size: 13.5px; } .pad { width: 62px; }
+}
+@media (min-width: 641px) and (max-height: 760px) { #desk { gap: 12px; padding-top: 12px; } .pad { width: 62px; } #band button { width: 80px; } .name h2 { font-size: 34px; } #moods button { min-height: 44px; font-size: 20px; } .ends button { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

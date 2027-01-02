@@ -16,15 +16,25 @@
     const AMOUNTS = [['few', 'A few'], ['some', 'Some'], ['loads', 'Loads']];
     const SPEEDS = [[0.35, 'Chill'], [1, 'Normal'], [2.6, 'Zoomy']];
     const FONTS = [['bubbly', 'Bubbly'], ['pixel', 'Pixel'], ['chunky', 'Chunky'], ['comic', 'Comic'], ['clean', 'Clean']];
-    // Themes: one tap sets the background, the floaties and the font together
+    // Themes: one tap sets the background, the floaties and the font together. In the main style `m` says the rest.
     const THEMES = [
-        ['night',  'Night',  { bg: '#1e1645', font: 'clean',  fl: { shape: 'sparkles', amount: 'loads', speed: 0.35, color: '#ffffff' } }],
-        ['candy',  'Candy',  { bg: '#ffc8dd', font: 'bubbly', fl: { shape: 'bubbles',  amount: 'some',  speed: 1,    color: '#ff6fb1' } }],
-        ['ocean',  'Ocean',  { bg: '#38b6ff', font: 'bubbly', fl: { shape: 'bubbles',  amount: 'loads', speed: 0.35, color: '#ffffff' } }],
-        ['arcade', 'Arcade', { bg: '#1d1a2b', font: 'pixel',  fl: { shape: 'cubes',    amount: 'some',  speed: 1,    color: '#ffe14d' } }],
-        ['winter', 'Winter', { bg: '#9be7ff', font: 'clean',  fl: { shape: 'snow',     amount: 'loads', speed: 0.35, color: '#ffffff' } }],
-        ['lava',   'Lava',   { bg: '#ff5436', font: 'chunky', fl: { shape: 'cubes',    amount: 'loads', speed: 2.6,  color: '#ffe14d' } }]
+        ['night',  'Night',  { bg: '#1e1645', font: 'clean',  fl: { shape: 'sparkles', amount: 'loads', speed: 0.35, color: '#ffffff' }, m: { letters: 'olid', pattern: 'plain', corners: 'round' } }],
+        ['candy',  'Candy',  { bg: '#ffc8dd', font: 'bubbly', fl: { shape: 'bubbles',  amount: 'some',  speed: 1,    color: '#ff6fb1' }, m: { letters: 'fat', pattern: 'dots', corners: 'soft' } }],
+        ['ocean',  'Ocean',  { bg: '#38b6ff', font: 'bubbly', fl: { shape: 'bubbles',  amount: 'loads', speed: 0.35, color: '#ffffff' }, m: { letters: 'olid', pattern: 'waves', corners: 'soft' } }],
+        ['arcade', 'Arcade', { bg: '#1d1a2b', font: 'pixel',  fl: { shape: 'cubes',    amount: 'some',  speed: 1,    color: '#ffe14d' }, m: { letters: 'pixel', pattern: 'checks', corners: 'sharp' } }],
+        ['winter', 'Winter', { bg: '#9be7ff', font: 'clean',  fl: { shape: 'snow',     amount: 'loads', speed: 0.35, color: '#ffffff' }, m: { letters: 'plain', pattern: 'fade', corners: 'round' } }],
+        ['lava',   'Lava',   { bg: '#ff5436', font: 'chunky', fl: { shape: 'cubes',    amount: 'loads', speed: 2.6,  color: '#ffe14d' }, mainFl: { shape: 'sparkles', amount: 'some', speed: 1, color: '#ffe14d' }, m: { letters: 'heavy', pattern: 'lava', corners: 'sharp' } }]
     ];
+    // these only exist in the main style
+    const NOTHING = { shape: 'none' };
+    const MAIN_THEMES = THEMES.concat([
+        ['paper',  'Paper',  { bg: '#efe6d2', fl: NOTHING, m: { letters: 'heavy', pattern: 'dots',    corners: 'sharp' } }],
+        ['melon',  'Melon',  { bg: '#ff6b7a', fl: { shape: 'bubbles', amount: 'few', speed: 0.35, color: '#1d1a2b' }, m: { letters: 'fat', pattern: 'stripes', corners: 'wonky' } }],
+        ['odd',    'Odd',    { bg: '#b8f000', fl: NOTHING, m: { letters: 'fat',   pattern: 'os',      corners: 'wonky' } }],
+        ['album',  'Album',  { bg: '#7a5230', fl: NOTHING, m: { letters: 'plain', pattern: 'plain',   corners: 'sharp' } }],
+        ['pool',   'Pool',   { bg: '#19c8b9', fl: { shape: 'bubbles', amount: 'some', speed: 1, color: '#ffffff' }, m: { letters: 'olid', pattern: 'checks', corners: 'round' } }],
+        ['sunny',  'Sunny',  { bg: '#ffd400', fl: NOTHING, m: { letters: 'olid',  pattern: 'rays',    corners: 'soft',  pictures: 'colour' } }]
+    ]);
     const FLOATIE_COLORS = ['#ffffff', '#1d1a2b', '#ffe14d', '#ff6fb1', '#9be7ff'];
 
     const $ = (sel, root) => (root || document).querySelector(sel);
@@ -59,12 +69,21 @@
         }
         document.documentElement.style.setProperty('--page-ink', ink);
     }
-    function setBg(color) {
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    // the colour in the picker as hue (0-359), strength and brightness (0-1). Kept apart, as black and grey have no hue of their own
+    let hsv = [39, 1, 1];
+    function hsvToHex([h, s, v]) { const f = (n) => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(5) + f(3) + f(1); }
+    function rgbToHsv(rgb) { const [r, g, b] = rgb.map(x => x / 255), v = Math.max(r, g, b), d = v - Math.min(r, g, b); const h = !d ? hsv[0] : v === r ? ((g - b) / d + 6) % 6 * 60 : v === g ? ((b - r) / d + 2) * 60 : ((r - g) / d + 4) * 60; return [Math.round(h) % 360, v ? d / v : 0, v]; }
+    function setBg(color, fromPicker) {
+        picking = !!fromPicker;
         if (typeof window.setBackgroundColor === 'function') window.setBackgroundColor(color);
         else document.documentElement.style.setProperty('--page-bg', color);
         applyInk();
         syncPanel();
+        picking = false;
+        dispatchEvent(new Event('site-background'));
     }
+    let picking = false;
     function randomColor() {
         const h = Math.random() * 360, s = 65 + Math.random() * 30, l = 42 + Math.random() * 28;
         const a = s * Math.min(l, 100 - l) / 10000;
@@ -81,11 +100,21 @@
     }
 
     // ---------- Floaties (the 3D background) ----------
-    let floaties = Object.assign({}, FLOATIE_DEFAULTS, store.get('floaties', {}));
+    // Claude-core and the main style each remember their own. The main one has none until you pick some (or Pip is free).
+    const look = () => document.documentElement.dataset.look === 'core' ? 'core' : 'main';
+    const floatieKey = () => look() === 'core' ? 'floaties' : 'floaties-main';
+    const floatieDefaults = () => Object.assign({}, FLOATIE_DEFAULTS, look() === 'main' && FLOATIE_DEFAULTS.shape !== 'pips' ? { shape: 'none' } : {});
+    const savedFloaties = () => Object.assign(floatieDefaults(), store.get(floatieKey(), {}));
+    let floaties = savedFloaties();
     async function setFloaties(change) {
         floaties = Object.assign({}, floaties, change);
-        store.set('floaties', floaties);
+        store.set(floatieKey(), floaties);
+        return showFloaties();
+    }
+    async function showFloaties() {
         syncPanel();
+        document.documentElement.toggleAttribute('data-floating', floaties.shape !== 'none');
+        if (!['main', 'core'].includes(document.documentElement.dataset.style)) return; // the other styles have their own backgrounds
         try {
             if (floaties.shape === 'none') {
                 if (typeof enableDecorative3D === 'function') await enableDecorative3D(false);
@@ -100,12 +129,38 @@
         } catch (e) { console.warn('Could not update floaties', e); }
     }
 
+    // ---------- For styles/style.js ----------
+    // turn the floating things on or off when the style changes
+    window.siteFloaties = async (on) => {
+        if (on) { applyInk(); floaties = savedFloaties(); return showFloaties(); }
+        try { if (typeof enableDecorative3D === 'function') await enableDecorative3D(false); threeEnabled = false; } catch (e) {}
+    };
+    // the colour, font and floaties, for Randomise and Undo
+    window.siteLook = {
+        get: () => { let bg = ''; try { bg = localStorage.getItem('backgroundColor') || ''; } catch (e) {} return { bg, font: store.get('site-font', 'bubbly'), fl: Object.assign({}, floaties) }; },
+        put(l) { if (l.bg) setBg(l.bg); else toOriginal(); setFont(l.font); setFloaties(l.fl); },
+        random(id) { const r = () => Math.random(); setBg(r() < .5 ? SWATCHES[Math.floor(r() * SWATCHES.length)] : randomColor()); if (id !== look()) { store.set(id === 'core' ? 'floaties' : 'floaties-main', Object.assign({}, FLOATIE_DEFAULTS, { shape: r() < .5 && id === 'main' ? 'none' : 'bubbles' })); return; } if (id === 'main' && r() < .5) return setFloaties({ shape: 'none' }); const s = shapes().filter(x => x[0] !== 'none'); setFloaties({ shape: s[Math.floor(Math.random() * s.length)][0], color: 'auto' }); if (id === 'core') setFont(FONTS[Math.floor(Math.random() * FONTS.length)][0]); }
+    };
+    function toOriginal() { if (window.revertToOriginalBackground) window.revertToOriginalBackground(); applyInk(); syncPanel(); dispatchEvent(new Event('site-background')); }
+
     // ---------- Customise panel ----------
+    // data-for says which styles a part belongs to. The styles themselves, and their own settings, are added by styles/style.js.
     const pills = (name, list, cur) => list.map(([v, label]) =>
         `<button type="button" class="pill" data-${name}="${esc(v)}" aria-pressed="${String(v) === String(cur)}">${esc(label)}</button>`).join('');
 
-    const seg = (name, list) => list.map(([v, label]) =>
-        `<button type="button" data-${name}="${esc(v)}" aria-pressed="false">${esc(label)}</button>`).join('');
+    // the small pictures on the floaties' buttons
+    const svg = (inner) => `<svg class="v-ico" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+    const FLOATIE_ICONS = {
+        sparkles: svg('<path class="f" d="M10 3l1.8 5.200L17 10l-5.2 1.800L10 17l-1.8-5.200L3 10l5.2-1.800zM18.5 14l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>'),
+        bubbles: svg('<circle cx="9" cy="14" r="6"/><circle cx="18" cy="6.5" r="3.5"/><path d="M6.5 12.500a3 3 0 0 1 2-2"/>'),
+        cubes: svg('<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12L4 7.500M12 12v9"/>'),
+        dolphins: svg('<circle cx="11.5" cy="14.5" r="7"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.5 4.500L17 2"/>'),
+        snow: svg('<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 4l3 3 3-3M9 20l3-3 3 3"/>'),
+        pips: svg('<circle cx="12" cy="12" r="9"/><path d="M8.5 10v1M15.5 10v1M8 15c2.5 2 5.5 2 8 0"/>'),
+        none: svg('<circle cx="12" cy="12" r="9"/><path d="M6 18L18 6"/>')
+    };
+    const specks = (n) => svg(Array.from({ length: n }, (_, i) => `<circle class="f" cx="${3 + ((i + 1) * .7549 % 1) * 18}" cy="${3 + ((i + 1) * .5698 % 1) * 18}" r="1.7"/>`).join(''));
+    const arrows = (n) => svg(Array.from({ length: n }, (_, i) => `<path d="M${9 - (n - 1) * 3 + i * 6} 6l6 6-6 6"/>`).join(''));
 
     function buildPanel() {
         if ($('#customise')) return;
@@ -120,36 +175,42 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
                 </button>
             </div>
-            <div>
+            <div data-for="core">
                 <p class="label">Themes</p>
                 <div class="row">${THEMES.map(([k, label, t]) => `<button type="button" class="pill" data-theme="${k}" aria-pressed="false"><span class="dot" style="background:${t.bg}"></span>${label}</button>`).join('')}</div>
             </div>
-            <div>
+            <div data-for="main">
+                <p class="label">Themes</p>
+                <div class="theme-grid">${MAIN_THEMES.map(([k, label, t]) => `<button type="button" class="theme-tile" data-theme="${k}" data-letters="${t.m.letters}" data-pattern="${t.m.pattern}" data-corners="${t.m.corners}" aria-pressed="false" style="--flat:${t.bg};--flat-ink:${window.Styles ? Styles.ink(t.bg) : '#1d1a2b'}" ${window.Styles && Styles.ink(t.bg) !== '#1d1a2b' ? 'data-ink="light"' : ''}>${label}</button>`).join('')}</div>
+            </div>
+            <div data-for="core main">
                 <p class="label">Background</p>
-                <div class="row">
+                <div class="cp-sw">
                     ${pipFree()
                         ? `<button type="button" class="sw sw-pip" data-bg="original" aria-label="Pip's colour (the original)" title="Pip's colour" style="background:${window.PIP_BACKGROUND || '#14111f'}"></button>`
-                        : `<button type="button" class="sw" data-bg="original" aria-label="Original orange" style="background:url('/images/1.jpg') center/cover"></button>`}
+                        : `<button type="button" class="sw" data-bg="original" data-for="core" aria-label="Original orange" style="background:url('/images/1.jpg') center/cover"></button>`}
                     ${SWATCHES.map(h => `<button type="button" class="sw" data-bg="${h}" aria-label="${h}" style="background:${h}"></button>`).join('')}
-                    <label class="row" style="gap:8px;font-weight:700;font-size:14px"><input type="color" class="sw-input" data-bgpick value="#ffa500"> Any colour</label>
-                    <label class="row hex-row" style="gap:8px;font-weight:700;font-size:14px">Code <input type="text" class="hex-input" data-bghex maxlength="7" placeholder="#000000" spellcheck="false" autocomplete="off" aria-label="Colour code, like #000000"></label>
                 </div>
-                <div class="row"><button type="button" class="btn btn-pink" data-surprise>Surprise me!</button></div>
+                <div class="cp">
+                    <div class="cp-area" tabindex="0" role="slider" aria-label="Colour: left and right for strength, up and down for brightness" aria-valuenow="50"><i></i></div>
+                    <input type="range" class="cp-hue" min="0" max="359" step="1" value="39" aria-label="Which colour">
+                    <label class="cp-code"><i></i>Code <input type="text" data-bghex maxlength="7" placeholder="#000000" spellcheck="false" autocomplete="off" aria-label="Colour code, like #000000"></label>
+                </div>
+                <div class="row" data-for="core"><button type="button" class="btn btn-pink" data-surprise>Surprise me!</button></div>
             </div>
-            <div>
-                <p class="label">Floating in the background</p>
+            <div data-for="core main" data-after-ctl>
+                <p class="label">Floaties</p>
                 <div class="group">
                     <div>
-                        <p class="sub">What</p>
-                        <div class="row">${pills('shape', shapes(), floaties.shape)}</div>
+                        <div class="vis">${shapes().map(([v, l]) => `<button type="button" data-shape="${v}" aria-pressed="${v === floaties.shape}">${FLOATIE_ICONS[v] || ''}<small>${l}</small></button>`).join('')}</div>
                     </div>
                     <div data-when-floaties>
                         <p class="sub">How many</p>
-                        <div class="seg" role="group" aria-label="How many">${seg('amount', AMOUNTS)}</div>
+                        <div class="vis three" role="group" aria-label="How many">${AMOUNTS.map(([v, l], i) => `<button type="button" data-amount="${v}" aria-pressed="false">${specks([3, 7, 16][i])}<small>${l}</small></button>`).join('')}</div>
                     </div>
                     <div data-when-floaties>
                         <p class="sub">How fast</p>
-                        <div class="seg" role="group" aria-label="How fast">${seg('speed', SPEEDS)}</div>
+                        <div class="vis three" role="group" aria-label="How fast">${SPEEDS.map(([v, l], i) => `<button type="button" data-speed="${v}" aria-pressed="false">${arrows(i + 1)}<small>${l}</small></button>`).join('')}</div>
                     </div>
                     <div data-when-floaties>
                         <p class="sub">Colour</p>
@@ -159,32 +220,33 @@
                         </div>
                     </div>
                     <div data-when-floaties>
-                        <button type="button" class="pill" data-follow aria-pressed="true">Lean towards my mouse</button>
-                        <p class="hint">Click an empty bit of the background for a whoosh.</p>
+                        <button type="button" class="tickbox" data-follow aria-pressed="true"><i></i>Lean towards my mouse</button>
                     </div>
                 </div>
             </div>
-            <div>
+            <div data-for="core">
                 <p class="label">Font</p>
                 <div class="row">${pills('font', FONTS, store.get('site-font', 'bubbly'))}</div>
             </div>
-            <div class="panel-foot">
+            <div class="panel-foot" data-for="core main">
                 <span></span>
                 <button type="button" class="pill" data-reset>Reset everything</button>
             </div>`;
         document.body.appendChild(p);
+        if (window.Styles) window.Styles.mount(p);
 
         p.addEventListener('click', (e) => {
             const b = e.target.closest('button');
             if (!b) return;
             if (b.hasAttribute('data-close')) return togglePanel(false);
             if (b.dataset.theme) {
-                const t = (THEMES.find(x => x[0] === b.dataset.theme) || [])[2];
-                if (t) { setBg(t.bg); setFloaties(t.fl); setFont(t.font); poke(); }
+                const t = (MAIN_THEMES.find(x => x[0] === b.dataset.theme) || [])[2];
+                if (t && look() === 'main') { Styles.note(); setBg(t.bg); setFloaties(t.mainFl || t.fl); Styles.put(t.m); syncPanel(); poke(); }
+                else if (t) { setBg(t.bg); setFloaties(t.fl); setFont(t.font); poke(); }
                 return;
             }
             if (b.dataset.bg) {
-                if (b.dataset.bg === 'original') { if (window.revertToOriginalBackground) window.revertToOriginalBackground(); applyInk(); syncPanel(); }
+                if (b.dataset.bg === 'original') toOriginal();
                 else setBg(b.dataset.bg);
                 return;
             }
@@ -203,14 +265,20 @@
             if (b.hasAttribute('data-follow')) return setFloaties({ follow: !floaties.follow });
             if (b.dataset.font) return setFont(b.dataset.font);
             if (b.hasAttribute('data-reset')) {
-                if (window.revertToOriginalBackground) window.revertToOriginalBackground();
-                applyInk();
+                toOriginal();
+                if (window.Styles) window.Styles.use(window.Styles.now, {});
                 setFont('bubbly');
-                setFloaties(Object.assign({}, FLOATIE_DEFAULTS));
+                setFloaties(floatieDefaults());
             }
         });
-        const pick = $('[data-bgpick]', p);
-        pick.addEventListener('input', () => setBg(pick.value));
+        // the colour field: across is strength, down is darker. The strip under it chooses which colour
+        const area = $('.cp-area', p), hue = $('.cp-hue', p);
+        const choose = () => setBg(hsvToHex(hsv), true);
+        const at = (e) => { const r = area.getBoundingClientRect(); hsv = [hsv[0], clamp01((e.clientX - r.left) / r.width), 1 - clamp01((e.clientY - r.top) / r.height)]; choose(); };
+        area.addEventListener('pointerdown', (e) => { e.preventDefault(); area.setPointerCapture(e.pointerId); area.focus({ preventScroll: true }); at(e); });
+        area.addEventListener('pointermove', (e) => { if (area.hasPointerCapture(e.pointerId)) at(e); });
+        area.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-.04, 0], ArrowRight: [.04, 0], ArrowUp: [0, .04], ArrowDown: [0, -.04] }[e.key]; if (!d) return; e.preventDefault(); hsv = [hsv[0], clamp01(hsv[1] + d[0]), clamp01(hsv[2] + d[1])]; choose(); });
+        hue.addEventListener('input', () => { hsv = [+hue.value, Math.max(hsv[1], .35), Math.max(hsv[2], .35)]; choose(); });
         // typing a colour code: #000000, 000000 or #000 all work
         const hex = $('[data-bghex]', p);
         const applyHex = () => {
@@ -229,14 +297,18 @@
         const bg = currentBg().toLowerCase();
         let saved = ''; try { saved = localStorage.getItem('backgroundColor') || ''; } catch (e) {}
         const isOriginal = !saved || !hexToRgb(bg);
-        p.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bg === 'original' ? isOriginal : b.dataset.bg === bg)));
-        const pick = $('[data-bgpick]', p);
-        if (pick && hexToRgb(bg)) pick.value = bg.length === 4 ? '#' + bg.slice(1).split('').map(c => c + c).join('') : bg;
+        p.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bg === 'original' ? isOriginal : b.dataset.bg === bg || (isOriginal && look() === 'main' && b.dataset.bg === '#ffa500'))));
+        const area = $('.cp-area', p), shown = hexToRgb(bg) || [255, 165, 0];
+        if (area) {
+            if (!picking) hsv = rgbToHsv(shown);
+            area.style.setProperty('--h', hsv[0]); area.firstElementChild.style.cssText = `left:${hsv[1] * 100}%;top:${(1 - hsv[2]) * 100}%;background:${hsvToHex(hsv)}`;
+            $('.cp-hue', p).value = hsv[0]; $('.cp-code > i', p).style.background = hsvToHex(hsv);
+        }
         const hx = $('[data-bghex]', p);
         if (hx && document.activeElement !== hx) hx.value = hexToRgb(bg) ? (bg.length === 4 ? '#' + bg.slice(1).split('').map(c => c + c).join('') : bg) : '';
         const font = store.get('site-font', 'bubbly');
-        p.querySelectorAll('[data-theme]').forEach(b => { const t = (THEMES.find(x => x[0] === b.dataset.theme) || [])[2];
-            b.setAttribute('aria-pressed', String(!!t && !isOriginal && t.bg === bg && t.font === font && Object.keys(t.fl).every(k => String(t.fl[k]) === String(floaties[k])))); });
+        p.querySelectorAll('[data-theme]').forEach(b => { const t = (MAIN_THEMES.find(x => x[0] === b.dataset.theme) || [])[2], s = window.Styles ? Styles.settings : {};
+            b.setAttribute('aria-pressed', String(!!t && !isOriginal && t.bg === bg && (look() === 'main' ? Object.keys(t.m).every(k => t.m[k] === s[k]) : t.font === font) && Object.entries(look() === 'main' && t.mainFl || t.fl).every(([k, v]) => String(v) === String(floaties[k])))); });
         p.querySelectorAll('[data-shape]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shape === floaties.shape)));
         p.querySelectorAll('[data-amount]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.amount === floaties.amount)));
         p.querySelectorAll('[data-speed]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.speed === +floaties.speed)));
@@ -246,6 +318,8 @@
         if (f) f.setAttribute('aria-pressed', String(!!floaties.follow));
         p.querySelectorAll('[data-when-floaties]').forEach(r => { r.style.display = floaties.shape === 'none' ? 'none' : ''; });
     }
+
+    window.siteSync = syncPanel;
 
     function togglePanel(open) {
         const p = $('#customise');
@@ -311,6 +385,7 @@
             featureEl.addEventListener('click', (e) => { if (e.target.closest('a, button')) return; const a = featureEl.querySelector('.play-link'); if (a) a.click(); });
         }
         if (gridEl) gridEl.innerHTML = featured.slice(1).map(cardHtml).join('');
+        dispatchEvent(new Event('home-ready'));
         const filtersEl = $('#gameFilters');
         if (filtersEl && gridEl && SHOW_KINDS) {
             const have = new Set(featured.slice(1).map(p => p.kind)); // only the main games, not the "Other stuff" shelf
@@ -345,7 +420,7 @@
     if (!reduceMotion) {
         document.addEventListener('pointermove', (e) => {
             const card = e.target.closest && e.target.closest('.card');
-            if (!card || e.pointerType === 'touch') return;
+            if (!card || e.pointerType === 'touch' || document.documentElement.dataset.look === 'main') return;
             const r = card.getBoundingClientRect();
             const x = (e.clientX - r.left) / r.width - 0.5;
             const y = (e.clientY - r.top) / r.height - 0.5;
@@ -375,28 +450,16 @@
         jokeIdx = i;
         el.textContent = list[i];
     }
-    async function toggleAllJokes() {
-        const box = $('#allJokes'), btn = $('#allJokesBtn');
-        if (!box || !btn) return;
-        if (box.hidden) {
-            const list = await loadJokes();
-            box.innerHTML = list.map((j, i) => `<div class="joke-item"><strong>${i + 1}.</strong> ${esc(j)}</div>`).join('');
-            box.hidden = false;
-            btn.textContent = 'Hide all jokes';
-            btn.setAttribute('aria-expanded', 'true');
-        } else {
-            box.hidden = true;
-            btn.textContent = 'Show all jokes';
-            btn.setAttribute('aria-expanded', 'false');
-        }
+    async function allJokes() {
+        const box = $('#allJokes');
+        if (box) box.innerHTML = (await loadJokes()).map((j, i) => `<div class="joke-item"><strong>${i + 1}.</strong> ${esc(j)}</div>`).join('');
     }
 
     // ---------- Start ----------
     // Called by bit.js the moment Pip is set free: the site switches to his look, his heads float
     // in the background, and Customise gets his colour (as the new original) and the Pips floaties.
     window.pipTakesOver = function () {
-        if (window.revertToOriginalBackground) window.revertToOriginalBackground();
-        applyInk();
+        toOriginal();
         const old = $('#customise'), wasOpen = old && !old.hidden;
         if (old) old.remove();
         buildPanel();
@@ -419,11 +482,11 @@
             if (p && !p.hidden && !inside) togglePanel(false);
             if (!inside) poke();
         });
+        if (document.documentElement.dataset.style === 'main' && floaties.shape !== 'none' && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(showFloaties, 300);
         renderHome();
         const jb = $('#jokeBtn');
         if (jb) jb.addEventListener('click', nextJoke);
-        const ab = $('#allJokesBtn');
-        if (ab) ab.addEventListener('click', toggleAllJokes);
+        allJokes();
         nextJoke();
         // script.js turns the 3D background on a moment after load; give it the saved floaties then
         let tries = 0;

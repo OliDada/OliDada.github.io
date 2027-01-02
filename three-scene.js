@@ -249,7 +249,8 @@ function build() {
   for (let i = 0; i < count; i++) {
     positions[i * 3] = (Math.random() - 0.5) * 400;
     positions[i * 3 + 1] = (Math.random() - 0.5) * 200;
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 200;
+    // an Ó is big and solid, so none of them come right up to the glass and cover the words
+    positions[i * 3 + 2] = shape === 'dolphins' ? Math.random() * 110 - 100 : (Math.random() - 0.5) * 200;
     seeds[i] = Math.random() * 100;
   }
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -265,7 +266,10 @@ function build() {
     img.onload = () => {
       const s = Math.min(128 / img.width, 128 / img.height);
       const w = img.width * s, h = img.height * s;
-      c.getContext('2d').drawImage(img, (128 - w) / 2, (128 - h) / 2, w, h);
+      const g = c.getContext('2d');
+      g.drawImage(img, (128 - w) / 2, (128 - h) / 2, w, h);
+      // the hole in the Ó is a real hole: the page shows through it, instead of the logo's white
+      g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc((128 - w) / 2 + w * .5, (128 - h) / 2 + h * .63, w * .112, 0, Math.PI * 2); g.fill();
       tex.needsUpdate = true;
     };
     img.src = '/images/logo.svg';
@@ -296,8 +300,10 @@ function updateRendererBackground() {
     const rootStyle = window.getComputedStyle(document.documentElement);
     const pageBg = (rootStyle.getPropertyValue('--page-bg') || '').trim();
     let hex = null;
-    if (pageBg && !pageBg.toLowerCase().startsWith('url(')) hex = parseColor(pageBg);
-    if (hex === null) {
+    const main = document.documentElement.dataset.look === 'main'; // the main style paints its own background, with patterns
+    if (main) hex = parseColor(rootStyle.getPropertyValue('--flat')) ?? 0xffa500;
+    else if (pageBg && !pageBg.toLowerCase().startsWith('url(')) hex = parseColor(pageBg);
+    if (main || hex === null) {
       renderer.setClearColor(0x000000, 0);
       scene.background = null;
     } else {
@@ -406,7 +412,7 @@ async function initThree() {
   setTimeout(updateRendererBackground, 50);
   try {
     bgObserver = new MutationObserver(updateRendererBackground);
-    bgObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
+    bgObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class', 'data-look'] });
     if (document.body) bgObserver.observe(document.body, { attributes: true, attributeFilter: ['style', 'class'] });
     window.addEventListener('storage', updateRendererBackground);
   } catch (e) { bgObserver = null; }

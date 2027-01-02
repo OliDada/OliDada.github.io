@@ -87,7 +87,8 @@
     const fmtSecs = s => s < 90 ? plural(s, 'second') : plural(Math.round(s / 60), 'minute');
     const bgNow = () => { try { return (localStorage.getItem('backgroundColor') || '').toLowerCase(); } catch (e) { return ''; } };
     const fontNow = () => loadJSON(localStorage, 'site-font', 'bubbly');
-    const floatiesNow = () => (loadJSON(localStorage, 'floaties', {}) || {}).shape || 'sparkles';
+    const floatieKey = () => document.documentElement.dataset.look === 'main' ? 'floaties-main' : 'floaties'; // see site.js
+    const floatiesNow = () => (loadJSON(localStorage, floatieKey(), {}) || {}).shape || 'sparkles';
     const page = /^\/pip(\/|\/index\.html)?$/.test(location.pathname) ? 'room' : /^\/backstage(\/|\/index\.html)?$/.test(location.pathname) ? 'backstage' : /jokes\.html$/.test(location.pathname) ? 'jokes' : /programs\.html$/.test(location.pathname) ? 'programs' : 'home';
     const hour = () => new Date().getHours();
     const docked = page === 'room' || page === 'backstage'; // Pip's chat is always open on these two pages
@@ -1533,7 +1534,7 @@
 
     // ----------------------------------------------------------------- what you did in Customise
     const FLOAT_NOUN = { sparkles: 'sparkles', bubbles: 'bubbles', cubes: 'cubes', dolphins: 'Ós', snow: 'snowflakes', none: null };
-    function custSnapshot() { return { bg: bgNow(), font: fontNow(), fl: Object.assign({ shape: 'sparkles', amount: 'some', speed: 1, color: 'auto' }, loadJSON(localStorage, 'floaties', {})) }; }
+    function custSnapshot() { return { bg: bgNow(), font: fontNow(), fl: Object.assign({ shape: 'sparkles', amount: 'some', speed: 1, color: 'auto' }, loadJSON(localStorage, floatieKey(), {})) }; }
     // during the first story steps the look of the site IS the task, so no style comments then
     const custQuiet = () => !mem.freed && [Q.BLACK, Q.QUIET, Q.DOLPHIN, Q.URL].includes(mem.quest);
     function custLine(a, b) {

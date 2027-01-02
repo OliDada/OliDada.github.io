@@ -257,6 +257,7 @@ async function playFromAnchor(anchor) {
     const title = document.getElementById('playerTitle');
     const openNewTab = document.getElementById('openNewTab');
     if (player && frame) {
+        document.body.dataset.game = datasetPath; // the styles colour themselves after the game (styles/style.js)
         document.body.classList.add('is-playing');
         // Snake plays in a smaller window at the top of the page, with the site around it
         document.body.classList.toggle('terminal-player', match?.playerLayout === 'terminal');
@@ -596,7 +597,7 @@ async function enableDecorative3D(enable) {
             // primary import attempt
             let mod;
             try {
-                mod = await import('./three-scene.js');
+                mod = await import('./three-scene.js?v=20270102g');
             } catch (impErr) {
                 console.warn('Initial import of three-scene failed, attempting cache-busted import', impErr);
                 // try again with a cache-busting querystring
@@ -734,7 +735,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // site.js stores the visitor's choice of floaties; 'none' means they turned the 3D background off
         let floatiesOff = false;
         try { floatiesOff = (JSON.parse(localStorage.getItem('floaties') || '{}').shape === 'none'); } catch (e) {}
-        if (!prefersReduced && !floatiesOff && hasWebGL()) {
+        // ...and only Claude-core has one (see styles/README.md)
+        const plainLook = document.documentElement.dataset.look === 'main';
+        if (!prefersReduced && !floatiesOff && !plainLook && hasWebGL()) {
             // Slight delay to allow paint and avoid blocking
             setTimeout(async () => {
                 try {
@@ -921,7 +924,7 @@ function fitForProject(match, path) {
 // bring the player into view; a small game (Snake) sits under the header, so just go to the top
 function scrollToPlayer(player) {
     if (document.body.classList.contains('snake-small')) window.scrollTo({ top: 0, behavior: 'instant' });
-    else player.scrollIntoView({ behavior: 'instant', block: 'start' });
+    else if (getComputedStyle(player).position !== 'fixed') player.scrollIntoView({ behavior: 'instant', block: 'start' });
 }
 
 function setPlayerFit(fit) {

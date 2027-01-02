@@ -150,8 +150,8 @@
     "title": "Studio",
     "path": "/music/",
     "page": true,
-    "thumbnail": "data/thumbnails/studio-thumbnail.png",
-    "description": "Change the music in the games, or make your own song with a little band.",
+    "thumbnail": "data/thumbnails/studio-songs.png",
+    "description": "Play the songs from the games and change them: spooky, cosy, faster, or without the drums.",
     "kind": "creative",
     "tags": ["music", "creative"],
     "featured": true
